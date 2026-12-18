@@ -2,12 +2,9 @@
 # requires-python = ">=3.10"
 # dependencies = ["blinkvm==1.0.6"]
 # ///
-import re
 import sys
 import time
-from urllib.error import URLError
 from urllib.parse import urlsplit
-from urllib.request import urlopen
 
 from blinkvm import Sandbox, SandboxError
 
@@ -28,11 +25,14 @@ with start("expo") as sbx:
     print(f"Sandbox {sbx.sandbox_id} is ready")
     app = "/home/user/app/src/app"
     sbx.files.write(app + "/_layout.tsx", 'export { Slot as default } from "expo-router";')
-    sbx.files.write(app + "/index.tsx", '''import { useState } from "react";
+    sbx.files.write(app + "/index.tsx", '''import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 export default function Home() {
   const [glasses, setGlasses] = useState(5);
+  // Enable the button once the browser has attached the press handler.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   return <View style={{flex:1, backgroundColor:"#E9F2FE", alignItems:"center", justifyContent:"center"}}>
     <View style={{width:"90%", maxWidth:430, backgroundColor:"#112E52", borderRadius:32, padding:32, gap:22}}>
       <Text style={{color:"#A2C6EF", fontWeight:"700", letterSpacing:3}}>TODAY</Text>
@@ -43,7 +43,8 @@ export default function Home() {
           flex:1, borderRadius:20, backgroundColor:i < glasses ? "#6CD9FD" : "#2C4A70"
         }} />)}
       </View>
-      <Pressable accessibilityRole="button" onPress={() => setGlasses(glasses === 8 ? 0 : glasses + 1)}
+      <Pressable accessibilityRole="button" disabled={!ready}
+        onPress={() => setGlasses(glasses === 8 ? 0 : glasses + 1)}
         style={{backgroundColor:"#C9F8AC", padding:18, borderRadius:28}}>
         <Text style={{textAlign:"center", color:"#112E52", fontWeight:"700", fontSize:18}}>
           {glasses === 8 ? "Start over" : "Add a glass"}
@@ -54,20 +55,28 @@ export default function Home() {
 }''')
 
     url = urlsplit(sbx.ports.preview_url(8081))
-    deadline = time.monotonic() + 90
-    while time.monotonic() < deadline:
-        try:
-            with urlopen(url.geturl(), timeout=20) as page:
-                html = page.read().decode()
-                title = re.search(">(Water tracker)<", html)
-                if title and "expo-router/entry.bundle" in html:
-                    break
-        except (URLError, TimeoutError):
-            pass
-        time.sleep(2)
-    else:
-        raise RuntimeError("Metro did not serve the new screen")
-    print("Expo served:", title.group(1))
+    with start("playwright") as browser:
+        print(f"Browser sandbox {browser.sandbox_id} is ready")
+        browser.files.write("/tmp/check.py", '''import os
+from playwright.sync_api import expect, sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page()
+    page.goto(os.environ["PREVIEW_URL"], timeout=90_000)
+    count = page.get_by_text("of 8 glasses")
+    expect(count).to_have_text("5 of 8 glasses", timeout=15_000)
+    before = count.inner_text()
+    page.get_by_role("button", name="Add a glass", exact=True).click()
+    expect(count).to_have_text("6 of 8 glasses")
+    print("Add a glass:", before, "→", count.inner_text())
+    browser.close()
+''')
+        check = browser.commands.run(
+            "python3 /tmp/check.py", envs={"PREVIEW_URL": url.geturl()}, timeout=150
+        )
+        print(check.stdout.strip())
+
     print("Preview host:", url.netloc)
     if sys.stdout.isatty():
         print("Open within 60 seconds:", url.geturl())

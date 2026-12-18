@@ -2,13 +2,13 @@
 
 Edit an Expo Router screen and open a water tracker built with React Native at a signed web URL.
 
-**Done when:** it prints `Expo served: Water tracker` and the preview host. Open the link and tap **Add a glass** to fill the next bar.
+**Done when:** it prints `Add a glass: 5 of 8 glasses → 6 of 8 glasses` and the preview host. Open the link and tap **Add a glass** to fill the next bar.
 
 ![Water tracker shows five filled blue bars out of eight and a green Add a glass button.](assets/result.png)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 30 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.
 
@@ -58,11 +58,14 @@ try {
   console.log(`Sandbox ${sbx.sandboxId} is ready`);
   const app = "/home/user/app/src/app";
   await sbx.files.write(app + "/_layout.tsx", 'export { Slot as default } from "expo-router";');
-  await sbx.files.write(app + "/index.tsx", `import { useState } from "react";
+  await sbx.files.write(app + "/index.tsx", `import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 export default function Home() {
   const [glasses, setGlasses] = useState(5);
+  // Enable the button once the browser has attached the press handler.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   return <View style={{flex:1, backgroundColor:"#E9F2FE", alignItems:"center", justifyContent:"center"}}>
     <View style={{width:"90%", maxWidth:430, backgroundColor:"#112E52", borderRadius:32, padding:32, gap:22}}>
       <Text style={{color:"#A2C6EF", fontWeight:"700", letterSpacing:3}}>TODAY</Text>
@@ -73,7 +76,8 @@ export default function Home() {
           flex:1, borderRadius:20, backgroundColor:i < glasses ? "#6CD9FD" : "#2C4A70"
         }} />)}
       </View>
-      <Pressable accessibilityRole="button" onPress={() => setGlasses(glasses === 8 ? 0 : glasses + 1)}
+      <Pressable accessibilityRole="button" disabled={!ready}
+        onPress={() => setGlasses(glasses === 8 ? 0 : glasses + 1)}
         style={{backgroundColor:"#C9F8AC", padding:18, borderRadius:28}}>
         <Text style={{textAlign:"center", color:"#112E52", fontWeight:"700", fontSize:18}}>
           {glasses === 8 ? "Start over" : "Add a glass"}
@@ -84,16 +88,32 @@ export default function Home() {
 }`);
 
   const url = new URL(await sbx.ports.previewUrl(8081));
-  const deadline = Date.now() + 90_000;
-  let title;
-  while (!title && Date.now() < deadline) {
-    const page = await fetch(url, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
-    const html = page?.ok ? await page.text() : "";
-    if (html.includes("expo-router/entry.bundle")) title = html.match(/>(Water tracker)</)?.[1];
-    if (!title) await sleep(2000);
+  const browser = await start("playwright");
+  try {
+    console.log(`Browser sandbox ${browser.sandboxId} is ready`);
+    await browser.files.write("/tmp/check.py", `import os
+from playwright.sync_api import expect, sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page()
+    page.goto(os.environ["PREVIEW_URL"], timeout=90_000)
+    count = page.get_by_text("of 8 glasses")
+    expect(count).to_have_text("5 of 8 glasses", timeout=15_000)
+    before = count.inner_text()
+    page.get_by_role("button", name="Add a glass", exact=True).click()
+    expect(count).to_have_text("6 of 8 glasses")
+    print("Add a glass:", before, "→", count.inner_text())
+    browser.close()
+`);
+    const check = await browser.commands.run("python3 /tmp/check.py", {
+      envs: { PREVIEW_URL: url.href }, timeoutMs: 150_000,
+    });
+    console.log(check.stdout.trim());
+  } finally {
+    await browser.kill();
   }
-  if (!title) throw new Error("Metro did not serve the new screen");
-  console.log("Expo served:", title);
+
   console.log("Preview host:", url.host);
   if (process.stdout.isTTY) {
     console.log("Open within 60 seconds:", url.href);
@@ -112,12 +132,9 @@ export default function Home() {
 # requires-python = ">=3.10"
 # dependencies = ["blinkvm==1.0.6"]
 # ///
-import re
 import sys
 import time
-from urllib.error import URLError
 from urllib.parse import urlsplit
-from urllib.request import urlopen
 
 from blinkvm import Sandbox, SandboxError
 
@@ -138,11 +155,14 @@ with start("expo") as sbx:
     print(f"Sandbox {sbx.sandbox_id} is ready")
     app = "/home/user/app/src/app"
     sbx.files.write(app + "/_layout.tsx", 'export { Slot as default } from "expo-router";')
-    sbx.files.write(app + "/index.tsx", '''import { useState } from "react";
+    sbx.files.write(app + "/index.tsx", '''import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 export default function Home() {
   const [glasses, setGlasses] = useState(5);
+  // Enable the button once the browser has attached the press handler.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   return <View style={{flex:1, backgroundColor:"#E9F2FE", alignItems:"center", justifyContent:"center"}}>
     <View style={{width:"90%", maxWidth:430, backgroundColor:"#112E52", borderRadius:32, padding:32, gap:22}}>
       <Text style={{color:"#A2C6EF", fontWeight:"700", letterSpacing:3}}>TODAY</Text>
@@ -153,7 +173,8 @@ export default function Home() {
           flex:1, borderRadius:20, backgroundColor:i < glasses ? "#6CD9FD" : "#2C4A70"
         }} />)}
       </View>
-      <Pressable accessibilityRole="button" onPress={() => setGlasses(glasses === 8 ? 0 : glasses + 1)}
+      <Pressable accessibilityRole="button" disabled={!ready}
+        onPress={() => setGlasses(glasses === 8 ? 0 : glasses + 1)}
         style={{backgroundColor:"#C9F8AC", padding:18, borderRadius:28}}>
         <Text style={{textAlign:"center", color:"#112E52", fontWeight:"700", fontSize:18}}>
           {glasses === 8 ? "Start over" : "Add a glass"}
@@ -164,20 +185,28 @@ export default function Home() {
 }''')
 
     url = urlsplit(sbx.ports.preview_url(8081))
-    deadline = time.monotonic() + 90
-    while time.monotonic() < deadline:
-        try:
-            with urlopen(url.geturl(), timeout=20) as page:
-                html = page.read().decode()
-                title = re.search(">(Water tracker)<", html)
-                if title and "expo-router/entry.bundle" in html:
-                    break
-        except (URLError, TimeoutError):
-            pass
-        time.sleep(2)
-    else:
-        raise RuntimeError("Metro did not serve the new screen")
-    print("Expo served:", title.group(1))
+    with start("playwright") as browser:
+        print(f"Browser sandbox {browser.sandbox_id} is ready")
+        browser.files.write("/tmp/check.py", '''import os
+from playwright.sync_api import expect, sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page()
+    page.goto(os.environ["PREVIEW_URL"], timeout=90_000)
+    count = page.get_by_text("of 8 glasses")
+    expect(count).to_have_text("5 of 8 glasses", timeout=15_000)
+    before = count.inner_text()
+    page.get_by_role("button", name="Add a glass", exact=True).click()
+    expect(count).to_have_text("6 of 8 glasses")
+    print("Add a glass:", before, "→", count.inner_text())
+    browser.close()
+''')
+        check = browser.commands.run(
+            "python3 /tmp/check.py", envs={"PREVIEW_URL": url.geturl()}, timeout=150
+        )
+        print(check.stdout.strip())
+
     print("Preview host:", url.netloc)
     if sys.stdout.isatty():
         print("Open within 60 seconds:", url.geturl())
@@ -189,16 +218,17 @@ export default function Home() {
 ## What you'll see
 
 ```text
-Sandbox h-fe73c71d4011-eb761425556d9816 is ready
-Expo served: Water tracker
-Preview host: 8081-h-fe73c71d4011-eb761425556d9816.blinkvm.dev
+Sandbox h-a89d9e2ff1d1-1bae05deee62aed2 is ready
+Browser sandbox h-6d76fd5e24ee-20a55994247638a9 is ready
+Add a glass: 5 of 8 glasses → 6 of 8 glasses
+Preview host: 8081-h-a89d9e2ff1d1-1bae05deee62aed2.blinkvm.dev
 ```
 
 ## How it works
 
-- `Sandbox.create("expo")` starts Metro on port 8081. We measured 11–15 seconds for the full script, including startup, in automated runs. A team's first start can take a minute, so the script retries HTTP 503 responses.
+- `Sandbox.create("expo")` starts Metro on port 8081. A team's first start can take a minute, so the script retries HTTP 503 responses.
 - `files.write` replaces the sample tabs with an Expo Router `Slot` and writes the home screen in `src/app/index.tsx`.
-- `ports.previewUrl` (Python `ports.preview_url`) signs the link. The script gives Metro up to 90 seconds to serve HTML with the new heading and the Expo Router bundle.
+- `ports.previewUrl` (Python `ports.preview_url`) signs the link. Chromium in a `playwright` sandbox gives Metro up to 90 seconds to load the page, clicks **Add a glass** and checks that the count increases from 5 to 6.
 - In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host.
 
 ## Next steps
@@ -215,7 +245,7 @@ Run the BlinkVM cookbook recipe "Preview an Expo app in the browser" and show me
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/expo-preview/typescript
 3. npm install && node index.ts
-4. Done when: it prints `Expo served: Water tracker` and the preview host. Open the link and tap **Add a glass** to fill the next bar.
+4. Done when: it prints `Add a glass: 5 of 8 glasses → 6 of 8 glasses` and the preview host. Open the link and tap **Add a glass** to fill the next bar.
 Then explain how typescript/index.ts works and how I would use it in my project.
 ```
 

@@ -1,7 +1,7 @@
 {
   "title": "Preview an Expo app in the browser",
   "summary": "Edit an Expo Router screen and open a water tracker built with React Native at a signed web URL.",
-  "done": "it prints `Expo served: Water tracker` and the preview host. Open the link and tap **Add a glass** to fill the next bar.",
+  "done": "it prints `Add a glass: 5 of 8 glasses → 6 of 8 glasses` and the preview host. Open the link and tap **Add a glass** to fill the next bar.",
   "order": 4,
   "tags": [
     "expo",
@@ -13,13 +13,14 @@
   "timeout": 300,
   "expect": [
     "^Sandbox \\S+ is ready$",
-    "^Expo served: Water tracker$",
+    "^Browser sandbox \\S+ is ready$",
+    "^Add a glass: 5 of 8 glasses → 6 of 8 glasses$",
     "^Preview host: 8081-[\\w-]+\\.blinkvm\\.dev$"
   ],
   "how": [
-    "`Sandbox.create(\"expo\")` starts Metro on port 8081. We measured 11–15 seconds for the full script, including startup, in automated runs. A team's first start can take a minute, so the script retries HTTP 503 responses.",
+    "`Sandbox.create(\"expo\")` starts Metro on port 8081. A team's first start can take a minute, so the script retries HTTP 503 responses.",
     "`files.write` replaces the sample tabs with an Expo Router `Slot` and writes the home screen in `src/app/index.tsx`.",
-    "`ports.previewUrl` (Python `ports.preview_url`) signs the link. The script gives Metro up to 90 seconds to serve HTML with the new heading and the Expo Router bundle.",
+    "`ports.previewUrl` (Python `ports.preview_url`) signs the link. Chromium in a `playwright` sandbox gives Metro up to 90 seconds to load the page, clicks **Add a glass** and checks that the count increases from 5 to 6.",
     "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
   ],
   "next": [
@@ -53,11 +54,11 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 12.4,
-      "typescript": 11.7
+      "python": 27.6,
+      "typescript": 27.9
     },
-    "costUsdAtMost": 0.000195,
-    "sandboxes": 1,
+    "costUsdAtMost": 0.000719,
+    "sandboxes": 2,
     "date": "2026-12-18"
   }
 }
