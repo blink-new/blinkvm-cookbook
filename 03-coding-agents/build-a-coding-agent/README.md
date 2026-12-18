@@ -229,7 +229,7 @@ with Sandbox.create(timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-8640472b76d0-b8d49296079c81a4 is ready
+Sandbox h-a249d984c2f5-b87a0912247b7a8d is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 > read_file slugify.test.js

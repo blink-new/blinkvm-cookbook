@@ -178,7 +178,7 @@ with Sandbox.create(agent, envs=envs, timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-fe73c71d4011-85b6e518e351b029 is ready
+Sandbox h-0f262e917937-f987e80391be7abf is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 Running codex exec --dangerously-bypass-approvals-and-sandbox "$TASK"

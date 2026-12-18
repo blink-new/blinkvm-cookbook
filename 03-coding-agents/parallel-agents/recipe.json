@@ -1,0 +1,154 @@
+{
+  "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
+  "summary": "Run three Claude Code agents at once, one sandbox each, with a different approach each; run the tests on every patch and keep the one that passes.",
+  "done": "it prints `Candidate 1: 1 passed, 1 failed, rejected`, the same for candidate 2, `Candidate 3: 2 passed, 0 failed, kept` and the kept diff.",
+  "order": 4,
+  "tags": [
+    "claude code",
+    "parallel",
+    "best of n",
+    "coding agent"
+  ],
+  "model": "anthropic",
+  "modelReach": "sandbox",
+  "mock": [
+    {
+      "when": "Approach: Trim the title",
+      "turns": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js",
+            "old_string": "return title.toLowerCase().replaceAll(\" \", \"-\");",
+            "new_string": "return title.trim().toLowerCase().replaceAll(\" \", \"-\");"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "text": "Trimmed the title before replacing spaces."
+        }
+      ]
+    },
+    {
+      "when": "Approach: Remove punctuation",
+      "turns": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js",
+            "old_string": "return title.toLowerCase().replaceAll(\" \", \"-\");",
+            "new_string": "return title.toLowerCase().replace(/[^a-z0-9 ]/g, \"\").replaceAll(\" \", \"-\");"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "text": "Removed punctuation before replacing spaces."
+        }
+      ]
+    },
+    {
+      "when": "Approach: Replace each run",
+      "turns": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js",
+            "old_string": "return title.toLowerCase().replaceAll(\" \", \"-\");",
+            "new_string": "return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "text": "Replaced each run of other characters with one dash. Both tests pass."
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "^Candidate 1: sandbox \\S+ is ready$",
+    "^Candidate 2: sandbox \\S+ is ready$",
+    "^Candidate 3: sandbox \\S+ is ready$",
+    "^Candidate 1: 1 passed, 1 failed, rejected$",
+    "^Candidate 2: 1 passed, 1 failed, rejected$",
+    "^Candidate 3: 2 passed, 0 failed, kept$",
+    "^Kept the patch from candidate 3:$",
+    "^\\+  return title\\.toLowerCase\\(\\)\\.replace\\(/\\[\\^a-z0-9\\]\\+/g"
+  ],
+  "expectToolResult": [
+    "# fail 1",
+    "# pass 2"
+  ],
+  "how": [
+    "[`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, and the task plus its own approach.",
+    "`Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.",
+    "The program runs `npm test` in each sandbox after its agent finishes and keeps the first patch with no failing test; the others are rejected, and every sandbox is deleted."
+  ],
+  "next": [
+    {
+      "title": "Run Claude Code on a repo in a sandbox and get the diff back",
+      "href": "../claude-code-headless/"
+    },
+    {
+      "title": "Build a coding agent that edits, runs and tests code",
+      "href": "../build-a-coding-agent/"
+    },
+    {
+      "title": "Run coding agents",
+      "href": "https://blinkvm.dev/docs/sandboxes/coding-agents/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 5.8,
+      "typescript": 5.8
+    },
+    "costUsdAtMost": 0.000355,
+    "sandboxes": 4,
+    "date": "2026-12-18"
+  }
+}

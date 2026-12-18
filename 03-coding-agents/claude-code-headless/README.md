@@ -178,7 +178,7 @@ with Sandbox.create("claude", envs=envs, timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-0f262e917937-e1788c5df47550aa is ready
+Sandbox h-d23eb912a0d2-be4936e3452152ff is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 > Read /home/user/repo/slugify.js
