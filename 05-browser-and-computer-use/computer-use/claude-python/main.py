@@ -4,7 +4,7 @@
 # ///
 import base64
 import json
-import shutil
+from datetime import datetime, timezone
 from pathlib import Path
 
 import anthropic
@@ -40,16 +40,16 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     sh("until xdotool search --onlyvisible --name 'Sign up' > /dev/null; do sleep 0.2; done")
     print("Chrome shows a sign-up form on a 1024x768 desktop")
 
-    # Every screen the model sees is also kept in screenshots/, with the mouse pointer drawn in.
-    shutil.rmtree("screenshots", ignore_errors=True)
-    Path("screenshots").mkdir()
+    # Every screen the model sees is also kept, with the mouse pointer drawn in, in a new folder for this run.
+    shot_dir = Path("screenshots") / datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
+    shot_dir.mkdir(parents=True, exist_ok=True)
     shots = []
 
     def screenshot():
         sh("scrot --pointer -o /tmp/screen.png")
         png = sbx.files.read("/tmp/screen.png", format="bytes")
         shots.append(png)
-        Path(f"screenshots/{len(shots):02d}.png").write_bytes(png)
+        (shot_dir / f"{len(shots):02d}.png").write_bytes(png)
         return png
 
     def act(name, inp):
@@ -130,4 +130,4 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     saved = json.loads(sbx.files.read("/home/user/submission.json"))
     print(f"submission.json: name={saved['name']}, email={saved['email']}, plan={saved['plan']}")
     screenshot()
-    print(f"Saved {len(shots)} screenshots in screenshots/")
+    print(f"Saved {len(shots)} screenshots in {shot_dir}/")

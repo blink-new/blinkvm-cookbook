@@ -6,9 +6,9 @@
   <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="410" y="24" text-anchor="middle" class="title">live-desktop · TypeScript</text>
-  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-d23eb912a0d2-db66716c7f7f03e6 is ready</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-f1f4f3d671c1-6edbe4a2d7c58306 is ready</text>
   <text x="24" y="84" xml:space="preserve">Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080</text>
   <text x="24" y="104" xml:space="preserve">The preview URL serves noVNC: HTTP 200, page title &quot;noVNC&quot;</text>
-  <text x="24" y="124" xml:space="preserve">noVNC is served at https://6080-h-d23eb912a0d2-db66716c7f7f03e6.blinkvm.dev/vnc.html; run t…</text>
+  <text x="24" y="124" xml:space="preserve">noVNC is served at https://6080-h-f1f4f3d671c1-6edbe4a2d7c58306.blinkvm.dev/vnc.html; run t…</text>
   <text x="24" y="144" class="hl" xml:space="preserve">Sandbox deleted</text>
 </svg>
