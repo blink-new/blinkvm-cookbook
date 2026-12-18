@@ -1,0 +1,92 @@
+{
+  "title": "Run Claude Code on a repo in a sandbox and get the diff back",
+  "summary": "Upload a repo with a failing test, run Claude Code headless in a `claude` sandbox, then rerun the tests and print the diff it made.",
+  "done": "it prints `Tests before: 1 passed, 1 failed`, each tool Claude Code used, `Tests after: 2 passed, 0 failed` and the diff.",
+  "order": 1,
+  "tags": [
+    "claude code",
+    "coding agent",
+    "headless",
+    "git diff"
+  ],
+  "model": "anthropic",
+  "modelReach": "sandbox",
+  "mock": [
+    {
+      "tool": "Read",
+      "input": {
+        "file_path": "/home/user/repo/slugify.js"
+      }
+    },
+    {
+      "tool": "Edit",
+      "input": {
+        "file_path": "/home/user/repo/slugify.js",
+        "old_string": "return title.toLowerCase().replaceAll(\" \", \"-\");",
+        "new_string": "return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");"
+      }
+    },
+    {
+      "tool": "Bash",
+      "input": {
+        "command": "npm test",
+        "description": "Run the tests"
+      }
+    },
+    {
+      "text": "Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass."
+    }
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Uploaded 3 files to /home/user/repo$",
+    "^Tests before: 1 passed, 1 failed$",
+    "^> Edit /home/user/repo/slugify\\.js$",
+    "^> Bash npm test$",
+    "^Claude Code: Fixed slugify",
+    "^Tests after: 2 passed, 0 failed$",
+    "^\\+  return title\\.toLowerCase\\(\\)\\.replace\\(/\\[\\^a-z0-9\\]\\+/g"
+  ],
+  "expectToolResult": [
+    "replaceAll\\(\" \", \"-\"\\)",
+    "# pass 2"
+  ],
+  "how": [
+    "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
+    "`Sandbox.create(\"claude\", { envs })` starts a microVM with Claude Code installed and your `ANTHROPIC_API_KEY` (and `ANTHROPIC_BASE_URL`, for a gateway) in its environment.",
+    "`commands.run` runs `claude -p` with `--dangerously-skip-permissions` as `user`: the sandbox is the boundary, so Claude Code needs no prompts.",
+    "`--output-format stream-json` prints each step as JSON, so the program can show every tool call; then it reruns `npm test` itself and prints `git diff`."
+  ],
+  "next": [
+    {
+      "title": "Run Codex, Gemini CLI, OpenCode or any of 20 agent CLIs on a repo",
+      "href": "../agent-cli/"
+    },
+    {
+      "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
+      "href": "../parallel-agents/"
+    },
+    {
+      "title": "Run coding agents",
+      "href": "https://blinkvm.dev/docs/sandboxes/coding-agents/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 6,
+      "typescript": 5.6
+    },
+    "costUsdAtMost": 0.000202,
+    "sandboxes": 2,
+    "date": "2026-12-18"
+  }
+}

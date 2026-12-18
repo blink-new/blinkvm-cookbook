@@ -1,0 +1,95 @@
+{
+  "title": "Build a coding agent that edits, runs and tests code",
+  "summary": "Claude reads a repo, writes a fix and runs the tests through three tools you run in a sandbox; then you rerun the tests and print the diff.",
+  "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.",
+  "order": 3,
+  "tags": [
+    "claude",
+    "tool use",
+    "coding agent",
+    "tests"
+  ],
+  "model": "anthropic",
+  "mock": [
+    {
+      "tool": "read_file",
+      "input": {
+        "path": "slugify.test.js"
+      }
+    },
+    {
+      "tool": "read_file",
+      "input": {
+        "path": "slugify.js"
+      }
+    },
+    {
+      "tool": "write_file",
+      "input": {
+        "path": "slugify.js",
+        "content": "// Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\nexport function slugify(title) {\n  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n}\n"
+      }
+    },
+    {
+      "tool": "run_command",
+      "input": {
+        "command": "npm test"
+      }
+    },
+    {
+      "text": "Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass."
+    }
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Uploaded 3 files to /home/user/repo$",
+    "^Tests before: 1 passed, 1 failed$",
+    "^> write_file slugify\\.js$",
+    "^> run_command npm test$",
+    "^Claude: Fixed slugify",
+    "^Tests after: 2 passed, 0 failed$",
+    "^\\+  return title\\.toLowerCase\\(\\)\\.replace\\(/\\[\\^a-z0-9\\]\\+/g"
+  ],
+  "expectToolResult": [
+    "replaceAll\\(\" \", \"-\"\\)",
+    "^# pass 2$"
+  ],
+  "how": [
+    "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
+    "Three tools give Claude a repository: `read_file` and `write_file` map to `files.read` and `files.write`, and `run_command` maps to `commands.run` in the repo folder.",
+    "A command that exits non-zero throws `CommandExitError` (Python: `CommandExitException`), which carries the exit code and output, so failing tests go back to Claude as a normal `tool_result`.",
+    "After Claude answers, the program runs `npm test` itself and prints `git diff`, so the result does not rest on the model saying it worked."
+  ],
+  "next": [
+    {
+      "title": "Run Claude Code on a repo in a sandbox and get the diff back",
+      "href": "../claude-code-headless/"
+    },
+    {
+      "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
+      "href": "../parallel-agents/"
+    },
+    {
+      "title": "Run commands",
+      "href": "https://blinkvm.dev/docs/sandboxes/commands/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 4.2,
+      "typescript": 2.7
+    },
+    "costUsdAtMost": 0.000041,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}
