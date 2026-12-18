@@ -214,7 +214,115 @@
       "slug": "ci-runners",
       "title": "CI runners",
       "intro": "Run GitHub Actions jobs on BlinkVM runners by changing one line, and keep Docker layers cached between runs.",
-      "recipes": []
+      "recipes": [
+        {
+          "slug": "one-line-switch",
+          "path": "10-ci-runners/one-line-switch",
+          "title": "Move a GitHub Actions job to a BlinkVM runner in one line",
+          "summary": "Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM microVM.",
+          "done": "the job's log shows `Runner name` starting with `blink` and `pass 3`.",
+          "tags": [
+            "github actions",
+            "runners"
+          ],
+          "model": null,
+          "image": "10-ci-runners/one-line-switch/assets/output.svg",
+          "imageAlt": null,
+          "measured": null,
+          "output": null,
+          "how": [
+            "Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository, then change one line: `runs-on: blink`. Nothing else in the workflow changes.",
+            "Each job gets its own fresh microVM with the tools GitHub's Ubuntu runner has, and it is deleted when the job ends. Bigger labels: `blink-4vcpu`, `blink-8vcpu`, `blink-16vcpu`, and `blink-arm64` for Arm.",
+            "Billing is per second while the job runs. To go back, change the line back to `ubuntu-latest`."
+          ],
+          "next": [
+            {
+              "title": "Cache Docker layers between CI runs",
+              "href": "../docker-layer-cache/"
+            },
+            {
+              "title": "Runner labels and sizes",
+              "href": "https://blinkvm.dev/docs/runners/labels/"
+            },
+            {
+              "title": "The CI runners quickstart",
+              "href": "https://blinkvm.dev/docs/runners/quickstart/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Move a GitHub Actions job to a BlinkVM runner in one line\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/10-ci-runners/one-line-switch/project\n3. uv run ../../../tests/check_workflow.py .github/workflows/ci.yml && npm ci --no-audit --no-fund && npm test\n4. Done when: the job's log shows `Runner name` starting with `blink` and `pass 3`.\nThen explain how project/.github/workflows/ci.yml works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/10-ci-runners/one-line-switch",
+          "languages": [
+            {
+              "id": "yaml",
+              "label": "GitHub Actions",
+              "dir": "project",
+              "run": "uv run ../../../tests/check_workflow.py .github/workflows/ci.yml && npm ci --no-audit --no-fund && npm test",
+              "files": [
+                {
+                  "name": ".github/workflows/ci.yml",
+                  "code": "name: CI\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: blink # was: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npm ci\n      - run: npm test\n"
+                },
+                {
+                  "name": "test/slugify.test.js",
+                  "code": "import assert from \"node:assert/strict\";\nimport { test } from \"node:test\";\nimport { slugify } from \"../src/slugify.js\";\n\ntest(\"lower-cases and joins words with dashes\", () => assert.equal(slugify(\"Hello, World!\"), \"hello-world\"));\ntest(\"drops accents\", () => assert.equal(slugify(\"Crème brûlée\"), \"creme-brulee\"));\ntest(\"trims leading and trailing dashes\", () => assert.equal(slugify(\"  --Ship it--  \"), \"ship-it\"));\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "docker-layer-cache",
+          "path": "10-ci-runners/docker-layer-cache",
+          "title": "Cache Docker layers between CI runs",
+          "summary": "Build a Docker image on a BlinkVM runner and reuse unchanged layers from the GitHub Actions cache on the next run.",
+          "done": "the second run's build log shows the `npm ci` layer as `CACHED`.",
+          "tags": [
+            "docker",
+            "buildx",
+            "cache"
+          ],
+          "model": null,
+          "image": "10-ci-runners/docker-layer-cache/assets/output.svg",
+          "imageAlt": null,
+          "measured": null,
+          "output": null,
+          "how": [
+            "`docker/build-push-action` with `cache-to: type=gha,mode=max` saves every layer to the GitHub Actions cache, and `cache-from: type=gha` restores them on the next run, even though each BlinkVM runner is a fresh microVM.",
+            "The Dockerfile copies `package.json` and `package-lock.json` before the source, so the `npm ci` layer is reused until the lockfile changes.",
+            "`blink-4vcpu` gives Buildx four vCPUs; the same workflow runs on `blink` (2 vCPUs) or `blink-8vcpu`."
+          ],
+          "next": [
+            {
+              "title": "Move a GitHub Actions job to a BlinkVM runner in one line",
+              "href": "../one-line-switch/"
+            },
+            {
+              "title": "Docker Buildx layer cache guide",
+              "href": "https://blinkvm.dev/docs/runners/guides/docker-buildx-layer-cache/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Cache Docker layers between CI runs\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/10-ci-runners/docker-layer-cache/project\n3. uv run ../../../tests/check_workflow.py .github/workflows/build.yml && docker build -t cookbook-cache-demo . 2>&1 | tail -3\n4. Done when: the second run's build log shows the `npm ci` layer as `CACHED`.\nThen explain how project/.github/workflows/build.yml works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/10-ci-runners/docker-layer-cache",
+          "languages": [
+            {
+              "id": "yaml",
+              "label": "GitHub Actions",
+              "dir": "project",
+              "run": "uv run ../../../tests/check_workflow.py .github/workflows/build.yml && docker build -t cookbook-cache-demo . 2>&1 | tail -3",
+              "files": [
+                {
+                  "name": ".github/workflows/build.yml",
+                  "code": "name: Build image\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  build:\n    runs-on: blink-4vcpu\n    steps:\n      - uses: actions/checkout@v7\n      - uses: docker/setup-buildx-action@v4\n      - uses: docker/build-push-action@v7\n        with:\n          context: .\n          push: false\n          tags: app:${{ github.sha }}\n          # Layers are saved to and restored from the GitHub Actions cache, so the next run reuses them.\n          cache-from: type=gha\n          cache-to: type=gha,mode=max\n"
+                },
+                {
+                  "name": "Dockerfile",
+                  "code": "FROM node:24-slim\nWORKDIR /app\n# Dependencies first: this layer is reused from the cache until package-lock.json changes.\nCOPY package.json package-lock.json ./\nRUN npm ci --omit=dev\nCOPY src ./src\nCMD [\"node\", \"src/server.js\"]\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "11-migrate",

@@ -9,3 +9,8 @@
 ## AI code interpreter and data
 
 - [Let Claude run Python to answer questions](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/02-code-interpreter/claude-code-interpreter/README.md): Claude writes Python, a sandbox runs it, and Claude answers with the result.
+
+## CI runners
+
+- [Move a GitHub Actions job to a BlinkVM runner in one line](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/10-ci-runners/one-line-switch/README.md): Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM microVM.
+- [Cache Docker layers between CI runs](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/10-ci-runners/docker-layer-cache/README.md): Build a Docker image on a BlinkVM runner and reuse unchanged layers from the GitHub Actions cache on the next run.

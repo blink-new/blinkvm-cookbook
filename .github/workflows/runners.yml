@@ -1,0 +1,65 @@
+# Runs the CI-runner recipes (10-ci-runners/) on real BlinkVM runners. BlinkVM serves this public repository's
+# `push` and `workflow_dispatch` runs only, never pull requests or forks, so this workflow has no pull_request trigger.
+# It stays off until the repository variable BLINKVM_RUNNERS_LIVE is "true".
+name: CI-runner recipes on BlinkVM
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runners-${{ github.ref }}
+
+jobs:
+  one-line-switch:
+    if: vars.BLINKVM_RUNNERS_LIVE == 'true'
+    runs-on: blink
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: 10-ci-runners/one-line-switch/project
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - name: Show the runner
+        run: echo "Ran on ${{ runner.name }} (${{ runner.os }}, ${{ runner.arch }})" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  docker-layer-cache-first:
+    if: vars.BLINKVM_RUNNERS_LIVE == 'true'
+    runs-on: blink-4vcpu
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: 10-ci-runners/docker-layer-cache/project
+          push: false
+          tags: app:${{ github.sha }}
+          cache-from: type=gha,scope=cookbook-${{ github.run_id }}
+          cache-to: type=gha,mode=max,scope=cookbook-${{ github.run_id }}
+
+  docker-layer-cache-second:
+    # A second fresh runner builds the same image: its dependency layer must come from the cache.
+    needs: docker-layer-cache-first
+    runs-on: blink-4vcpu
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build again from the cache
+        working-directory: 10-ci-runners/docker-layer-cache/project
+        run: |
+          docker buildx build --progress=plain \
+            --cache-from type=gha,scope=cookbook-${{ github.run_id }} \
+            -t app:${{ github.sha }} . 2>&1 | tee build.log
+          grep -E 'RUN npm ci' -A2 build.log | grep -q CACHED
+          echo "The npm ci layer came from the cache on ${{ runner.name }}" | tee -a "$GITHUB_STEP_SUMMARY"
