@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="636" height="596" viewBox="0 0 636 596" role="img" aria-label="openai-code-interpreter · TypeScript">
+  <style>
+    text { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #d6dde6; }
+    .hl { fill: #7ee2a8; } .cmd { fill: #8fc3ff; } .title { font-size: 12px; fill: #8b96a5; }
+  </style>
+  <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
+  <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
+  <text x="318" y="24" text-anchor="middle" class="title">openai-code-interpreter · TypeScript</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-d23eb912a0d2-b4ec0deb75329faa is ready</text>
+  <text x="24" y="84" xml:space="preserve">Model runs:</text>
+  <text x="24" y="104" xml:space="preserve">import matplotlib.pyplot as plt</text>
+  <text x="24" y="124" xml:space="preserve">import numpy as np</text>
+  <text x="24" y="144" xml:space="preserve"></text>
+  <text x="24" y="164" xml:space="preserve">n = 1_000_000</text>
+  <text x="24" y="184" xml:space="preserve">is_prime = np.ones(n, dtype=bool)</text>
+  <text x="24" y="204" xml:space="preserve">is_prime[:2] = False</text>
+  <text x="24" y="224" xml:space="preserve">for i in range(2, int(n**0.5) + 1):</text>
+  <text x="24" y="244" xml:space="preserve">    if is_prime[i]:</text>
+  <text x="24" y="264" xml:space="preserve">        is_prime[i * i :: i] = False</text>
+  <text x="24" y="284" xml:space="preserve">primes = np.flatnonzero(is_prime)</text>
+  <text x="24" y="304" xml:space="preserve">per_block = np.bincount(primes // 100_000)</text>
+  <text x="24" y="324" xml:space="preserve">print(f&quot;{len(primes):,} primes below 1,000,000&quot;)</text>
+  <text x="24" y="344" xml:space="preserve">print(&quot;Per block of 100,000:&quot;, &quot;, &quot;.join(f&quot;{c:,}&quot; for c in per_block))</text>
+  <text x="24" y="364" xml:space="preserve"></text>
+  <text x="24" y="384" xml:space="preserve">fig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)</text>
+  <text x="24" y="404" xml:space="preserve">labels = [f&quot;{i * 100}k&quot; for i in range(10)]</text>
+  <text x="24" y="424" xml:space="preserve">ax.bar(labels, per_block, color=&quot;#10a37f&quot;)</text>
+  <text x="24" y="444" xml:space="preserve">ax.bar_label(ax.containers[0], fmt=&quot;{:,.0f}&quot;, fontsize=8, padding=2)</text>
+  <text x="24" y="464" xml:space="preserve">ax.set_title(&quot;Primes in each block of 100,000 numbers&quot;)</text>
+  <text x="24" y="484" xml:space="preserve">ax.set_xlabel(&quot;Block starting at&quot;)</text>
+  <text x="24" y="504" xml:space="preserve">ax.set_ylim(0, per_block.max() * 1.12)</text>
+  <text x="24" y="524" xml:space="preserve">ax.spines[[&quot;top&quot;, &quot;right&quot;]].set_visible(False)</text>
+  <text x="24" y="544" xml:space="preserve">plt.show()</text>
+  <text x="24" y="564" xml:space="preserve">… 4 more lines</text>
+</svg>

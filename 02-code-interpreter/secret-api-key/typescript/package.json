@@ -1,0 +1,14 @@
+{
+  "name": "blinkvm-cookbook-secret-api-key",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@blinkdotnew/blinkvm": "1.0.6"
+  }
+}
