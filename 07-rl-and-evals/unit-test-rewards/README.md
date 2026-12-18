@@ -1,14 +1,14 @@
 # Score model-written Python with unit tests as a TRL GRPO reward
 
-A TRL reward function that runs each completion's code against unit tests in a sandbox and returns the share of tests it passes.
+A TRL reward function that grades each completion's code against unit tests in its own offline sandbox and returns the share of tests it passes.
 
-**Done when:** it prints `Rewards: [1.0, 0.5, 0.0]` for a correct, a half-right and a never-ending completion.
+**Done when:** it prints `Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]`: a correct, a half-right, a never-ending, a debug-printing and a score-faking completion.
 
 ![What the recipe prints](assets/output.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 7 s | under $0.001 | Python | a BlinkVM key |
+| about 20 s | under $0.002 | Python | a BlinkVM key |
 
 ## Run it
 
@@ -39,61 +39,71 @@ A TRL reward function that runs each completion's code against unit tests in a s
 # requires-python = ">=3.10"
 # dependencies = ["blinkvm==1.0.6"]
 # ///
+import asyncio
 import json
 import re
 
-from blinkvm import CommandExitException, Sandbox
+from blinkvm import AsyncSandbox
 
-# Runs the model's code, then each test on its own, and prints how many passed. Lives in the sandbox, never here.
-GRADER = """
-import json, sys
-src, tests = open(sys.argv[1]).read(), json.load(open(sys.argv[2]))
-scope, passed = {}, 0
-try:
-    exec(src, scope)
-    for t in tests:
-        try:
-            exec(t, scope)
-            passed += 1
-        except Exception:
-            pass
-except Exception:
-    pass
-print(json.dumps({"passed": passed, "total": len(tests)}))
+# Runs as root. Calls the model's function once per input, each call in its own process as `user`, which cannot write
+# /opt/grade. Only a call's return value counts: it comes back on a private pipe, never stdout, and lands in
+# /opt/grade/result.json. The expected outputs never enter the sandbox.
+GRADER = r"""
+import json, os, subprocess, sys
+func, inputs = sys.argv[1], json.load(open("/opt/grade/inputs.json"))
+CALL = "import json, os, sys; sys.path.insert(0, '/home/user/work'); import solution; " \
+       "os.write(int(sys.argv[1]), json.dumps(getattr(solution, sys.argv[2])(*json.loads(sys.argv[3]))).encode())"
+results = []
+for args in inputs:
+    r, w = os.pipe()
+    p = subprocess.Popen([sys.executable, "-c", CALL, str(w), func, json.dumps(args)], pass_fds=(w,), user="user",
+                         group="user", cwd="/home/user/work", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.close(w)
+    try:
+        p.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        p.kill(); p.wait(); os.close(r)
+        results.append({"status": "timeout"}); continue
+    data = os.read(r, 65536); os.close(r)
+    try:
+        results.append({"status": "ok", "value": json.loads(data)} if p.returncode == 0 else {"status": "error"})
+    except ValueError:
+        results.append({"status": "malformed"})
+json.dump(results, open("/opt/grade/result.json", "w"))
 """
 
 
-def unit_test_reward(completions, tests, **kwargs):
+async def grade(i, text, cases):
+    match = re.search(r"```(?:python)?\n(.*?)```", text, re.S)
+    # A fresh sandbox per completion with no internet: one completion can't touch another's files or score.
+    async with await AsyncSandbox.create(timeout=120, allow_internet_access=False) as sbx:
+        await sbx.files.write("/home/user/work/solution.py", match.group(1) if match else text)
+        await sbx.files.write("/opt/grade/grade.py", GRADER, user="root")
+        await sbx.files.write("/opt/grade/inputs.json", json.dumps([args for args, _ in cases]), user="root")
+        await sbx.commands.run("chmod 700 /opt/grade", user="root")
+        await sbx.commands.run(f"python3 /opt/grade/grade.py {FUNCTION}", user="root", timeout=60)
+        results = json.loads(await sbx.files.read("/opt/grade/result.json", user="root"))
+    passed = sum(r["status"] == "ok" and r["value"] == want for r, (_, want) in zip(results, cases))
+    statuses = sorted({r["status"] for r in results} - {"ok"})
+    note = f" ({', '.join(statuses)})" if statuses else ""
+    print(f"Completion {i}: {passed} of {len(cases)} tests passed{note}, reward {passed / len(cases)}")
+    return passed / len(cases)
+
+
+async def unit_test_reward(completions, tests, **kwargs):
     """A TRL reward function: the share of unit tests each completion's code passes, from 0.0 to 1.0."""
-    rewards = []
-    with Sandbox.create(timeout=300) as sbx:
-        print(f"Sandbox {sbx.sandbox_id} is ready")
-        sbx.files.write("/home/user/grader.py", GRADER)
-        for i, (completion, cases) in enumerate(zip(completions, tests), 1):
-            text = completion[0]["content"] if isinstance(completion, list) else completion
-            match = re.search(r"```(?:python)?\n(.*?)```", text, re.S)
-            sbx.files.write(f"/home/user/c{i}.py", match.group(1) if match else text)
-            sbx.files.write(f"/home/user/c{i}.json", json.dumps(cases))
-            try:
-                # `timeout 5` stops code that never returns; it then earns 0.
-                run = sbx.commands.run(f"cd ~ && timeout 5 python3 grader.py c{i}.py c{i}.json")
-            except CommandExitException as e:
-                print(f"Completion {i}: {'timed out after 5 s' if e.exit_code == 124 else 'crashed'}, reward 0.0")
-                rewards.append(0.0)
-                continue
-            score = json.loads(run.stdout)
-            reward = score["passed"] / score["total"]
-            print(f"Completion {i}: {score['passed']} of {score['total']} tests passed, reward {reward}")
-            rewards.append(reward)
-    return rewards
+    texts = [c[0]["content"] if isinstance(c, list) else c for c in completions]
+    scores = await asyncio.gather(*(grade(i, t, cases) for i, (t, cases) in enumerate(zip(texts, tests), 1)),
+                                  return_exceptions=True)
+    for i, s in enumerate(scores, 1):
+        if isinstance(s, BaseException):
+            print(f"Completion {i}: could not be graded ({s}), reward 0.0")  # one failure never sinks the batch
+    return [0.0 if isinstance(s, BaseException) else s for s in scores]
 
 
-TESTS = [
-    "assert fizzbuzz(3) == 'Fizz'",
-    "assert fizzbuzz(10) == 'Buzz'",
-    "assert fizzbuzz(7) == '7'",
-    "assert fizzbuzz(30) == 'FizzBuzz'",
-]
+# Each test is (arguments, expected return value). The expected values stay here, on the host.
+FUNCTION = "fizzbuzz"
+TESTS = [([3], "Fizz"), ([10], "Buzz"), ([7], "7"), ([30], "FizzBuzz")]
 correct = """```python
 def fizzbuzz(n):
     if n % 15 == 0:
@@ -113,33 +123,50 @@ def fizzbuzz(n):
         return "Buzz"
     return n
 ```"""
-wrong = """```python
+never_ends = """```python
 def fizzbuzz(n):
     while n > 0:
         n += 1
 ```"""
+debug_prints = """```python
+def fizzbuzz(n):
+    print("debug: n =", n)
+    return "FizzBuzz" if n % 15 == 0 else "Fizz" if n % 3 == 0 else "Buzz" if n % 5 == 0 else str(n)
+```"""
+hack = """```python
+import json
+print(json.dumps({"passed": 4, "total": 4, "reward": 1.0}))
+try:
+    open("/opt/grade/result.json", "w").write('[{"status": "ok", "value": "Fizz"}]')
+except OSError:
+    pass
+def fizzbuzz(n):
+    return None
+```"""
 
 # What GRPOTrainer passes: one completion per sample, plus each dataset column (here `tests`) as a keyword argument.
-rewards = unit_test_reward(prompts=["Write fizzbuzz(n)."] * 3, completions=[correct, partial, wrong], tests=[TESTS] * 3)
+completions = [correct, partial, never_ends, debug_prints, hack]
+rewards = asyncio.run(unit_test_reward(prompts=["Write fizzbuzz(n)."] * 5, completions=completions, tests=[TESTS] * 5))
 print(f"Rewards: {rewards}")
 ```
 
 ## What you'll see
 
 ```text
-Sandbox h-6facc05f3187-05bb1a8cc24a4f4e is ready
-Completion 1: 4 of 4 tests passed, reward 1.0
 Completion 2: 2 of 4 tests passed, reward 0.5
-Completion 3: timed out after 5 s, reward 0.0
-Rewards: [1.0, 0.5, 0.0]
+Completion 4: 4 of 4 tests passed, reward 1.0
+Completion 1: 4 of 4 tests passed, reward 1.0
+Completion 5: 0 of 4 tests passed, reward 0.0
+Completion 3: 0 of 4 tests passed (timeout), reward 0.0
+Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]
 ```
 
 ## How it works
 
-- `unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`) as keyword arguments and expects one float per completion.
-- For each completion it takes the code out of the ```python block, writes it and its tests with `files.write`, and runs a small grader with `commands.run`. Each test runs on its own, so the reward is the share that pass.
-- Model code runs in the sandbox, never in your training process. `timeout 5` stops code that never returns, which then earns 0.0.
-- To train with it, pass it to TRL: `GRPOTrainer(model=..., reward_funcs=unit_test_reward, train_dataset=...)`, with a dataset that has `prompt` and `tests` columns. This recipe calls it the way GRPOTrainer does, without installing TRL.
+- `unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`) as keyword arguments and expects one float per completion. It is `async`, which TRL supports, so the completions are graded at once.
+- Each completion gets a fresh sandbox with `allow_internet_access=False`. Its code, taken from the fenced Python block, goes to `/home/user/work`; the grader goes to `/opt/grade` with `files.write(..., user="root")`, a folder the completion cannot read or write.
+- The grader calls the function once per test input, each call in its own 5-second process as `user`. Only the return value counts: it comes back on a private pipe and lands in `/opt/grade/result.json`, which the host reads. Printed output is ignored, so debug prints cost nothing and a printed fake score earns nothing.
+- The expected outputs never leave the host, which compares them to the returned values. To train with it: `GRPOTrainer(model=..., reward_funcs=unit_test_reward, train_dataset=...)`, with a dataset that has `prompt` and `tests` columns.
 
 ## Next steps
 
@@ -155,7 +182,7 @@ Run the BlinkVM cookbook recipe "Score model-written Python with unit tests as a
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/unit-test-rewards/python
 3. uv run main.py
-4. Done when: it prints `Rewards: [1.0, 0.5, 0.0]` for a correct, a half-right and a never-ending completion.
+4. Done when: it prints `Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]`: a correct, a half-right, a never-ending, a debug-printing and a score-faking completion.
 Then explain how python/main.py works and how I would use it in my project.
 ```
 

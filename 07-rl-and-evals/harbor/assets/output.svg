@@ -7,8 +7,8 @@
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="347" y="24" text-anchor="middle" class="title">harbor · Python</text>
   <text x="24" y="64" xml:space="preserve">Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM</text>
-  <text x="24" y="84" xml:space="preserve">Deleted template cookbook-c7bb1e-fix-git-c953bdd907df</text>
-  <text x="24" y="104" xml:space="preserve">Task fix-git ran in BlinkVM sandbox h-962faaabee08-71e281004dc8da1f</text>
-  <text x="24" y="124" xml:space="preserve">Setup 64.1 s (with the template build), solution 0.6 s, tests 5.4 s</text>
+  <text x="24" y="84" xml:space="preserve">Deleted template harbor-fix-git-c953bdd907df, which this run built</text>
+  <text x="24" y="104" xml:space="preserve">Task fix-git ran in BlinkVM sandbox h-962faaabee08-fbda9b99ba5f6579</text>
+  <text x="24" y="124" xml:space="preserve">Setup 56.5 s, solution 0.6 s, tests 5.4 s</text>
   <text x="24" y="144" xml:space="preserve">Oracle solution reward: 1.0</text>
 </svg>

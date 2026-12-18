@@ -8,7 +8,7 @@ Warm one sandbox with your grader's tools, snapshot it, start one sandbox per ro
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 25 s | under $0.004 | Python, TypeScript | a BlinkVM key |
+| about 20 s | under $0.004 | Python, TypeScript | a BlinkVM key |
 
 ## Run it
 
@@ -85,48 +85,57 @@ async def main():
         print(f"Warm sandbox {warm.sandbox_id} saved as a snapshot in {time.perf_counter() - started:.1f} s")
     sandbox_seconds = time.perf_counter() - started
 
-    gate = asyncio.Semaphore(CONCURRENCY)
     start_ms, rewards, finished, failed = [], [], [], []
+    queue = iter(range(ROLLOUTS))
     begin = time.perf_counter()
 
     async def rollout(i):
         nonlocal sandbox_seconds
-        async with gate:
-            t0 = time.perf_counter()
+        t0 = time.perf_counter()
+        sbx = await AsyncSandbox.create(snapshot=snapshot, timeout=120)
+        start_ms.append((time.perf_counter() - t0) * 1000)
+        try:
+            await sbx.files.write("/home/user/task/solution.py", CANDIDATES[i % len(CANDIDATES)])
             try:
-                sbx = await AsyncSandbox.create(snapshot=snapshot, timeout=120)
+                out = (await sbx.commands.run("cd ~/task && ~/venv/bin/python -m pytest -q -p no:cacheprovider", timeout=60)).stdout
+            except CommandExitException as e:
+                out = e.stdout  # some tests failed: still a score
+            passed = re.search(r"(\d+) passed", out)
+            rewards.append((int(passed.group(1)) if passed else 0) / 4)
+            finished.append(time.perf_counter() - begin)
+        finally:
+            await sbx.kill()
+            sandbox_seconds += time.perf_counter() - t0
+
+    async def worker():
+        # After any failure no worker takes a new rollout; the ones running finish and clean up.
+        for i in queue:
+            if failed:
+                return
+            try:
+                await rollout(i)
             except Exception as e:
                 failed.append(f"rollout {i}: {e}")
-                return
-            start_ms.append((time.perf_counter() - t0) * 1000)
-            try:
-                await sbx.files.write("/home/user/task/solution.py", CANDIDATES[i % len(CANDIDATES)])
-                try:
-                    out = (await sbx.commands.run("cd ~/task && ~/venv/bin/python -m pytest -q -p no:cacheprovider", timeout=60)).stdout
-                except CommandExitException as e:
-                    out = e.stdout  # some tests failed: still a score
-                passed = re.search(r"(\d+) passed", out)
-                rewards.append((int(passed.group(1)) if passed else 0) / 4)
-                finished.append(time.perf_counter() - begin)
-            finally:
-                await sbx.kill()
-                sandbox_seconds += time.perf_counter() - t0
 
     try:
-        await asyncio.gather(*(rollout(i) for i in range(ROLLOUTS)))
+        await asyncio.gather(*(worker() for _ in range(CONCURRENCY)))
     finally:
+        # Every worker has deleted its sandbox by now, so nothing still starts from the snapshot.
         await AsyncSandbox.delete_snapshot(snapshot)  # drop this line to keep the snapshot for the next run
     wall = time.perf_counter() - begin
 
-    counts = {r: rewards.count(r) for r in (1.0, 0.5, 0.25, 0.0)}
-    p95 = statistics.quantiles(start_ms, n=20)[18] if len(start_ms) > 1 else start_ms[0]
     print(f"Rollouts: {len(rewards)} finished, {len(failed)} failed, in {wall:.1f} s "
           f"({len(rewards) / wall:.1f} rollouts/s, {CONCURRENCY} at a time)")
+    for f in failed:
+        print(f"Stopped after a failure: {f}")
+    if not rewards:
+        print(f"Sandbox cost: ${sandbox_seconds * USD_PER_SECOND:.4f} for {sandbox_seconds:.0f} sandbox-seconds")
+        raise SystemExit("No rollout finished, so there is nothing to score.")
+    counts = {r: rewards.count(r) for r in (1.0, 0.5, 0.25, 0.0)}
+    p95 = statistics.quantiles(start_ms, n=20)[18] if len(start_ms) > 1 else start_ms[0]
     print(f"Mean reward: {statistics.mean(rewards):.4f} (" + ", ".join(f"{n} scored {r}" for r, n in counts.items()) + ")")
     print(f"Start from snapshot p50: {statistics.median(start_ms):.0f} ms, p95: {p95:.0f} ms")
     print(f"Sandbox cost: ${sandbox_seconds * USD_PER_SECOND:.4f} for {sandbox_seconds:.0f} sandbox-seconds")
-    for f in failed[:5]:
-        print(f)
 
     plt.figure(figsize=(8, 4.5), dpi=150)
     plt.step(sorted(finished), range(1, len(finished) + 1), where="post", color="#2563eb")
@@ -184,12 +193,7 @@ const rewards: number[] = [];
 const failed: string[] = [];
 const rollout = async (i: number) => {
   const t0 = performance.now();
-  let sbx: Sandbox;
-  try {
-    sbx = await Sandbox.create({ snapshot, timeoutMs: 120_000 });
-  } catch (e) {
-    return void failed.push(`rollout ${i}: ${(e as Error).message}`);
-  }
+  const sbx = await Sandbox.create({ snapshot, timeoutMs: 120_000 });
   startMs.push(performance.now() - t0);
   try {
     await sbx.files.write("/home/user/task/solution.py", CANDIDATES[i % CANDIDATES.length]);
@@ -209,38 +213,53 @@ const rollout = async (i: number) => {
 
 const begin = performance.now();
 let next = 0;
+// After any failure no worker takes a new rollout; the ones running finish and clean up. Workers never throw, so
+// Promise.all waits for every one of them.
+const worker = async () => {
+  while (next < ROLLOUTS && !failed.length) {
+    const i = next++;
+    try {
+      await rollout(i);
+    } catch (e) {
+      failed.push(`rollout ${i}: ${(e as Error).message}`);
+    }
+  }
+};
 try {
-  await Promise.all(
-    Array.from({ length: CONCURRENCY }, async () => {
-      while (next < ROLLOUTS) await rollout(next++);
-    }),
-  );
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 } finally {
+  // Every worker has deleted its sandbox by now, so nothing still starts from the snapshot.
   await Sandbox.deleteSnapshot(snapshot); // drop this line to keep the snapshot for the next run
 }
 const wall = (performance.now() - begin) / 1000;
 
-const sorted = [...startMs].sort((a, b) => a - b);
-const pct = (p: number) => sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
-const mean = rewards.reduce((a, b) => a + b, 0) / rewards.length;
-const counts = ["1.0", "0.5", "0.25", "0.0"].map((r) => `${rewards.filter((x) => x === Number(r)).length} scored ${r}`);
 console.log(
   `Rollouts: ${rewards.length} finished, ${failed.length} failed, in ${wall.toFixed(1)} s ` +
     `(${(rewards.length / wall).toFixed(1)} rollouts/s, ${CONCURRENCY} at a time)`,
 );
+for (const f of failed) console.log(`Stopped after a failure: ${f}`);
+const cost = `Sandbox cost: $${(sandboxSeconds * USD_PER_SECOND).toFixed(4)} for ${sandboxSeconds.toFixed(0)} sandbox-seconds`;
+if (!rewards.length) {
+  console.log(cost);
+  console.error("No rollout finished, so there is nothing to score.");
+  process.exit(1);
+}
+const sorted = [...startMs].sort((a, b) => a - b);
+const pct = (p: number) => sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
+const mean = rewards.reduce((a, b) => a + b, 0) / rewards.length;
+const counts = ["1.0", "0.5", "0.25", "0.0"].map((r) => `${rewards.filter((x) => x === Number(r)).length} scored ${r}`);
 console.log(`Mean reward: ${mean.toFixed(4)} (${counts.join(", ")})`);
 console.log(`Start from snapshot p50: ${pct(50).toFixed(0)} ms, p95: ${pct(95).toFixed(0)} ms`);
-console.log(`Sandbox cost: $${(sandboxSeconds * USD_PER_SECOND).toFixed(4)} for ${sandboxSeconds.toFixed(0)} sandbox-seconds`);
-for (const f of failed.slice(0, 5)) console.log(f);
+console.log(cost);
 ```
 
 ## What you'll see
 
 ```text
-Warm sandbox h-962faaabee08-76c4a3fc377bed87 saved as a snapshot in 6.9 s
-Rollouts: 24 finished, 0 failed, in 10.4 s (2.3 rollouts/s, 8 at a time)
+Warm sandbox h-6d76fd5e24ee-432af8ed4e27db86 saved as a snapshot in 6.6 s
+Rollouts: 24 finished, 0 failed, in 10.1 s (2.4 rollouts/s, 8 at a time)
 Mean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)
-Start from snapshot p50: 1290 ms, p95: 1630 ms
+Start from snapshot p50: 1269 ms, p95: 1617 ms
 Sandbox cost: $0.0013 for 80 sandbox-seconds
 Saved rollouts.png
 ```
@@ -250,7 +269,7 @@ Saved rollouts.png
 - One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.
 - Each rollout calls `AsyncSandbox.create` (TypeScript: `Sandbox.create`) with `snapshot` set, writes its candidate with `files.write`, runs pytest with `commands.run`, and kills the sandbox. The reward is the share of the 4 tests that pass. The snapshot is deleted at the end.
 - `ROLLOUTS` and `CONCURRENCY` set the run size: 24 rollouts, 8 at a time, unless you set them. For 1,000 rollouts, 100 at a time: `ROLLOUTS=1000 CONCURRENCY=100 uv run main.py` (your team's sandbox limit must allow 100 running at once).
-- Cost counts each sandbox from its create call to its kill, at the 2 vCPU, 2 GiB list price. The Python version also saves `rollouts.png`, rollouts finished over time.
+- After any failure no new rollout starts; the running ones finish and delete their sandboxes before the snapshot is deleted, and the failure is printed. Cost counts each sandbox from its create call to its kill, at the 2 vCPU, 2 GiB list price. The Python version also saves `rollouts.png`.
 
 ## Next steps
 

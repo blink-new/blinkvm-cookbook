@@ -1,6 +1,6 @@
 # Keep your framework's E2B integration and run it on BlinkVM
 
-Inspect AI, smolagents, AG2, the OpenAI Agents SDK and NeMo Gym each ship an E2B sandbox integration; two environment variables point it at BlinkVM with no code change.
+Inspect AI, smolagents, the OpenAI Agents SDK and NeMo Gym each ship an E2B sandbox integration; two environment variables point it at BlinkVM with no code change.
 
 **Done when:** each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.
 
@@ -8,7 +8,7 @@ Inspect AI, smolagents, AG2, the OpenAI Agents SDK and NeMo Gym each ship an E2B
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s | under $0.001 | Inspect AI, smolagents, AG2, OpenAI Agents, NeMo Gym | a BlinkVM key |
+| about 7 s | under $0.001 | Inspect AI, smolagents, OpenAI Agents, NeMo Gym | a BlinkVM key |
 
 ## Run it
 
@@ -46,16 +46,6 @@ Inspect AI, smolagents, AG2, the OpenAI Agents SDK and NeMo Gym each ship an E2B
    ```
 
    No uv? `pip install 'smolagents[e2b]==1.26.1' e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
-
-   **AG2** (uv)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/ag2
-   uv run main.py
-   ```
-
-   No uv? `pip install ag2==1.4.3 e2b==2.68.0 && python main.py`
 
    **OpenAI Agents** (uv)
 
@@ -151,41 +141,6 @@ finally:
     print("Sandbox killed")
 ```
 
-### AG2: `ag2/main.py`
-
-```python
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["ag2==1.4.3", "e2b==2.68.0"]
-# ///
-# AG2's own E2B environment, unchanged. E2B_API_KEY holds a BlinkVM key and E2B_DOMAIN=blinkvm.dev.
-import asyncio
-
-from ag2.extensions.e2b import E2BEnvironment
-from ag2.tools import SandboxCodeTool
-from ag2.tools.sandbox.adapter.code import CodeAdapter
-
-
-async def main():
-    env = E2BEnvironment(sandbox_timeout=300)
-    try:
-        # What an agent's SandboxCodeTool runs: CodeAdapter over the E2B environment.
-        SandboxCodeTool(env, languages=("python", "bash"))
-        code = CodeAdapter(env, languages=("python", "bash"))
-        py = await code.run("import math; print(math.factorial(10) + sum(range(5)))", "python")
-        async with env.open() as sbx:
-            print(f"AG2 started sandbox {sbx.sandbox_id} at {sbx._sandbox.connection_config.api_url}")
-        print(f"Python printed: {py.output.strip()}")
-        sh = await code.run("echo $((6 * 7)) > answer.txt && cat answer.txt", "bash")
-        print(f"Bash printed: {sh.output.strip()}")
-    finally:
-        await env.aclose()
-        print("Sandbox killed")
-
-
-asyncio.run(main())
-```
-
 ### OpenAI Agents: `openai-agents/main.py`
 
 ```python
@@ -193,11 +148,14 @@ asyncio.run(main())
 # requires-python = ">=3.10"
 # dependencies = ["openai-agents[e2b]==0.27.0"]
 # ///
-# The OpenAI Agents SDK's own E2B sandbox client, unchanged. E2B_API_KEY holds a BlinkVM key, E2B_DOMAIN=blinkvm.dev,
-# and E2B_VALIDATE_API_KEY=false because openai-agents[e2b] pins e2b 2.31.0, which checks the key's format locally.
+# The OpenAI Agents SDK's own E2B sandbox client, unchanged. E2B_API_KEY holds a BlinkVM key and E2B_DOMAIN=blinkvm.dev.
 import asyncio
 import io
+import os
 from pathlib import Path
+
+# openai-agents[e2b] pins e2b 2.31.0, which rejects any key not shaped like an E2B key before sending it.
+os.environ["E2B_VALIDATE_API_KEY"] = "false"
 
 from agents.extensions.sandbox.e2b import E2BSandboxClient, E2BSandboxClientOptions
 from agents.sandbox.manifest import Manifest
@@ -269,9 +227,9 @@ Eval status: success, accuracy 1.0
 ## How it works
 
 - Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. Each framework's E2B integration then creates its sandboxes on BlinkVM, with the framework code unchanged.
-- Inspect AI runs a task with `sandbox="e2b"` from `inspect-sandboxes` and the built-in `mockllm/model`. smolagents runs a `CodeAgent` with `executor_type="e2b"` and a scripted model. AG2 runs code through `E2BEnvironment` and `CodeAdapter`, what its `SandboxCodeTool` calls.
+- Inspect AI runs a task with `sandbox="e2b"` from `inspect-sandboxes` and the built-in `mockllm/model`. smolagents runs a `CodeAgent` with `executor_type="e2b"` and a scripted model.
 - The OpenAI Agents SDK's `E2BSandboxClient` makes the session a `SandboxAgent` works in, and NeMo Gym's `E2BProvider` is the provider its YAML config selects.
-- Two version pins matter. `openai-agents[e2b]` pins `e2b` 2.31.0, which rejects a BlinkVM key before sending it, so that tab sets `E2B_VALIDATE_API_KEY=false`. NeMo Gym 0.7.0 works with `e2b` up to 2.52.1 and needs Python 3.13.14 or later, below 3.14.
+- Two version pins matter. `openai-agents[e2b]` pins `e2b` 2.31.0, which rejects a BlinkVM key before sending it, so that tab sets `E2B_VALIDATE_API_KEY=false` in code. NeMo Gym 0.7.0 works with `e2b` up to 2.52.1 and needs Python 3.13.14 or later, below 3.14.
 
 ## Next steps
 

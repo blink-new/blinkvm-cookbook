@@ -2,13 +2,13 @@
 
 Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a BlinkVM sandbox and get its reward, with no model.
 
-**Done when:** it prints `Oracle solution reward: 1.0` for the `fix-git` task and deletes the template Harbor built.
+**Done when:** it prints `Oracle solution reward: 1.0` for the `fix-git` task, after deleting the template this run built (or reusing one an earlier run kept).
 
 ![What the recipe prints](assets/output.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 2 min | under $0.002 | Python | a BlinkVM key |
+| about 75 s | under $0.002 | Python | a BlinkVM key |
 
 ## Run it
 
@@ -45,63 +45,103 @@ Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a Blin
 # Harbor's BlinkVM environment is in review upstream (harbor-framework/harbor#4890), so this installs Harbor from
 # that pull request's branch, pinned to one commit.
 import json
-import secrets
+import os
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
 
 from blinkvm import Template
 
 TASK = "fix-git"
-# Harbor builds a template from the task's image and names it with this prefix; a fresh one per run lets us delete it.
-prefix = f"cookbook-{secrets.token_hex(3)}"
-harbor = Path(sys.executable).parent / "harbor"
+here = Path(__file__).resolve().parent
 jobs = Path(tempfile.mkdtemp())
+builds = jobs / "builds.jsonl"
+env = {**os.environ, "HARBOR_BUILDS_FILE": str(builds),
+       "PYTHONPATH": os.pathsep.join(filter(None, [str(here), os.environ.get("PYTHONPATH")]))}
+started_ms = time.time() * 1000
 print(f"Running Terminal-Bench 2.0 task {TASK} with Harbor's oracle agent on BlinkVM")
 try:
+    # Harbor builds a template from the task's image the first time and reuses it after that.
     run = subprocess.run(
-        [harbor, "run", "-d", "terminal-bench@2.0", "-i", TASK, "-a", "oracle", "-e", "blinkvm",
-         "--ek", f"template_prefix={prefix}", "-n", "1", "-o", jobs, "--job-name", "fix-git", "-y", "-q"],
-        capture_output=True, text=True,
+        [Path(sys.executable).parent / "harbor", "run", "-d", "terminal-bench@2.0", "-i", TASK, "-a", "oracle",
+         "-e", "blinkvm_builds:RecordingBlinkVMEnvironment", "-n", "1", "-o", jobs, "--job-name", "job", "-y", "-q"],
+        capture_output=True, text=True, env=env,
     )
     if run.returncode != 0:
         sys.exit(f"harbor run failed:\n{run.stdout}\n{run.stderr}")
 finally:
-    # Drop this loop to keep the template: the next run of the same task then starts in about 2 s instead of a minute.
-    for t in Template.list():
-        if t.get("name", "").startswith(f"{prefix}-"):
-            Template.delete(t["name"])
-            print(f"Deleted template {t['name']}")
+    # Delete only a template this run created, and only while it still holds this run's build. A template that existed
+    # before is left alone. Drop this loop to keep the template: the next run then starts in about 2 s.
+    for line in builds.read_text().splitlines() if builds.exists() else []:
+        built = json.loads(line)
+        info = Template.get_info(built["name"])
+        if info.get("buildSandboxId") == built["buildSandboxId"] and float(info.get("createdAt") or 0) >= started_ms - 5000:
+            Template.delete(built["name"])
+            print(f"Deleted template {built['name']}, which this run built")
+        else:
+            print(f"Kept template {built['name']}: it is not a new template holding this run's build")
 
-for trial in (jobs / "fix-git").glob(f"{TASK}__*/result.json"):
+if not builds.exists():
+    print("Reused a template built by an earlier run")
+for trial in (jobs / "job").glob(f"{TASK}__*/result.json"):
     r = json.loads(trial.read_text())
     log = (trial.parent / "trial.log").read_text()
     sandbox = next(line.split()[3] for line in log.splitlines() if line.startswith("Started BlinkVM sandbox"))
     took = {k: datetime.fromisoformat(r[k]["finished_at"]) - datetime.fromisoformat(r[k]["started_at"])
             for k in ("environment_setup", "agent_execution", "verifier")}
     print(f"Task {r['task_name']} ran in BlinkVM sandbox {sandbox}")
-    print(f"Setup {took['environment_setup'].total_seconds():.1f} s (with the template build), "
+    print(f"Setup {took['environment_setup'].total_seconds():.1f} s, "
           f"solution {took['agent_execution'].total_seconds():.1f} s, tests {took['verifier'].total_seconds():.1f} s")
     print(f"Oracle solution reward: {r['verifier_result']['rewards']['reward']}")
+```
+
+### Python: `python/blinkvm_builds.py`
+
+```python
+# Harbor's BlinkVM environment, plus a record of each template build it starts, taken from the build call's answer.
+# main.py passes it to `harbor run --env blinkvm_builds:RecordingBlinkVMEnvironment` and reads the record afterwards.
+import json
+import os
+
+import httpx
+from harbor.environments.blinkvm import BlinkVMEnvironment
+
+
+class RecordingBlinkVMEnvironment(BlinkVMEnvironment):
+    def _client(self, timeout: float = 120) -> httpx.AsyncClient:
+        client = super()._client(timeout)
+
+        async def record(response: httpx.Response) -> None:
+            request = response.request
+            if request.method == "POST" and request.url.path.rstrip("/").endswith("/templates") and response.is_success:
+                await response.aread()
+                answer = response.json()
+                build = {"name": json.loads(request.content)["name"], "buildSandboxId": answer.get("buildSandboxId")}
+                with open(os.environ["HARBOR_BUILDS_FILE"], "a") as f:
+                    f.write(json.dumps(build) + "\n")
+
+        client.event_hooks["response"].append(record)
+        return client
 ```
 
 ## What you'll see
 
 ```text
 Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM
-Deleted template cookbook-c7bb1e-fix-git-c953bdd907df
-Task fix-git ran in BlinkVM sandbox h-962faaabee08-71e281004dc8da1f
-Setup 64.1 s (with the template build), solution 0.6 s, tests 5.4 s
+Deleted template harbor-fix-git-c953bdd907df, which this run built
+Task fix-git ran in BlinkVM sandbox h-962faaabee08-fbda9b99ba5f6579
+Setup 56.5 s, solution 0.6 s, tests 5.4 s
 Oracle solution reward: 1.0
 ```
 
 ## How it works
 
 - Harbor's BlinkVM environment is in review upstream ([harbor-framework/harbor#4890](https://github.com/harbor-framework/harbor/pull/4890)). Until it merges, the script header installs Harbor from that pull request's branch, pinned to commit `dd141fc9`.
-- `harbor run -d terminal-bench@2.0 -i fix-git -a oracle -e blinkvm` builds a BlinkVM template from the task's image (about a minute the first time), starts a sandbox from it, applies the task's reference solution, and runs the task's tests. The `oracle` agent calls no model.
-- The reward comes from the trial's `result.json`. Harbor keeps templates to reuse; this recipe names them with a fresh `template_prefix` and deletes them with `Template.delete` at the end.
+- `harbor run -d terminal-bench@2.0 -i fix-git -a oracle` builds a BlinkVM template from the task's image (about a minute the first time), starts a sandbox from it, applies the task's reference solution, and runs the task's tests. The `oracle` agent calls no model.
+- `blinkvm_builds.py` is Harbor's BlinkVM environment plus a record of each template build it starts: the name and `buildSandboxId` from the build call's answer. Afterwards `Template.delete` removes only a template created during this run that still holds that build; templates that existed before are left alone. Drop the delete loop to keep the template, and later runs start in about 2 s.
 - To grade a real agent, swap `-a oracle` for an agent such as `-a claude-code -m <model>`, and raise `-n` to run many trials at once.
 
 ## Next steps
@@ -118,7 +158,7 @@ Run the BlinkVM cookbook recipe "Run and grade a Terminal-Bench task with Harbor
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/harbor/python
 3. uv run main.py
-4. Done when: it prints `Oracle solution reward: 1.0` for the `fix-git` task and deletes the template Harbor built.
+4. Done when: it prints `Oracle solution reward: 1.0` for the `fix-git` task, after deleting the template this run built (or reusing one an earlier run kept).
 Then explain how python/main.py works and how I would use it in my project.
 ```
 
