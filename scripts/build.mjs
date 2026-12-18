@@ -171,21 +171,11 @@ function output(r) {
   return existsSync(p) ? read(p).trimEnd() : null;
 }
 
-export function recipeReadme(r) {
+/** The "Run it" steps as Markdown, shared by the README and the gallery (cookbook.json `runMarkdown`). */
+export function runItMarkdown(r) {
   const model = MODELS[r.model];
   const langs = langsOf(r);
   const out = [];
-  out.push(`# ${r.title}`, "", r.summary, "", `**Done when:** ${r.done}`, "");
-  out.push(`![${r.imageAlt ?? "What the recipe prints"}](${heroImage(r)})`, "");
-  const needs = [...(isWorkflow(r) ? [] : ["a BlinkVM key"]), ...(model ? [`an ${model.vendor} key (optional, see below)`] : []), ...(r.needs ?? [])];
-  out.push(
-    `| Runs in | ${langs.every((l) => l === "yaml") ? "Runner cost per run" : "Sandbox cost per run"} | Languages | You need |`,
-    "| --- | --- | --- | --- |",
-    `| ${fmtSeconds(seconds(r))} | ${fmtCost(r)} | ${langs.map((l) => labelOf(r, l)).join(", ")} | ${needs.join(", ")} |`,
-    "",
-  );
-  if (r.verifiedOn) out.push(`Verified on ${r.verifiedOn.where} on ${r.verifiedOn.date}: ${r.verifiedOn.what}.`, "");
-  out.push("## Run it", "");
   if (isWorkflow(r)) {
     const lang = langsOf(r)[0];
     const d = r.languages[lang].dir ?? lang;
@@ -228,6 +218,24 @@ export function recipeReadme(r) {
     if (pip) out.push(`   No uv? \`${pip}\``, "");
   }
   }
+  return out.join("\n").trimEnd();
+}
+
+export function recipeReadme(r) {
+  const model = MODELS[r.model];
+  const langs = langsOf(r);
+  const out = [];
+  out.push(`# ${r.title}`, "", r.summary, "", `**Done when:** ${r.done}`, "");
+  out.push(`![${r.imageAlt ?? "What the recipe prints"}](${heroImage(r)})`, "");
+  const needs = [...(isWorkflow(r) ? [] : ["a BlinkVM key"]), ...(model ? [`an ${model.vendor} key (optional, see below)`] : []), ...(r.needs ?? [])];
+  out.push(
+    `| Runs in | ${langs.every((l) => l === "yaml") ? "Runner cost per run" : "Sandbox cost per run"} | Languages | You need |`,
+    "| --- | --- | --- | --- |",
+    `| ${fmtSeconds(seconds(r))} | ${fmtCost(r)} | ${langs.map((l) => labelOf(r, l)).join(", ")} | ${needs.join(", ")} |`,
+    "",
+  );
+  if (r.verifiedOn) out.push(`Verified on ${r.verifiedOn.where} on ${r.verifiedOn.date}: ${r.verifiedOn.what}.`, "");
+  out.push("## Run it", "", runItMarkdown(r), "");
   out.push("## The code", "", codeBlocks(r));
   if (r.files?.length)
     out.push(`Also in this recipe: ${r.files.map((f) => `[\`${f}\`](${f})`).join(", ")}.`, "");
@@ -335,6 +343,8 @@ function cookbookJson(sections) {
           how: r.how ?? [],
           next: r.next ?? [],
           prompt: agentPrompt(r),
+          runMarkdown: runItMarkdown(r),
+          kind: isWorkflow(r) ? "workflow" : "program",
           github: `${GITHUB}/tree/main/${rel(r)}`,
           languages: langsOf(r).map((lang) => ({
             id: lang,

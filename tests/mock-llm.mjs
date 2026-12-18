@@ -93,7 +93,8 @@ export function pickTurn(script, api, body) {
   }
   const n = toolResultsSoFar(api, body);
   const turn = turns[Math.min(n, turns.length - 1)] ?? { text: "Done." };
-  if (turn.computer) return turn;
+  // Computer use: OpenAI computer actions, or Claude toolset calls (tool_use named by action, with toolset_name).
+  if (turn.computer || turn.toolset) return turn;
   if (turn.tool === "*") {
     const first = toolNames(api, body)[0];
     if (!first) return { text: turn.fallbackText ?? "Done." };
@@ -111,7 +112,7 @@ const usage = { input_tokens: 12, output_tokens: 8 };
 
 function anthropicMessage(body, turn) {
   const content = turn.tool
-    ? [{ type: "tool_use", id: nextId("toolu"), name: turn.tool, input: turn.input ?? {} }]
+    ? [{ type: "tool_use", id: nextId("toolu"), name: turn.tool, input: turn.input ?? {}, ...(turn.toolset ? { toolset_name: turn.toolset } : {}) }]
     : [{ type: "text", text: turn.text ?? "" }];
   return {
     id: nextId("msg"),
@@ -133,7 +134,7 @@ function anthropicEvents(msg) {
       ev.push(["content_block_start", { type: "content_block_start", index, content_block: { type: "text", text: "" } }]);
       ev.push(["content_block_delta", { type: "content_block_delta", index, delta: { type: "text_delta", text: block.text } }]);
     } else {
-      ev.push(["content_block_start", { type: "content_block_start", index, content_block: { type: "tool_use", id: block.id, name: block.name, input: {} } }]);
+      ev.push(["content_block_start", { type: "content_block_start", index, content_block: { type: "tool_use", id: block.id, name: block.name, input: {}, ...(block.toolset_name ? { toolset_name: block.toolset_name } : {}) } }]);
       ev.push(["content_block_delta", { type: "content_block_delta", index, delta: { type: "input_json_delta", partial_json: JSON.stringify(block.input) } }]);
     }
     ev.push(["content_block_stop", { type: "content_block_stop", index }]);
@@ -180,7 +181,8 @@ function chatChunks(c) {
 function responsesObject(body, turn) {
   const item = turn.computer
     ? // OpenAI's computer-use tool: one action, such as { type: "click", x, y } or { type: "screenshot" }.
-      { type: "computer_call", id: nextId("cu"), call_id: nextId("call"), action: turn.computer, pending_safety_checks: [], status: "completed" }
+      // `actions` is the current API's batch form; `action` is kept for older clients.
+      { type: "computer_call", id: nextId("cu"), call_id: nextId("call"), action: turn.computer, actions: [turn.computer], pending_safety_checks: [], status: "completed" }
     : turn.tool && typeof turn.input === "string"
     ? // A freeform (custom) tool takes plain text, such as Codex's `exec`, which takes JavaScript.
       { type: "custom_tool_call", id: nextId("ctc"), call_id: nextId("call"), name: turn.tool, input: turn.input, status: "completed" }
