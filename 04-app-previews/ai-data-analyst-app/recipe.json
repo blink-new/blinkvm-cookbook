@@ -1,7 +1,7 @@
 {
   "title": "Build an AI data analyst web app with Next.js",
   "summary": "Ask Claude a question about a CSV and get a Next.js report with the answer, the Python behind it and a downloadable chart.",
-  "done": "it prints `Search` with `3140` and confirms that `GET /api/chart` returned the original PNG.",
+  "done": "it prints `Search` with `3140` and verifies the answer, Python source, download link and original chart on the live report.",
   "order": 5,
   "tags": [
     "next.js",
@@ -27,6 +27,7 @@
     "^Search\\s+3140$",
     "^Claude: Search led with \\$3,140",
     "^GET /api/chart returned the original PNG \\([1-9]\\d{3,} bytes\\)$",
+    "^GET / returned HTTP 200 with the answer, Python source and chart download link$",
     "^Preview host: 3000-[\\w-]+\\.blinkvm\\.dev$"
   ],
   "expectToolResult": [
@@ -35,7 +36,7 @@
   ],
   "how": [
     "`files.write` copies the sample CSV into a `code-interpreter-v1` sandbox with internet access disabled. `runCode` runs Claude’s Python there. The model receives the printed totals in a `tool_result`.",
-    "`files.read` retrieves the chart. A separate `nextjs` sandbox serves the report and its `/api/chart` route. The script compares every byte of the downloaded PNG with the original.",
+    "`files.read` retrieves the chart. The script compares the PNG from `/api/chart` with the original byte for byte, then checks the rendered answer, Python source and download link on the Next.js page.",
     "With an Anthropic key, run `node index.ts \"How much did each channel sell on average?\"` to generate another report. Each run answers one question.",
     "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
   ],
@@ -62,11 +63,15 @@
       ]
     }
   },
+  "interactive": {
+    "holdSeconds": 60,
+    "what": "keeps the preview open so you can open it"
+  },
   "measured": {
     "runSeconds": {
-      "typescript": 9.6
+      "typescript": 14.4
     },
-    "costUsdAtMost": 0.000224,
+    "costUsdAtMost": 0.00038,
     "sandboxes": 2,
     "date": "2026-12-18"
   }

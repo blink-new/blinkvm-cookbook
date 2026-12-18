@@ -62,12 +62,16 @@
       "run": "uv run --quiet main.py"
     }
   },
+  "interactive": {
+    "holdSeconds": 60,
+    "what": "keeps the preview open so you can open it"
+  },
   "measured": {
     "runSeconds": {
-      "python": 9.2,
-      "typescript": 8.1
+      "python": 9.4,
+      "typescript": 8
     },
-    "costUsdAtMost": 0.000161,
+    "costUsdAtMost": 0.000217,
     "sandboxes": 2,
     "date": "2026-12-18"
   }
