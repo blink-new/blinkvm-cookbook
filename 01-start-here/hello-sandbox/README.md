@@ -4,11 +4,11 @@ Start a Linux microVM in under a second, run a command, write and read a file, t
 
 **Done when:** it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.
 
-![Started in 0.27 s. Ran a command, wrote and read a file](assets/card.svg)
+![Started in 0.37 s. Ran a command, wrote and read a file](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 1–2 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -31,7 +31,7 @@ Start a Linux microVM in under a second, run a command, write and read a file, t
    cd blinkvm-cookbook/01-start-here/hello-sandbox
    ```
 
-4. Run the TypeScript variant (Node 22.18 or later):
+4. Run the TypeScript variant (Node 22.18 or later, runs in about 1 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -39,7 +39,7 @@ Start a Linux microVM in under a second, run a command, write and read a file, t
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 2 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -90,7 +90,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-a1008e7c91e9-c3218c2af25ab1db started in 0.27 s
+Sandbox h-8640472b76d0-2ab048261dd56ad6 started in 0.37 s
 Linux 6.18.67 x86_64
 Python 3.12.16
 Hello from BlinkVM

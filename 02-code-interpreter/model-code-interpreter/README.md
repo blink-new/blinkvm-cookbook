@@ -6,9 +6,9 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
 
 ![A line chart the model's code drew in the sandbox: $10,000 growing at 7% a year to $76,122.55 after 30 years](assets/result.png)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 1–4 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -27,13 +27,13 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
    cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter
    ```
 
-4. Run the Claude · TypeScript variant with your Anthropic key (Node 22.18 or later):
+4. Run the Claude · TypeScript variant with your Anthropic key (Node 22.18 or later, runs in about 1 s):
 
    ```sh
    cd claude/typescript && npm install && node index.ts
    ```
 
-   Or run the GPT · TypeScript variant with your OpenAI key (Node 22.18 or later):
+   Or run the GPT · TypeScript variant with your OpenAI key (Node 22.18 or later, runs in about 1 s):
 
    ```sh
    cd openai/typescript && npm install && node index.ts
@@ -41,8 +41,8 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
 
    Other variants, from the same folder:
 
-   - **Claude · Python** (uv, ANTHROPIC_API_KEY): `cd claude/python && uv run main.py`
-   - **GPT · Python** (uv, OPENAI_API_KEY): `cd openai/python && uv run main.py`
+   - **Claude · Python** (uv, ANTHROPIC_API_KEY, runs in about 4 s): `cd claude/python && uv run main.py`
+   - **GPT · Python** (uv, OPENAI_API_KEY, runs in about 2 s): `cd openai/python && uv run main.py`
 
    No model key? From the cookbook root, `npm run recipe -- model-code-interpreter:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `claude-typescript`, `claude-python`, `openai-typescript`, `openai-python`; `npm run recipe -- model-code-interpreter` runs them all.
 
@@ -109,8 +109,9 @@ try {
     messages.push({ role: "assistant", content: reply.content });
     const calls = reply.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
     if (calls.length === 0) {
-      for (const b of reply.content) if (b.type === "text") console.log(`Claude: ${b.text}`);
-      answered = true;
+      const text = reply.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim();
+      if (text) console.log(`Claude: ${text}`);
+      answered = text !== "";
       break;
     }
     const results: Anthropic.ToolResultBlockParam[] = [];
@@ -128,7 +129,7 @@ try {
         const png = Buffer.from(r.png, "base64");
         writeFileSync("chart.png", png);
         console.log(`Saved the chart to chart.png (${png.readUInt32BE(16)}x${png.readUInt32BE(20)} pixels)`);
-        output += "\n[The chart was shown to the user.]";
+        output += "\n[The chart was saved as chart.png for the user.]";
         charted = true;
       }
       results.push({ type: "tool_result", tool_use_id: call.id, content: output, is_error: Boolean(run.error) });
@@ -136,7 +137,7 @@ try {
     messages.push({ role: "user", content: results });
   }
   // The recipe promises an answer and a chart: fail loudly if either is missing.
-  if (!answered) throw new Error("Claude did not give a final answer within 10 turns");
+  if (!answered) throw new Error("Claude did not give a non-empty final answer within 10 turns");
   if (!charted) throw new Error("no chart came back, so chart.png was not written");
 } finally {
   await sbx.kill();
@@ -152,7 +153,7 @@ The other variants:
 ## What you'll see
 
 ```text
-Sandbox h-065f937bf707-304293a2b0e0e9f6 is ready
+Sandbox h-fe73c71d4011-39e72b0a4dd0e3e9 is ready
 Claude runs:
 import matplotlib.pyplot as plt
 
@@ -174,7 +175,7 @@ Saved the chart to chart.png (1059x645 pixels)
 Claude: After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you put in. The chart shows the growth speeding up as interest earns interest.
 ```
 
-In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ, and its thinking time adds to the run time and sandbox cost shown here.
 
 ## How it works
 

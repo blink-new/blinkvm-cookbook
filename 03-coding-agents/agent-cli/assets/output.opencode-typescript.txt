@@ -1,4 +1,4 @@
-Sandbox h-962faaabee08-01e5f49bfcba60eb is ready
+Sandbox h-ccedbe231a4c-fcc0338e83446c54 is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 Running opencode run -m anthropic/claude-opus-5-5 --auto "$TASK"

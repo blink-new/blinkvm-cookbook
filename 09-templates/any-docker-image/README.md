@@ -4,9 +4,9 @@ Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu
 
 **Done when:** it prints the create time, `Ubuntu 24.04` with its release details and the architecture reported by `dpkg`.
 
-![The Docker image ubuntu:24.04 booted as a sandbox in 20.80 s, reporting Ubuntu 24.04.5 LTS on amd64](assets/card.svg)
+![The Docker image ubuntu:24.04 booted as a sandbox in 21.34 s, reporting Ubuntu 24.04.5 LTS on amd64](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
 | about 25 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -25,7 +25,7 @@ Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu
    cd blinkvm-cookbook/09-templates/any-docker-image
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 25 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -33,7 +33,7 @@ Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 25 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -84,7 +84,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox sbx_oc2lwait3thg created from ubuntu:24.04 in 20.80 s
+Sandbox sbx_k36pryhtwdzb created from ubuntu:24.04 in 21.34 s
 Ubuntu 24.04.5 LTS
 Architecture: amd64
 ```

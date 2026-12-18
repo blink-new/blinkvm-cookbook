@@ -6,7 +6,7 @@ Upload a small Python package, watch each pytest result arrive and save the JUni
 
 ![pytest in the sandbox: 5 of 5 tests passed (test_empty, test_single_word, test_spaces, test_punctuation, test_mixed_case), and report.xml was saved locally](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
 | about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -25,7 +25,7 @@ Upload a small Python package, watch each pytest result arrive and save the JUni
    cd blinkvm-cookbook/01-start-here/run-local-project
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 4 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -33,7 +33,7 @@ Upload a small Python package, watch each pytest result arrive and save the JUni
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 4 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -94,7 +94,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-a1008e7c91e9-419a421faf238346 is ready
+Sandbox h-fe73c71d4011-5e0ea70d43a17d3b is ready
 ============================= test session starts ==============================
 platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3
 cachedir: .pytest_cache
@@ -108,7 +108,7 @@ test_slug.py::test_punctuation PASSED                                    [ 80%]
 test_slug.py::test_mixed_case PASSED                                     [100%]
 
 --------------------- generated xml file: /work/report.xml ---------------------
-============================== 5 passed in 0.01s ===============================
+============================== 5 passed in 0.02s ===============================
 Saved report.xml locally (5 tests)
 ```
 

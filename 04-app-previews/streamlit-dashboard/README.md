@@ -6,7 +6,7 @@ Turn 14 days of bike rental counts into a live bar chart, then open the signed l
 
 ![The Bike rentals dashboard shows 604 rides in the last week and a teal bar chart of daily rentals for June 1–14.](assets/result.png)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 
@@ -27,7 +27,7 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    cd blinkvm-cookbook/04-app-previews/streamlit-dashboard
    ```
 
-3. Run the Python variant (uv):
+3. Run the Python variant (uv, runs in about 10 s):
 
    ```sh
    cd python && uv run main.py
@@ -35,7 +35,7 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
 
    Other variants, from the same folder:
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **TypeScript** (Node 22.18 or later, runs in about 10 s): `cd typescript && npm install && node index.ts`
 
    <details><summary>More ways to run it</summary>
 
@@ -123,11 +123,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-cf83c51769ca24b9 is ready
-Browser sandbox h-8640472b76d0-422b90a26b66d972 is ready
+Sandbox h-e67a09daf5ce-5f75be9651789e02 is ready
+Browser sandbox h-6facc05f3187-e638b355840ed47e is ready
 Bike rentals
 Weekly rides: 604
-Preview host: 8501-h-6d76fd5e24ee-cf83c51769ca24b9.blinkvm.dev
+Preview host: 8501-h-e67a09daf5ce-5f75be9651789e02.blinkvm.dev
 ```
 
 ## How it works

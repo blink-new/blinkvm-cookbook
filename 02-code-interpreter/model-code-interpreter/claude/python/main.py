@@ -33,10 +33,10 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
         messages.append({"role": "assistant", "content": reply.content})
         calls = [b for b in reply.content if b.type == "tool_use"]
         if not calls:
-            for b in reply.content:
-                if b.type == "text":
-                    print(f"Claude: {b.text}")
-            answered = True
+            text = "\n".join(b.text for b in reply.content if b.type == "text").strip()
+            if text:
+                print(f"Claude: {text}")
+            answered = bool(text)
             break
         results = []
         for call in calls:
@@ -57,7 +57,7 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
                     f.write(png)
                 width, height = struct.unpack(">II", png[16:24])
                 print(f"Saved the chart to chart.png ({width}x{height} pixels)")
-                output += "\n[The chart was shown to the user.]"
+                output += "\n[The chart was saved as chart.png for the user.]"
                 charted = True
             results.append(
                 {"type": "tool_result", "tool_use_id": call.id, "content": output, "is_error": bool(run.error)}
@@ -65,6 +65,6 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
         messages.append({"role": "user", "content": results})
     # The recipe promises an answer and a chart: fail loudly if either is missing.
     if not answered:
-        raise SystemExit("Claude did not give a final answer within 10 turns")
+        raise SystemExit("Claude did not give a non-empty final answer within 10 turns")
     if not charted:
         raise SystemExit("no chart came back, so chart.png was not written")

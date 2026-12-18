@@ -6,9 +6,9 @@ Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, Mastra,
 
 ![The agent's sandbox tool ran Python on sales.csv, which printed 18750 cents, and the agent answered $187.50 in net sales.](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s plus the model's own time | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 1–7 s plus the model's own time | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -27,7 +27,7 @@ Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, Mastra,
    cd blinkvm-cookbook/06-frameworks/agent-frameworks
    ```
 
-4. Run the Python · OpenAI Agents SDK variant (uv):
+4. Run the Python · OpenAI Agents SDK variant (uv, runs in about 7 s):
 
    ```sh
    cd openai-python && uv run main.py
@@ -35,15 +35,15 @@ Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, Mastra,
 
    Other variants, from the same folder:
 
-   - **TypeScript · OpenAI Agents SDK** (Node 22.18 or later, OPENAI_API_KEY): `cd openai-typescript && npm install && node index.ts`
-   - **TypeScript · AI SDK** (Node 22.18 or later, OPENAI_API_KEY): `cd ai-sdk && npm install && node index.ts`
-   - **Python · LangChain** (uv, OPENAI_API_KEY): `cd langchain-python && uv run main.py`
-   - **TypeScript · LangChain Deep Agents** (Node 22.18 or later, OPENAI_API_KEY): `cd langchain-typescript && npm install && node index.ts`
-   - **Python · CrewAI** (uv, OPENAI_API_KEY): `cd crewai && uv run main.py`
-   - **Python · Agno** (uv, OPENAI_API_KEY): `cd agno && uv run main.py`
-   - **Python · Pydantic AI** (uv, OPENAI_API_KEY): `cd pydantic-ai && uv run main.py`
-   - **Python · smolagents** (uv, OPENAI_API_KEY): `cd smolagents && uv run main.py`
-   - **TypeScript · Mastra** (Node 22.18 or later, OPENAI_API_KEY): `cd mastra && npm install && node index.ts`
+   - **TypeScript · OpenAI Agents SDK** (Node 22.18 or later, OPENAI_API_KEY, runs in about 1 s): `cd openai-typescript && npm install && node index.ts`
+   - **TypeScript · AI SDK** (Node 22.18 or later, OPENAI_API_KEY, runs in about 1 s): `cd ai-sdk && npm install && node index.ts`
+   - **Python · LangChain** (uv, OPENAI_API_KEY, runs in about 6 s): `cd langchain-python && uv run main.py`
+   - **TypeScript · LangChain Deep Agents** (Node 22.18 or later, OPENAI_API_KEY, runs in about 2 s): `cd langchain-typescript && npm install && node index.ts`
+   - **Python · CrewAI** (uv, OPENAI_API_KEY, runs in about 7 s): `cd crewai && uv run main.py`
+   - **Python · Agno** (uv, OPENAI_API_KEY, runs in about 5 s): `cd agno && uv run main.py`
+   - **Python · Pydantic AI** (uv, OPENAI_API_KEY, runs in about 6 s): `cd pydantic-ai && uv run main.py`
+   - **Python · smolagents** (uv, OPENAI_API_KEY, runs in about 5 s): `cd smolagents && uv run main.py`
+   - **TypeScript · Mastra** (Node 22.18 or later, OPENAI_API_KEY, runs in about 2 s): `cd mastra && npm install && node index.ts`
 
    No model key? From the cookbook root, `npm run recipe -- agent-frameworks:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `openai-python`, `openai-typescript`, `ai-sdk`, `langchain-python`, `langchain-typescript`, `crewai`, `agno`, `pydantic-ai`, `smolagents`, `mastra`; `npm run recipe -- agent-frameworks` runs them all.
 
@@ -128,12 +128,12 @@ The other variants:
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-f0e0c064443c84c0 is ready
+Sandbox h-fe73c71d4011-f0e0c08103e1ec00 is ready
 Sandbox prints: 18750 cents
 Agent: $187.50 in net sales
 ```
 
-In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ, and its thinking time adds to the run time and sandbox cost shown here.
 
 ## How it works
 

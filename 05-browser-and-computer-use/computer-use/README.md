@@ -6,9 +6,9 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
 
 ![Screenshots from a real run, in order: the blank sign-up form in Chrome, the name and email typed in, the Team plan picked, and the thank-you page for Ada Lovelace](assets/result.gif)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s plus the model's own time | under $0.001 | Python, TypeScript | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 9–10 s plus the model's own time | under $0.001 | Python, TypeScript | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -27,13 +27,13 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
    cd blinkvm-cookbook/05-browser-and-computer-use/computer-use
    ```
 
-4. Run the Claude · Python variant with your Anthropic key (uv):
+4. Run the Claude · Python variant with your Anthropic key (uv, runs in about 10 s):
 
    ```sh
    cd claude-python && uv run main.py
    ```
 
-   Or run the OpenAI · Python variant with your OpenAI key (uv):
+   Or run the OpenAI · Python variant with your OpenAI key (uv, runs in about 10 s):
 
    ```sh
    cd openai-python && uv run main.py
@@ -41,8 +41,8 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
 
    Other variants, from the same folder:
 
-   - **Claude · TypeScript** (Node 22.18 or later, ANTHROPIC_API_KEY): `cd claude-typescript && npm install && node index.ts`
-   - **OpenAI · TypeScript** (Node 22.18 or later, OPENAI_API_KEY): `cd openai-typescript && npm install && node index.ts`
+   - **Claude · TypeScript** (Node 22.18 or later, ANTHROPIC_API_KEY, runs in about 9 s): `cd claude-typescript && npm install && node index.ts`
+   - **OpenAI · TypeScript** (Node 22.18 or later, OPENAI_API_KEY, runs in about 9 s): `cd openai-typescript && npm install && node index.ts`
 
    No model key? From the cookbook root, `npm run recipe -- computer-use:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `claude-python`, `claude-typescript`, `openai-python`, `openai-typescript`; `npm run recipe -- computer-use` runs them all.
 
@@ -149,7 +149,7 @@ Also in this recipe: [`form_app.py`](form_app.py).
 ## What you'll see
 
 ```text
-Sandbox h-f1f4f3d671c1-fbbf76b7fd5ede52 is ready
+Sandbox h-e67a09daf5ce-9a93c511f73681cf is ready
 Chrome shows a sign-up form on a 1024x768 desktop
 Claude: screenshot {}
 Claude: left_click {"coordinate":[520,201]}
@@ -161,11 +161,11 @@ Claude: screenshot {}
 Claude: left_click {"coordinate":[520,493]}
 Claude: screenshot {}
 Claude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says "Thanks, Ada Lovelace!"
-Saved 4 screenshots in screenshots/2026-12-18T12-10-22-obabzuc6/
+Saved 4 screenshots in screenshots/2026-12-18T12-47-14-xek1oe1y/
 Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)
 ```
 
-In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ, and its thinking time adds to the run time and sandbox cost shown here.
 
 ## How it works
 

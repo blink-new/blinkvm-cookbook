@@ -6,9 +6,9 @@ Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed l
 
 ![A live page saying “Hello from port 3000” above a sunset over a mountain lake.](assets/result.png)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 3–4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -25,7 +25,7 @@ Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed l
    cd blinkvm-cookbook/01-start-here/preview-url
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 3 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -33,7 +33,7 @@ Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed l
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 4 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -104,10 +104,10 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-c67f9a3d400bc4a1 is ready
-Preview host: 3000-h-6d76fd5e24ee-c67f9a3d400bc4a1.blinkvm.dev
+Sandbox h-fe73c71d4011-710bfdfc2a67a83b is ready
+Preview host: 3000-h-fe73c71d4011-710bfdfc2a67a83b.blinkvm.dev
 HTTP 200 — Hello from port 3000
-Link expires: 2026-12-18T12:10:24.000Z
+Link expires: 2026-12-18T12:47:16.000Z
 ```
 
 ## How it works

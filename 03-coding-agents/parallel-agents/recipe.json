@@ -145,10 +145,10 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 5.8,
-      "python": 6
+      "typescript": 5.4,
+      "python": 6.6
     },
-    "costUsdAtMost": 0.000274,
+    "costUsdAtMost": 0.000294,
     "sandboxes": 3,
     "date": "2026-12-18"
   },
@@ -168,21 +168,21 @@
     "lanes": [
       {
         "label": "Candidate 1",
-        "note": "$1",
+        "note": "",
         "passed": "$4",
         "failed": "$5",
         "kept": "$6"
       },
       {
         "label": "Candidate 2",
-        "note": "$2",
+        "note": "",
         "passed": "$7",
         "failed": "$8",
         "kept": "$9"
       },
       {
         "label": "Candidate 3",
-        "note": "$3",
+        "note": "",
         "passed": "${10}",
         "failed": "${11}",
         "kept": "${12}"

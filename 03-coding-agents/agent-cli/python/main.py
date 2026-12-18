@@ -97,7 +97,7 @@ with Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:
         sbx.files.write(f"{repo}/{f.name}", f.read_text(), user="user")
     after = run(sbx, test_command)
     print(f"Tests after: {count(after.stdout, 'pass')} passed, {count(after.stdout, 'fail')} failed")
-    diff = run(sbx, "git diff start").stdout
+    diff = run(sbx, "git add -A && git diff --cached start").stdout
     print(diff)
     passed = set(re.findall(r"^ok \d+ - (.*)$", after.stdout, re.M))
     failing = [t for t in test_names if t not in passed]

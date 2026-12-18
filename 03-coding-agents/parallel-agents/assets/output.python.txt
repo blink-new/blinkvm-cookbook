@@ -1,9 +1,9 @@
 Candidate 1 tries: Trim the title, then replace each space with a dash.
 Candidate 2 tries: Remove punctuation, then replace each space with a dash.
 Candidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.
-Candidate 3: sandbox h-f1f4f3d671c1-274b65faf4392f0a is ready
-Candidate 2: sandbox h-f1f4f3d671c1-550a4a26326eae61 is ready
-Candidate 1: sandbox h-f1f4f3d671c1-cb69a2a97e57a02a is ready
+Candidate 3: sandbox h-fe73c71d4011-fa5170880c961ce3 is ready
+Candidate 2: sandbox h-fe73c71d4011-b01f433eac1cc9c3 is ready
+Candidate 1: sandbox h-fe73c71d4011-38294f7df5c65205 is ready
 Candidate 1: 1 passed, 1 failed, rejected
 Candidate 2: 1 passed, 1 failed, rejected
 Candidate 3: 2 passed, 0 failed, kept

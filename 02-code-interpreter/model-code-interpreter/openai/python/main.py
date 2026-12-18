@@ -37,8 +37,9 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
         items += response.output
         calls = [item for item in response.output if item.type == "function_call"]
         if not calls:
-            print(f"GPT: {response.output_text}")
-            answered = True
+            if response.output_text.strip():
+                print(f"GPT: {response.output_text}")
+            answered = bool(response.output_text.strip())
             break
         for call in calls:
             code = json.loads(call.arguments)["code"]
@@ -58,11 +59,11 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
                     f.write(png)
                 width, height = struct.unpack(">II", png[16:24])
                 print(f"Saved the chart to chart.png ({width}x{height} pixels)")
-                output += "\n[The chart was shown to the user.]"
+                output += "\n[The chart was saved as chart.png for the user.]"
                 charted = True
             items.append({"type": "function_call_output", "call_id": call.call_id, "output": output})
     # The recipe promises an answer and a chart: fail loudly if either is missing.
     if not answered:
-        raise SystemExit("the model did not give a final answer within 10 turns")
+        raise SystemExit("the model did not give a non-empty final answer within 10 turns")
     if not charted:
         raise SystemExit("no chart came back, so chart.png was not written")

@@ -6,7 +6,7 @@ Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC 
 
 ![The sandbox's Xfce desktop in a browser tab through noVNC, with a Mousepad window showing a note about the desktop](assets/result.png)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
 | about 6 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -27,7 +27,7 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 6 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -35,7 +35,7 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 6 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -146,11 +146,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-065f937bf707-d31e6523b67921a0 is ready
+Sandbox h-6d76fd5e24ee-a64d2e6ba1ffa776 is ready
 Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080
 The preview URL serves noVNC: HTTP 200, page title "noVNC"
 VNC handshake: RFB 003.008
-noVNC is served at https://6080-h-065f937bf707-d31e6523b67921a0.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
+noVNC is served at https://6080-h-6d76fd5e24ee-a64d2e6ba1ffa776.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
 Sandbox deleted
 ```
 

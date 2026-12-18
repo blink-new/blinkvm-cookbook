@@ -1,4 +1,4 @@
-Sandbox h-6d76fd5e24ee-72e12a28f246ec0f is ready
+Sandbox h-1c0bf86ed9b0-2302e957ba337a5d is ready
 Chrome shows a sign-up form on a 1024x768 desktop
 Model: {"type":"screenshot"}
 Model: {"button":"left","type":"click","x":520,"y":201}
@@ -8,5 +8,5 @@ Model: {"text":"ada@example.com","type":"type"}
 Model: {"button":"left","type":"click","x":712,"y":407}
 Model: {"button":"left","type":"click","x":520,"y":493}
 Model: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says "Thanks, Ada Lovelace!"
-Saved 8 screenshots in screenshots/2026-12-18T12-10-25-mcu1nn20/
+Saved 8 screenshots in screenshots/2026-12-18T12-47-16-gia64lee/
 Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)

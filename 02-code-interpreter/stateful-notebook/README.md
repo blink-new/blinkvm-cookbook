@@ -6,7 +6,7 @@ Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash ker
 
 ![One sandbox kept state across cells in six languages: Python total 41.75, JavaScript SANDBOX KERNEL CELL, TypeScript 12.566, R mean 79, Java sum 5050, Bash hello from Linux](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -25,7 +25,7 @@ Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash ker
    cd blinkvm-cookbook/02-code-interpreter/stateful-notebook
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 10 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -33,7 +33,7 @@ Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash ker
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 10 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -107,7 +107,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-ab12593311e55b2a is ready
+Sandbox h-d23eb912a0d2-1ea03e729a189931 is ready
 [python] print(len(prices), 'prices stored')
   -> 3 prices stored
 [python] print('Total:', sum(prices))

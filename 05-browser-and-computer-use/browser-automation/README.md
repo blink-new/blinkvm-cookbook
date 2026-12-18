@@ -6,7 +6,7 @@ Headless Chromium in a sandbox loads a page that renders with JavaScript, saves 
 
 ![The Field Supply Co. shop page as headless Chromium rendered it in the sandbox: six product cards with names, prices and stock](assets/result.png)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
 | about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -25,7 +25,7 @@ Headless Chromium in a sandbox loads a page that renders with JavaScript, saves 
    cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 5 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -33,7 +33,7 @@ Headless Chromium in a sandbox loads a page that renders with JavaScript, saves 
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 5 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -141,7 +141,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-75ef95992fa351b9 is ready
+Sandbox h-e0ade5eb6150-c728797db27254ff is ready
 Serving the shop page on port 8000
 Chromium loaded "Field Supply Co." and found 6 products
 Saved page.png (88 KB) and rows.json

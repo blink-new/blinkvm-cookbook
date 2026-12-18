@@ -6,9 +6,9 @@ Send commands to one shell, stream its replies and check the working directory a
 
 ![A live shell in the sandbox: stty size printed 24 80, cd moved to /home/user/session, and after a resize stty size printed 40 120](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 1–2 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -25,7 +25,7 @@ Send commands to one shell, stream its replies and check the working directory a
    cd blinkvm-cookbook/01-start-here/live-terminal
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 1 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -33,7 +33,7 @@ Send commands to one shell, stream its replies and check the working directory a
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 2 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -102,7 +102,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-a249d984c2f5-6ee27e13dcaa2474 is ready
+Sandbox h-8640472b76d0-f082a3efa517f83c is ready
 Initial size: 24 80
 Started in: /home/user
 Now in: /home/user/session

@@ -2,6 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["blinkvm==1.0.6"]
 # ///
+import json
 import os
 import re
 import shlex
@@ -41,6 +42,10 @@ def run(sbx, command, timeout=60):
         return e
 
 
+# The original test command, read here, so an edited package.json in the sandbox can't change what runs.
+test_command = json.loads((local / "package.json").read_text())["scripts"]["test"]
+
+
 def count(out, word):
     m = re.search(rf"^# {word} (\d+)$", out, re.M)
     return int(m.group(1)) if m else 0
@@ -51,16 +56,16 @@ def candidate(n, approach):
         print(f"Candidate {n}: sandbox {sbx.sandbox_id} is ready")
         for f in local.iterdir():
             sbx.files.write(f"{repo}/{f.name}", f.read_text(), user="user")
-        run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start")
+        run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start && git tag start")
         prompt = f"{task} Approach: {approach}"
         run(sbx, f"claude -p {shlex.quote(prompt)} --model claude-opus-5-5 --dangerously-skip-permissions", timeout=240)
         # Judge each patch yourself, not by what the agent says. Put the original tests back first, so a candidate
         # cannot pass by editing them.
         for f in test_files:
             sbx.files.write(f"{repo}/{f.name}", f.read_text(), user="user")
-        tests = run(sbx, "npm test")
+        tests = run(sbx, test_command)
         passed_names = set(re.findall(r"^ok \d+ - (.*)$", tests.stdout, re.M))
-        diff = run(sbx, "git diff").stdout
+        diff = run(sbx, "git add -A && git diff --cached start").stdout
         # Keep a patch only when npm test exits 0, every original test passes, and the patch changes something.
         good = tests.exit_code == 0 and all(t in passed_names for t in test_names) and diff.strip() != ""
         out = tests.stdout

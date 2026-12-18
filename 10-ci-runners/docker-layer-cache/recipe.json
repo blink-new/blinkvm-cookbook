@@ -62,7 +62,7 @@
     "style": "stack",
     "from": [
       "^#7 \\[(2/5)\\] (.+)\\n#7 (CACHED)",
-      "^#8 \\[(3/5)\\] (\\S+ \\S+)",
+      "^#8 \\[(3/5)\\] (COPY package\\.json) package-lock\\.json",
       "^#8 (CACHED)",
       "^#9 \\[(4/5)\\] (.+)\\n#9 (CACHED)",
       "^#10 \\[(5/5)\\] (.+)\\n#10 (CACHED)",
@@ -78,7 +78,7 @@
       },
       {
         "key": "$4",
-        "value": "$5 …",
+        "value": "$5 + lockfile",
         "badge": "$6"
       },
       {

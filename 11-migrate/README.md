@@ -4,7 +4,7 @@ Bring code written for another sandbox provider to BlinkVM. Step-by-step guides 
 
 | Recipe | What you get | Languages | Runs in |
 | --- | --- | --- | --- |
-| [Run your existing E2B code on BlinkVM by changing two settings](from-e2b/) | Point unchanged E2B SDK code at BlinkVM with two environment variables: it creates a sandbox, runs a command, writes a file, runs code and kills it. | TypeScript, Python | about 3 s |
-| [Keep your framework's E2B integration and run it on BlinkVM](framework-e2b-integrations/) | Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on BlinkVM with two settings; OpenAI Agents also needs E2B_VALIDATE_API_KEY=false. | Python | about 15 s |
+| [Run your existing E2B code on BlinkVM by changing two settings](from-e2b/) | Point unchanged E2B SDK code at BlinkVM with two environment variables: it creates a sandbox, runs a command, writes a file, runs code and kills it. | TypeScript, Python | about 2 s |
+| [Keep your framework's E2B integration and run it on BlinkVM](framework-e2b-integrations/) | Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on BlinkVM with two settings; OpenAI Agents also needs E2B_VALIDATE_API_KEY=false. | Python | about 4–10 s |
 
 [All sections](../README.md)

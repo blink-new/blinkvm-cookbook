@@ -22,7 +22,7 @@
   <rect x="42" y="181.5" width="562" height="35.5" rx="8" class="lnf"/>
   <rect x="36" y="175.5" width="562" height="35.5" rx="8" class="pn"/>
   <text x="50" y="200.3" class="m i3" font-size="20" xml:space="preserve">3/5</text>
-  <text x="102.6" y="200.3" class="m" font-size="20" font-weight="500" xml:space="preserve">COPY package.json …</text>
+  <text x="102.6" y="200.3" class="m" font-size="20" font-weight="500" xml:space="preserve">COPY package.json + lockfile</text>
   <rect x="511.9" y="181.3" width="74.1" height="28" rx="14" class="okb"/><text x="549" y="198.8" class="okt" font-size="14" font-weight="700" text-anchor="middle" xml:space="preserve">CACHED</text>
   <rect x="42" y="225" width="562" height="35.5" rx="8" class="lnf"/>
   <rect x="36" y="219" width="562" height="35.5" rx="8" class="pn"/>

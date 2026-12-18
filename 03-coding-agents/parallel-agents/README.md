@@ -6,9 +6,9 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
 
 ![Three agents raced in their own sandboxes. Candidate 1: 1 passed, 1 failed, rejected. Candidate 2: 1 passed, 1 failed, rejected. Candidate 3: 2 passed, 0 failed, kept. The patch from candidate 3 was kept](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 6 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 5–7 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -27,7 +27,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
    cd blinkvm-cookbook/03-coding-agents/parallel-agents
    ```
 
-4. Run the TypeScript variant (Node 22.18 or later):
+4. Run the TypeScript variant (Node 22.18 or later, runs in about 5 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -35,7 +35,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
 
    Other variants, from the same folder:
 
-   - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
+   - **Python** (uv, ANTHROPIC_API_KEY, runs in about 7 s): `cd python && uv run main.py`
 
    No model key? From the cookbook root, `npm run recipe -- parallel-agents:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `typescript`, `python`; `npm run recipe -- parallel-agents` runs them all.
 
@@ -97,6 +97,8 @@ async function run(sbx: Sandbox, command: string, timeoutMs = 60_000, runEnvs: R
     throw e;
   });
 }
+// The original test command, read here, so an edited package.json in the sandbox can't change what runs.
+const testCommand: string = JSON.parse(readFileSync(new URL("package.json", local), "utf8")).scripts.test;
 const count = (out: string, word: string) => Number(out.match(new RegExp(`^# ${word} (\\d+)$`, "m"))?.[1] ?? 0);
 
 async function candidate(approach: string, n: number) {
@@ -106,7 +108,7 @@ async function candidate(approach: string, n: number) {
     for (const name of readdirSync(local)) {
       await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"), { user: "user" });
     }
-    await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start");
+    await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start && git tag start");
     const prompt = `${task} Approach: ${approach}`;
     // The prompt goes in as an environment variable, so nothing in it is ever read as shell syntax.
     await run(sbx, `claude -p "$PROMPT" --model claude-opus-5-5 --dangerously-skip-permissions`, 240_000, { PROMPT: prompt });
@@ -115,9 +117,9 @@ async function candidate(approach: string, n: number) {
     for (const name of testFiles) {
       await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"), { user: "user" });
     }
-    const tests = await run(sbx, "npm test");
+    const tests = await run(sbx, testCommand);
     const passedNames = new Set([...tests.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
-    const diff = (await run(sbx, "git diff")).stdout;
+    const diff = (await run(sbx, "git add -A && git diff --cached start")).stdout;
     // Keep a patch only when npm test exits 0, every original test passes, and the patch changes something.
     const good = tests.exitCode === 0 && testNames.every((t) => passedNames.has(t)) && diff.trim() !== "";
     return { n, passed: count(tests.stdout, "pass"), failed: count(tests.stdout, "fail"), good, diff };
@@ -152,9 +154,9 @@ The other variant:
 Candidate 1 tries: Trim the title, then replace each space with a dash.
 Candidate 2 tries: Remove punctuation, then replace each space with a dash.
 Candidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.
-Candidate 1: sandbox h-fe73c71d4011-a765b12190ecd1a1 is ready
-Candidate 2: sandbox h-fe73c71d4011-1ba82a2e207ff95d is ready
-Candidate 3: sandbox h-fe73c71d4011-167fb1bdcb88b00c is ready
+Candidate 2: sandbox h-f1f4f3d671c1-9f7470aa44c7d64e is ready
+Candidate 3: sandbox h-f1f4f3d671c1-fcccda2b49cc9661 is ready
+Candidate 1: sandbox h-f1f4f3d671c1-7344e37c4e666d50 is ready
 Candidate 1: 1 passed, 1 failed, rejected
 Candidate 2: 1 passed, 1 failed, rejected
 Candidate 3: 2 passed, 0 failed, kept
@@ -171,7 +173,7 @@ index 4874ae3..b0443f9 100644
  }
 ```
 
-In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ, and its thinking time adds to the run time and sandbox cost shown here.
 
 ## How it works
 

@@ -4,9 +4,9 @@ Run code you did not write in a sandbox with no network, stop an endless loop at
 
 **Done when:** it prints that a request by name and a connection by IP address both failed, `Endless loop stopped after 3 s: TimeoutError`, and that the kernel still answers.
 
-![No internet: example.com failed with URLError and 1.1.1.1:443 failed with TimeoutError. An endless loop was stopped after 3 s; the kernel still answered, and the loop had counted to 97,527,738](assets/card.svg)
+![No internet: example.com failed with URLError and 1.1.1.1:443 failed with TimeoutError. An endless loop was stopped after 3 s; the kernel still answered, and the loop had counted to 102,388,237](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -25,7 +25,7 @@ Run code you did not write in a sandbox with no network, stop an endless loop at
    cd blinkvm-cookbook/02-code-interpreter/untrusted-code
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 10 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -33,7 +33,7 @@ Run code you did not write in a sandbox with no network, stop an endless loop at
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 10 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -95,11 +95,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-e67a09daf5ce-f0e0c09cee4cb4f0 is ready, with no internet access
+Sandbox h-6d76fd5e24ee-f0e0c0b10099bd10 is ready, with no internet access
 Request to example.com failed: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
 Connection to 1.1.1.1:443 failed: TimeoutError: timed out
 Endless loop stopped after 3 s: TimeoutError
-The kernel still answers; the loop counted to 97,527,738
+The kernel still answers; the loop counted to 102,388,237
 ```
 
 ## How it works

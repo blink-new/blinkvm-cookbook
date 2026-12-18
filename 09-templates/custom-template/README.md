@@ -4,11 +4,11 @@ Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a
 
 **Done when:** it prints separate build and create times, then `HTTP 200 — {"status":"ready","tool":"jq"}` on the first request.
 
-![A template built in 74.54 s; a sandbox from it was created in 7.55 s and answered HTTP 200 with {"status":"ready","tool":"jq"}](assets/card.svg)
+![A template built in 72.55 s; a sandbox from it was created in 6.68 s and answered HTTP 200 with {"status":"ready","tool":"jq"}](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 85 s | under $0.002 | TypeScript, Python | a BlinkVM key |
+| about 80 s | under $0.002 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -25,7 +25,7 @@ Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a
    cd blinkvm-cookbook/09-templates/custom-template
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 80 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -33,7 +33,7 @@ Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 80 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -109,9 +109,9 @@ The other variant:
 ## What you'll see
 
 ```text
-Build sandbox sbx_chzuph5uihrr
-Template status-45c6bd2b-d216-4bb5-93a1-7aa248dcb460 built in 74.54 s
-Sandbox h-ccedbe231a4c-b7904e434c7db78e created in 7.55 s
+Build sandbox sbx_m7fetx2nbdm3
+Template status-32855803-54bb-4d63-aecb-01ed3426a6dd built in 72.55 s
+Sandbox h-48624497517b-cdd6871ef7b4f7d1 created in 6.68 s
 HTTP 200 — {"status":"ready","tool":"jq"}
 ```
 

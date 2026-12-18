@@ -6,9 +6,9 @@ Ask Claude to build a React tip calculator, check the bill split in Chromium and
 
 ![The React tip calculator splits a $96 bill with a 20% tip between three people at $38.40 each.](assets/result.png)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 8–10 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the signed preview link live for 60 s, which adds 60 s and about $0.0010.
 
@@ -29,7 +29,7 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    cd blinkvm-cookbook/04-app-previews/prompt-to-app
    ```
 
-4. Run the TypeScript variant (Node 22.18 or later):
+4. Run the TypeScript variant (Node 22.18 or later, runs in about 8 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -37,9 +37,11 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
 
    Other variants, from the same folder:
 
-   - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
+   - **Python** (uv, ANTHROPIC_API_KEY, runs in about 10 s): `cd python && uv run main.py`
 
    No model key? From the cookbook root, `npm run recipe -- prompt-to-app:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `typescript`, `python`; `npm run recipe -- prompt-to-app` runs them all.
+
+   That run checks the result automatically and then deletes the sandbox; with your own key, the program keeps the preview open for you.
 
    <details><summary>More ways to run it</summary>
 
@@ -139,16 +141,16 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-065f937bf707-b93182ead1cb5d4b is ready
-Browser sandbox h-6d76fd5e24ee-2b8724b28d31887e is ready
+Sandbox h-8640472b76d0-cacd9bf6a644cf84 is ready
+Browser sandbox h-e67a09daf5ce-0df2387c7b19c537 is ready
 Browser read: Tip calculator
 3 people: $38.40
 4 people: $28.80
 Claude: Changing People from 3 to 4 reduced the cost per person from $38.40 to $28.80.
-Preview host: 5173-h-065f937bf707-b93182ead1cb5d4b.blinkvm.dev
+Preview host: 5173-h-8640472b76d0-cacd9bf6a644cf84.blinkvm.dev
 ```
 
-In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ, and its thinking time adds to the run time and sandbox cost shown here.
 
 ## How it works
 

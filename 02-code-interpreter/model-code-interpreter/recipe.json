@@ -17,7 +17,7 @@
   ],
   "expectToolResult": [
     "^After 30 years: \\$76,122\\.55$",
-    "The chart was shown to the user"
+    "The chart was saved as chart\\.png"
   ],
   "how": [
     "The model gets one tool, `run_python`: a tool in Claude's Messages API, or a `function` tool in OpenAI's Responses API (`responses.create`). Each call it makes is run with `runCode` (Python: `run_code`) in a `code-interpreter-v1` sandbox, which has pandas, numpy and matplotlib installed.",
@@ -74,12 +74,12 @@
   "imageAlt": "A line chart the model's code drew in the sandbox: $10,000 growing at 7% a year to $76,122.55 after 30 years",
   "measured": {
     "runSeconds": {
-      "claude-typescript": 1.2,
-      "claude-python": 13.9,
-      "openai-typescript": 1.1,
-      "openai-python": 10.2
+      "claude-typescript": 1.1,
+      "claude-python": 3.9,
+      "openai-typescript": 0.9,
+      "openai-python": 2.3
     },
-    "costUsdAtMost": 0.000021,
+    "costUsdAtMost": 0.000017,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

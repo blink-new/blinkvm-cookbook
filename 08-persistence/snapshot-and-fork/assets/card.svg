@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="A source sandbox holding draft was saved as snapshot snap-89a2d957e6d14dc0b5bc and forked twice. Fork A changed it to blue, fork B to green, the source to revised, and a sandbox restored from the snapshot still reads draft">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="A source sandbox holding draft was saved as snapshot snap-d11347e122574573bf12 and forked twice. Fork A changed it to blue, fork B to green, the source to revised, and a sandbox restored from the snapshot still reads draft">
   <style>
     svg{--bg:#ffffff;--panel:#f6f8fa;--line:#d1d9e0;--ink:#1f2328;--ink2:#4b5563;--ink3:#6b7280;--ok:#1a7f37;--okbg:#dafbe1;--no:#cf222e;--nobg:#ffebe9;--warn:#bf8700;--mark:#0ea5e9;--acc:#0b7caf;--accbg:#e2f4fc;--okt:#197934;--not:#cf222e}
     @media (prefers-color-scheme:dark){svg{--bg:#161b22;--panel:#0d1117;--line:#30363d;--ink:#e6edf3;--ink2:#c0c8d2;--ink3:#8b949e;--ok:#3fb950;--okbg:#1b3629;--no:#f85149;--nobg:#3f2529;--warn:#d29922;--mark:#0ea5e9;--acc:#0ea5e9;--accbg:#14374a;--okt:#3fb950;--not:#f96b64}}
@@ -23,7 +23,7 @@
   <text x="52" y="231" class="m" font-size="22" font-weight="600" xml:space="preserve">draft</text>
   <path d="M262 196 L277 211 L262 226 L247 211 Z" class="mk"/>
   <text x="262" y="251" class="ac" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">SNAPSHOT</text>
-  <text x="262" y="271" class="m i3" font-size="14" text-anchor="middle" xml:space="preserve">snap-89a2d957…</text>
+  <text x="262" y="271" class="m i3" font-size="14" text-anchor="middle" xml:space="preserve">snap-d11347e1…</text>
   <rect x="372" y="77" width="232" height="50" rx="12" class="pn" stroke-width="1.5"/>
   <text x="388" y="107" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">SOURCE NOW</text>
   <text x="500" y="110" class="m" font-size="22" font-weight="600" xml:space="preserve">revised</text>

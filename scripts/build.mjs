@@ -118,7 +118,20 @@ const runtimesOf = (r) => [...new Set(langsOf(r).map((l) => RUNTIME_LABELS[runti
 const modelOf = (r, lang) => MODELS[r.languages[lang].model ?? r.model] ?? null;
 const modelsOf = (r) => [...new Map(langsOf(r).map((l) => modelOf(r, l)).filter(Boolean).map((m) => [m.key, m])).values()];
 /** The measured run time. For a model recipe it was measured with CI's instant scripted replies, so a real model adds its own time. */
-const timeLabel = (r) => `${fmtSeconds(seconds(r))}${seconds(r) != null && modelsOf(r).length ? " plus the model's own time" : ""}`;
+/** The measured time of each variant, or null. */
+const variantSeconds = (r, lang) => (typeof r.measured?.runSeconds?.[lang] === "number" ? r.measured.runSeconds[lang] : null);
+/** The run time across a recipe's variants: one value, or the range when variants differ ("about 1–6 s"). */
+function timeRange(r) {
+  const vals = langsOf(r).map((l) => variantSeconds(r, l)).filter((v) => v != null);
+  if (!vals.length) return fmtSeconds(null);
+  const lo = fmtSeconds(Math.min(...vals));
+  const hi = fmtSeconds(Math.max(...vals));
+  if (lo === hi) return hi;
+  const n = (t) => t.replace(/^about /, "");
+  // "about 1 s" and "about 15 s" become "about 1–15 s"; mixed units stay spelled out.
+  return n(lo).split(" ")[1] === n(hi).split(" ")[1] ? `about ${n(lo).split(" ")[0]}–${n(hi)}` : `${lo} to ${n(hi)}`;
+}
+const timeLabel = (r) => `${timeRange(r)}${seconds(r) != null && modelsOf(r).length ? " plus the model's own time" : ""}`;
 /** What a sandbox of the recipe's shape costs an hour (default 2 vCPUs and 2 GiB). */
 const hourly = (r) => ((r.sandboxShape?.vcpus ?? 2) * 0.000006 + (r.sandboxShape?.memoryGiB ?? 2) * 0.000002) * 3600;
 const exportsOf = (r, lang) => [...(r.exports ?? []), ...(lang ? (r.languages[lang].exports ?? []) : [])];
@@ -312,7 +325,10 @@ export function runItMarkdown(r) {
   // variant); the others as one line each; pip versions folded away.
   const command = (lang, run = runSteps(r, lang)) =>
     `cd ${dirOf(r, lang)} && ${(r.languages[lang].exports ?? []).map((e) => `export ${e} && `).join("")}${run}`;
-  const needs = (lang) => [needsOf(r, lang), modelOf(r, lang)?.key].filter(Boolean).join(", ");
+  const needs = (lang) =>
+    [needsOf(r, lang), modelOf(r, lang)?.key, variantSeconds(r, lang) != null ? `runs in ${fmtSeconds(variantSeconds(r, lang))}` : null]
+      .filter(Boolean)
+      .join(", ");
   const providers = modelsOf(r);
   const primaries =
     providers.length > 1 ? providers.map((m) => langs.find((l) => modelOf(r, l)?.key === m.key)).filter(Boolean) : [langs[0]];
@@ -320,7 +336,8 @@ export function runItMarkdown(r) {
     const m = modelOf(r, lang);
     const lead = i === 0 ? `${n}. Run` : "   Or run";
     const what = langs.length > 1 ? `the ${labelOf(r, lang)} variant` : "it";
-    out.push(`${lead} ${what}${providers.length > 1 ? ` with your ${m.vendor} key` : ""} (${needsOf(r, lang)}):`, "", "   ```sh", `   ${command(lang)}`, "   ```", "");
+    const own = variantSeconds(r, lang) != null && langs.length > 1 ? `, runs in ${fmtSeconds(variantSeconds(r, lang))}` : "";
+    out.push(`${lead} ${what}${providers.length > 1 ? ` with your ${m.vendor} key` : ""} (${needsOf(r, lang)}${own}):`, "", "   ```sh", `   ${command(lang)}`, "   ```", "");
   });
   const rest = langs.filter((l) => !primaries.includes(l));
   if (rest.length) {
@@ -333,6 +350,7 @@ export function runItMarkdown(r) {
       langs.length > 1
         ? `   No model key? From the cookbook root, \`npm run recipe -- ${r.slug}:<variant>\` runs one variant with the fixed reply CI uses, where \`<variant>\` is ${langs.map((l) => `\`${l}\``).join(", ")}; \`npm run recipe -- ${r.slug}\` runs them all.`
         : `   No model key? From the cookbook root, \`npm run recipe -- ${r.slug}\` runs it with the fixed reply CI uses.`,
+      ...(r.interactive ? ["", "   That run checks the result automatically and then deletes the sandbox; with your own key, the program keeps the preview open for you."] : []),
       "",
     );
   // Everything else in one fold: pip instead of uv, and a prompt for a coding agent.
@@ -365,7 +383,7 @@ export function recipeReadme(r) {
   const modelNeed = models.length ? [`${models.map((m) => `an ${m.vendor}`).join(" or ")} key (optional, see below)`] : [];
   const needs = [...(isWorkflow(r) ? [] : ["a BlinkVM key"]), ...modelNeed, ...(r.needs ?? [])];
   out.push(
-    `| ${isWorkflow(r) ? "Job takes" : "Runs in (after installing)"} | ${isWorkflow(r) ? "Runner cost per run" : "Sandbox cost per run"} | Languages | You need |`,
+    `| ${isWorkflow(r) ? "Job takes" : "Runs in (after installing)"} | ${isWorkflow(r) ? "Runner cost per run" : "Sandbox cost per run (estimate)"} | Languages | You need |`,
     "| --- | --- | --- | --- |",
     `| ${timeLabel(r)} | ${fmtCost(r)} | ${runtimesOf(r).join(", ")} | ${needs.join(", ")} |`,
     "",
@@ -387,7 +405,7 @@ export function recipeReadme(r) {
     out.push(`This is the log of the verified run on ${r.verifiedOn.date}. On every pull request from this repository and every push to main, CI checks the workflow's runner label and steps and runs the example project's own commands.`, "");
   if (models.length)
     out.push(
-      `In CI, the model is replaced by a fixed script of replies (\`mock\` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.`,
+      `In CI, the model is replaced by a fixed script of replies (\`mock\` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ, and its thinking time adds to the run time and sandbox cost shown here.`,
       "",
     );
   if (r.how?.length) {

@@ -6,7 +6,7 @@ Run BusyBox, build a second image from a Dockerfile and check the exit status of
 
 ![Docker ran inside one sandbox: container greeting from demo:v1 printed “Hello from my image” and Exited (0); container base from busybox:1.37.0 printed “Hello from BusyBox” and Exited (0)](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
 | about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -25,7 +25,7 @@ Run BusyBox, build a second image from a Dockerfile and check the exit status of
    cd blinkvm-cookbook/09-templates/docker-in-sandbox
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 5 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -33,7 +33,7 @@ Run BusyBox, build a second image from a Dockerfile and check the exit status of
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 5 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -105,7 +105,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-5a6e12405df8-f49b53dc19546fb2 is ready
+Sandbox h-e0ade5eb6150-530efc00c79d7d22 is ready
 Hello from BusyBox
 Hello from my image
 greeting demo:v1 Exited (0) Less than a second ago

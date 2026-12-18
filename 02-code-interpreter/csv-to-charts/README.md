@@ -6,9 +6,9 @@ Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, a
 
 ![A line chart of 36 months of made-up sales: online in blue rises past in-store in grey in April 2025, marked with a dashed line](assets/result.png)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 2 s | under $0.001 | Python, TypeScript | a BlinkVM key |
+| about 1–2 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 
 ## Run it
 
@@ -25,7 +25,7 @@ Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, a
    cd blinkvm-cookbook/02-code-interpreter/csv-to-charts
    ```
 
-3. Run the Python variant (uv):
+3. Run the Python variant (uv, runs in about 2 s):
 
    ```sh
    cd python && uv run main.py
@@ -33,7 +33,7 @@ Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, a
 
    Other variants, from the same folder:
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **TypeScript** (Node 22.18 or later, runs in about 1 s): `cd typescript && npm install && node index.ts`
 
    <details><summary>More ways to run it</summary>
 
@@ -121,7 +121,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-e2eb2e0d1938d14a is ready
+Sandbox h-d23eb912a0d2-3c41d5f3e9bce6d0 is ready
 Read 36 months, Jan 2024 to Dec 2026
 2024: $1,308,630 in sales, 45.2% online
 2025: $1,558,810 in sales, 51.1% online

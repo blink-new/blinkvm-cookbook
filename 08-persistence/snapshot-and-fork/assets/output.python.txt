@@ -1,10 +1,10 @@
-Source sandbox h-065f937bf707-53ac8b126a77af4d
-Snapshot snap-22716ad5a45844e5bd98 saved
-Fork A sandbox h-065f937bf707-84df7f8e61a57135
-Fork B sandbox h-065f937bf707-df08b661cbca42b5
+Source sandbox h-29c989dd0335-f9254a33e636cb84
+Snapshot snap-3468d3f975c04d24b497 saved
+Fork A sandbox h-29c989dd0335-b165991064bc8aa0
+Fork B sandbox h-29c989dd0335-3b71fb42708c6f92
 Fork A starts with draft
 Fork B starts with draft
 After edits: A = blue, B = green, source = draft
 Source now reads revised
-Restored sandbox h-065f937bf707-8b21e30e3d851f7d
+Restored sandbox h-29c989dd0335-dc5365898d36ffd5
 Restored snapshot reads draft

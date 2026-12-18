@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Started in 0.27 s. Ran a command, wrote and read a file">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Started in 0.37 s. Ran a command, wrote and read a file">
   <style>
     svg{--bg:#ffffff;--panel:#f6f8fa;--line:#d1d9e0;--ink:#1f2328;--ink2:#4b5563;--ink3:#6b7280;--ok:#1a7f37;--okbg:#dafbe1;--no:#cf222e;--nobg:#ffebe9;--warn:#bf8700;--mark:#22c55e;--acc:#16803d;--accbg:#e4f8ec;--okt:#197934;--not:#cf222e}
     @media (prefers-color-scheme:dark){svg{--bg:#161b22;--panel:#0d1117;--line:#30363d;--ink:#e6edf3;--ink2:#c0c8d2;--ink3:#8b949e;--ok:#3fb950;--okbg:#1b3629;--no:#f85149;--nobg:#3f2529;--warn:#d29922;--mark:#22c55e;--acc:#22c55e;--accbg:#183d2e;--okt:#3fb950;--not:#f96b64}}
@@ -13,7 +13,7 @@
   <rect x="1" y="1" width="638" height="398" rx="18" class="card" stroke-width="2"/>
   <rect x="36" y="37" width="12" height="12" rx="3" class="mk"/>
   <text x="58" y="48" class="ac" font-size="14" font-weight="700" letter-spacing="0.08em" xml:space="preserve">START HERE</text>
-  <text x="36" y="132" font-size="53" font-weight="700" xml:space="preserve">Started in 0.27 s</text>
+  <text x="36" y="132" font-size="53" font-weight="700" xml:space="preserve">Started in 0.37 s</text>
   <text x="36" y="170" class="i2" font-size="21" xml:space="preserve">Ran a command, wrote and read a file</text>
   <rect x="36" y="190" width="568" height="150" rx="12" class="pn"/>
   <text x="56" y="228" class="m" font-size="20" xml:space="preserve">Linux 6.18.67 x86_64</text>

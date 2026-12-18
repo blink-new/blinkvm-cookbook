@@ -1,4 +1,4 @@
-Sandbox h-6d76fd5e24ee-75ef95992fa351b9 is ready
+Sandbox h-e0ade5eb6150-c728797db27254ff is ready
 Serving the shop page on port 8000
 Chromium loaded "Field Supply Co." and found 6 products
 Saved page.png (88 KB) and rows.json

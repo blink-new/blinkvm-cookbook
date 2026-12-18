@@ -21,7 +21,7 @@
   "how": [
     "`unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`, one `{\"function\": name, \"cases\": [[args, expected], ...]}` per sample) and expects one float per completion. It is `async`, which TRL supports, so the completions are graded at once. It raises a `ValueError` if completions and test sets don't line up.",
     "Each completion gets a fresh sandbox with `allow_internet_access=False`. Its code, taken from the fenced Python block, goes to `/home/user/work`; the grader goes to `/opt/grade` with `files.write(..., user=\"root\")`, a folder the completion cannot read or write.",
-    "The grader calls the function once per test input, each call in its own 5-second process as `user`. Only the return value counts: it comes back on a private pipe that the grader reads while the call runs, up to 1 MiB of JSON (more is marked `oversized`, not wrong), and lands in `/opt/grade/result.json`, which the host reads. Printed output is ignored, so debug prints cost nothing and a printed fake score earns nothing.",
+    "The grader calls the function once per test input, each call in its own 5-second process as `user`. Only the return value counts: it comes back on a private pipe that the grader reads while the call runs, up to 1 MiB of JSON (a bigger answer fails that case with the status `oversized`, so you can tell it from a wrong answer), and lands in `/opt/grade/result.json`, which the host reads. Printed output is ignored, so debug prints cost nothing and a printed fake score earns nothing.",
     "The expected outputs never leave the host, which compares them to the returned values. Importing the file starts nothing (the demo runs only under `__main__`), so to train with it: `from main import unit_test_reward`, then `GRPOTrainer(model=..., reward_funcs=unit_test_reward, train_dataset=...)` with `prompt` and `tests` columns.",
     "If grading itself fails (a sandbox can't start, the network drops), that completion's reward is `None`, not `0.0`: TRL leaves `None` out of the group's baseline and gives it zero advantage, so an infrastructure error never counts as a wrong answer."
   ],
@@ -46,9 +46,9 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 21.7
+      "python": 21.8
     },
-    "costUsdAtMost": 0.001697,
+    "costUsdAtMost": 0.001704,
     "sandboxes": 5,
     "date": "2026-12-18"
   },
