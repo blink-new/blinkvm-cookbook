@@ -48,21 +48,37 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 75.1
+      "python": 91.5
     },
-    "costUsdAtMost": 0.001449,
+    "costUsdAtMost": 0.001616,
     "sandboxes": 2,
     "date": "2026-12-18"
   },
   "card": {
+    "kind": "bars",
     "from": [
-      "Oracle solution reward: ([\\d.]+)",
-      "Setup ([\\d.]+) s, solution ([\\d.]+) s, tests ([\\d.]+) s"
+      "task (\\S+) with Harbor",
+      "Setup ([\\d.]+) s, solution ([\\d.]+) s, tests ([\\d.]+) s",
+      "Oracle solution reward: ([\\d.]+)"
     ],
-    "big": "Terminal-Bench task: reward $1",
-    "lines": [
-      "Harbor ran fix-git on BlinkVM",
-      "Setup $2 s, solution $3 s, tests $4 s"
+    "alt": "Harbor ran the Terminal-Bench task $1 on BlinkVM with reward $5: setup $2 s, solution $3 s, tests $4 s",
+    "title": "$1: reward $5",
+    "items": [
+      {
+        "label": "Setup",
+        "value": "$2",
+        "unit": "s"
+      },
+      {
+        "label": "Solution",
+        "value": "$3",
+        "unit": "s"
+      },
+      {
+        "label": "Tests",
+        "value": "$4",
+        "unit": "s"
+      }
     ]
   }
 }

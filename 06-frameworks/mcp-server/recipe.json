@@ -24,8 +24,8 @@
   ],
   "next": [
     {
-      "title": "Give an OpenAI Agents SDK agent a sandbox tool",
-      "href": "../openai-agents/"
+      "title": "Give your agent framework a sandbox tool",
+      "href": "../agent-frameworks/"
     },
     {
       "title": "Read the BlinkVM SDK reference",
@@ -48,19 +48,42 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 1.5,
-      "python": 2
+      "typescript": 2.3,
+      "python": 3.3
     },
     "costUsdAtMost": 0.000016,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
-    "from": "(\\d+) unique routes",
-    "big": "Any MCP client can run code",
-    "lines": [
-      "Code run over MCP printed: $1 unique routes",
-      "Python and TypeScript clients"
+    "kind": "flow",
+    "from": [
+      "^Available tools:\\n(\\w+), (\\w+), (\\w+)",
+      "^(\\d+ unique routes)$",
+      "^exit code (\\d+)$"
+    ],
+    "alt": "An MCP client called the BlinkVM MCP server's tools ($1, $2, $3 and more); the code ran in a sandbox and printed $4, exit code $5",
+    "title": "Any MCP client runs code",
+    "nodes": [
+      {
+        "label": "MCP client",
+        "value": "Python or TypeScript"
+      },
+      {
+        "label": "MCP server",
+        "value": "$1, $2, $3 …",
+        "tone": "acc"
+      },
+      {
+        "label": "Sandbox",
+        "value": "$4",
+        "sub": "exit code $5",
+        "tone": "ok"
+      }
+    ],
+    "edges": [
+      "calls",
+      "runs"
     ]
   }
 }

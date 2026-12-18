@@ -124,6 +124,9 @@
       "expect": [
         "^Claude: type \\{\"text\":\"Ada Lovelace\"\\}$",
         "^Claude: I signed Ada Lovelace up for the Team plan"
+      ],
+      "files": [
+        "../desktop.py"
       ]
     },
     "claude-typescript": {
@@ -209,6 +212,9 @@
       "expect": [
         "^Claude: type \\{\"text\":\"Ada Lovelace\"\\}$",
         "^Claude: I signed Ada Lovelace up for the Team plan"
+      ],
+      "files": [
+        "../desktop.ts"
       ]
     },
     "openai-python": {
@@ -273,6 +279,9 @@
       "expect": [
         "^Model: \\{.*\"text\":\"Ada Lovelace\"",
         "^Model: I signed Ada Lovelace up for the Team plan"
+      ],
+      "files": [
+        "../desktop.py"
       ]
     },
     "openai-typescript": {
@@ -338,17 +347,20 @@
       "expect": [
         "^Model: \\{.*\"text\":\"Ada Lovelace\"",
         "^Model: I signed Ada Lovelace up for the Team plan"
+      ],
+      "files": [
+        "../desktop.ts"
       ]
     }
   },
   "measured": {
     "runSeconds": {
-      "claude-python": 10.3,
-      "claude-typescript": 8.5,
-      "openai-python": 10.1,
-      "openai-typescript": 8.6
+      "claude-python": 12.2,
+      "claude-typescript": 8.3,
+      "openai-python": 11.6,
+      "openai-typescript": 8.7
     },
-    "costUsdAtMost": 0.000152,
+    "costUsdAtMost": 0.00016,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

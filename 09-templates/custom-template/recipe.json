@@ -45,23 +45,37 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 80.1,
-      "python": 80.7
+      "typescript": 71,
+      "python": 78.2
     },
-    "costUsdAtMost": 0.001467,
+    "costUsdAtMost": 0.001396,
     "sandboxes": 2,
     "date": "2026-12-18"
   },
   "card": {
+    "kind": "flow",
     "from": [
       "built in ([\\d.]+) s",
       "created in ([\\d.]+) s",
       "HTTP (\\d+) — (\\{.+\\})"
     ],
-    "big": "Template answered HTTP $3",
-    "lines": [
-      "Built in $1 s, sandbox created in $2 s",
-      "$4"
+    "alt": "A template built in $1 s; a sandbox from it was created in $2 s and answered HTTP $3 with $4",
+    "title": "Template answered HTTP $3",
+    "nodes": [
+      {
+        "label": "Template",
+        "value": "built",
+        "sub": "in $1 s"
+      },
+      {
+        "label": "Sandbox answers HTTP $3",
+        "value": "$4",
+        "tone": "ok",
+        "wide": true
+      }
+    ],
+    "edges": [
+      "up in $2 s"
     ]
   }
 }

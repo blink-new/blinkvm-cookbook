@@ -1,0 +1,4 @@
+OpenAI Agents started sandbox 1ca74av6fl4o6tyetgw37oa3
+Shell printed: 42
+File says: written by the agent's sandbox
+Sandbox killed

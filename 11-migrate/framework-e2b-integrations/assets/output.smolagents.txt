@@ -1,0 +1,3 @@
+smolagents started sandbox 1ca74av6fl4mcbg1udpr34lw at https://api.blinkvm.dev
+Agent answer from the sandbox: 3628810
+Sandbox killed

@@ -25,10 +25,21 @@ Install DuckDB in a running sandbox, write a million orders to a Parquet file, q
    cd blinkvm-cookbook/02-code-interpreter/duckdb-sql
    ```
 
-3. Run any variant:
+3. Run the Python variant (uv):
 
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd python && uv run main.py
+   ```
+
+   Other variants, from the same folder:
+
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -116,14 +127,14 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-a249d984c2f5-595ab84febde08ff is ready
+Sandbox h-5a6e12405df8-eacda914828da193 is ready
 Wrote orders.parquet: 6.5 MB
 north   285,715 orders  $ 15,712,920.83  average $55.00
 east    285,714 orders  $ 15,712,786.68  average $54.99
 south   285,714 orders  $ 15,712,761.66  average $54.99
 west    142,857 orders  $  7,856,530.83  average $55.00
 Total  1,000,000 orders  $ 54,995,000.00
-Query took 20 ms
+Query took 12 ms
 Saved the chart to revenue.png (1032x542 pixels)
 ```
 

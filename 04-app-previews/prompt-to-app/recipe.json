@@ -57,13 +57,24 @@
   ],
   "imageAlt": "The React tip calculator splits a $96 bill with a 20% tip between three people at $38.40 each.",
   "image": "assets/result.png",
+  "files": [
+    "python/check.py"
+  ],
   "languages": {
     "typescript": {
       "install": "npm install --no-audit --no-fund --silent",
-      "run": "node index.ts"
+      "run": "node index.ts",
+      "files": [
+        "check.ts",
+        "../browser.py"
+      ]
     },
     "python": {
-      "run": "uv run --quiet main.py"
+      "run": "uv run --quiet main.py",
+      "files": [
+        "check.py",
+        "../browser.py"
+      ]
     }
   },
   "interactive": {
@@ -72,8 +83,8 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 8.7,
-      "python": 10
+      "typescript": 8.1,
+      "python": 12.3
     },
     "costUsdAtMost": 0.000231,
     "sandboxes": 2,

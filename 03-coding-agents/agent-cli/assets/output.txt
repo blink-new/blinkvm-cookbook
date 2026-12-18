@@ -1,4 +1,4 @@
-Sandbox h-b4d442872c61-9be062fa0a3a3814 is ready
+Sandbox h-e0ade5eb6150-fb01870dacf987b9 is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 Running claude -p "$TASK" --model claude-opus-5-5 --dangerously-skip-permissions

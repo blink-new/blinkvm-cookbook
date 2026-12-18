@@ -1,22 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="1 snapshot, 2 forks, 3 timelines. A = blue, B = green, source = draft. The snapshot still restores the original">
-  <defs>
-    <radialGradient id="glow" cx="0.92" cy="0.08" r="0.75"><stop offset="0" stop-color="#0ea5e9" stop-opacity="0.55"/><stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/></radialGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="One snapshot of a source sandbox holding draft. Fork A changed it to blue, fork B to green, the source to revised, and a sandbox restored from the snapshot still reads draft">
   <style>
-    text { font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-    .label { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; fill: #0ea5e9; }
-    .big { font-size: 38px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.01em; }
-    .sub { font-size: 20px; fill: #cbd5e1; }
-    .foot { font-size: 14px; fill: #94a3b8; }
+    svg{--bg:#ffffff;--panel:#f6f8fa;--line:#d1d9e0;--ink:#1f2328;--ink2:#4b5563;--ink3:#6b7280;--ok:#1a7f37;--okbg:#dafbe1;--no:#cf222e;--nobg:#ffebe9;--warn:#bf8700;--mark:#0ea5e9;--acc:#0b7caf;--accbg:#e2f4fc;--okt:#197934;--not:#cf222e}
+    @media (prefers-color-scheme:dark){svg{--bg:#161b22;--panel:#0d1117;--line:#30363d;--ink:#e6edf3;--ink2:#c0c8d2;--ink3:#8b949e;--ok:#3fb950;--okbg:#1b3629;--no:#f85149;--nobg:#3f2529;--warn:#d29922;--mark:#0ea5e9;--acc:#0ea5e9;--accbg:#14374a;--okt:#3fb950;--not:#f96b64}}
+    text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:var(--ink)}
+    .m{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+    .i2{fill:var(--ink2)}.i3{fill:var(--ink3)}.ac{fill:var(--acc)}.ok{fill:var(--ok)}.no{fill:var(--no)}.okt{fill:var(--okt)}.not{fill:var(--not)}.bgf{fill:var(--bg)}
+    .card{fill:var(--bg);stroke:var(--line)}.pn{fill:var(--panel);stroke:var(--line)}.pf{fill:var(--panel)}
+    .okb{fill:var(--okbg)}.nob{fill:var(--nobg)}.acb{fill:var(--accbg)}.acbs{fill:var(--accbg);stroke:var(--mark)}
+    .mk{fill:var(--mark)}.wm{fill:var(--warn)}.okm{fill:var(--ok)}.nom{fill:var(--no)}.i3m{fill:var(--ink3)}.lnf{fill:var(--line)}
+    .kn{stroke:var(--bg);fill:none}.ln{stroke:var(--line);fill:none}.ed{stroke:var(--ink3);fill:none}.eda{stroke:var(--mark);fill:none}.edn{stroke:var(--no);fill:none}
   </style>
-  <rect width="100%" height="100%" rx="18" fill="#0b1020"/>
-  <rect width="100%" height="100%" rx="18" fill="url(#glow)"/>
-  <rect x="40" y="44" width="28" height="4" rx="2" fill="#0ea5e9"/>
-  <text x="40" y="78" class="label">PERSISTENCE</text>
-  <text x="40" y="128" class="big">1 snapshot, 2 forks, 3</text>
-  <text x="40" y="173" class="big">timelines</text>
-  <text x="40" y="236" class="sub">A = blue, B = green, source = draft</text>
-  <text x="40" y="268" class="sub">The snapshot still restores the original</text>
-  <circle cx="48" cy="362" r="7" fill="none" stroke="#0ea5e9" stroke-width="2"/><path d="M44.5 362 l2.5 2.5 l4.5 -5" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="64" y="367" class="foot">Real run on BlinkVM · 2026-12-18</text>
+  <rect x="1" y="1" width="638" height="398" rx="18" class="card" stroke-width="2"/>
+  <rect x="36" y="37" width="12" height="12" rx="3" class="mk"/>
+  <text x="58" y="48" class="ac" font-size="14" font-weight="700" letter-spacing="0.08em" xml:space="preserve">PERSISTENCE</text>
+  <path d="M186 211 L248 211" class="eda" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M111 177 C241.5 177 241.5 102 372 102" class="ed" stroke-width="2.5"/>
+  <path d="M276 211 C324 211 324 174.7 372 174.7" class="eda" stroke-width="2.5"/>
+  <path d="M276 211 C324 211 324 247.3 372 247.3" class="eda" stroke-width="2.5"/>
+  <path d="M276 211 C324 211 324 320 372 320" class="eda" stroke-width="2.5"/>
+  <rect x="36" y="177" width="150" height="68" rx="12" class="pn"/>
+  <text x="52" y="203" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">SOURCE</text>
+  <text x="52" y="231" class="m" font-size="22" font-weight="600" xml:space="preserve">draft</text>
+  <path d="M262 196 L277 211 L262 226 L247 211 Z" class="mk"/>
+  <text x="262" y="251" class="ac" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">SNAPSHOT</text>
+  <text x="262" y="271" class="m i3" font-size="14" text-anchor="middle" xml:space="preserve">snap-fdaa632a…</text>
+  <rect x="372" y="77" width="232" height="50" rx="12" class="pn" stroke-width="1.5"/>
+  <text x="388" y="107" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">SOURCE NOW</text>
+  <text x="500" y="110" class="m" font-size="22" font-weight="600" xml:space="preserve">revised</text>
+  <rect x="372" y="149.7" width="232" height="50" rx="12" class="acbs" stroke-width="1.5"/>
+  <text x="388" y="179.7" class="ac" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">FORK A</text>
+  <circle cx="509" cy="174.66666666666669" r="9" fill="#3b82f6"/>
+  <text x="526" y="182.7" class="m" font-size="22" font-weight="600" xml:space="preserve">blue</text>
+  <rect x="372" y="222.3" width="232" height="50" rx="12" class="acbs" stroke-width="1.5"/>
+  <text x="388" y="252.3" class="ac" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">FORK B</text>
+  <circle cx="509" cy="247.33333333333334" r="9" fill="#22c55e"/>
+  <text x="526" y="255.3" class="m" font-size="22" font-weight="600" xml:space="preserve">green</text>
+  <rect x="372" y="295" width="232" height="50" rx="12" class="acbs" stroke-width="1.5"/>
+  <text x="388" y="325" class="ac" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">RESTORED</text>
+  <text x="500" y="328" class="m" font-size="22" font-weight="600" xml:space="preserve">draft</text>
+  <circle cx="44" cy="368" r="8" class="eda" stroke-width="2"/><path d="M40.5 368 l2.5 2.5 l4.5 -5" class="eda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real run on BlinkVM · 2026-12-18</text>
 </svg>

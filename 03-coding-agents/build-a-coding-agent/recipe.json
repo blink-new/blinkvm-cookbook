@@ -85,22 +85,40 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 2.9,
-      "python": 4.4
+      "typescript": 2.7,
+      "python": 6.8
     },
-    "costUsdAtMost": 0.000048,
+    "costUsdAtMost": 0.000049,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
+    "kind": "trace",
     "from": [
+      "^> (\\w+) (.+)\\n> (\\w+) (.+)\\n> (\\w+) (.+)\\n> (\\w+) (.+)$",
       "Tests before: (\\d+) passed, (\\d+) failed",
       "Tests after: (\\d+) passed, (\\d+) failed"
     ],
-    "big": "Your own agent, under 100 lines",
-    "lines": [
-      "Tools: read_file, write_file, run_command",
-      "Failing tests: $2 → $4"
-    ]
+    "alt": "Your agent's loop made 4 tool calls: $1 $2, $3 $4, $5 $6, $7 $8. Tests went from $9 passed, ${10} failed to ${11} passed, ${12} failed",
+    "title": "4 tool calls, tests fixed",
+    "steps": [
+      {
+        "tool": "$1",
+        "arg": "$2"
+      },
+      {
+        "tool": "$3",
+        "arg": "$4"
+      },
+      {
+        "tool": "$5",
+        "arg": "$6"
+      },
+      {
+        "tool": "$7",
+        "arg": "$8"
+      }
+    ],
+    "result": "${11} passed, ${12} failed (${10} failed before)"
   }
 }

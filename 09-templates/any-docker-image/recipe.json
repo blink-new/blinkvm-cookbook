@@ -42,21 +42,36 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 22.4,
-      "python": 24.5
+      "typescript": 23.5,
+      "python": 25
     },
-    "costUsdAtMost": 0.000389,
+    "costUsdAtMost": 0.000393,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
+    "kind": "flow",
     "from": [
       "created from (\\S+) in ([\\d.]+) s",
-      "^(Ubuntu [\\d.]+ LTS)$"
+      "^(Ubuntu [\\d.]+ LTS)$",
+      "^Architecture: (\\w+)$"
     ],
-    "big": "$1 booted as a sandbox",
-    "lines": [
-      "$3, first create $2 s"
+    "alt": "The Docker image $1 booted as a sandbox in $2 s, reporting $3 on $4",
+    "title": "$1, up in $2 s",
+    "nodes": [
+      {
+        "label": "Docker image",
+        "value": "$1"
+      },
+      {
+        "label": "Sandbox",
+        "value": "$3",
+        "sub": "$4",
+        "tone": "ok"
+      }
+    ],
+    "edges": [
+      "$2 s"
     ]
   }
 }

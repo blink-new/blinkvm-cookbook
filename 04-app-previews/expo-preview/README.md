@@ -8,7 +8,7 @@ Edit an Expo Router screen and open a water tracker built with React Native at a
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 25 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 30 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0010.
 
@@ -27,18 +27,31 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    cd blinkvm-cookbook/04-app-previews/expo-preview
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
 ### TypeScript: `typescript/index.ts`
 
 ```ts
+import { readFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Sandbox, SandboxError } from "@blinkdotnew/blinkvm";
+import { checkPreview } from "./check.ts";
 
 // The first start of a template can return 503 while it warms up.
 async function start(template: string) {
@@ -58,69 +71,15 @@ try {
   console.log(`Sandbox ${sbx.sandboxId} is ready`);
   const app = "/home/user/app/src/app";
   await sbx.files.write(app + "/_layout.tsx", 'export { Slot as default } from "expo-router";');
-  await sbx.files.write(app + "/index.tsx", `import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
-
-export default function Home() {
-  const [glasses, setGlasses] = useState(5);
-  // Enable the button once the browser has attached the press handler.
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  return <View style={{flex:1, backgroundColor:"#E9F2FE", alignItems:"center", justifyContent:"center"}}>
-    <View style={{width:"90%", maxWidth:430, backgroundColor:"#112E52", borderRadius:32, padding:32, gap:22}}>
-      <Text style={{color:"#A2C6EF", fontWeight:"700", letterSpacing:3}}>TODAY</Text>
-      <Text style={{color:"white", fontWeight:"700", fontSize:40}}>Water tracker</Text>
-      <Text style={{color:"#C7DDF6", fontSize:22}}>{glasses} of 8 glasses</Text>
-      <View style={{flexDirection:"row", gap:8, height:128, marginVertical:10}}>
-        {Array.from({length:8}, (_, i) => <View key={i} style={{
-          flex:1, borderRadius:20, backgroundColor:i < glasses ? "#6CD9FD" : "#2C4A70"
-        }} />)}
-      </View>
-      <Pressable accessibilityRole="button" disabled={!ready}
-        onPress={() => setGlasses(glasses === 8 ? 0 : glasses + 1)}
-        style={{backgroundColor:"#C9F8AC", padding:18, borderRadius:28}}>
-        <Text style={{textAlign:"center", color:"#112E52", fontWeight:"700", fontSize:18}}>
-          {glasses === 8 ? "Start over" : "Add a glass"}
-        </Text>
-      </Pressable>
-    </View>
-  </View>;
-}`);
+  await sbx.files.write(app + "/index.tsx", await readFile(new URL("../screen.tsx", import.meta.url)));
 
   let url: URL;
-  const browser = await start("playwright");
   try {
-    console.log(`Browser sandbox ${browser.sandboxId} is ready`);
-    await browser.files.write("/tmp/check.py", `import os
-from playwright.sync_api import expect, sync_playwright
-
-with sync_playwright() as p:
-    browser = p.chromium.launch()
-    page = browser.new_page()
-    try:
-        page.goto(os.environ["PREVIEW_URL"], timeout=90_000)
-    except Exception:
-        raise RuntimeError("Preview navigation failed") from None
-    count = page.get_by_text("of 8 glasses")
-    expect(count).to_have_text("5 of 8 glasses", timeout=15_000)
-    before = count.inner_text()
-    page.get_by_role("button", name="Add a glass", exact=True).click()
-    expect(count).to_have_text("6 of 8 glasses")
-    print("Add a glass:", before, "→", count.inner_text())
-    browser.close()
-`);
     url = new URL(await sbx.ports.previewUrl(8081));
-    const check = await browser.commands.run("python3 /tmp/check.py", {
-      envs: { PREVIEW_URL: url.href }, timeoutMs: 150_000,
-    });
-    console.log(check.stdout.trim());
   } catch {
-    // The command error can include the signed URL in its stderr.
-    throw new Error("Chromium could not verify the water tracker");
-  } finally {
-    await browser.kill();
+    throw new Error("Could not create the preview link");
   }
-
+  console.log(await checkPreview(url, start));
   console.log("Preview host:", url.host);
   if (process.stdout.isTTY) {
     console.log("Open within 60 seconds:", url.href);
@@ -131,17 +90,21 @@ with sync_playwright() as p:
 }
 ```
 
+Also used: [`typescript/check.ts`](typescript/check.ts), [`screen.tsx`](screen.tsx), [`browser.py`](browser.py).
+
 The other variant:
 
 - **Python**: [`python/main.py`](python/main.py)
 
+Also in this recipe: [`python/check.py`](python/check.py).
+
 ## What you'll see
 
 ```text
-Sandbox h-b4d442872c61-6db7e96d6bce739e is ready
-Browser sandbox h-a249d984c2f5-1202bd9211206c19 is ready
+Sandbox h-d23eb912a0d2-e83bb3386797c07e is ready
+Browser sandbox h-29c989dd0335-6ab1d545a6ef17f9 is ready
 Add a glass: 5 of 8 glasses → 6 of 8 glasses
-Preview host: 8081-h-b4d442872c61-6db7e96d6bce739e.blinkvm.dev
+Preview host: 8081-h-d23eb912a0d2-e83bb3386797c07e.blinkvm.dev
 ```
 
 ## How it works

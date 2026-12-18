@@ -4,7 +4,7 @@ A TRL reward function that grades each completion's code against unit tests in i
 
 **Done when:** it prints `Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]`: a correct, a half-right, a never-ending, a debug-printing and a score-faking completion.
 
-![5 completions graded. Rewards \[1.0, 0.5, 0.0, 1.0, 0.0\]. Each ran its tests in its own offline sandbox](assets/card.svg)
+![Five completions graded by unit tests in their own sandboxes: rewards 1.0, 0.5, 0.0, 1.0 and 0.0](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -25,9 +25,17 @@ A TRL reward function that grades each completion's code against unit tests in i
    cd blinkvm-cookbook/07-rl-and-evals/unit-test-rewards
    ```
 
-3. Run it:
+3. Run it (uv):
 
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd python && uv run main.py
+   ```
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -187,10 +195,10 @@ if __name__ == "__main__":
 ## What you'll see
 
 ```text
-Completion 4: 4 of 4 tests passed, reward 1.0
 Completion 1: 4 of 4 tests passed, reward 1.0
-Completion 2: 2 of 4 tests passed, reward 0.5
+Completion 4: 4 of 4 tests passed, reward 1.0
 Completion 5: 0 of 4 tests passed, reward 0.0
+Completion 2: 2 of 4 tests passed, reward 0.5
 Completion 3: 0 of 4 tests passed (timeout), reward 0.0
 Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]
 ```

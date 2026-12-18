@@ -29,29 +29,29 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    cd blinkvm-cookbook/04-app-previews/ai-data-analyst-app
    ```
 
-4. Run it:
+4. Run it (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
 
 ## The code
 
 ### TypeScript: `typescript/index.ts`
 
-`typescript/index.ts`
-
 ```ts
-import Anthropic from "@anthropic-ai/sdk";
-import { load } from "cheerio";
 import { readFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Sandbox, SandboxError } from "@blinkdotnew/blinkvm";
+import { askClaude } from "./analyst.ts";
+import { checkReport } from "./check.ts";
 
 // The first start of a template can return 503 while it warms up.
-async function start(template: string) {
+async function start(template: string, { allowInternetAccess = true } = {}) {
   const deadline = Date.now() + 75_000;
   for (;;) {
     try {
-      return await Sandbox.create(template, { timeoutMs: 5 * 60_000, allowInternetAccess: template === "nextjs" });
+      return await Sandbox.create(template, { timeoutMs: 5 * 60_000, allowInternetAccess });
     } catch (error) {
       if (!(error instanceof SandboxError && error.status === 503) || Date.now() >= deadline) throw error;
       await sleep(3000);
@@ -59,26 +59,9 @@ async function start(template: string) {
   }
 }
 
-const client = new Anthropic();
-const model = "claude-opus-5-5";
 const question = process.argv[2] || "Which channel led sales?";
-const tools: Anthropic.Tool[] = [{
-  name: "analyze",
-  description: "Run Python on /tmp/sales.csv (channel, sales in USD). Print the computed results and save a matplotlib chart to /tmp/chart.png.",
-  input_schema: { type: "object", properties: { code: { type: "string" } }, required: ["code"] },
-}];
-const messages: Anthropic.MessageParam[] = [{
-  role: "user", content: question + " Use analyze, then answer in one plain sentence.",
-}];
-const reply = await client.messages.create({
-  model, messages, tools, max_tokens: 2048,
-  tool_choice: { type: "tool", name: "analyze", disable_parallel_tool_use: true },
-});
-const call = reply.content.find(b => b.type === "tool_use");
-if (!call || call.name !== "analyze") throw new Error("Expected an analysis tool call");
-const { code } = call.input as { code: string };
-
-const kernel = await start("code-interpreter-v1");
+const { code, summarize } = await askClaude(question);
+const kernel = await start("code-interpreter-v1", { allowInternetAccess: false });
 let summary: string, chart: Buffer;
 try {
   console.log(`Analysis sandbox ${kernel.sandboxId} is ready`);
@@ -92,17 +75,14 @@ try {
   await kernel.kill();
 }
 
-messages.push({ role: "assistant", content: reply.content });
-messages.push({ role: "user", content: [{ type: "tool_result", tool_use_id: call.id, content: summary }] });
-const result = await client.messages.create({ model, messages, tools, max_tokens: 512, tool_choice: { type: "none" } });
-const answer = result.content.find(b => b.type === "text")?.text;
-if (!answer) throw new Error("Expected a written answer");
+const answer = await summarize(summary);
 console.log("Claude:", answer);
 
 const sbx = await start("nextjs");
 try {
   console.log(`Next.js sandbox ${sbx.sandboxId} is ready`);
   const app = "/home/user/app/src/app";
+  await sbx.files.write("/home/user/app/next.config.ts", "export default { devIndicators: false };");
   await sbx.files.write("/tmp/chart.png", chart);
   await sbx.files.write(app + "/report.json", JSON.stringify({ question, answer, summary, code }));
   await sbx.files.write(app + "/api/chart/route.ts", await readFile(new URL("route.ts", import.meta.url)));
@@ -114,46 +94,7 @@ try {
   } catch {
     throw new Error("Could not create the Next.js preview link");
   }
-  const api = new URL(url);
-  api.pathname = "/api/chart";
-  // Next.js compiles new routes on the first request.
-  const deadline = Date.now() + 60_000;
-  for (;;) {
-    let png;
-    try {
-      const response = await fetch(api, { signal: AbortSignal.timeout(20_000) });
-      if (response.ok) png = Buffer.from(await response.arrayBuffer());
-    } catch {
-      // Retry without logging the signed URL from the network error.
-    }
-    if (png) {
-      if (png.toString("hex", 0, 8) !== "89504e470d0a1a0a" || !chart.equals(png)) {
-        throw new Error("The chart route did not return the original PNG");
-      }
-      console.log(`GET /api/chart returned the original PNG (${png.length} bytes)`);
-      break;
-    }
-    if (Date.now() >= deadline) throw new Error("Next.js did not serve /api/chart");
-    await sleep(1000);
-  }
-
-  // Fetch errors and their causes can include the signed URL.
-  let page, html;
-  try {
-    page = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
-    html = await page.text();
-  } catch {
-    throw new Error("Could not fetch the Next.js report");
-  }
-  if (page.status !== 200) throw new Error(`GET / returned HTTP ${page.status}`);
-  // Read the rendered elements so Next.js's embedded JSON cannot satisfy the checks.
-  const $ = load(html);
-  if ($("article p").text().trim() !== answer.trim()) throw new Error("The report is missing Claude's answer");
-  if ($("details pre").text().trim() !== code.trim()) throw new Error("The report is missing the Python source");
-  if (!$('a[href="/api/chart"][download="chart.png"]').text().includes("Download chart")) {
-    throw new Error("The report is missing the chart download link");
-  }
-  console.log("GET / returned HTTP 200 with the answer, Python source and chart download link");
+  await checkReport(url, chart, answer, code);
   console.log("Preview host:", url.host);
   if (process.stdout.isTTY) {
     console.log("Open within 60 seconds:", url.href);
@@ -164,59 +105,12 @@ try {
 }
 ```
 
-`typescript/sales.csv`
-
-```csv
-channel,sales
-Search,1350
-Social,720
-Partners,1240
-Email,895
-Direct,685
-Search,1790
-Partners,1060
-Email,925
-Social,520
-Direct,295
-```
-
-`typescript/route.ts`
-
-```ts
-import { readFile } from "node:fs/promises";
-
-export async function GET() {
-  const chart = await readFile("/tmp/chart.png");
-  return new Response(new Uint8Array(chart), { headers: { "Content-Type": "image/png" } });
-}
-```
-
-`typescript/page.tsx`
-
-```tsx
-import report from "./report.json";
-
-export default function Report() {
-  return <main style={{ minHeight: "100vh", padding: "6vh 5vw", background: "#F3F5FA", color: "#192143" }}>
-    <article style={{ maxWidth: 900, margin: "auto" }}>
-      <strong style={{ color: "#414FC6", letterSpacing: 2, fontSize: 13 }}>SALES ANALYSIS / USD</strong>
-      <h1 style={{ fontSize: "clamp(30px, 4vw, 44px)", margin: "12px 0" }}>{report.question}</h1>
-      <p style={{ fontSize: 20, lineHeight: 1.5 }}>{report.answer}</p>
-      <img src="/api/chart" alt={report.summary} style={{ width: "100%", borderRadius: 18, margin: "24px 0" }} />
-      <a href="/api/chart" download="chart.png" style={{ float: "right", color: "#414FC6" }}>Download chart ↓</a>
-      <details>
-        <summary style={{ cursor: "pointer" }}>View Python</summary>
-        <pre style={{ overflow: "auto", marginTop: 20 }}>{report.code}</pre>
-      </details>
-    </article>
-  </main>;
-}
-```
+Also used: [`typescript/analyst.ts`](typescript/analyst.ts), [`typescript/sales.csv`](typescript/sales.csv), [`typescript/route.ts`](typescript/route.ts), [`typescript/page.tsx`](typescript/page.tsx), [`typescript/check.ts`](typescript/check.ts).
 
 ## What you'll see
 
 ```text
-Analysis sandbox h-5a6e12405df8-f0e0c0a17b94eb00 is ready
+Analysis sandbox h-e0ade5eb6150-f0e0c0f9429d2460 is ready
 channel
 Direct       980
 Social      1240
@@ -224,10 +118,10 @@ Email       1820
 Partners    2300
 Search      3140
 Claude: Search led with $3,140 in sales, $840 ahead of Partners.
-Next.js sandbox h-b4d442872c61-64dbf4264853c05b is ready
+Next.js sandbox h-f1f4f3d671c1-8f5f5fcccda9f33f is ready
 GET /api/chart returned the original PNG (30063 bytes)
 GET / returned HTTP 200 with the answer, Python source and chart download link
-Preview host: 3000-h-b4d442872c61-64dbf4264853c05b.blinkvm.dev
+Preview host: 3000-h-f1f4f3d671c1-8f5f5fcccda9f33f.blinkvm.dev
 ```
 
 In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.

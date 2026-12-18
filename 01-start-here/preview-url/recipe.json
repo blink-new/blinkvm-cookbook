@@ -33,21 +33,30 @@
     }
   ],
   "model": null,
+  "files": [
+    "python/check.py"
+  ],
   "languages": {
     "typescript": {
       "install": "npm install --no-audit --no-fund --silent",
-      "run": "node index.ts"
+      "run": "node index.ts",
+      "files": [
+        "check.ts"
+      ]
     },
     "python": {
-      "run": "uv run --quiet main.py"
+      "run": "uv run --quiet main.py",
+      "files": [
+        "check.py"
+      ]
     }
   },
   "measured": {
     "runSeconds": {
-      "typescript": 2.6,
-      "python": 2.8
+      "typescript": 2.7,
+      "python": 4.1
     },
-    "costUsdAtMost": 0.00004,
+    "costUsdAtMost": 0.000042,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

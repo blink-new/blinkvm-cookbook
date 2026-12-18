@@ -47,22 +47,43 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 2.6,
-      "python": 2.5
+      "typescript": 2.4,
+      "python": 2.8
     },
-    "costUsdAtMost": 0.00004,
+    "costUsdAtMost": 0.000037,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
+    "kind": "flow",
     "from": [
+      "BLINKVM_KEY is a placeholder: (\\S+)",
       "read its own status: (\\w+)",
-      "example\\.com: (HTTP \\d+)"
+      "Sending the placeholder to (\\S+): (HTTP \\d+)"
     ],
-    "big": "The key never entered the sandbox",
-    "lines": [
-      "Authenticated API call worked: $1",
-      "Placeholder sent elsewhere: $2"
-    ]
+    "alt": "Inside the sandbox the key is a placeholder, $1. The call to the BlinkVM API got the real key and read status $2; the placeholder sent to $3 got $4",
+    "title": "The key stays outside",
+    "nodes": [
+      {
+        "label": "Sandbox sees",
+        "value": "$1"
+      },
+      {
+        "label": "API gets the key",
+        "value": "$2",
+        "tone": "ok"
+      }
+    ],
+    "edges": [
+      "key added"
+    ],
+    "branch": {
+      "edge": "placeholder only",
+      "node": {
+        "label": "$3 gets",
+        "value": "$4",
+        "tone": "no"
+      }
+    }
   }
 }

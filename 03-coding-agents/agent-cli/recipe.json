@@ -247,26 +247,38 @@
   },
   "measured": {
     "runSeconds": {
-      "claude-typescript": 5.7,
-      "claude-python": 5.8,
-      "codex-typescript": 6.9,
-      "codex-python": 6.3,
-      "opencode-typescript": 8.6,
-      "opencode-python": 8.8
+      "claude-typescript": 5.4,
+      "claude-python": 6.5,
+      "codex-typescript": 6.6,
+      "codex-python": 7.1,
+      "opencode-typescript": 8.9,
+      "opencode-python": 9.3
     },
-    "costUsdAtMost": 0.000138,
+    "costUsdAtMost": 0.000146,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
+    "kind": "tests",
     "from": [
       "Tests before: (\\d+) passed, (\\d+) failed",
-      "Tests after: (\\d+) passed, (\\d+) failed"
+      "^Running (\\w+) -p",
+      "Tests after: (\\d+) passed, (\\d+) failed",
+      "^-\\s+return title(\\S.*)$",
+      "^\\+\\s+return title(\\S.*)$"
     ],
-    "big": "Failing tests: $2 → $4",
-    "lines": [
-      "Claude Code, Codex or OpenCode, run headless",
-      "The diff came back to your program"
-    ]
+    "alt": "Before: $1 passed, $2 failed. $3 -p fixed the code. After: $4 passed, $5 failed. The diff replaced title$6 with title$7",
+    "title": "Failing tests: $2 → $5",
+    "agent": "$3 -p",
+    "before": {
+      "passed": "$1",
+      "failed": "$2"
+    },
+    "after": {
+      "passed": "$4",
+      "failed": "$5"
+    },
+    "minus": "title$6",
+    "plus": "title$7"
   }
 }

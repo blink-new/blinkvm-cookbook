@@ -4,11 +4,11 @@ Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools 
 
 **Done when:** the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.
 
-![Any MCP client can run code. Code run over MCP printed: 12 unique routes. Python and TypeScript clients](assets/card.svg)
+![An MCP client called the BlinkVM MCP server's tools (run, create, exec and more); the code ran in a sandbox and printed 12 unique routes, exit code 0](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -25,10 +25,21 @@ Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools 
    cd blinkvm-cookbook/06-frameworks/mcp-server
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv and Node 22.18 or later): `cd python && npm install && uv run main.py`. No uv? `cd python && npm install && pip install mcp==2.3.0 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv and Node 22.18 or later): `cd python && npm install && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && npm install && pip install mcp==2.3.0 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -93,8 +104,8 @@ exit code 0
 
 --- stderr
 
---- exit 0 · 0.7s (start 0.3s, run 0.1s) · default · $0
-h-a249d984c2f5-390eb2d94d859ea5 deleted
+--- exit 0 · 0.8s (start 0.4s, run 0.2s) · default · $0
+h-d23eb912a0d2-d2bcbca5468dedec deleted
 ```
 
 ## How it works
@@ -116,7 +127,7 @@ h-a249d984c2f5-390eb2d94d859ea5 deleted
 
 ## Next steps
 
-- [Give an OpenAI Agents SDK agent a sandbox tool](../openai-agents/)
+- [Give your agent framework a sandbox tool](../agent-frameworks/)
 - [Read the BlinkVM SDK reference](https://blinkvm.dev/docs/sdks/)
 
 <details>

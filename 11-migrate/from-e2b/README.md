@@ -4,11 +4,11 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
 
 **Done when:** it prints `Hello from Linux`, the file it wrote, `runCode result: 10100` and `Sandbox killed`.
 
-![Same E2B code, two settings changed. Commands, files, run_code and kill work. E2B_API_KEY and E2B_DOMAIN point at BlinkVM](assets/card.svg)
+![The same E2B code ran on BlinkVM after two settings, E2B_API_KEY=$BLINK_SANDBOX_API_KEY and E2B_DOMAIN=blinkvm.dev: commands.run printed Hello from Linux, files.read returned “written with files.write”, runCode returned 10100, and kill worked](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -27,10 +27,21 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
    cd blinkvm-cookbook/11-migrate/from-e2b
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -65,7 +76,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox 1c7mdcluoslw27f83pjqmapm is ready
+Sandbox 1ca74av6fl4o329rqpexlw4p is ready
 Hello from Linux
 File says: written with files.write
 runCode result: 10100

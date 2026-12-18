@@ -41,19 +41,40 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 18.8,
-      "python": 37.8
+      "typescript": 20.7,
+      "python": 35.7
     },
-    "costUsdAtMost": 0.000801,
+    "costUsdAtMost": 0.000735,
     "sandboxes": 2,
     "date": "2026-12-18"
   },
   "card": {
-    "from": "Read /data/checkpoint\\.txt: (\\S+)",
-    "big": "$1 outlived its sandbox",
-    "lines": [
-      "Written in one sandbox, read in the next",
-      "The volume was deleted at the end"
-    ]
+    "kind": "shared",
+    "from": [
+      "^Writer sandbox (\\S+)",
+      "^Wrote (\\S+)",
+      "^Reader sandbox (\\S+)",
+      "^Read (\\S+): (\\S+)",
+      "^Volume (\\S+) deleted"
+    ],
+    "alt": "Sandbox $1 wrote $2 to a volume and was deleted; sandbox $3 read $5 from $4 on the same volume, $6",
+    "title": "$5 kept on the volume",
+    "left": {
+      "label": "Writer · deleted",
+      "id": "$1",
+      "value": "wrote $2",
+      "gone": true
+    },
+    "right": {
+      "label": "Reader",
+      "id": "$3",
+      "value": "read $5"
+    },
+    "volume": {
+      "id": "$6",
+      "path": "$4",
+      "value": "$5",
+      "note": "one volume, two sandboxes"
+    }
   }
 }

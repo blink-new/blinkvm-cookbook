@@ -29,8 +29,8 @@
       "href": "../from-e2b/"
     },
     {
-      "title": "Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool with the BlinkVM SDK",
-      "href": "../../06-frameworks/python-agent-frameworks/"
+      "title": "Give your agent framework a sandbox tool",
+      "href": "../../06-frameworks/agent-frameworks/"
     },
     {
       "title": "Migrate from E2B",
@@ -86,12 +86,12 @@
   },
   "measured": {
     "runSeconds": {
-      "inspect-ai": 6.5,
-      "smolagents": 2.8,
-      "openai-agents": 3.2,
-      "nemo-gym": 2.4
+      "inspect-ai": 14,
+      "smolagents": 5,
+      "openai-agents": 6.2,
+      "nemo-gym": 11.3
     },
-    "costUsdAtMost": 0.000042,
+    "costUsdAtMost": 0.000043,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
@@ -100,10 +100,44 @@
     "E2B_DOMAIN=blinkvm.dev"
   ],
   "card": {
-    "big": "4 frameworks’ E2B code on BlinkVM",
-    "lines": [
-      "Inspect AI · smolagents · OpenAI Agents · NeMo Gym",
-      "2 settings each; OpenAI Agents needs a 3rd"
+    "kind": "env",
+    "from": [
+      "^(Sandbox printed): (\\d+)$",
+      "^(Eval status): (.+)$"
+    ],
+    "code": [
+      {
+        "file": "recipe.json",
+        "re": "\"(E2B_API_KEY)=(\\S+?)\",\\s*\"(E2B_DOMAIN)=(\\S+?)\""
+      }
+    ],
+    "alt": "Two settings, $5=$6 and $7=$8, run the E2B integrations of Inspect AI, smolagents, OpenAI Agents and NeMo Gym on BlinkVM; Inspect AI's sandbox printed $2 and its eval reported $4",
+    "label": "Two settings",
+    "settings": [
+      {
+        "name": "$5",
+        "value": "$6"
+      },
+      {
+        "name": "$7",
+        "value": "$8"
+      }
+    ],
+    "chips": [
+      "Inspect AI",
+      "smolagents",
+      "OpenAI Agents",
+      "NeMo Gym"
+    ],
+    "rows": [
+      {
+        "label": "$1",
+        "value": "$2"
+      },
+      {
+        "label": "$3",
+        "value": "$4"
+      }
     ]
   }
 }

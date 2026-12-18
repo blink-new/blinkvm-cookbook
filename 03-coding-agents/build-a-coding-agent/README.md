@@ -4,11 +4,11 @@ Claude reads a repo, writes a fix and runs the tests through three tools you run
 
 **Done when:** it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.
 
-![Your own agent, under 100 lines. Tools: read_file, write_file, run_command. Failing tests: 1 → 0](assets/card.svg)
+![Your agent's loop made 4 tool calls: read_file slugify.test.js, read_file slugify.js, write_file slugify.js, run_command npm test. Tests went from 1 passed, 1 failed to 2 passed, 0 failed](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 7 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -27,10 +27,21 @@ Claude reads a repo, writes a fix and runs the tests through three tools you run
    cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent
    ```
 
-4. Run any variant:
+4. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -132,7 +143,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-fe73c71d4011-58876b6f162fd476 is ready
+Sandbox h-d23eb912a0d2-c00ec59a86aee94c is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 > read_file slugify.test.js

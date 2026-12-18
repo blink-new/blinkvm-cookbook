@@ -58,11 +58,40 @@
   "pushTwice": true,
   "agentTask": "In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source.",
   "card": {
-    "from": "#9 \\[4/5\\] RUN npm ci[^\\n]*\\n#9 (CACHED)",
-    "big": "Every layer CACHED",
-    "lines": [
-      "Second build, on a fresh runner",
-      "npm ci layer: $1"
-    ]
+    "kind": "rows",
+    "style": "stack",
+    "from": [
+      "^#7 \\[(2/5)\\] (.+)\\n#7 (CACHED)",
+      "^#8 \\[(3/5)\\] (\\S+ \\S+)",
+      "^#8 (CACHED)",
+      "^#9 \\[(4/5)\\] (.+)\\n#9 (CACHED)",
+      "^#10 \\[(5/5)\\] (.+)\\n#10 (CACHED)",
+      "succeeded in (\\d+) s on runs-on: (\\S+) \\(first run: (\\d+) s\\)"
+    ],
+    "alt": "The second run, on a fresh BlinkVM runner, found every layer in the cache ($2: $3, $5: $6, $8: $9, ${11}: ${12}) and finished in ${13} s instead of ${15} s",
+    "title": "${13} s, first run ${15} s",
+    "rows": [
+      {
+        "key": "$1",
+        "value": "$2",
+        "badge": "$3"
+      },
+      {
+        "key": "$4",
+        "value": "$5 …",
+        "badge": "$6"
+      },
+      {
+        "key": "$7",
+        "value": "$8",
+        "badge": "$9"
+      },
+      {
+        "key": "${10}",
+        "value": "${11}",
+        "badge": "${12}"
+      }
+    ],
+    "note": "Second run on a fresh runs-on: ${14} runner"
   }
 }

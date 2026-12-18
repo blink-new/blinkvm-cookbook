@@ -7,6 +7,7 @@ import time
 from urllib.parse import urlsplit
 
 from blinkvm import Sandbox, SandboxError
+from check import check_preview
 
 
 def start(template):
@@ -39,34 +40,11 @@ st.bar_chart({"June": list(range(1, 15)), "Rides": rides},
              x="June", y="Rides", color="#087F76", height=280)
 ''')
 
-    # Streamlit renders the chart after a browser connects.
-    with start("playwright") as browser:
-        print(f"Browser sandbox {browser.sandbox_id} is ready")
-        browser.files.write("/tmp/check.py", '''import os
-from playwright.sync_api import sync_playwright
-
-with sync_playwright() as p:
-    browser = p.chromium.launch()
-    page = browser.new_page()
     try:
-        page.goto(os.environ["PREVIEW_URL"])
+        url = urlsplit(sbx.ports.preview_url(8501))
     except Exception:
-        raise RuntimeError("Preview navigation failed") from None
-    print(page.get_by_role("heading", name="Bike rentals", exact=True, level=1).inner_text())
-    page.get_by_text("Rides", exact=True).wait_for()
-    print("Weekly rides:", page.get_by_text("604", exact=True).inner_text())
-    browser.close()
-''')
-        try:
-            url = urlsplit(sbx.ports.preview_url(8501))
-            check = browser.commands.run(
-                "python3 /tmp/check.py", envs={"PREVIEW_URL": url.geturl()}, timeout=60
-            )
-        except Exception:
-            # The command error can include the signed URL in its stderr.
-            raise RuntimeError("Chromium could not verify the rental dashboard") from None
-        print(check.stdout.strip())
-
+        raise RuntimeError("Could not create the preview link") from None
+    print(check_preview(url, start))
     print("Preview host:", url.hostname)
     if sys.stdout.isatty():
         print("Open within 60 seconds:", url.geturl())

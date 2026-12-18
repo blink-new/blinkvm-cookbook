@@ -52,22 +52,56 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 10.9,
-      "python": 13
+      "typescript": 10.6,
+      "python": 11.8
     },
-    "costUsdAtMost": 0.000205,
+    "costUsdAtMost": 0.000182,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
+    "kind": "chips",
     "from": [
-      "Total: ([\\d.]+)",
-      "-> (12\\.566)"
+      "-> Total: ([\\d.]+)",
+      "-> \"([^\"]+)\"",
+      "-> (\\d+\\.\\d+)$",
+      "-> Mean score: (\\d+)",
+      "-> Sum of 1\\.\\.100: (\\d+)",
+      "-> (\\w+) from (\\w+), (\\d+) bytes"
     ],
-    "big": "State kept across cells in 6 languages",
-    "lines": [
-      "Python, JavaScript, TypeScript, R, Java, Bash",
-      "Python total carried between cells: $1"
+    "alt": "One sandbox kept state across cells in six languages: Python total $1, JavaScript $2, TypeScript $3, R mean $4, Java sum $5, Bash $6 from $7",
+    "title": "State kept in 6 languages",
+    "chips": [
+      {
+        "label": "Python",
+        "value": "$1",
+        "caption": "total of stored prices"
+      },
+      {
+        "label": "JavaScript",
+        "value": "$2",
+        "caption": ""
+      },
+      {
+        "label": "TypeScript",
+        "value": "$3",
+        "caption": "area(2)"
+      },
+      {
+        "label": "R",
+        "value": "$4",
+        "caption": "mean score"
+      },
+      {
+        "label": "Java",
+        "value": "$5",
+        "caption": "sum of 1..100"
+      },
+      {
+        "label": "Bash",
+        "value": "$8",
+        "caption": "$6 from $7"
+      }
     ]
   }
 }

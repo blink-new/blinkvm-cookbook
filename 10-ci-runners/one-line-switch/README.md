@@ -4,7 +4,7 @@ Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fre
 
 **Done when:** the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.
 
-![runs-on: blink. One-line change, same workflow. Verified on a BlinkVM runner: 3 tests pass](assets/card.svg)
+![The workflow's only change: runs-on: ubuntu-latest became runs-on: blink. On the BlinkVM runner, 3 of 3 tests passed](assets/card.svg)
 
 | Runs in | Runner cost per run | Languages | You need |
 | --- | --- | --- | --- |

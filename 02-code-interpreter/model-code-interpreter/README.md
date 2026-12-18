@@ -8,7 +8,7 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 6 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 5 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -27,12 +27,24 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
    cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter
    ```
 
-4. Run any variant:
+4. Run the Claude · TypeScript variant (Node 22.18 or later):
 
-   - **Claude · TypeScript** (Node 22.18 or later): `cd claude/typescript && npm install && node index.ts`
-   - **Claude · Python** (uv): `cd claude/python && uv run main.py`. No uv? `cd claude/python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd claude/typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Claude · Python** (uv): `cd claude/python && uv run main.py`
    - **GPT · TypeScript** (Node 22.18 or later): `cd openai/typescript && npm install && node index.ts`
-   - **GPT · Python** (uv): `cd openai/python && uv run main.py`. No uv? `cd openai/python && pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`
+   - **GPT · Python** (uv): `cd openai/python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Claude · Python**: `cd claude/python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+   - **GPT · Python**: `cd openai/python && pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -119,7 +131,7 @@ The other variants:
 ## What you'll see
 
 ```text
-Sandbox h-962faaabee08-942c6f5924d4d79a is ready
+Sandbox h-6d76fd5e24ee-5991354c639452d8 is ready
 Claude runs:
 import matplotlib.pyplot as plt
 

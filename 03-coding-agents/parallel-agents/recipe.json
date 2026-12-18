@@ -145,19 +145,48 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 5.8,
-      "python": 6.2
+      "typescript": 6.1,
+      "python": 6.4
     },
-    "costUsdAtMost": 0.000288,
+    "costUsdAtMost": 0.000285,
     "sandboxes": 3,
     "date": "2026-12-18"
   },
   "card": {
-    "from": "Candidate (\\d+): \\d+ passed, 0 failed, kept",
-    "big": "3 agents raced, 1 patch kept",
-    "lines": [
-      "The others failed the original tests",
-      "Kept candidate $1's passing patch"
+    "kind": "race",
+    "from": [
+      "^Candidate 1 tries: (.+)$",
+      "^Candidate 2 tries: (.+)$",
+      "^Candidate 3 tries: (.+)$",
+      "^Candidate 1: (\\d+) passed, (\\d+) failed, (\\w+)$",
+      "^Candidate 2: (\\d+) passed, (\\d+) failed, (\\w+)$",
+      "^Candidate 3: (\\d+) passed, (\\d+) failed, (\\w+)$",
+      "^Kept the patch from candidate (\\d+)"
+    ],
+    "alt": "Three agents raced in their own sandboxes. Candidate 1: $4 passed, $5 failed, $6. Candidate 2: $7 passed, $8 failed, $9. Candidate 3: ${10} passed, ${11} failed, ${12}. The patch from candidate ${13} was kept",
+    "title": "3 raced, candidate ${13} kept",
+    "lanes": [
+      {
+        "label": "Candidate 1",
+        "note": "$1",
+        "passed": "$4",
+        "failed": "$5",
+        "kept": "$6"
+      },
+      {
+        "label": "Candidate 2",
+        "note": "$2",
+        "passed": "$7",
+        "failed": "$8",
+        "kept": "$9"
+      },
+      {
+        "label": "Candidate 3",
+        "note": "$3",
+        "passed": "${10}",
+        "failed": "${11}",
+        "kept": "${12}"
+      }
     ]
   }
 }

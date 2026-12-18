@@ -4,11 +4,11 @@ Write a checkpoint to a 1 GiB volume, delete the writer and read the same file f
 
 **Done when:** the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.
 
-![epoch=12 outlived its sandbox. Written in one sandbox, read in the next. The volume was deleted at the end](assets/card.svg)
+![Sandbox sbx_ggxa5yngczx4 wrote epoch=12 to a volume and was deleted; sandbox sbx_jl7vgil5bhel read epoch=12 from /data/checkpoint.txt on the same volume, vol-96e09efab85f](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 40 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 35 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -25,10 +25,21 @@ Write a checkpoint to a 1 GiB volume, delete the writer and read the same file f
    cd blinkvm-cookbook/08-persistence/volumes
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -93,12 +104,12 @@ The other variant:
 ## What you'll see
 
 ```text
-Writer sandbox sbx_sttqyih77vl5
+Writer sandbox sbx_ggxa5yngczx4
 Wrote epoch=12
 Writer deleted
-Reader sandbox sbx_jdunirwfzuzl
+Reader sandbox sbx_jl7vgil5bhel
 Read /data/checkpoint.txt: epoch=12
-Volume vol-9303bc58994e deleted
+Volume vol-96e09efab85f deleted
 ```
 
 ## How it works

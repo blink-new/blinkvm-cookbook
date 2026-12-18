@@ -38,13 +38,24 @@
   ],
   "imageAlt": "The Bike rentals dashboard shows 604 rides in the last week and a teal bar chart of daily rentals for June 1–14.",
   "image": "assets/result.png",
+  "files": [
+    "typescript/check.ts"
+  ],
   "languages": {
     "python": {
-      "run": "uv run --quiet main.py"
+      "run": "uv run --quiet main.py",
+      "files": [
+        "check.py",
+        "../browser.py"
+      ]
     },
     "typescript": {
       "install": "npm install --no-audit --no-fund --silent",
-      "run": "node index.ts"
+      "run": "node index.ts",
+      "files": [
+        "check.ts",
+        "../browser.py"
+      ]
     }
   },
   "interactive": {
@@ -53,10 +64,10 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 11.1,
-      "typescript": 10.6
+      "python": 11.2,
+      "typescript": 10.1
     },
-    "costUsdAtMost": 0.000307,
+    "costUsdAtMost": 0.000295,
     "sandboxes": 2,
     "date": "2026-12-18"
   }

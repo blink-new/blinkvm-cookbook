@@ -1,0 +1,14 @@
+Sandbox h-8640472b76d0-7c7ea249e2c5e06b is ready
+Chrome shows a sign-up form on a 1024x768 desktop
+Claude: screenshot {}
+Claude: left_click {"coordinate":[520,201]}
+Claude: type {"text":"Ada Lovelace"}
+Claude: left_click {"coordinate":[520,303]}
+Claude: type {"text":"ada@example.com"}
+Claude: left_click {"coordinate":[712,407]}
+Claude: screenshot {}
+Claude: left_click {"coordinate":[520,493]}
+Claude: screenshot {}
+Claude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says "Thanks, Ada Lovelace!"
+Saved 4 screenshots in screenshots/2026-12-18T11-35-20-gWUyCx/
+Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)

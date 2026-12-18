@@ -1,0 +1,5 @@
+Sandbox h-d23eb912a0d2-527f39779be5d876 started in 1.06 s
+Linux 6.18.67 x86_64
+Python 3.12.16
+Hello from BlinkVM
+Sandbox deleted

@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 import anthropic
 from blinkvm import Sandbox, SandboxError
+from check import check_preview
 
 
 def start(template):
@@ -29,17 +30,10 @@ tools = [{
     "description": "Preview a complete src/App.tsx with a default export. Use only React and inline styles or CSS in a style tag.",
     "input_schema": {"type": "object", "properties": {"code": {"type": "string"}}, "required": ["code"]},
 }]
-messages = [{
-    "role": "user",
-    "content": (
-        "Build a tip calculator with an h1 of “Tip calculator”. "
-        "Start with a $96 bill, a 20% tip and 3 people. "
-        "Use a number input labeled “People”. "
-        "Show the per-person total in a single <output> as USD with a dollar sign and two decimals. "
-        "Recalculate on input. "
-        "Summarize the preview test in one sentence."
-    ),
-}]
+prompt = """Build a tip calculator with an h1 of “Tip calculator”. Start at $96, 20% and 3 people.
+Use a number input labeled “People”. Recalculate on input. Show the per-person total
+in a single <output> with a dollar sign and two decimals. Summarize the test in one sentence."""
+messages = [{"role": "user", "content": prompt}]
 reply = client.messages.create(
     model=model, tools=tools, messages=messages, max_tokens=4096,
     tool_choice={"type": "tool", "name": "preview", "disable_parallel_tool_use": True},
@@ -52,42 +46,12 @@ with start("vite-react") as sbx:
     print(f"Sandbox {sbx.sandbox_id} is ready")
     sbx.files.write("/home/user/app/src/App.tsx", call.input["code"])
 
-    with start("playwright") as browser:
-        print(f"Browser sandbox {browser.sandbox_id} is ready")
-        browser.files.write("/tmp/check.py", '''import os
-from playwright.sync_api import expect, sync_playwright
-
-with sync_playwright() as p:
-    browser = p.chromium.launch()
-    page = browser.new_page()
     try:
-        page.goto(os.environ["PREVIEW_URL"])
+        url = urlsplit(sbx.ports.preview_url(5173))
     except Exception:
-        raise RuntimeError("Preview navigation failed") from None
-    print(page.get_by_role("heading", name="Tip calculator", exact=True, level=1).inner_text())
-    people = page.get_by_label("People", exact=True)
-    total = page.locator("output")
-    expect(people).to_have_value("3")
-    expect(total).to_be_visible()
-    expect(total).to_have_text("$38.40")
-    print("3 people:", total.inner_text())
-    people.fill("4")
-    expect(people).to_have_value("4")
-    expect(total).to_have_text("$28.80")
-    expect(total).to_be_visible()
-    print("4 people:", total.inner_text())
-    browser.close()
-''')
-        try:
-            url = urlsplit(sbx.ports.preview_url(5173))
-            result = browser.commands.run(
-                "python3 /tmp/check.py", envs={"PREVIEW_URL": url.geturl()}, timeout=60
-            )
-        except Exception:
-            # The command error can include the signed URL in its stderr.
-            raise RuntimeError("Chromium could not verify the tip calculator") from None
-        proof = result.stdout.strip()
-        print("Browser read:", proof)
+        raise RuntimeError("Could not create the preview link") from None
+    proof = check_preview(url, start)
+    print("Browser read:", proof)
 
     messages.append({"role": "assistant", "content": reply.content})
     tool_result = {"type": "tool_result", "tool_use_id": call.id, "content": proof}

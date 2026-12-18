@@ -4,7 +4,7 @@ Run BusyBox, build a second image from a Dockerfile and check the exit status of
 
 **Done when:** the image prints `Hello from my image` and `docker ps -a` shows both `base` and `greeting` as `Exited (0)`.
 
-![Docker inside a sandbox. Built and ran demo:v1: “Hello from my image”. Both containers exited 0](assets/card.svg)
+![Docker ran inside one sandbox: container greeting from demo:v1 printed “Hello from my image” and Exited (0); container base from busybox:1.37.0 printed “Hello from BusyBox” and Exited (0)](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -25,10 +25,21 @@ Run BusyBox, build a second image from a Dockerfile and check the exit status of
    cd blinkvm-cookbook/09-templates/docker-in-sandbox
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -81,7 +92,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-6facc05f3187-5d96fcb63c0c1b6f is ready
+Sandbox h-ccedbe231a4c-69e3ef8d837e64bc is ready
 Hello from BusyBox
 Hello from my image
 greeting demo:v1 Exited (0) Less than a second ago

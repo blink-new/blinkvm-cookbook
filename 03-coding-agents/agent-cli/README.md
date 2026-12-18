@@ -4,7 +4,7 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
 
 **Done when:** it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.
 
-![Failing tests: 1 → 0. Claude Code, Codex or OpenCode, run headless. The diff came back to your program](assets/card.svg)
+![Before: 1 passed, 1 failed. claude -p fixed the code. After: 2 passed, 0 failed. The diff replaced title.toLowerCase().replaceAll(" ", "-"); with title.toLowerCase().replace(/\[^a-z0-9\]+/g, "-").replace(/^-+|-+$/g, "");](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -27,14 +27,27 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
    cd blinkvm-cookbook/03-coding-agents/agent-cli
    ```
 
-4. Run any variant:
+4. Run the Claude Code · TypeScript variant (Node 22.18 or later):
 
-   - **Claude Code · TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Claude Code · Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Claude Code · Python** (uv): `cd python && uv run main.py`
    - **Codex · TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts codex`
-   - **Codex · Python** (uv): `cd python && uv run main.py codex`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py codex`
+   - **Codex · Python** (uv): `cd python && uv run main.py codex`
    - **OpenCode · TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts opencode`
-   - **OpenCode · Python** (uv): `cd python && uv run main.py opencode`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py opencode`
+   - **OpenCode · Python** (uv): `cd python && uv run main.py opencode`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Claude Code · Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+   - **Codex · Python**: `cd python && pip install blinkvm==1.0.6 && python main.py codex`
+   - **OpenCode · Python**: `cd python && pip install blinkvm==1.0.6 && python main.py opencode`
+
+   </details>
 
 ## The code
 
@@ -131,7 +144,7 @@ The other variants:
 ## What you'll see
 
 ```text
-Sandbox h-b4d442872c61-9be062fa0a3a3814 is ready
+Sandbox h-e0ade5eb6150-fb01870dacf987b9 is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 Running claude -p "$TASK" --model claude-opus-5-5 --dangerously-skip-permissions

@@ -4,7 +4,7 @@ Save a file in a snapshot, try two different edits in live forks and recover the
 
 **Done when:** the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.
 
-![1 snapshot, 2 forks, 3 timelines. A = blue, B = green, source = draft. The snapshot still restores the original](assets/card.svg)
+![One snapshot of a source sandbox holding draft. Fork A changed it to blue, fork B to green, the source to revised, and a sandbox restored from the snapshot still reads draft](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -25,10 +25,21 @@ Save a file in a snapshot, try two different edits in live forks and recover the
    cd blinkvm-cookbook/08-persistence/snapshot-and-fork
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -95,15 +106,15 @@ The other variant:
 ## What you'll see
 
 ```text
-Source sandbox h-8640472b76d0-a5dc8f8f1b6e83a6
-Snapshot snap-f5c41b6cf01d4701be12 saved
-Fork A sandbox h-8640472b76d0-949ca1cdad139111
+Source sandbox h-d23eb912a0d2-01dc9b9cc21c8862
+Snapshot snap-fdaa632abe1945fe8df9 saved
+Fork A sandbox h-d23eb912a0d2-51a4f052731b3777
 Fork A starts with draft
-Fork B sandbox h-8640472b76d0-b23eeb628d476b85
+Fork B sandbox h-d23eb912a0d2-32575a8b2e92dff5
 Fork B starts with draft
 After edits: A = blue, B = green, source = draft
 Source now reads revised
-Restored sandbox h-8640472b76d0-c44c41d578d3f24c
+Restored sandbox h-d23eb912a0d2-1ad96f1141e19958
 Restored snapshot reads draft
 ```
 
