@@ -24,7 +24,9 @@ test_files = sorted(local.glob("*.test.js"))
 test_names = [name for f in test_files for name in re.findall(r'^test\("([^"]+)"', f.read_text(), re.M)]
 # Claude Code reads its key from the environment. It goes in as a secret, so the sandbox masks its value as [REDACTED]
 # in any output; ANTHROPIC_BASE_URL goes in too when you go through a gateway.
-secrets = {"ANTHROPIC_API_KEY": os.environ.get("ANTHROPIC_API_KEY", "")}
+if not os.environ.get("ANTHROPIC_API_KEY"):
+    raise SystemExit("Set ANTHROPIC_API_KEY. No key? From the cookbook root, npm run recipe -- parallel-agents runs it with a fixed model reply.")
+secrets = {"ANTHROPIC_API_KEY": os.environ["ANTHROPIC_API_KEY"]}
 envs = {}
 if os.environ.get("ANTHROPIC_BASE_URL"):
     envs["ANTHROPIC_BASE_URL"] = os.environ["ANTHROPIC_BASE_URL"]

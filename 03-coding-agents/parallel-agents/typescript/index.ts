@@ -17,14 +17,16 @@ const testNames = testFiles.flatMap((f) =>
 );
 // Claude Code reads its key from the environment. It goes in as a secret, so the sandbox masks its value as [REDACTED]
 // in any output; ANTHROPIC_BASE_URL goes in too when you go through a gateway.
-const secrets = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? "" };
+if (!process.env.ANTHROPIC_API_KEY)
+  throw new Error("Set ANTHROPIC_API_KEY. No key? From the cookbook root, npm run recipe -- parallel-agents runs it with a fixed model reply.");
+const secrets = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY };
 const envs: Record<string, string> = {};
 if (process.env.ANTHROPIC_BASE_URL) envs.ANTHROPIC_BASE_URL = process.env.ANTHROPIC_BASE_URL;
 
 // Runs a command as `user`, since Claude Code refuses to skip permission prompts as root, and returns its result
 // even when it exits non-zero, since failing tests are useful output.
-async function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {
-  return sbx.commands.run(command, { cwd: repo, user: "user", timeoutMs }).catch((e) => {
+async function run(sbx: Sandbox, command: string, timeoutMs = 60_000, runEnvs: Record<string, string> = {}) {
+  return sbx.commands.run(command, { cwd: repo, user: "user", timeoutMs, envs: runEnvs }).catch((e) => {
     if (e instanceof CommandExitError) return e;
     throw e;
   });
@@ -40,7 +42,8 @@ async function candidate(approach: string, n: number) {
     }
     await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start");
     const prompt = `${task} Approach: ${approach}`;
-    await run(sbx, `claude -p ${JSON.stringify(prompt)} --model claude-opus-5-5 --dangerously-skip-permissions`, 240_000);
+    // The prompt goes in as an environment variable, so nothing in it is ever read as shell syntax.
+    await run(sbx, `claude -p "$PROMPT" --model claude-opus-5-5 --dangerously-skip-permissions`, 240_000, { PROMPT: prompt });
     // Judge each patch yourself, not by what the agent says. Put the original tests back first, so a candidate
     // cannot pass by editing them.
     for (const name of testFiles) {

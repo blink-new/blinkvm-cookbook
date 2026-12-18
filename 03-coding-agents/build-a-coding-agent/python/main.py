@@ -73,11 +73,18 @@ with Sandbox.create(timeout=300) as sbx:
         for call in calls:
             args = call.input
             print(f"> {call.name} {args.get('path') or args.get('command')}")
+            # A wrong path is the model's mistake to fix, so it goes back as an error result instead of ending the run.
             if call.name == "read_file":
-                output = sbx.files.read(f"{repo}/{args['path']}")
+                try:
+                    output = sbx.files.read(f"{repo}/{args['path']}")
+                except Exception as e:
+                    output = f"error: {e}"
             elif call.name == "write_file":
-                sbx.files.write(f"{repo}/{args['path']}", args["content"])
-                output = "written"
+                try:
+                    sbx.files.write(f"{repo}/{args['path']}", args["content"])
+                    output = "written"
+                except Exception as e:
+                    output = f"error: {e}"
             else:
                 r = run(sbx, args["command"])
                 output = f"exit code {r.exit_code}\n{r.stdout}{r.stderr}"
@@ -85,6 +92,9 @@ with Sandbox.create(timeout=300) as sbx:
         messages.append({"role": "user", "content": results})
 
     # Check the agent's work yourself instead of trusting its last message.
-    after = run(sbx, "npm test").stdout
+    final = run(sbx, "npm test")
+    after = final.stdout
     print(f"Tests after: {count(after, 'pass')} passed, {count(after, 'fail')} failed")
     print(run(sbx, "git diff").stdout)
+    if final.exit_code != 0:
+        raise SystemExit(f"npm test still fails after the agent's changes (exit code {final.exit_code})")

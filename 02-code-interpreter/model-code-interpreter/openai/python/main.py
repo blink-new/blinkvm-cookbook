@@ -31,12 +31,14 @@ question = "What is $10,000 worth after 30 years at 7% a year, compounded yearly
 with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
     print(f"Sandbox {sbx.sandbox_id} is ready")
     items = [{"role": "user", "content": question}]
+    answered = charted = False
     for _ in range(10):
         response = client.responses.create(model="gpt-6.3-astra", input=items, tools=tools)
         items += response.output
         calls = [item for item in response.output if item.type == "function_call"]
         if not calls:
             print(f"GPT: {response.output_text}")
+            answered = True
             break
         for call in calls:
             code = json.loads(call.arguments)["code"]
@@ -57,4 +59,10 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
                 width, height = struct.unpack(">II", png[16:24])
                 print(f"Saved the chart to chart.png ({width}x{height} pixels)")
                 output += "\n[The chart was shown to the user.]"
+                charted = True
             items.append({"type": "function_call_output", "call_id": call.call_id, "output": output})
+    # The recipe promises an answer and a chart: fail loudly if either is missing.
+    if not answered:
+        raise SystemExit("the model did not give a final answer within 10 turns")
+    if not charted:
+        raise SystemExit("no chart came back, so chart.png was not written")

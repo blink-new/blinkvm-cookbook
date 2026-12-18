@@ -62,10 +62,10 @@ try {
       const input = call.input as { path?: string; content?: string; command?: string };
       console.log(`> ${call.name} ${input.path ?? input.command}`);
       let output: string;
-      if (call.name === "read_file") output = await sbx.files.read(`${repo}/${input.path}`);
+      // A wrong path is the model's mistake to fix, so it goes back as an error result instead of ending the run.
+      if (call.name === "read_file") output = await sbx.files.read(`${repo}/${input.path}`).catch((e) => `error: ${(e as Error).message}`);
       else if (call.name === "write_file") {
-        await sbx.files.write(`${repo}/${input.path}`, input.content ?? "");
-        output = "written";
+        output = await sbx.files.write(`${repo}/${input.path}`, input.content ?? "").then(() => "written", (e) => `error: ${(e as Error).message}`);
       } else {
         const r = await run(sbx, input.command ?? "");
         output = `exit code ${r.exitCode}\n${r.stdout}${r.stderr}`;
@@ -76,9 +76,11 @@ try {
   }
 
   // Check the agent's work yourself instead of trusting its last message.
-  const after = (await run(sbx, "npm test")).stdout;
+  const final = await run(sbx, "npm test");
+  const after = final.stdout;
   console.log(`Tests after: ${count(after, "pass")} passed, ${count(after, "fail")} failed`);
   console.log((await run(sbx, "git diff")).stdout);
+  if (final.exitCode !== 0) throw new Error(`npm test still fails after the agent's changes (exit code ${final.exitCode})`);
 } finally {
   await sbx.kill();
 }

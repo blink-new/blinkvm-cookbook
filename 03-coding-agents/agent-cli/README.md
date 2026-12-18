@@ -76,7 +76,7 @@ const secrets = { [spec.key]: key };
 const envs: Record<string, string> = {};
 const baseUrl = process.env[spec.baseUrl];
 // OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.
-if (baseUrl) envs[spec.baseUrl] = agent === "opencode" ? `${baseUrl.replace(/\/$/, "")}/v1` : baseUrl;
+if (baseUrl) envs[spec.baseUrl] = agent === "opencode" ? `${baseUrl.replace(/\/+$/, "").replace(/\/v1$/, "")}/v1` : baseUrl;
 
 // Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even when
 // it exits non-zero, since failing tests are useful output.

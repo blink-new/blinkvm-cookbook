@@ -27,12 +27,15 @@ const sbx = await Sandbox.create("code-interpreter-v1", { timeoutMs: 5 * 60_000 
 console.log(`Sandbox ${sbx.sandboxId} is ready`);
 try {
   const input: OpenAI.Responses.ResponseInput = [{ role: "user", content: question }];
-  for (let turn = 0; turn < 10; turn++) {
+  let answered = false;
+  let charted = false;
+  for (let turn = 0; turn < 10 && !answered; turn++) {
     const response = await openai.responses.create({ model: "gpt-6.3-astra", input, tools });
     input.push(...toResponseInputItems(response.output));
     const calls = response.output.filter((item) => item.type === "function_call");
     if (calls.length === 0) {
       console.log(`GPT: ${response.output_text}`);
+      answered = true;
       break;
     }
     for (const call of calls) {
@@ -50,10 +53,14 @@ try {
         writeFileSync("chart.png", png);
         console.log(`Saved the chart to chart.png (${png.readUInt32BE(16)}x${png.readUInt32BE(20)} pixels)`);
         output += "\n[The chart was shown to the user.]";
+        charted = true;
       }
       input.push({ type: "function_call_output", call_id: call.call_id, output });
     }
   }
+  // The recipe promises an answer and a chart: fail loudly if either is missing.
+  if (!answered) throw new Error("the model did not give a final answer within 10 turns");
+  if (!charted) throw new Error("no chart came back, so chart.png was not written");
 } finally {
   await sbx.kill();
 }

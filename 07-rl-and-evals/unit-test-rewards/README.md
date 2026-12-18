@@ -126,10 +126,12 @@ async def unit_test_reward(completions, tests, **kwargs):
     texts = [c[0]["content"] if isinstance(c, list) else c for c in completions]
     jobs = (grade(i, text, t["function"], t["cases"]) for i, (text, t) in enumerate(zip(texts, tests), 1))
     scores = await asyncio.gather(*jobs, return_exceptions=True)
+    # When grading itself fails (a sandbox can't start, the network drops), the completion gets no score at all:
+    # TRL leaves a None reward out of the group's baseline, so an infrastructure error never teaches the model.
     for i, s in enumerate(scores, 1):
         if isinstance(s, BaseException):
-            print(f"Completion {i}: could not be graded ({s}), reward 0.0")  # one failure never sinks the batch
-    return [0.0 if isinstance(s, BaseException) else s for s in scores]
+            print(f"Completion {i}: could not be graded ({type(s).__name__}: {s}), reward None")
+    return [None if isinstance(s, BaseException) else s for s in scores]
 
 
 # A demo test set: (arguments, expected return value) pairs. The expected values stay here, on the host.
@@ -199,10 +201,11 @@ Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]
 - Each completion gets a fresh sandbox with `allow_internet_access=False`. Its code, taken from the fenced Python block, goes to `/home/user/work`; the grader goes to `/opt/grade` with `files.write(..., user="root")`, a folder the completion cannot read or write.
 - The grader calls the function once per test input, each call in its own 5-second process as `user`. Only the return value counts: it comes back on a private pipe that the grader reads while the call runs, up to 1 MiB of JSON (more is marked `oversized`, not wrong), and lands in `/opt/grade/result.json`, which the host reads. Printed output is ignored, so debug prints cost nothing and a printed fake score earns nothing.
 - The expected outputs never leave the host, which compares them to the returned values. Importing the file starts nothing (the demo runs only under `__main__`), so to train with it: `from main import unit_test_reward`, then `GRPOTrainer(model=..., reward_funcs=unit_test_reward, train_dataset=...)` with `prompt` and `tests` columns.
+- If grading itself fails (a sandbox can't start, the network drops), that completion's reward is `None`, not `0.0`: TRL leaves `None` out of the group's baseline and gives it zero advantage, so an infrastructure error never counts as a wrong answer.
 
 ## Next steps
 
-- [Run 1,000 RL rollouts in parallel sandboxes and score them](../parallel-rollouts/)
+- [Run RL rollouts in parallel sandboxes and score them](../parallel-rollouts/)
 - [TRL's guide to custom reward functions](https://huggingface.co/docs/trl/main/en/grpo_trainer#using-a-custom-reward-function)
 - [Run untrusted AI code with no internet and a hard timeout](../../02-code-interpreter/untrusted-code/)
 

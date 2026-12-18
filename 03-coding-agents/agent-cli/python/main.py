@@ -44,7 +44,7 @@ envs = {}
 base_url = os.environ.get(spec["base_url"])
 if base_url:
     # OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.
-    envs[spec["base_url"]] = base_url.rstrip("/") + "/v1" if agent == "opencode" else base_url
+    envs[spec["base_url"]] = base_url.rstrip("/").removesuffix("/v1") + "/v1" if agent == "opencode" else base_url
 
 
 def run(sbx, command, timeout=60):

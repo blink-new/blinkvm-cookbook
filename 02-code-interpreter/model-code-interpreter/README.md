@@ -64,7 +64,9 @@ const sbx = await Sandbox.create("code-interpreter-v1", { timeoutMs: 5 * 60_000 
 console.log(`Sandbox ${sbx.sandboxId} is ready`);
 try {
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: question }];
-  for (let turn = 0; turn < 10; turn++) {
+  let answered = false;
+  let charted = false;
+  for (let turn = 0; turn < 10 && !answered; turn++) {
     const reply = await anthropic.messages.create({
       model: "claude-opus-5-5",
       max_tokens: 4096,
@@ -75,6 +77,7 @@ try {
     const calls = reply.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
     if (calls.length === 0) {
       for (const b of reply.content) if (b.type === "text") console.log(`Claude: ${b.text}`);
+      answered = true;
       break;
     }
     const results: Anthropic.ToolResultBlockParam[] = [];
@@ -93,11 +96,15 @@ try {
         writeFileSync("chart.png", png);
         console.log(`Saved the chart to chart.png (${png.readUInt32BE(16)}x${png.readUInt32BE(20)} pixels)`);
         output += "\n[The chart was shown to the user.]";
+        charted = true;
       }
       results.push({ type: "tool_result", tool_use_id: call.id, content: output, is_error: Boolean(run.error) });
     }
     messages.push({ role: "user", content: results });
   }
+  // The recipe promises an answer and a chart: fail loudly if either is missing.
+  if (!answered) throw new Error("Claude did not give a final answer within 10 turns");
+  if (!charted) throw new Error("no chart came back, so chart.png was not written");
 } finally {
   await sbx.kill();
 }

@@ -90,10 +90,12 @@ async def unit_test_reward(completions, tests, **kwargs):
     texts = [c[0]["content"] if isinstance(c, list) else c for c in completions]
     jobs = (grade(i, text, t["function"], t["cases"]) for i, (text, t) in enumerate(zip(texts, tests), 1))
     scores = await asyncio.gather(*jobs, return_exceptions=True)
+    # When grading itself fails (a sandbox can't start, the network drops), the completion gets no score at all:
+    # TRL leaves a None reward out of the group's baseline, so an infrastructure error never teaches the model.
     for i, s in enumerate(scores, 1):
         if isinstance(s, BaseException):
-            print(f"Completion {i}: could not be graded ({s}), reward 0.0")  # one failure never sinks the batch
-    return [0.0 if isinstance(s, BaseException) else s for s in scores]
+            print(f"Completion {i}: could not be graded ({type(s).__name__}: {s}), reward None")
+    return [None if isinstance(s, BaseException) else s for s in scores]
 
 
 # A demo test set: (arguments, expected return value) pairs. The expected values stay here, on the host.
