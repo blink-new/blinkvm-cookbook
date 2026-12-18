@@ -8,7 +8,7 @@ Start a Linux microVM, run a command, write and read a file, then delete it, in 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 1 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -87,7 +87,7 @@ print("Sandbox deleted")
 ## What you'll see
 
 ```text
-Sandbox h-f1f4f3d671c1-16a7480c40929840 started in 0.24 s
+Sandbox h-b4d442872c61-b130b0b9c69f3d7c started in 0.26 s
 Linux 6.18.67 x86_64
 Python 3.12.16
 Hello from BlinkVM

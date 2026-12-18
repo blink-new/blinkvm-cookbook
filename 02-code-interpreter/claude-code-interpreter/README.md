@@ -8,7 +8,7 @@ Claude writes Python, a sandbox runs it, and you get Claude's answer plus the ma
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -179,7 +179,7 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-065f937bf707-cb04f2373c12d2d9 is ready
+Sandbox h-d23eb912a0d2-a3ba442b7e9c94dd is ready
 Claude runs:
 import matplotlib.pyplot as plt
 

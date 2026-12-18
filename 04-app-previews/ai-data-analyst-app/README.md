@@ -8,7 +8,7 @@ Ask Claude a question about a CSV and get a Next.js report with the answer, the 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s | under $0.001 | TypeScript | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 10 s | under $0.001 | TypeScript | a BlinkVM key, an Anthropic key (optional, see below) |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0019.
 
@@ -196,7 +196,7 @@ export default function Report() {
 ## What you'll see
 
 ```text
-Analysis sandbox h-5a6e12405df8-f0e0c01e35ff9560 is ready
+Analysis sandbox h-5a6e12405df8-f0e0c07ab4d8ec00 is ready
 channel
 Direct       980
 Social      1240
@@ -204,10 +204,10 @@ Email       1820
 Partners    2300
 Search      3140
 Claude: Search led with $3,140 in sales, $840 ahead of Partners.
-Next.js sandbox h-685c32e59929-1b90c2434297d955 is ready
+Next.js sandbox h-fe73c71d4011-c701bdb29bfa43fc is ready
 GET /api/chart returned the original PNG (30063 bytes)
 GET / returned HTTP 200 with the answer, Python source and chart download link
-Preview host: 3000-h-685c32e59929-1b90c2434297d955.blinkvm.dev
+Preview host: 3000-h-fe73c71d4011-c701bdb29bfa43fc.blinkvm.dev
 ```
 
 In CI, Claude is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key. Everything that happens in the sandbox runs for real. With your own key, Claude writes the code, so its words and code will differ.

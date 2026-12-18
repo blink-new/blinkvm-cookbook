@@ -8,7 +8,7 @@ Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, a
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 1 s | under $0.001 | Python, TypeScript | a BlinkVM key |
+| about 2 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 
 ## Run it
 
@@ -155,7 +155,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-065f937bf707-5dc93498c75ead38 is ready
+Sandbox h-6d76fd5e24ee-be7c49a22ad187c6 is ready
 Read 36 months, Jan 2024 to Dec 2026
 2024: $1,308,630 in sales, 45.2% online
 2025: $1,558,810 in sales, 51.1% online

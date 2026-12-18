@@ -87,7 +87,7 @@ with Sandbox.create(image=image, timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox sbx_ljdbe5vxjunt created from ubuntu:24.04 in 21.10 s
+Sandbox sbx_ay7fhho5tswa created from ubuntu:24.04 in 22.30 s
 Ubuntu 24.04.5 LTS
 Architecture: amd64
 ```

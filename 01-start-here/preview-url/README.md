@@ -121,10 +121,10 @@ with Sandbox.create(timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-ccedbe231a4c-cfa95c3f2b8ef648 is ready
-Preview host: 3000-h-ccedbe231a4c-cfa95c3f2b8ef648.blinkvm.dev
+Sandbox h-a1008e7c91e9-1bbf0ef3e130f760 is ready
+Preview host: 3000-h-a1008e7c91e9-1bbf0ef3e130f760.blinkvm.dev
 HTTP 200 — Hello from port 3000
-Link expires: 2026-12-18T08:06:10.000Z
+Link expires: 2026-12-18T08:37:35.000Z
 ```
 
 ## How it works

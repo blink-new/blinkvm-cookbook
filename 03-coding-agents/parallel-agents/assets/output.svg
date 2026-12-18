@@ -9,9 +9,9 @@
   <text x="24" y="64" xml:space="preserve">Candidate 1 tries: Trim the title, then replace each space with a dash.</text>
   <text x="24" y="84" xml:space="preserve">Candidate 2 tries: Remove punctuation, then replace each space with a dash.</text>
   <text x="24" y="104" xml:space="preserve">Candidate 3 tries: Replace each run of characters that are not letters or digits with one d…</text>
-  <text x="24" y="124" xml:space="preserve">Candidate 2: sandbox h-6d76fd5e24ee-e2988a228441c219 is ready</text>
-  <text x="24" y="144" xml:space="preserve">Candidate 1: sandbox h-6d76fd5e24ee-3c220fba7b7047c7 is ready</text>
-  <text x="24" y="164" xml:space="preserve">Candidate 3: sandbox h-6d76fd5e24ee-d6134bd95c1cb5c8 is ready</text>
+  <text x="24" y="124" xml:space="preserve">Candidate 2: sandbox h-6d76fd5e24ee-aa9dd06d99436dcc is ready</text>
+  <text x="24" y="144" xml:space="preserve">Candidate 1: sandbox h-6d76fd5e24ee-8aab446d1eb21af0 is ready</text>
+  <text x="24" y="164" xml:space="preserve">Candidate 3: sandbox h-6d76fd5e24ee-64c9d897a6e4d094 is ready</text>
   <text x="24" y="184" xml:space="preserve">Candidate 1: 1 passed, 1 failed, rejected</text>
   <text x="24" y="204" xml:space="preserve">Candidate 2: 1 passed, 1 failed, rejected</text>
   <text x="24" y="224" xml:space="preserve">Candidate 3: 2 passed, 0 failed, kept</text>

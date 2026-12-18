@@ -135,9 +135,9 @@ with ExitStack() as cleanup:
 ## What you'll see
 
 ```text
-Build sandbox sbx_une2k2ihc3pp
-Template status-5274d9f2-d528-4d49-a8bf-2775cfe609a9 built in 66.58 s
-Sandbox h-d23eb912a0d2-939c6855e255a6c7 created in 7.99 s
+Build sandbox sbx_lbl3hzzz6fco
+Template status-fd436acf-7300-4b33-892d-f5e15e0a1173 built in 68.25 s
+Sandbox h-685c32e59929-100fbd9cefd9a49e created in 7.93 s
 HTTP 200 — {"status":"ready","tool":"jq"}
 ```
 
