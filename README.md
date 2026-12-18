@@ -1,6 +1,6 @@
 # BlinkVM Cookbook
 
-Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 40 recipes: 37 TypeScript and 44 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request from this repository and every push to `main`; the workflows are checked on every change and were verified on BlinkVM runners.
+Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 39 recipes: 36 TypeScript and 43 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request from this repository and every push to `main`; the workflows are checked on every change and were verified on BlinkVM runners.
 
 **Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).**
 
@@ -62,8 +62,7 @@ Run Claude Code, Codex and other agent CLIs on a repo in a sandbox, or build you
 
 Run AI-written apps in a sandbox and share them at a live HTTPS preview URL: React, Next.js, Streamlit and Expo.
 
-- [Edit a running React app and share a live preview URL](04-app-previews/live-app-preview/): Replace a React component in a running Vite project and share a signed link to an interactive color palette. <sub>TypeScript, Python</sub>
-- [Turn a prompt into a running web app with a live preview](04-app-previews/prompt-to-app/): Ask Claude for a React tip calculator, render it in Chromium and send the heading back to Claude before sharing the preview. <sub>TypeScript, Python · Anthropic key optional</sub>
+- [Turn a prompt into a running web app with a live preview](04-app-previews/prompt-to-app/): Ask Claude to build a React tip calculator, check the bill split in Chromium and share the running app with a signed link. <sub>TypeScript, Python · Anthropic key optional</sub>
 - [Publish a Streamlit dashboard from a sandbox](04-app-previews/streamlit-dashboard/): Turn 14 days of bike rental counts into a live bar chart, then open the signed link in Chromium to verify the dashboard. <sub>Python, TypeScript</sub>
 - [Preview an Expo app in the browser](04-app-previews/expo-preview/): Edit an Expo Router screen and open a water tracker built with React Native at a signed web URL. <sub>TypeScript, Python</sub>
 - [Build an AI data analyst web app with Next.js](04-app-previews/ai-data-analyst-app/): Ask Claude a question about a CSV and get a Next.js report with the answer, the Python behind it and a downloadable chart. <sub>TypeScript · Anthropic key optional</sub>

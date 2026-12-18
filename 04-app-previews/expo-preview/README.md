@@ -8,7 +8,7 @@ Edit an Expo Router screen and open a water tracker built with React Native at a
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 25 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 30 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.
 
@@ -218,10 +218,10 @@ with sync_playwright() as p:
 ## What you'll see
 
 ```text
-Sandbox h-a89d9e2ff1d1-b08600ad549b6254 is ready
-Browser sandbox h-a249d984c2f5-8207bcf4e86dd295 is ready
+Sandbox h-ccedbe231a4c-0aa8fbba61946c1a is ready
+Browser sandbox h-fe73c71d4011-2f0e82d1dcb79186 is ready
 Add a glass: 5 of 8 glasses → 6 of 8 glasses
-Preview host: 8081-h-a89d9e2ff1d1-b08600ad549b6254.blinkvm.dev
+Preview host: 8081-h-ccedbe231a4c-0aa8fbba61946c1a.blinkvm.dev
 ```
 
 ## How it works
@@ -233,7 +233,7 @@ Preview host: 8081-h-a89d9e2ff1d1-b08600ad549b6254.blinkvm.dev
 
 ## Next steps
 
-- [Share a live React preview](../live-app-preview/)
+- [Turn a prompt into a running web app with a live preview](../prompt-to-app/)
 - [Explore the template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/)
 - [Share a port with a signed URL](https://blinkvm.dev/docs/sandboxes/ports/)
 
