@@ -8,7 +8,7 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s | under $0.001 | Claude · Python, Claude · TypeScript, OpenAI · Python, OpenAI · TypeScript | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 10 s | under $0.001 | Claude · Python, Claude · TypeScript, OpenAI · Python, OpenAI · TypeScript | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -549,7 +549,7 @@ Also in this recipe: [`form_app.py`](form_app.py).
 ## What you'll see
 
 ```text
-Sandbox h-ccedbe231a4c-460d4f41195abb50 is ready
+Sandbox h-fe73c71d4011-7079cc24146d6547 is ready
 Chrome shows a sign-up form on a 1024x768 desktop
 Claude: screenshot {}
 Claude: left_click {"coordinate":[520,201]}

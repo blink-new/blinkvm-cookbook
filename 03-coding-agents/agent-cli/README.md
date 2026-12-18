@@ -8,7 +8,7 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 8 s | under $0.001 | TypeScript, Python, TypeScript, Codex, Python, OpenCode | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 25 s | under $0.001 | TypeScript, Python, TypeScript, Codex, Python, OpenCode | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -216,7 +216,7 @@ with Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-685c32e59929-1902237abbb75aed is ready
+Sandbox h-5a6e12405df8-8ebd304e68ac4b5a is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 Running claude -p "$TASK" --model claude-opus-5-5 --dangerously-skip-permissions

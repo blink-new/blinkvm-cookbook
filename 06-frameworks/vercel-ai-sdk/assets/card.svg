@@ -6,7 +6,7 @@
   <rect width="100%" height="100%" rx="16" fill="#0e1116"/>
   <circle cx="28" cy="28" r="7" fill="#ff5f57"/><circle cx="52" cy="28" r="7" fill="#febc2e"/><circle cx="76" cy="28" r="7" fill="#28c840"/>
   <text x="320" y="33" text-anchor="middle" class="title">vercel-ai-sdk</text>
-  <text x="32" y="158" class="hl" xml:space="preserve">Sandbox h-d23eb912a0d2… is ready</text>
+  <text x="32" y="158" class="hl" xml:space="preserve">Sandbox h-a249d984c2f5… is ready</text>
   <text x="32" y="192" class="hl" xml:space="preserve">Sandbox prints: 300</text>
   <text x="32" y="226" class="hl" xml:space="preserve">Sandbox prints: 125</text>
   <text x="32" y="260" class="hl" xml:space="preserve">Agent: The average fell from 300 ms to …</text>

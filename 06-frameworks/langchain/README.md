@@ -105,7 +105,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-e67a09daf5ce-f0e0c0ea88a1e8c0 is ready
+Sandbox h-8640472b76d0-f0e0c0580879d8f0 is ready
 Sandbox prints: 13
 Agent: Order 13 more notebooks to reach 40.
 ```

@@ -8,7 +8,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 6 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -203,9 +203,9 @@ print(f"Kept the patch from candidate {kept['n']}:\n{kept['diff']}")
 Candidate 1 tries: Trim the title, then replace each space with a dash.
 Candidate 2 tries: Remove punctuation, then replace each space with a dash.
 Candidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.
-Candidate 2: sandbox h-a89d9e2ff1d1-4edd93ec9a4fcd30 is ready
-Candidate 1: sandbox h-a89d9e2ff1d1-6780f44859b516a3 is ready
-Candidate 3: sandbox h-a89d9e2ff1d1-ce836f0aa77470a6 is ready
+Candidate 2: sandbox h-a249d984c2f5-4e81c0edcb3ef581 is ready
+Candidate 1: sandbox h-a249d984c2f5-3c8d2247c77969b0 is ready
+Candidate 3: sandbox h-a249d984c2f5-9580ac0703585ee5 is ready
 Candidate 1: 1 passed, 1 failed, rejected
 Candidate 2: 1 passed, 1 failed, rejected
 Candidate 3: 2 passed, 0 failed, kept

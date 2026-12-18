@@ -123,7 +123,7 @@ with Sandbox.create(timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-7a4fb78f786fea0a is ready
+Sandbox h-fe73c71d4011-d9632c336dac1554 is ready
 Initial size: 24 80
 Started in: /home/user
 Now in: /home/user/session

@@ -8,7 +8,7 @@ Run BusyBox, build a second image from a Dockerfile and check the exit status of
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -126,7 +126,7 @@ CMD ["cat", "/message.txt"]
 ## What you'll see
 
 ```text
-Sandbox h-065f937bf707-1d42c32e9585f427 is ready
+Sandbox h-065f937bf707-f661aa3774b2a43a is ready
 Hello from BusyBox
 Hello from my image
 greeting demo:v1 Exited (0) Less than a second ago

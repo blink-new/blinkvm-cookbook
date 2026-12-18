@@ -8,7 +8,7 @@ Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -137,7 +137,7 @@ exit code 0
 --- stderr
 
 --- exit 0 · 0.6s (start 0.3s, run 0.1s) · default · $0
-h-ccedbe231a4c-da74d3c8ce9ac807 deleted
+h-fe73c71d4011-c88942a78194c190 deleted
 ```
 
 ## How it works

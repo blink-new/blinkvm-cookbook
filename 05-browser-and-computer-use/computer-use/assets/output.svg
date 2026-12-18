@@ -6,7 +6,7 @@
   <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="410" y="24" text-anchor="middle" class="title">computer-use · Claude · Python</text>
-  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-ccedbe231a4c-460d4f41195abb50 is ready</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-fe73c71d4011-7079cc24146d6547 is ready</text>
   <text x="24" y="84" xml:space="preserve">Chrome shows a sign-up form on a 1024x768 desktop</text>
   <text x="24" y="104" class="hl" xml:space="preserve">Claude: screenshot {}</text>
   <text x="24" y="124" class="hl" xml:space="preserve">Claude: left_click {&quot;coordinate&quot;:[520,201]}</text>

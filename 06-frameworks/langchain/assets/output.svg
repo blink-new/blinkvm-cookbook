@@ -6,7 +6,7 @@
   <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="280" y="24" text-anchor="middle" class="title">langchain · Python</text>
-  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-e67a09daf5ce-f0e0c0ea88a1e8c0 is ready</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-8640472b76d0-f0e0c0580879d8f0 is ready</text>
   <text x="24" y="84" class="hl" xml:space="preserve">Sandbox prints: 13</text>
   <text x="24" y="104" class="hl" xml:space="preserve">Agent: Order 13 more notebooks to reach 40.</text>
 </svg>

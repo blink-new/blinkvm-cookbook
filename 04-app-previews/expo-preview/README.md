@@ -189,9 +189,9 @@ export default function Home() {
 ## What you'll see
 
 ```text
-Sandbox h-b4d442872c61-8f3e481de9ff1849 is ready
+Sandbox h-fe73c71d4011-eb761425556d9816 is ready
 Expo served: Water tracker
-Preview host: 8081-h-b4d442872c61-8f3e481de9ff1849.blinkvm.dev
+Preview host: 8081-h-fe73c71d4011-eb761425556d9816.blinkvm.dev
 ```
 
 ## How it works

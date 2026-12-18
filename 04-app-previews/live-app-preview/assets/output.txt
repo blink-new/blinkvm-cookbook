@@ -1,3 +1,3 @@
-Sandbox h-5a6e12405df8-550584be7ac6b4ad is ready
+Sandbox h-962faaabee08-ce03b01367acf11f is ready
 Vite served: Coastal dusk
-Preview host: 5173-h-5a6e12405df8-550584be7ac6b4ad.blinkvm.dev
+Preview host: 5173-h-962faaabee08-ce03b01367acf11f.blinkvm.dev

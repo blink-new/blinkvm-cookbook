@@ -6,7 +6,7 @@
   <rect width="100%" height="100%" rx="16" fill="#0e1116"/>
   <circle cx="28" cy="28" r="7" fill="#ff5f57"/><circle cx="52" cy="28" r="7" fill="#febc2e"/><circle cx="76" cy="28" r="7" fill="#28c840"/>
   <text x="320" y="33" text-anchor="middle" class="title">volumes</text>
-  <text x="32" y="175" xml:space="preserve">Writer sandbox sbx_zldy…</text>
+  <text x="32" y="175" xml:space="preserve">Writer sandbox sbx_pzud…</text>
   <text x="32" y="209" xml:space="preserve">Read /data/checkpoint.txt: epoch=12</text>
-  <text x="32" y="243" xml:space="preserve">Volume vol-06b0560d13e4 deleted</text>
+  <text x="32" y="243" xml:space="preserve">Volume vol-c8c6c423e529 deleted</text>
 </svg>

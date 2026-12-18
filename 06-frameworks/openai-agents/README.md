@@ -111,7 +111,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-962faaabee08-f0e0c072d46cd930 is ready
+Sandbox h-fe73c71d4011-f0e0c04b819f8b80 is ready
 Sandbox prints: 18750
 Agent: Net sales were $187.50.
 ```

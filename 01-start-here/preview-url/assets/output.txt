@@ -1,4 +1,4 @@
-Sandbox h-8640472b76d0-4530f1f24fc2fc9a is ready
-Preview host: 3000-h-8640472b76d0-4530f1f24fc2fc9a.blinkvm.dev
+Sandbox h-962faaabee08-62d2f7c51117426f is ready
+Preview host: 3000-h-962faaabee08-62d2f7c51117426f.blinkvm.dev
 HTTP 200 — Hello from port 3000
-Link expires: 2026-12-18T09:12:29.000Z
+Link expires: 2026-12-18T09:30:42.000Z

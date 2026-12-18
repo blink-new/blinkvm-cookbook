@@ -41,7 +41,7 @@
   "languages": {
     "claude-typescript": {
       "dir": "claude/typescript",
-      "label": "Claude \u00b7 TypeScript",
+      "label": "Claude · TypeScript",
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts",
       "needs": "Node 22.18 or later",
@@ -60,7 +60,7 @@
     },
     "claude-python": {
       "dir": "claude/python",
-      "label": "Claude \u00b7 Python",
+      "label": "Claude · Python",
       "run": "uv run --quiet main.py",
       "needs": "uv",
       "model": "anthropic",
@@ -78,7 +78,7 @@
     },
     "openai-typescript": {
       "dir": "openai/typescript",
-      "label": "GPT \u00b7 TypeScript",
+      "label": "GPT · TypeScript",
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts",
       "needs": "Node 22.18 or later",
@@ -97,7 +97,7 @@
     },
     "openai-python": {
       "dir": "openai/python",
-      "label": "GPT \u00b7 Python",
+      "label": "GPT · Python",
       "run": "uv run --quiet main.py",
       "needs": "uv",
       "model": "openai",
@@ -118,12 +118,12 @@
   "imageAlt": "A line chart the model's code drew in the sandbox: $10,000 growing at 7% a year to $76,122.55 after 30 years",
   "measured": {
     "runSeconds": {
-      "claude-python": 4.4,
-      "claude-typescript": 1.2,
-      "openai-python": 2.8,
-      "openai-typescript": 0.9
+      "claude-python": 2.3,
+      "claude-typescript": 1,
+      "openai-python": 1.7,
+      "openai-typescript": 1
     },
-    "costUsdAtMost": 2.1e-05,
+    "costUsdAtMost": 0.000016,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

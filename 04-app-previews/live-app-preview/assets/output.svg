@@ -6,7 +6,7 @@
   <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="284" y="24" text-anchor="middle" class="title">live-app-preview · TypeScript</text>
-  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-5a6e12405df8-550584be7ac6b4ad is ready</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-962faaabee08-ce03b01367acf11f is ready</text>
   <text x="24" y="84" xml:space="preserve">Vite served: Coastal dusk</text>
-  <text x="24" y="104" xml:space="preserve">Preview host: 5173-h-5a6e12405df8-550584be7ac6b4ad.blinkvm.dev</text>
+  <text x="24" y="104" xml:space="preserve">Preview host: 5173-h-962faaabee08-ce03b01367acf11f.blinkvm.dev</text>
 </svg>

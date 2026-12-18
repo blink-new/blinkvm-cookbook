@@ -8,7 +8,7 @@ Choose a Python framework and let its agent count duplicate order IDs in a file 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | Python · CrewAI, Python · Agno, Python · Pydantic AI, Python · smolagents | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 6 s | under $0.001 | Python · CrewAI, Python · Agno, Python · Pydantic AI, Python · smolagents | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -202,7 +202,7 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
 ## What you'll see
 
 ```text
-Sandbox h-48624497517b-f0e0c030ff6efae0 is ready
+Sandbox h-5a6e12405df8-c619ccab77a1d1a6 is ready
 Sandbox prints: 2 A17 B04
 Agent: Two order IDs repeat: A17 and B04.
 ```

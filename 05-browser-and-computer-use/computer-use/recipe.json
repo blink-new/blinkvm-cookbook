@@ -44,7 +44,7 @@
   "languages": {
     "claude-python": {
       "dir": "claude-python",
-      "label": "Claude \u00b7 Python",
+      "label": "Claude · Python",
       "model": "anthropic",
       "run": "uv run --quiet main.py",
       "mock": [
@@ -128,7 +128,7 @@
     },
     "claude-typescript": {
       "dir": "claude-typescript",
-      "label": "Claude \u00b7 TypeScript",
+      "label": "Claude · TypeScript",
       "model": "anthropic",
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts",
@@ -213,7 +213,7 @@
     },
     "openai-python": {
       "dir": "openai-python",
-      "label": "OpenAI \u00b7 Python",
+      "label": "OpenAI · Python",
       "model": "openai",
       "run": "uv run --quiet main.py",
       "mock": [
@@ -277,7 +277,7 @@
     },
     "openai-typescript": {
       "dir": "openai-typescript",
-      "label": "OpenAI \u00b7 TypeScript",
+      "label": "OpenAI · TypeScript",
       "model": "openai",
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts",
@@ -343,12 +343,12 @@
   },
   "measured": {
     "runSeconds": {
-      "claude-python": 12.9,
-      "claude-typescript": 8.8,
-      "openai-python": 12.2,
-      "openai-typescript": 8.9
+      "claude-python": 10.4,
+      "claude-typescript": 9.1,
+      "openai-python": 9.9,
+      "openai-typescript": 9.3
     },
-    "costUsdAtMost": 0.000168,
+    "costUsdAtMost": 0.000147,
     "sandboxes": 1,
     "date": "2026-12-18"
   }
