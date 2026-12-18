@@ -105,7 +105,7 @@ function packageDirs(dir, name) {
   return [...new Set(found)];
 }
 
-/** The file a package's `import` resolves to: exports["."] with the import/node/default conditions, or module/main. */
+/** The file a package's `import` resolves to: exports["."] with the import/node/default conditions, else main. */
 function esmEntry(pkgDir) {
   const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
   const pick = (e) => {
@@ -115,7 +115,8 @@ function esmEntry(pkgDir) {
     return null;
   };
   const exp = pkg.exports;
-  const rel = pick(typeof exp === "object" && exp && "." in exp ? exp["."] : exp) ?? pkg.module ?? pkg.main ?? "index.js";
+  // Without an exports map, Node's `import` loads `main` (it ignores `module`), so that is the copy to patch.
+  const rel = pick(typeof exp === "object" && exp && "." in exp ? exp["."] : exp) ?? pkg.main ?? "index.js";
   return join(pkgDir, rel);
 }
 
