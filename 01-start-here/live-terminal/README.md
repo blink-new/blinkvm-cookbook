@@ -78,7 +78,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-e0ade5eb6150-491506d046b8f0bc is ready
+Sandbox h-29c989dd0335-313d6c4951d7a958 is ready
 Initial size: 24 80
 Started in: /home/user
 Now in: /home/user/session

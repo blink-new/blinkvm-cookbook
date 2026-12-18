@@ -4,7 +4,7 @@ Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a Blin
 
 **Done when:** it prints `Oracle solution reward: 1.0` for the `fix-git` task, after deleting the template this run built (or reusing one an earlier run kept).
 
-![Terminal-Bench task: reward 1.0. Harbor ran fix-git on BlinkVM. Setup 60.6 s, solution 0.6 s, tests 5.8 s](assets/card.svg)
+![Terminal-Bench task: reward 1.0. Harbor ran fix-git on BlinkVM. Setup 61.2 s, solution 0.6 s, tests 5.6 s](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -134,8 +134,8 @@ class RecordingBlinkVMEnvironment(BlinkVMEnvironment):
 ```text
 Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM
 Deleted template harbor-fix-git-c953bdd907df, which this run built
-Task fix-git ran in BlinkVM sandbox h-ccedbe231a4c-721b757e4cdfa382
-Setup 60.6 s, solution 0.6 s, tests 5.8 s
+Task fix-git ran in BlinkVM sandbox h-962faaabee08-e3d845e0f7ae8863
+Setup 61.2 s, solution 0.6 s, tests 5.6 s
 Oracle solution reward: 1.0
 ```
 

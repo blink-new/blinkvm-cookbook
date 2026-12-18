@@ -71,11 +71,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-685c32e59929-f0e0c07999eb07c0 is ready, with no internet access
+Sandbox h-e0ade5eb6150-f0e0c00aaec86e30 is ready, with no internet access
 Request to example.com failed: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
 Connection to 1.1.1.1:443 failed: TimeoutError: timed out
 Endless loop stopped after 3 s: TimeoutError
-The kernel still answers; the loop counted to 96,110,396
+The kernel still answers; the loop counted to 88,920,537
 ```
 
 ## How it works

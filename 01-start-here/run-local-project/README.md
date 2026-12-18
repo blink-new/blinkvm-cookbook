@@ -70,7 +70,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-a249d984c2f5-9ab2546992665010 is ready
+Sandbox h-29c989dd0335-52e574b7d664d4b0 is ready
 ============================= test session starts ==============================
 platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3
 cachedir: .pytest_cache
@@ -84,7 +84,7 @@ test_slug.py::test_punctuation PASSED                                    [ 80%]
 test_slug.py::test_mixed_case PASSED                                     [100%]
 
 --------------------- generated xml file: /work/report.xml ---------------------
-============================== 5 passed in 0.03s ===============================
+============================== 5 passed in 0.01s ===============================
 Saved report.xml locally (5 tests)
 ```
 

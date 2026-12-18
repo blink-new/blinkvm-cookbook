@@ -8,7 +8,7 @@ Edit an Expo Router screen and open a water tracker built with React Native at a
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 30 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 25 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0010.
 
@@ -138,10 +138,10 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-b4d442872c61-5fc5577c6763ea68 is ready
-Browser sandbox h-d23eb912a0d2-d2ff754714be03f3 is ready
+Sandbox h-6d76fd5e24ee-1135321b34f984cb is ready
+Browser sandbox h-d23eb912a0d2-b0e93e3ddc8f5d4b is ready
 Add a glass: 5 of 8 glasses → 6 of 8 glasses
-Preview host: 8081-h-b4d442872c61-5fc5577c6763ea68.blinkvm.dev
+Preview host: 8081-h-6d76fd5e24ee-1135321b34f984cb.blinkvm.dev
 ```
 
 ## How it works

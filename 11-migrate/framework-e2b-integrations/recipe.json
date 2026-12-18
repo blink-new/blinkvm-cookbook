@@ -88,10 +88,10 @@
     "runSeconds": {
       "inspect-ai": 6.2,
       "smolagents": 2.9,
-      "openai-agents": 3.4,
-      "nemo-gym": 2.5
+      "openai-agents": 3.3,
+      "nemo-gym": 2.4
     },
-    "costUsdAtMost": 0.00004,
+    "costUsdAtMost": 0.000041,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

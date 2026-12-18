@@ -4,11 +4,11 @@ Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a
 
 **Done when:** it prints separate build and create times, then `HTTP 200 — {"status":"ready","tool":"jq"}` on the first request.
 
-![Template answered HTTP 200. Built in 77.10 s, sandbox created in 6.57 s. {"status":"ready","tool":"jq"}](assets/card.svg)
+![Template answered HTTP 200. Built in 70.38 s, sandbox created in 7.16 s. {"status":"ready","tool":"jq"}](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 85 s | under $0.002 | TypeScript, Python | a BlinkVM key |
+| about 80 s | under $0.002 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -85,9 +85,9 @@ The other variant:
 ## What you'll see
 
 ```text
-Build sandbox sbx_kddot6xq4cev
-Template status-42a97d75-8388-4517-8364-09741608c78b built in 77.10 s
-Sandbox h-685c32e59929-29e57800b226ef0a created in 6.57 s
+Build sandbox sbx_cnyxdxaz67n3
+Template status-d31ab728-1ece-444b-a230-22fe67a0e22f built in 70.38 s
+Sandbox h-a249d984c2f5-d8c4f10339dceacb created in 7.16 s
 HTTP 200 — {"status":"ready","tool":"jq"}
 ```
 

@@ -45,10 +45,10 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 1,
-      "python": 1.3
+      "typescript": 1.3,
+      "python": 1
     },
-    "costUsdAtMost": 0.000018,
+    "costUsdAtMost": 0.000019,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

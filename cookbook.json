@@ -20,13 +20,13 @@
           "model": null,
           "image": "01-start-here/hello-sandbox/assets/card.svg",
           "cardImage": "01-start-here/hello-sandbox/assets/card.svg",
-          "imageAlt": "Sandbox up in 0.49 s. Ran a command, wrote and read a file. Deleted itself when the program ended",
+          "imageAlt": "Sandbox up in 0.23 s. Ran a command, wrote and read a file. Deleted itself when the program ended",
           "measured": {
             "runSeconds": {
-              "typescript": 1,
-              "python": 1.2
+              "typescript": 0.9,
+              "python": 1
             },
-            "costUsdAtMost": 0.000017,
+            "costUsdAtMost": 0.000016,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -35,7 +35,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-a249d984c2f5-8fd3ebc7e1c14b8b started in 0.49 s\nLinux 6.18.67 x86_64\nPython 3.12.16\nHello from BlinkVM\nSandbox deleted",
+          "output": "Sandbox h-29c989dd0335-1351386d3449ecd6 started in 0.23 s\nLinux 6.18.67 x86_64\nPython 3.12.16\nHello from BlinkVM\nSandbox deleted",
           "how": [
             "`Sandbox.create()` starts a microVM from the default template (Debian with Python, Node and git) and answers once it is ready.",
             "`commands.run` runs a shell command and returns its exit code, stdout and stderr; `files.write` and `files.read` move text and bytes.",
@@ -110,10 +110,10 @@
           "imageAlt": "5 of 5 tests passed. Output streamed live from the sandbox. report.xml downloaded to your machine",
           "measured": {
             "runSeconds": {
-              "typescript": 3.4,
-              "python": 4.2
+              "typescript": 3.6,
+              "python": 4.1
             },
-            "costUsdAtMost": 0.000055,
+            "costUsdAtMost": 0.000058,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -122,7 +122,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-a249d984c2f5-9ab2546992665010 is ready\n============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3\ncachedir: .pytest_cache\nrootdir: /work\ncollecting ... collected 5 items\n\ntest_slug.py::test_empty PASSED                                          [ 20%]\ntest_slug.py::test_single_word PASSED                                    [ 40%]\ntest_slug.py::test_spaces PASSED                                         [ 60%]\ntest_slug.py::test_punctuation PASSED                                    [ 80%]\ntest_slug.py::test_mixed_case PASSED                                     [100%]\n\n--------------------- generated xml file: /work/report.xml ---------------------\n============================== 5 passed in 0.03s ===============================\nSaved report.xml locally (5 tests)",
+          "output": "Sandbox h-29c989dd0335-52e574b7d664d4b0 is ready\n============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3\ncachedir: .pytest_cache\nrootdir: /work\ncollecting ... collected 5 items\n\ntest_slug.py::test_empty PASSED                                          [ 20%]\ntest_slug.py::test_single_word PASSED                                    [ 40%]\ntest_slug.py::test_spaces PASSED                                         [ 60%]\ntest_slug.py::test_punctuation PASSED                                    [ 80%]\ntest_slug.py::test_mixed_case PASSED                                     [100%]\n\n--------------------- generated xml file: /work/report.xml ---------------------\n============================== 5 passed in 0.01s ===============================\nSaved report.xml locally (5 tests)",
           "how": [
             "`SandboxClient.create` starts a sandbox with a five-minute lifetime. `push` uploads the [sample project](project/) to `/work` in one archive.",
             "`exec` runs pytest with verbose output. `onStdout` (Python `on_stdout`) forwards each chunk as it arrives.",
@@ -192,19 +192,19 @@
           "imageAlt": "A live page saying “Hello from port 3000” above a sunset over a mountain lake.",
           "measured": {
             "runSeconds": {
-              "typescript": 2.8,
-              "python": 2.6
+              "typescript": 2.1,
+              "python": 2.4
             },
-            "costUsdAtMost": 0.000043,
+            "costUsdAtMost": 0.000036,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 3 s",
+          "timeLabel": "about 2 s",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-e0ade5eb6150-da65220f2f5568f7 is ready\nPreview host: 3000-h-e0ade5eb6150-da65220f2f5568f7.blinkvm.dev\nHTTP 200 — Hello from port 3000\nLink expires: 2026-12-18T10:27:44.000Z",
+          "output": "Sandbox h-b4d442872c61-4d37b7bc04f09c8b is ready\nPreview host: 3000-h-b4d442872c61-4d37b7bc04f09c8b.blinkvm.dev\nHTTP 200 — Hello from port 3000\nLink expires: 2026-12-18T10:51:09.000Z",
           "how": [
             "`files.write` copies [the page](index.html) into a directory of its own. `commands.run` starts Python’s HTTP server in the background, then curl checks that it answers.",
             "`native.ports.token` in TypeScript and `POST /preview-urls` in Python return both the signed URL and `expiresAt`. For the URL alone, use `ports.previewUrl(3000)` or `ports.preview_url(3000)`.",
@@ -276,10 +276,10 @@
           "imageAlt": "A live shell, driven from code. cd kept its state: /home/user/session. Resized to 40 × 120 rows and columns",
           "measured": {
             "runSeconds": {
-              "typescript": 1,
-              "python": 1.3
+              "typescript": 1.3,
+              "python": 1
             },
-            "costUsdAtMost": 0.000018,
+            "costUsdAtMost": 0.000019,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -288,7 +288,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-e0ade5eb6150-491506d046b8f0bc is ready\nInitial size: 24 80\nStarted in: /home/user\nNow in: /home/user/session\nNew size: 40 120\nShell exited with code 0",
+          "output": "Sandbox h-29c989dd0335-313d6c4951d7a958 is ready\nInitial size: 24 80\nStarted in: /home/user\nNow in: /home/user/session\nNew size: 40 120\nShell exited with code 0",
           "how": [
             "`pty.create` opens an interactive shell with 24 rows and 80 columns. `stty -echo` keeps the terminal from printing each command back to you.",
             "`onData` (Python `on_data`) receives bytes as the shell writes them. Wait for the initial size to arrive before resizing, since one line can span several callbacks.",
@@ -368,16 +368,16 @@
           "imageAlt": "A line chart the model's code drew in the sandbox: $10,000 growing at 7% a year to $76,122.55 after 30 years",
           "measured": {
             "runSeconds": {
-              "claude-typescript": 0.9,
-              "claude-python": 3,
+              "claude-typescript": 1,
+              "claude-python": 2.2,
               "openai-typescript": 0.9,
               "openai-python": 1.6
             },
-            "costUsdAtMost": 0.000026,
+            "costUsdAtMost": 0.000016,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 3 s with the fixed model reply",
+          "timeLabel": "about 2 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
@@ -385,7 +385,7 @@
             "OpenAI"
           ],
           "verifiedOn": null,
-          "output": "Sandbox h-a89d9e2ff1d1-3f51624d30430e9d is ready\nClaude runs:\nimport matplotlib.pyplot as plt\n\nyears = list(range(31))\nbalance = [10_000 * 1.07**y for y in years]\nprint(f\"After 30 years: ${balance[-1]:,.2f}\")\n\nfig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)\nax.plot(years, balance, color=\"#2563eb\", linewidth=2.5)\nax.fill_between(years, balance, color=\"#2563eb\", alpha=0.12)\nax.set_title(\"$10,000 growing at 7% a year\")\nax.set_xlabel(\"Year\")\nax.yaxis.set_major_formatter(lambda v, _: f\"${v:,.0f}\")\nax.grid(alpha=0.3)\nax.spines[[\"top\", \"right\"]].set_visible(False)\nplt.show()\nSandbox prints: After 30 years: $76,122.55\nSaved the chart to chart.png (1059x645 pixels)\nClaude: After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you put in. The chart shows the growth speeding up as interest earns interest.",
+          "output": "Sandbox h-fe73c71d4011-aabe769d11ffa3d3 is ready\nClaude runs:\nimport matplotlib.pyplot as plt\n\nyears = list(range(31))\nbalance = [10_000 * 1.07**y for y in years]\nprint(f\"After 30 years: ${balance[-1]:,.2f}\")\n\nfig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)\nax.plot(years, balance, color=\"#2563eb\", linewidth=2.5)\nax.fill_between(years, balance, color=\"#2563eb\", alpha=0.12)\nax.set_title(\"$10,000 growing at 7% a year\")\nax.set_xlabel(\"Year\")\nax.yaxis.set_major_formatter(lambda v, _: f\"${v:,.0f}\")\nax.grid(alpha=0.3)\nax.spines[[\"top\", \"right\"]].set_visible(False)\nplt.show()\nSandbox prints: After 30 years: $76,122.55\nSaved the chart to chart.png (1059x645 pixels)\nClaude: After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you put in. The chart shows the growth speeding up as interest earns interest.",
           "how": [
             "The model gets one tool, `run_python`: a tool in Claude's Messages API, or a `function` tool in OpenAI's Responses API (`responses.create`). Each call it makes is run with `runCode` (Python: `run_code`) in a `code-interpreter-v1` sandbox, which has pandas, numpy and matplotlib installed.",
             "A chart the code shows comes back in the run's `results` as a base64 `png`; the recipe writes it to `chart.png` and tells the model it was shown.",
@@ -490,19 +490,19 @@
           "imageAlt": "State kept across cells in 6 languages. Python, JavaScript, TypeScript, R, Java, Bash. Python total carried between cells: 41.75",
           "measured": {
             "runSeconds": {
-              "typescript": 12.9,
-              "python": 13.2
+              "typescript": 10.9,
+              "python": 11.1
             },
-            "costUsdAtMost": 0.000209,
+            "costUsdAtMost": 0.000174,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 15 s",
+          "timeLabel": "about 10 s",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-ccedbe231a4c-3e01ed25d4d68d3e is ready\n[python] print(len(prices), 'prices stored')\n  -> 3 prices stored\n[python] print('Total:', sum(prices))\n  -> Total: 41.75\n[python] %pip install humanize==4.17.0\n[python] print(humanize.intword(1_234_567))\n  -> 1.2 million\n[javascript] const words = ['sandbox', 'kernel', 'cell'];\n[javascript] words.map((w) => w.toUpperCase()).join(' ')\n  -> \"SANDBOX KERNEL CELL\"\n[typescript] const area = (r: number): number => Math.PI * r ** 2;\n[typescript] Math.round(area(2) * 1000) / 1000\n  -> 12.566\n[r] scores <- c(71, 88, 93, 64)\n[r] cat('Mean score:', mean(scores), '\\n')\n  -> Mean score: 79\n[java] for (int i = 1; i <= 100; i++) total += i;\n[java] System.out.println(\"Sum of 1..100: \" + total);\n  -> Sum of 1..100: 5050\n[bash] export GREETING=hello\n[bash] echo \"$GREETING from $(uname -s), $((2 ** 10)) bytes in a KiB\"\n  -> hello from Linux, 1024 bytes in a KiB",
+          "output": "Sandbox h-6facc05f3187-278ec826e447bc28 is ready\n[python] print(len(prices), 'prices stored')\n  -> 3 prices stored\n[python] print('Total:', sum(prices))\n  -> Total: 41.75\n[python] %pip install humanize==4.17.0\n[python] print(humanize.intword(1_234_567))\n  -> 1.2 million\n[javascript] const words = ['sandbox', 'kernel', 'cell'];\n[javascript] words.map((w) => w.toUpperCase()).join(' ')\n  -> \"SANDBOX KERNEL CELL\"\n[typescript] const area = (r: number): number => Math.PI * r ** 2;\n[typescript] Math.round(area(2) * 1000) / 1000\n  -> 12.566\n[r] scores <- c(71, 88, 93, 64)\n[r] cat('Mean score:', mean(scores), '\\n')\n  -> Mean score: 79\n[java] for (int i = 1; i <= 100; i++) total += i;\n[java] System.out.println(\"Sum of 1..100: \" + total);\n  -> Sum of 1..100: 5050\n[bash] export GREETING=hello\n[bash] echo \"$GREETING from $(uname -s), $((2 ** 10)) bytes in a KiB\"\n  -> hello from Linux, 1024 bytes in a KiB",
           "how": [
             "`runCode(code, { language })` (Python: `run_code(code, language=...)`) sends one cell to that language's kernel in a `code-interpreter-v1` sandbox: `python`, `javascript`, `typescript`, `r`, `java` or `bash`.",
             "Each language has its own kernel, which keeps variables, functions and imports until the sandbox is deleted. In every language one cell defines a value and a later cell reads it: `prices`, `words`, `area`, `scores`, `total` and `GREETING`.",
@@ -578,19 +578,19 @@
           "imageAlt": "A line chart of 36 months of made-up sales: online in blue rises past in-store in grey in April 2025, marked with a dashed line",
           "measured": {
             "runSeconds": {
-              "python": 1.5,
-              "typescript": 5.9
+              "python": 1.3,
+              "typescript": 1
             },
-            "costUsdAtMost": 0.000092,
+            "costUsdAtMost": 0.000018,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 6 s",
+          "timeLabel": "about 1 s",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-a249d984c2f5-af16107ec636686e is ready\nRead 36 months, Jan 2024 to Dec 2026\n2024: $1,308,630 in sales, 45.2% online\n2025: $1,558,810 in sales, 51.1% online\n2026: $1,835,910 in sales, 57.0% online\nBest month: December 2026, $227,800\nOnline first beat stores in April 2025\nSaved the chart to sales.png (1269x677 pixels)",
+          "output": "Sandbox h-d23eb912a0d2-4e922b71e275cabc is ready\nRead 36 months, Jan 2024 to Dec 2026\n2024: $1,308,630 in sales, 45.2% online\n2025: $1,558,810 in sales, 51.1% online\n2026: $1,835,910 in sales, 57.0% online\nBest month: December 2026, $227,800\nOnline first beat stores in April 2025\nSaved the chart to sales.png (1269x677 pixels)",
           "how": [
             "`files.write` uploads `sales.csv` (made-up sample data in the recipe folder) to the sandbox; swap in your own file.",
             "`runCode` (Python: `run_code`) runs the pandas and matplotlib code in a `code-interpreter-v1` sandbox, which has both installed, and returns what it printed. An exception comes back as data in `error`, with its traceback.",
@@ -665,10 +665,10 @@
           "imageAlt": "A horizontal bar chart of revenue by region from a million orders queried with DuckDB: north $15.71M, east $15.71M, south $15.71M, west $7.86M",
           "measured": {
             "runSeconds": {
-              "python": 4,
-              "typescript": 3.8
+              "python": 3.7,
+              "typescript": 3.6
             },
-            "costUsdAtMost": 0.000061,
+            "costUsdAtMost": 0.000057,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -677,7 +677,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-685c32e59929-7b63b716c2dc015d is ready\nWrote orders.parquet: 6.5 MB\nnorth   285,715 orders  $ 15,712,920.83  average $55.00\neast    285,714 orders  $ 15,712,786.68  average $54.99\nsouth   285,714 orders  $ 15,712,761.66  average $54.99\nwest    142,857 orders  $  7,856,530.83  average $55.00\nTotal  1,000,000 orders  $ 54,995,000.00\nQuery took 10 ms\nSaved the chart to revenue.png (1032x542 pixels)",
+          "output": "Sandbox h-6d76fd5e24ee-3cbf1dc4056f5e70 is ready\nWrote orders.parquet: 6.5 MB\nnorth   285,715 orders  $ 15,712,920.83  average $55.00\neast    285,714 orders  $ 15,712,786.68  average $54.99\nsouth   285,714 orders  $ 15,712,761.66  average $54.99\nwest    142,857 orders  $  7,856,530.83  average $55.00\nTotal  1,000,000 orders  $ 54,995,000.00\nQuery took 19 ms\nSaved the chart to revenue.png (1032x542 pixels)",
           "how": [
             "`runCode` (Python: `run_code`) sends three cells to the Python kernel of a `code-interpreter-v1` sandbox: `%pip install duckdb`, then one that writes the Parquet file, then the query. The kernel keeps the DuckDB connection between cells.",
             "DuckDB's `COPY ... TO ... (FORMAT parquet)` builds the million rows from `range(1000000)`, so the data is the same on every run and the sums can be checked to the cent.",
@@ -752,10 +752,10 @@
           "imageAlt": "No internet. Loop stopped at 3 s. DNS and direct connections both fail. The kernel still answers afterwards",
           "measured": {
             "runSeconds": {
-              "typescript": 9.5,
+              "typescript": 11.7,
               "python": 9.8
             },
-            "costUsdAtMost": 0.000153,
+            "costUsdAtMost": 0.000185,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -764,7 +764,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-685c32e59929-f0e0c07999eb07c0 is ready, with no internet access\nRequest to example.com failed: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>\nConnection to 1.1.1.1:443 failed: TimeoutError: timed out\nEndless loop stopped after 3 s: TimeoutError\nThe kernel still answers; the loop counted to 96,110,396",
+          "output": "Sandbox h-e0ade5eb6150-f0e0c00aaec86e30 is ready, with no internet access\nRequest to example.com failed: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>\nConnection to 1.1.1.1:443 failed: TimeoutError: timed out\nEndless loop stopped after 3 s: TimeoutError\nThe kernel still answers; the loop counted to 88,920,537",
           "how": [
             "`allowInternetAccess: false` (Python: `allow_internet_access=False`) gives the sandbox no network at all, so code inside cannot send data out or download anything. Your program still reaches the sandbox through the API.",
             "`runCode(code, { timeoutMs })` (Python: `run_code(code, timeout=seconds)`) interrupts the kernel when a run passes the limit. The run returns with an error named `TimeoutError`, and an exception the code raises returns as `error` too: nothing is thrown, so an agent loop can send it back to the model.",
@@ -839,10 +839,10 @@
           "imageAlt": "The key never entered the sandbox. Authenticated API call worked: running. Placeholder sent elsewhere: HTTP 403",
           "measured": {
             "runSeconds": {
-              "typescript": 2.7,
-              "python": 2.8
+              "typescript": 2.4,
+              "python": 2.5
             },
-            "costUsdAtMost": 0.000041,
+            "costUsdAtMost": 0.000037,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -851,7 +851,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-ccedbe231a4c-aa80b8b73058f47f is ready\nInside the sandbox, BLINKVM_KEY is a placeholder: blink_sec_...\nThe sandbox called the BlinkVM API with no key and read its own status: running\nSending the placeholder to example.com: HTTP 403\nSearched 50 environment variables of every process, the placeholder among them: the real key is not there",
+          "output": "Sandbox h-e0ade5eb6150-94820c69a87f4d73 is ready\nInside the sandbox, BLINKVM_KEY is a placeholder: blink_sec_...\nThe sandbox called the BlinkVM API with no key and read its own status: running\nSending the placeholder to example.com: HTTP 403\nSearched 50 environment variables of every process, the placeholder among them: the real key is not there",
           "how": [
             "`secretRules` (Python: `secret_rules`) on `Sandbox.create` names each credential, its `value`, the `hosts` it may go to, and the `header` and `prefix` to send it in. The value stays in the host's memory and never enters the sandbox.",
             "The egress proxy on the sandbox's host adds the header to HTTPS requests for those hosts, so code needs no key at all. Inside, `$BLINKVM_KEY` holds a `blink_sec_` placeholder, and a request that carries it to any other host is refused with 403.",
@@ -934,16 +934,16 @@
           "imageAlt": "Failing tests: 1 → 0. Claude Code, Codex or OpenCode, run headless. The diff came back to your program",
           "measured": {
             "runSeconds": {
-              "claude-typescript": 5.6,
-              "claude-python": 6,
-              "codex-typescript": 6.1,
-              "opencode-python": 9.3
+              "claude-typescript": 5.9,
+              "claude-python": 6.2,
+              "codex-typescript": 6,
+              "opencode-python": 8.2
             },
-            "costUsdAtMost": 0.000146,
+            "costUsdAtMost": 0.000128,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 9 s with the fixed model reply",
+          "timeLabel": "about 8 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
@@ -951,7 +951,7 @@
             "OpenAI"
           ],
           "verifiedOn": null,
-          "output": "Sandbox h-f1f4f3d671c1-7c81048270a93cbb is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\nRunning claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions\nclaude says: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
+          "output": "Sandbox h-ccedbe231a4c-ddd7b494563d5a57 is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\nRunning claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions\nclaude says: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
           "how": [
             "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
             "`Sandbox.create(agent, { envs, secrets })` starts the `claude`, `codex` or `opencode` template. Only that agent's key goes in, through `secrets`, so its value is masked as `[REDACTED]` in any output; a gateway's base URL goes in `envs`.",
@@ -1057,10 +1057,10 @@
           "imageAlt": "Your own agent, under 100 lines. Tools: read_file, write_file, run_command. Failing tests: 1 → 0",
           "measured": {
             "runSeconds": {
-              "typescript": 2.8,
-              "python": 3.8
+              "typescript": 2.9,
+              "python": 3.9
             },
-            "costUsdAtMost": 0.000041,
+            "costUsdAtMost": 0.000043,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -1071,7 +1071,7 @@
             "Anthropic"
           ],
           "verifiedOn": null,
-          "output": "Sandbox h-685c32e59929-323dd4b6811d6d6a is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\n> read_file slugify.test.js\n> read_file slugify.js\n> write_file slugify.js\n> run_command npm test\nClaude: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
+          "output": "Sandbox h-e67a09daf5ce-b0679ef4ed8a738e is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\n> read_file slugify.test.js\n> read_file slugify.js\n> write_file slugify.js\n> run_command npm test\nClaude: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
           "how": [
             "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
             "Three tools give Claude a repository: `read_file` and `write_file` map to `files.read` and `files.write`, and `run_command` maps to `commands.run` in the repo folder.",
@@ -1147,10 +1147,10 @@
           "imageAlt": "3 agents raced, 1 patch kept. The others failed the original tests. Kept candidate 3's passing patch",
           "measured": {
             "runSeconds": {
-              "typescript": 5.5,
-              "python": 5.7
+              "typescript": 5.3,
+              "python": 5.9
             },
-            "costUsdAtMost": 0.000265,
+            "costUsdAtMost": 0.000275,
             "sandboxes": 3,
             "date": "2026-12-18"
           },
@@ -1161,7 +1161,7 @@
             "Anthropic"
           ],
           "verifiedOn": null,
-          "output": "Candidate 1 tries: Trim the title, then replace each space with a dash.\nCandidate 2 tries: Remove punctuation, then replace each space with a dash.\nCandidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.\nCandidate 3: sandbox h-6d76fd5e24ee-d95bdd8b49da7514 is ready\nCandidate 2: sandbox h-6d76fd5e24ee-7f5f68e94f4663af is ready\nCandidate 1: sandbox h-6d76fd5e24ee-0cd5671025729843 is ready\nCandidate 1: 1 passed, 1 failed, rejected\nCandidate 2: 1 passed, 1 failed, rejected\nCandidate 3: 2 passed, 0 failed, kept\nKept the patch from candidate 3:\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
+          "output": "Candidate 1 tries: Trim the title, then replace each space with a dash.\nCandidate 2 tries: Remove punctuation, then replace each space with a dash.\nCandidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.\nCandidate 1: sandbox h-d23eb912a0d2-bcc2d553534388d6 is ready\nCandidate 3: sandbox h-d23eb912a0d2-eb5ef213fbd22818 is ready\nCandidate 2: sandbox h-d23eb912a0d2-18b6e8b822474f30 is ready\nCandidate 1: 1 passed, 1 failed, rejected\nCandidate 2: 1 passed, 1 failed, rejected\nCandidate 3: 2 passed, 0 failed, kept\nKept the patch from candidate 3:\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
           "how": [
             "[`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, its own approach, and your key through `secrets`, masked as `[REDACTED]` in output.",
             "`Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.",
@@ -1245,21 +1245,21 @@
           "imageAlt": "The React tip calculator splits a $96 bill with a 20% tip between three people at $38.40 each.",
           "measured": {
             "runSeconds": {
-              "typescript": 7.8,
-              "python": 9.1
+              "typescript": 7.9,
+              "python": 10.2
             },
-            "costUsdAtMost": 0.000208,
+            "costUsdAtMost": 0.000243,
             "sandboxes": 2,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 9 s with the fixed model reply",
+          "timeLabel": "about 10 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the signed preview link live for 60 s, which adds 60 s and about $0.0010.",
           "models": [
             "Anthropic"
           ],
           "verifiedOn": null,
-          "output": "Sandbox h-f1f4f3d671c1-e4647a713b6e2b42 is ready\nBrowser sandbox h-e0ade5eb6150-779c1c4ae85ac1da is ready\nBrowser read: Tip calculator\n3 people: $38.40\n4 people: $28.80\nClaude: Changing People from 3 to 4 reduced the cost per person from $38.40 to $28.80.\nPreview host: 5173-h-f1f4f3d671c1-e4647a713b6e2b42.blinkvm.dev",
+          "output": "Sandbox h-29c989dd0335-bfeeb68f3b9fea6e is ready\nBrowser sandbox h-5a6e12405df8-9dca6ad6251a5a47 is ready\nBrowser read: Tip calculator\n3 people: $38.40\n4 people: $28.80\nClaude: Changing People from 3 to 4 reduced the cost per person from $38.40 to $28.80.\nPreview host: 5173-h-29c989dd0335-bfeeb68f3b9fea6e.blinkvm.dev",
           "how": [
             "Claude calls `preview` with a React component. `files.write` replaces `src/App.tsx` in a running `vite-react` sandbox. `ports.previewUrl` (Python `ports.preview_url`) signs the link.",
             "In a `playwright` sandbox, Chromium changes **People** from 3 to 4. The script sends the heading and both totals back to Claude as a `tool_result`.",
@@ -1334,10 +1334,10 @@
           "imageAlt": "The Bike rentals dashboard shows 604 rides in the last week and a teal bar chart of daily rentals for June 1–14.",
           "measured": {
             "runSeconds": {
-              "python": 10.3,
-              "typescript": 11.1
+              "python": 11.7,
+              "typescript": 10.2
             },
-            "costUsdAtMost": 0.000304,
+            "costUsdAtMost": 0.000319,
             "sandboxes": 2,
             "date": "2026-12-18"
           },
@@ -1346,7 +1346,7 @@
           "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0010.",
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-e0ade5eb6150-bec6066153698c60 is ready\nBrowser sandbox h-d23eb912a0d2-c89258abc81ca128 is ready\nBike rentals\nWeekly rides: 604\nPreview host: 8501-h-e0ade5eb6150-bec6066153698c60.blinkvm.dev",
+          "output": "Sandbox h-6facc05f3187-a135c4d9cdddc5b2 is ready\nBrowser sandbox h-d23eb912a0d2-3841d7d360e6a9f5 is ready\nBike rentals\nWeekly rides: 604\nPreview host: 8501-h-6facc05f3187-a135c4d9cdddc5b2.blinkvm.dev",
           "how": [
             "`Sandbox.create(\"streamlit\")` starts Streamlit on port 8501. `files.write` replaces `/home/user/app/app.py` with the dashboard.",
             "`ports.preview_url` (TypeScript `ports.previewUrl`) signs the URL. Streamlit sends the chart over a WebSocket after the browser connects.",
@@ -1422,19 +1422,19 @@
           "imageAlt": "Water tracker shows five filled blue bars out of eight and a green Add a glass button.",
           "measured": {
             "runSeconds": {
-              "typescript": 25.3,
-              "python": 27.6
+              "typescript": 27.3,
+              "python": 26.8
             },
-            "costUsdAtMost": 0.000723,
+            "costUsdAtMost": 0.000718,
             "sandboxes": 2,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 30 s",
+          "timeLabel": "about 25 s",
           "costLabel": "under $0.001",
           "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0010.",
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-b4d442872c61-5fc5577c6763ea68 is ready\nBrowser sandbox h-d23eb912a0d2-d2ff754714be03f3 is ready\nAdd a glass: 5 of 8 glasses → 6 of 8 glasses\nPreview host: 8081-h-b4d442872c61-5fc5577c6763ea68.blinkvm.dev",
+          "output": "Sandbox h-6d76fd5e24ee-1135321b34f984cb is ready\nBrowser sandbox h-d23eb912a0d2-b0e93e3ddc8f5d4b is ready\nAdd a glass: 5 of 8 glasses → 6 of 8 glasses\nPreview host: 8081-h-6d76fd5e24ee-1135321b34f984cb.blinkvm.dev",
           "how": [
             "`Sandbox.create(\"expo\")` starts Metro on port 8081. A team's first start can take a minute, so the script retries HTTP 503 responses.",
             "`files.write` replaces the sample tabs with an Expo Router `Slot` and writes the home screen in `src/app/index.tsx`.",
@@ -1510,9 +1510,9 @@
           "imageAlt": "A Next.js sales report shows Search leading five channels with $3,140 and offers the Python source and a chart download.",
           "measured": {
             "runSeconds": {
-              "typescript": 10.6
+              "typescript": 11
             },
-            "costUsdAtMost": 0.000313,
+            "costUsdAtMost": 0.000325,
             "sandboxes": 2,
             "date": "2026-12-18"
           },
@@ -1523,7 +1523,7 @@
             "Anthropic"
           ],
           "verifiedOn": null,
-          "output": "Analysis sandbox h-b4d442872c61-f0e0c0ea3cb44920 is ready\nchannel\nDirect       980\nSocial      1240\nEmail       1820\nPartners    2300\nSearch      3140\nClaude: Search led with $3,140 in sales, $840 ahead of Partners.\nNext.js sandbox h-685c32e59929-18698443a79ce044 is ready\nGET /api/chart returned the original PNG (30063 bytes)\nGET / returned HTTP 200 with the answer, Python source and chart download link\nPreview host: 3000-h-685c32e59929-18698443a79ce044.blinkvm.dev",
+          "output": "Analysis sandbox h-29c989dd0335-f0e0c03f16e75f40 is ready\nchannel\nDirect       980\nSocial      1240\nEmail       1820\nPartners    2300\nSearch      3140\nClaude: Search led with $3,140 in sales, $840 ahead of Partners.\nNext.js sandbox h-6d76fd5e24ee-3579697e615f1296 is ready\nGET /api/chart returned the original PNG (30063 bytes)\nGET / returned HTTP 200 with the answer, Python source and chart download link\nPreview host: 3000-h-6d76fd5e24ee-3579697e615f1296.blinkvm.dev",
           "how": [
             "`files.write` copies the sample CSV into a `code-interpreter-v1` sandbox with internet access disabled. `runCode` runs Claude’s Python there. The model receives the printed totals in a `tool_result`.",
             "`files.read` retrieves the chart. The script compares the PNG from `/api/chart` with the original byte for byte, then checks the rendered answer, Python source and download link on the Next.js page.",
@@ -1600,19 +1600,19 @@
           "imageAlt": "The Field Supply Co. shop page as headless Chromium rendered it in the sandbox: six product cards with names, prices and stock",
           "measured": {
             "runSeconds": {
-              "typescript": 4,
-              "python": 4.4
+              "typescript": 4.3,
+              "python": 4.7
             },
-            "costUsdAtMost": 0.000067,
+            "costUsdAtMost": 0.000072,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 4 s",
+          "timeLabel": "about 5 s",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-6d76fd5e24ee-d77e8aa59aad8907 is ready\nServing the shop page on port 8000\nChromium loaded \"Field Supply Co.\" and found 6 products\nSaved page.png (88 KB) and rows.json\n  Trail coffee mug     $ 14.00  In stock\n  Canvas tote bag      $ 22.50  In stock\n  Wool beanie          $ 28.00  Only 3 left\n  Steel water bottle   $ 31.99  In stock\n  Notebook, dot grid   $  9.75  Sold out\n  Desk lamp            $ 64.00  In stock\nAll 6 rows equal shop/products.json",
+          "output": "Sandbox h-b4d442872c61-2a6e2d4a9999227a is ready\nServing the shop page on port 8000\nChromium loaded \"Field Supply Co.\" and found 6 products\nSaved page.png (88 KB) and rows.json\n  Trail coffee mug     $ 14.00  In stock\n  Canvas tote bag      $ 22.50  In stock\n  Wool beanie          $ 28.00  Only 3 left\n  Steel water bottle   $ 31.99  In stock\n  Notebook, dot grid   $  9.75  Sold out\n  Desk lamp            $ 64.00  In stock\nAll 6 rows equal shop/products.json",
           "how": [
             "`Sandbox.create(\"playwright\")` starts a microVM with Playwright for Node and Python and its Chromium, Firefox and WebKit.",
             "`files.write` uploads the shop page from [`shop/`](shop/), and `commands.run(..., { background: true })` serves it on port 8000 inside the sandbox, so the run depends on no outside website.",
@@ -1695,12 +1695,12 @@
           "imageAlt": "Screenshots from a real run, in order: the blank sign-up form in Chrome, the name and email typed in, the Team plan picked, and the thank-you page for Ada Lovelace",
           "measured": {
             "runSeconds": {
-              "claude-python": 10,
+              "claude-python": 10.4,
               "claude-typescript": 8.8,
-              "openai-python": 10.4,
-              "openai-typescript": 8.8
+              "openai-python": 10.3,
+              "openai-typescript": 9.2
             },
-            "costUsdAtMost": 0.000157,
+            "costUsdAtMost": 0.000154,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -1712,7 +1712,7 @@
             "OpenAI"
           ],
           "verifiedOn": null,
-          "output": "Sandbox h-f1f4f3d671c1-def0ba55652f5abc is ready\nChrome shows a sign-up form on a 1024x768 desktop\nClaude: screenshot {}\nClaude: left_click {\"coordinate\":[520,201]}\nClaude: type {\"text\":\"Ada Lovelace\"}\nClaude: left_click {\"coordinate\":[520,303]}\nClaude: type {\"text\":\"ada@example.com\"}\nClaude: left_click {\"coordinate\":[712,407]}\nClaude: screenshot {}\nClaude: left_click {\"coordinate\":[520,493]}\nClaude: screenshot {}\nClaude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says \"Thanks, Ada Lovelace!\"\nSaved 4 screenshots in screenshots/2026-12-18T10-27-44/\nForm saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)",
+          "output": "Sandbox h-ccedbe231a4c-2051d6f179846f58 is ready\nChrome shows a sign-up form on a 1024x768 desktop\nClaude: screenshot {}\nClaude: left_click {\"coordinate\":[520,201]}\nClaude: type {\"text\":\"Ada Lovelace\"}\nClaude: left_click {\"coordinate\":[520,303]}\nClaude: type {\"text\":\"ada@example.com\"}\nClaude: left_click {\"coordinate\":[712,407]}\nClaude: screenshot {}\nClaude: left_click {\"coordinate\":[520,493]}\nClaude: screenshot {}\nClaude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says \"Thanks, Ada Lovelace!\"\nSaved 4 screenshots in screenshots/2026-12-18T10-50-52-448ww7d1/\nForm saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)",
           "how": [
             "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, Chrome and xdotool; `commands.run(..., { background: true })` starts the screen, the session, a small form server ([`form_app.py`](form_app.py)) and Chrome showing the form.",
             "Claude gets the `computer_toolset_20260801` tool: each `tool_use` block names one action (`screenshot`, `left_click`, `type`, `key`, ...), and every `tool_result` echoes `toolset_name: \"computer\"`. An OpenAI model gets the Responses API's `computer` tool: each `computer_call` holds a batch of `actions`, answered with a `computer_call_output` screenshot.",
@@ -1816,19 +1816,19 @@
           "imageAlt": "The sandbox's Xfce desktop in a browser tab through noVNC, with a Mousepad window showing a note about the desktop",
           "measured": {
             "runSeconds": {
-              "typescript": 5.1,
-              "python": 5.1
+              "typescript": 6.1,
+              "python": 6.4
             },
-            "costUsdAtMost": 0.00008,
+            "costUsdAtMost": 0.000099,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 5 s",
+          "timeLabel": "about 6 s",
           "costLabel": "under $0.001",
           "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the desktop up for you to watch and use until you press Enter, or for 5 minutes, when the sandbox deletes itself; that sandbox costs $0.0576 an hour while it waits.",
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-b4d442872c61-aac4731a41156d79 is ready\nXfce runs on a 1280x800 screen, streamed by noVNC on port 6080\nThe preview URL serves noVNC: HTTP 200, page title \"noVNC\"\nnoVNC is served at https://6080-h-b4d442872c61-aac4731a41156d79.blinkvm.dev/vnc.html; run this in a terminal to get the signed link\nSandbox deleted",
+          "output": "Sandbox h-5a6e12405df8-83c8ed6c527edbea is ready\nXfce runs on a 1280x800 screen, streamed by noVNC on port 6080\nThe preview URL serves noVNC: HTTP 200, page title \"noVNC\"\nVNC handshake: RFB 003.008\nnoVNC is served at https://6080-h-5a6e12405df8-83c8ed6c527edbea.blinkvm.dev/vnc.html; run this in a terminal to get the signed link\nSandbox deleted",
           "how": [
             "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, xdotool, x11vnc, noVNC, Chrome and Firefox; the recipe starts the virtual screen (`Xvfb`), the session and the stream with `commands.run(..., { background: true })`.",
             "`ports.previewUrl(6080)` (Python: `ports.preview_url`) signs a URL for that one port. Its `vnc.html` page with `autoconnect=true` opens the live desktop in any browser, with no VNC client to install. The recipe proves the stream works by opening noVNC's WebSocket through that link and reading the VNC server's `RFB 003.008` greeting.",
@@ -1912,9 +1912,9 @@
           "measured": {
             "runSeconds": {
               "python": 2.4,
-              "typescript": 1.3
+              "typescript": 1.5
             },
-            "costUsdAtMost": 0.000022,
+            "costUsdAtMost": 0.000023,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -1925,7 +1925,7 @@
             "OpenAI"
           ],
           "verifiedOn": null,
-          "output": "Sandbox h-a249d984c2f5-f0e0c0e136779cf0 is ready\nSandbox prints: 18750\nAgent: Net sales were $187.50.",
+          "output": "Sandbox h-0f262e917937-f0e0c0e1906c2ec0 is ready\nSandbox prints: 18750\nAgent: Net sales were $187.50.",
           "how": [
             "`files.write()` puts three payments and a refund in `/tmp/sales.csv`. The agent gets the path and the column name.",
             "`@function_tool` in Python and `tool()` in TypeScript expose `run_python`. The sandbox runs the code with internet access disabled and returns the printed total or a Python error.",
@@ -2009,7 +2009,7 @@
             "OpenAI"
           ],
           "verifiedOn": null,
-          "output": "Sandbox h-f1f4f3d671c1-f0e0c0f7b4c310c0 is ready\nSandbox prints: 300\nSandbox prints: 125\nAgent: The average fell from 300 ms to 125 ms, a drop of 175 ms.",
+          "output": "Sandbox h-b4d442872c61-f0e0c03976b053d0 is ready\nSandbox prints: 300\nSandbox prints: 125\nAgent: The average fell from 300 ms to 125 ms, a drop of 175 ms.",
           "how": [
             "`tool()` defines a Python cell with one string input. Its `execute` function sends the code to `runCode()` and returns the output to the model.",
             "Both calls use the same `code-interpreter-v1` sandbox. The second cell can read the `times` list that the first cell created.",
@@ -2066,9 +2066,9 @@
           "measured": {
             "runSeconds": {
               "python": 2.9,
-              "typescript": 2
+              "typescript": 1.9
             },
-            "costUsdAtMost": 0.000023,
+            "costUsdAtMost": 0.000024,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -2079,7 +2079,7 @@
             "OpenAI"
           ],
           "verifiedOn": null,
-          "output": "Sandbox h-962faaabee08-f0e0c02428e414e0 is ready\nSandbox prints: 13\nAgent: Order 13 more notebooks to reach 40.",
+          "output": "Sandbox h-e67a09daf5ce-f0e0c07f6bd092f0 is ready\nSandbox prints: 13\nAgent: Order 13 more notebooks to reach 40.",
           "how": [
             "The recipe puts `stock.json` in the sandbox. The model receives the target quantity and the file path.",
             "Python uses `create_agent()` with a single `@tool` function. It calls `run_code()` and returns the printed value or the Python error.",
@@ -2150,9 +2150,9 @@
           "imageAlt": "Three requests failed. Two returned 404 and one returned 503. Mastra agent read logs in a BlinkVM workspace",
           "measured": {
             "runSeconds": {
-              "typescript": 1.8
+              "typescript": 1.7
             },
-            "costUsdAtMost": 0.000017,
+            "costUsdAtMost": 0.000016,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -2163,7 +2163,7 @@
             "OpenAI"
           ],
           "verifiedOn": null,
-          "output": "Sandbox h-962faaabee08-f0e0c009fbf96ff0 is ready\nSaved report:\n200 4\n404 2\n503 1\nAgent: Three requests failed. Two returned 404 and one returned 503.",
+          "output": "Sandbox h-ccedbe231a4c-f0e0c01a866c4810 is ready\nSaved report:\n200 4\n404 2\n503 1\nAgent: Three requests failed. Two returned 404 and one returned 503.",
           "how": [
             "`BlinkVMSandbox.start()` boots the workspace. `sandbox.blinkvm.files.write()` puts a seven-line log in the sandbox.",
             "`new Workspace({ sandbox })` gives the agent Mastra’s `mastra_workspace_execute_command` tool. The shell command prints the counts and saves a copy in `counts.txt`.",
@@ -2219,8 +2219,8 @@
           "imageAlt": "Any MCP client can run code. Code run over MCP printed: 12 unique routes. Python and TypeScript clients",
           "measured": {
             "runSeconds": {
-              "typescript": 1.6,
-              "python": 2.4
+              "typescript": 1.5,
+              "python": 1.9
             },
             "costUsdAtMost": 0.000016,
             "sandboxes": 1,
@@ -2231,7 +2231,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Available tools:\nrun, create, exec, push, pull\nread_file, write_file, list_files, process_output, list_processes\nkill_process, preview, list, get, logs\npause, resume, ai_usage, delete\nexit code 0\n--- stdout\n12 unique routes\n\n--- stderr\n\n--- exit 0 · 0.7s (start 0.3s, run 0.1s) · default · $0\nh-a249d984c2f5-225e0e426baa3446 deleted",
+          "output": "Available tools:\nrun, create, exec, push, pull\nread_file, write_file, list_files, process_output, list_processes\nkill_process, preview, list, get, logs\npause, resume, ai_usage, delete\nexit code 0\n--- stdout\n12 unique routes\n\n--- stderr\n\n--- exit 0 · 0.7s (start 0.4s, run 0.1s) · default · $0\nh-ccedbe231a4c-9efdc96613cc31c1 deleted",
           "how": [
             "`npm install` installs the same pinned BlinkVM server in either directory. Python starts it with `Client` and `StdioServerParameters`. TypeScript uses `StdioClientTransport`.",
             "`list_tools()` or `listTools()` shows the tools available to your key. Use `call_tool()` or `callTool()` to ask `run` to count routes between four cities. The server limits the command to 30 seconds and deletes the sandbox afterward.",
@@ -2302,12 +2302,12 @@
           "imageAlt": "Two order IDs repeat: A17 and B04. CrewAI · agno · Pydantic AI · smolagents. One sandbox tool for each framework",
           "measured": {
             "runSeconds": {
-              "crewai": 4.1,
-              "agno": 2,
+              "crewai": 4.3,
+              "agno": 2.3,
               "pydantic-ai": 2.6,
-              "smolagents": 1.9
+              "smolagents": 2.1
             },
-            "costUsdAtMost": 0.00004,
+            "costUsdAtMost": 0.000039,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -2318,7 +2318,7 @@
             "OpenAI"
           ],
           "verifiedOn": null,
-          "output": "Sandbox h-b4d442872c61-f0e0c0be4a0b8f60 is ready\nSandbox prints: 2 A17 B04\nAgent: Two order IDs repeat: A17 and B04.",
+          "output": "Sandbox h-b4d442872c61-f0e0c04217ffbe70 is ready\nSandbox prints: 2 A17 B04\nAgent: Two order IDs repeat: A17 and B04.",
           "how": [
             "Each script writes six order IDs to `/tmp/orders.txt` in a new sandbox. One ID occurs twice and another occurs three times.",
             "CrewAI and smolagents use `@tool`, Agno accepts a function in `tools`, and Pydantic AI registers it with `@agent.tool_plain`.",
@@ -2427,10 +2427,10 @@
           "imageAlt": "Step chart of rollouts finished over time: 24 rollouts, 8 sandboxes at a time, all finished in about 10 seconds",
           "measured": {
             "runSeconds": {
-              "python": 18.6,
-              "typescript": 17.2
+              "python": 19.8,
+              "typescript": 17.7
             },
-            "costUsdAtMost": 0.003325,
+            "costUsdAtMost": 0.003538,
             "sandboxes": 25,
             "date": "2026-12-18"
           },
@@ -2439,7 +2439,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Warm sandbox h-29c989dd0335-068b8ab3170cd8e4 saved as a snapshot in 6.8 s\nRollouts: 24 finished, 0 failed, in 10.7 s (2.2 rollouts/s, 8 at a time)\nMean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)\nStart from snapshot p50: 1310 ms, p95: 1816 ms\nSandbox cost: $0.0013 for 82 sandbox-seconds\nSaved rollouts.png",
+          "output": "Warm sandbox h-ccedbe231a4c-c434e4f2130f8558 saved as a snapshot in 7.1 s\nRollouts: 24 finished, 0 failed, in 11.3 s (2.1 rollouts/s, 8 at a time)\nMean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)\nStart from snapshot p50: 1441 ms, p95: 1811 ms\nSandbox cost: $0.0014 for 89 sandbox-seconds\nSaved rollouts.png",
           "how": [
             "One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.",
             "Each rollout calls `AsyncSandbox.create` (TypeScript: `Sandbox.create`) with `snapshot` set, writes its candidate with `files.write`, runs pytest with `commands.run`, and kills the sandbox. The reward is the share of the 4 tests that pass. Only a real pytest outcome scores: all 4 tests ran (exit 0 or 1), or the candidate's own file failed to import (exit 2). Any other exit, or no pytest summary, is a grader failure, not a zero.",
@@ -2517,7 +2517,7 @@
             "runSeconds": {
               "python": 21.5
             },
-            "costUsdAtMost": 0.001704,
+            "costUsdAtMost": 0.001707,
             "sandboxes": 5,
             "date": "2026-12-18"
           },
@@ -2526,7 +2526,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Completion 2: 2 of 4 tests passed, reward 0.5\nCompletion 5: 0 of 4 tests passed, reward 0.0\nCompletion 4: 4 of 4 tests passed, reward 1.0\nCompletion 1: 4 of 4 tests passed, reward 1.0\nCompletion 3: 0 of 4 tests passed (timeout), reward 0.0\nRewards: [1.0, 0.5, 0.0, 1.0, 0.0]",
+          "output": "Completion 2: 2 of 4 tests passed, reward 0.5\nCompletion 5: 0 of 4 tests passed, reward 0.0\nCompletion 1: 4 of 4 tests passed, reward 1.0\nCompletion 4: 4 of 4 tests passed, reward 1.0\nCompletion 3: 0 of 4 tests passed (timeout), reward 0.0\nRewards: [1.0, 0.5, 0.0, 1.0, 0.0]",
           "how": [
             "`unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`, one `{\"function\": name, \"cases\": [[args, expected], ...]}` per sample) and expects one float per completion. It is `async`, which TRL supports, so the completions are graded at once. It raises a `ValueError` if completions and test sets don't line up.",
             "Each completion gets a fresh sandbox with `allow_internet_access=False`. Its code, taken from the fenced Python block, goes to `/home/user/work`; the grader goes to `/opt/grade` with `files.write(..., user=\"root\")`, a folder the completion cannot read or write.",
@@ -2583,12 +2583,12 @@
           "model": null,
           "image": "07-rl-and-evals/harbor/assets/card.svg",
           "cardImage": "07-rl-and-evals/harbor/assets/card.svg",
-          "imageAlt": "Terminal-Bench task: reward 1.0. Harbor ran fix-git on BlinkVM. Setup 60.6 s, solution 0.6 s, tests 5.8 s",
+          "imageAlt": "Terminal-Bench task: reward 1.0. Harbor ran fix-git on BlinkVM. Setup 61.2 s, solution 0.6 s, tests 5.6 s",
           "measured": {
             "runSeconds": {
-              "python": 76.5
+              "python": 77.4
             },
-            "costUsdAtMost": 0.001449,
+            "costUsdAtMost": 0.001459,
             "sandboxes": 2,
             "date": "2026-12-18"
           },
@@ -2597,7 +2597,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM\nDeleted template harbor-fix-git-c953bdd907df, which this run built\nTask fix-git ran in BlinkVM sandbox h-ccedbe231a4c-721b757e4cdfa382\nSetup 60.6 s, solution 0.6 s, tests 5.8 s\nOracle solution reward: 1.0",
+          "output": "Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM\nDeleted template harbor-fix-git-c953bdd907df, which this run built\nTask fix-git ran in BlinkVM sandbox h-962faaabee08-e3d845e0f7ae8863\nSetup 61.2 s, solution 0.6 s, tests 5.6 s\nOracle solution reward: 1.0",
           "how": [
             "Harbor's BlinkVM environment is in review upstream ([harbor-framework/harbor#4890](https://github.com/harbor-framework/harbor/pull/4890)). Until it merges, the script header installs Harbor from that pull request's branch, pinned to commit `dd141fc9`.",
             "`harbor run -d terminal-bench@2.0 -i fix-git -a oracle` builds a BlinkVM template from the task's image (about a minute the first time), starts a sandbox from it, applies the task's reference solution, and runs the task's tests. The `oracle` agent calls no model.",
@@ -2667,13 +2667,13 @@
           "model": null,
           "image": "08-persistence/pause-resume/assets/card.svg",
           "cardImage": "08-persistence/pause-resume/assets/card.svg",
-          "imageAlt": "Counter 40 → 41 after resume. Same process (PID 658) kept its memory. Auto-pause on timeout, resume on connect",
+          "imageAlt": "Counter 40 → 41 after resume. Same process (PID 660) kept its memory. Auto-pause on timeout, resume on connect",
           "measured": {
             "runSeconds": {
-              "typescript": 37.2,
-              "python": 31.9
+              "typescript": 34.3,
+              "python": 34.2
             },
-            "costUsdAtMost": 0.000594,
+            "costUsdAtMost": 0.000546,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -2682,7 +2682,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-f1f4f3d671c1-3f1a1a246c2adf66 is ready\nBefore pause (PID 658): counter = 40\nAfter reconnect (PID 658): counter = 41\nAfter timeout: paused\nAfter second reconnect (PID 658): counter = 42",
+          "output": "Sandbox h-5a6e12405df8-b9b3178ab9cf0079 is ready\nBefore pause (PID 660): counter = 40\nAfter reconnect (PID 660): counter = 41\nAfter timeout: paused\nAfter second reconnect (PID 660): counter = 42",
           "how": [
             "`runCode` (Python `run_code`) starts a Python kernel. Each call reads its process ID and updates a variable in memory.",
             "`pause()` saves memory and disk. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.",
@@ -2753,19 +2753,19 @@
           "imageAlt": "1 snapshot, 2 forks, 3 timelines. A = blue, B = green, source = draft. The snapshot still restores the original",
           "measured": {
             "runSeconds": {
-              "typescript": 16,
-              "python": 10.5
+              "typescript": 9.9,
+              "python": 11.1
             },
-            "costUsdAtMost": 0.0008,
+            "costUsdAtMost": 0.00044,
             "sandboxes": 4,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 15 s",
+          "timeLabel": "about 10 s",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Source sandbox h-e0ade5eb6150-c41cee1f1be7345b\nSnapshot snap-c053e52307ae4d908f79 saved\nFork A sandbox h-e0ade5eb6150-18a858d94b829306\nFork A starts with draft\nFork B sandbox h-e0ade5eb6150-34d30437bf6b3587\nFork B starts with draft\nAfter edits: A = blue, B = green, source = draft\nSource now reads revised\nRestored sandbox h-e0ade5eb6150-fc1d1284cb38fec6\nRestored snapshot reads draft",
+          "output": "Source sandbox h-29c989dd0335-464ee5c201e594d8\nSnapshot snap-b9f5732531214fa2a768 saved\nFork A sandbox h-29c989dd0335-79a51050d386ebd4\nFork A starts with draft\nFork B sandbox h-29c989dd0335-0001239e9d41597e\nFork B starts with draft\nAfter edits: A = blue, B = green, source = draft\nSource now reads revised\nRestored sandbox h-29c989dd0335-39de8c5481591fc8\nRestored snapshot reads draft",
           "how": [
             "`createSnapshot()` (Python `create_snapshot()`) saves a named copy. Keep the snapshot ID to restore it later.",
             "`fork()` makes a running copy of the current sandbox. Each call returns a list, with an error in place of any fork that failed.",
@@ -2836,10 +2836,10 @@
           "imageAlt": "epoch=12 outlived its sandbox. Written in one sandbox, read in the next. The volume was deleted at the end",
           "measured": {
             "runSeconds": {
-              "typescript": 18,
-              "python": 36.9
+              "typescript": 17.2,
+              "python": 35.8
             },
-            "costUsdAtMost": 0.000778,
+            "costUsdAtMost": 0.000728,
             "sandboxes": 2,
             "date": "2026-12-18"
           },
@@ -2848,7 +2848,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Writer sandbox sbx_zls3r2gklb5q\nWrote epoch=12\nWriter deleted\nReader sandbox sbx_33of6w5646aw\nRead /data/checkpoint.txt: epoch=12\nVolume vol-a0ed0a029850 deleted",
+          "output": "Writer sandbox sbx_nq5qafsl4pey\nWrote epoch=12\nWriter deleted\nReader sandbox sbx_rjpr44moy7a7\nRead /data/checkpoint.txt: epoch=12\nVolume vol-bddd30b697af deleted",
           "how": [
             "`SandboxClient` creates a named volume. `volumeMounts` (Python `volume_mounts`) maps `/data` to that name in each `Sandbox.create` call.",
             "`files.write` saves the checkpoint on the volume. After the writer closes, the reader mounts the volume and calls `files.read` on the same path.",
@@ -2925,22 +2925,22 @@
           "model": null,
           "image": "09-templates/custom-template/assets/card.svg",
           "cardImage": "09-templates/custom-template/assets/card.svg",
-          "imageAlt": "Template answered HTTP 200. Built in 77.10 s, sandbox created in 6.57 s. {\"status\":\"ready\",\"tool\":\"jq\"}",
+          "imageAlt": "Template answered HTTP 200. Built in 70.38 s, sandbox created in 7.16 s. {\"status\":\"ready\",\"tool\":\"jq\"}",
           "measured": {
             "runSeconds": {
-              "typescript": 85.7,
-              "python": 69.9
+              "typescript": 79.6,
+              "python": 81.4
             },
-            "costUsdAtMost": 0.001507,
+            "costUsdAtMost": 0.001442,
             "sandboxes": 2,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 85 s",
+          "timeLabel": "about 80 s",
           "costLabel": "under $0.002",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Build sandbox sbx_kddot6xq4cev\nTemplate status-42a97d75-8388-4517-8364-09741608c78b built in 77.10 s\nSandbox h-685c32e59929-29e57800b226ef0a created in 6.57 s\nHTTP 200 — {\"status\":\"ready\",\"tool\":\"jq\"}",
+          "output": "Build sandbox sbx_cnyxdxaz67n3\nTemplate status-d31ab728-1ece-444b-a230-22fe67a0e22f built in 70.38 s\nSandbox h-a249d984c2f5-d8c4f10339dceacb created in 7.16 s\nHTTP 200 — {\"status\":\"ready\",\"tool\":\"jq\"}",
           "how": [
             "`Template().fromImage` selects Python. `aptInstall` adds jq and `runCmd` uses it to write a JSON file once at build time.",
             "`startCommand` launches the server in each sandbox. Its `waitForPort(8000)` check waits for a listener before the first request. Python uses `start_command` and `wait_for_port`.",
@@ -3008,13 +3008,13 @@
           "model": null,
           "image": "09-templates/any-docker-image/assets/card.svg",
           "cardImage": "09-templates/any-docker-image/assets/card.svg",
-          "imageAlt": "ubuntu:24.04 booted as a sandbox. Ubuntu 24.04.5 LTS, first create 22.48 s",
+          "imageAlt": "ubuntu:24.04 booted as a sandbox. Ubuntu 24.04.5 LTS, first create 20.76 s",
           "measured": {
             "runSeconds": {
-              "typescript": 24.2,
-              "python": 25
+              "typescript": 22.7,
+              "python": 24
             },
-            "costUsdAtMost": 0.000396,
+            "costUsdAtMost": 0.00038,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -3023,7 +3023,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox sbx_litthclz5hbw created from ubuntu:24.04 in 22.48 s\nUbuntu 24.04.5 LTS\nArchitecture: amd64",
+          "output": "Sandbox sbx_gqo25hdhrr5a created from ubuntu:24.04 in 20.76 s\nUbuntu 24.04.5 LTS\nArchitecture: amd64",
           "how": [
             "Pass the public image reference as `image` to `Sandbox.create`. Change `ubuntu:24.04` and the commands together to try another image.",
             "The timer measures one create call. The first run for an image digest can start on a dedicated machine. Later runs can use a prepared template, so your time may differ.",
@@ -3093,10 +3093,10 @@
           "imageAlt": "Docker inside a sandbox. Built and ran demo:v1: “Hello from my image”. Both containers exited 0",
           "measured": {
             "runSeconds": {
-              "typescript": 5.1,
-              "python": 5
+              "typescript": 4.8,
+              "python": 4.6
             },
-            "costUsdAtMost": 0.00008,
+            "costUsdAtMost": 0.000076,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -3105,7 +3105,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-6facc05f3187-bd79583930e92766 is ready\nHello from BusyBox\nHello from my image\ngreeting demo:v1 Exited (0) Less than a second ago\nbase busybox:1.37.0 Exited (0) 1 second ago",
+          "output": "Sandbox h-6facc05f3187-4313fa33a07e5b56 is ready\nHello from BusyBox\nHello from my image\ngreeting demo:v1 Exited (0) Less than a second ago\nbase busybox:1.37.0 Exited (0) 1 second ago",
           "how": [
             "`Sandbox.create` starts the `docker` template with its daemon running. A team’s first start can take a minute. If it returns HTTP 503, wait and retry.",
             "`commands.run` starts BusyBox. `files.write` puts a Dockerfile and a message in a separate directory so the build sees only those files.",
@@ -3341,10 +3341,10 @@
           "imageAlt": "Same E2B code, two settings changed. Commands, files, run_code and kill work. E2B_API_KEY and E2B_DOMAIN point at BlinkVM",
           "measured": {
             "runSeconds": {
-              "typescript": 1.7,
+              "typescript": 1.5,
               "python": 1.6
             },
-            "costUsdAtMost": 0.000024,
+            "costUsdAtMost": 0.00002,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -3353,7 +3353,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox 1c9gwk2ju2n4vqk5m6vafhsc is ready\nHello from Linux\nFile says: written with files.write\nrunCode result: 10100\nSandbox killed",
+          "output": "Sandbox 1c9pp86zo5pwzk7ptnoka5g5 is ready\nHello from Linux\nFile says: written with files.write\nrunCode result: 10100\nSandbox killed",
           "how": [
             "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. The E2B SDK then sends every call to BlinkVM; the code does not change.",
             "`Sandbox.create` starts the `code-interpreter-v1` template; `commands.run`, `files.write`, `files.read`, `runCode` (Python: `run_code`) and `kill` work as they do on E2B, and the kernel keeps `total` between cells.",
@@ -3431,10 +3431,10 @@
             "runSeconds": {
               "inspect-ai": 6.2,
               "smolagents": 2.9,
-              "openai-agents": 3.4,
-              "nemo-gym": 2.5
+              "openai-agents": 3.3,
+              "nemo-gym": 2.4
             },
-            "costUsdAtMost": 0.00004,
+            "costUsdAtMost": 0.000041,
             "sandboxes": 1,
             "date": "2026-12-18"
           },

@@ -8,7 +8,7 @@ Ask Claude to build a React tip calculator, check the bill split in Chromium and
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 9 s with the fixed model reply | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 10 s with the fixed model reply | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the signed preview link live for 60 s, which adds 60 s and about $0.0010.
 
@@ -147,13 +147,13 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-f1f4f3d671c1-e4647a713b6e2b42 is ready
-Browser sandbox h-e0ade5eb6150-779c1c4ae85ac1da is ready
+Sandbox h-29c989dd0335-bfeeb68f3b9fea6e is ready
+Browser sandbox h-5a6e12405df8-9dca6ad6251a5a47 is ready
 Browser read: Tip calculator
 3 people: $38.40
 4 people: $28.80
 Claude: Changing People from 3 to 4 reduced the cost per person from $38.40 to $28.80.
-Preview host: 5173-h-f1f4f3d671c1-e4647a713b6e2b42.blinkvm.dev
+Preview host: 5173-h-29c989dd0335-bfeeb68f3b9fea6e.blinkvm.dev
 ```
 
 In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.

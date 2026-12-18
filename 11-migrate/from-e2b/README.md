@@ -65,7 +65,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox 1c9gwk2ju2n4vqk5m6vafhsc is ready
+Sandbox 1c9pp86zo5pwzk7ptnoka5g5 is ready
 Hello from Linux
 File says: written with files.write
 runCode result: 10100

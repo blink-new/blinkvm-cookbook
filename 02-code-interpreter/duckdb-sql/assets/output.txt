@@ -1,9 +1,9 @@
-Sandbox h-685c32e59929-7b63b716c2dc015d is ready
+Sandbox h-6d76fd5e24ee-3cbf1dc4056f5e70 is ready
 Wrote orders.parquet: 6.5 MB
 north   285,715 orders  $ 15,712,920.83  average $55.00
 east    285,714 orders  $ 15,712,786.68  average $54.99
 south   285,714 orders  $ 15,712,761.66  average $54.99
 west    142,857 orders  $  7,856,530.83  average $55.00
 Total  1,000,000 orders  $ 54,995,000.00
-Query took 10 ms
+Query took 19 ms
 Saved the chart to revenue.png (1032x542 pixels)

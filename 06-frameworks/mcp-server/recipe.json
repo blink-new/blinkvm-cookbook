@@ -48,8 +48,8 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 1.6,
-      "python": 2.4
+      "typescript": 1.5,
+      "python": 1.9
     },
     "costUsdAtMost": 0.000016,
     "sandboxes": 1,

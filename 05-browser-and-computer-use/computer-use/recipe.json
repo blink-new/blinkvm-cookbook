@@ -343,12 +343,12 @@
   },
   "measured": {
     "runSeconds": {
-      "claude-python": 10,
+      "claude-python": 10.4,
       "claude-typescript": 8.8,
-      "openai-python": 10.4,
-      "openai-typescript": 8.8
+      "openai-python": 10.3,
+      "openai-typescript": 9.2
     },
-    "costUsdAtMost": 0.000157,
+    "costUsdAtMost": 0.000154,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

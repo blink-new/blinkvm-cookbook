@@ -216,7 +216,7 @@ export default function Report() {
 ## What you'll see
 
 ```text
-Analysis sandbox h-b4d442872c61-f0e0c0ea3cb44920 is ready
+Analysis sandbox h-29c989dd0335-f0e0c03f16e75f40 is ready
 channel
 Direct       980
 Social      1240
@@ -224,10 +224,10 @@ Email       1820
 Partners    2300
 Search      3140
 Claude: Search led with $3,140 in sales, $840 ahead of Partners.
-Next.js sandbox h-685c32e59929-18698443a79ce044 is ready
+Next.js sandbox h-6d76fd5e24ee-3579697e615f1296 is ready
 GET /api/chart returned the original PNG (30063 bytes)
 GET / returned HTTP 200 with the answer, Python source and chart download link
-Preview host: 3000-h-685c32e59929-18698443a79ce044.blinkvm.dev
+Preview host: 3000-h-6d76fd5e24ee-3579697e615f1296.blinkvm.dev
 ```
 
 In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.

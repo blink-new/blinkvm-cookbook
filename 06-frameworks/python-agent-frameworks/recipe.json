@@ -82,12 +82,12 @@
   },
   "measured": {
     "runSeconds": {
-      "crewai": 4.1,
-      "agno": 2,
+      "crewai": 4.3,
+      "agno": 2.3,
       "pydantic-ai": 2.6,
-      "smolagents": 1.9
+      "smolagents": 2.1
     },
-    "costUsdAtMost": 0.00004,
+    "costUsdAtMost": 0.000039,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

@@ -8,7 +8,7 @@ Save a file in a snapshot, try two different edits in live forks and recover the
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -95,15 +95,15 @@ The other variant:
 ## What you'll see
 
 ```text
-Source sandbox h-e0ade5eb6150-c41cee1f1be7345b
-Snapshot snap-c053e52307ae4d908f79 saved
-Fork A sandbox h-e0ade5eb6150-18a858d94b829306
+Source sandbox h-29c989dd0335-464ee5c201e594d8
+Snapshot snap-b9f5732531214fa2a768 saved
+Fork A sandbox h-29c989dd0335-79a51050d386ebd4
 Fork A starts with draft
-Fork B sandbox h-e0ade5eb6150-34d30437bf6b3587
+Fork B sandbox h-29c989dd0335-0001239e9d41597e
 Fork B starts with draft
 After edits: A = blue, B = green, source = draft
 Source now reads revised
-Restored sandbox h-e0ade5eb6150-fc1d1284cb38fec6
+Restored sandbox h-29c989dd0335-39de8c5481591fc8
 Restored snapshot reads draft
 ```
 
