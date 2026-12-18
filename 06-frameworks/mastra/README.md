@@ -75,7 +75,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-e67a09daf5ce-f0e0c0bb0ffa41e0 is ready
+Sandbox h-ccedbe231a4c-f0e0c0fa04c37990 is ready
 Saved report:
 200 4
 404 2
@@ -93,7 +93,7 @@ In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.js
 
 ## Next steps
 
-- [Give a LangChain agent a Python sandbox](../langchain/)
+- [Give a LangChain or LangGraph agent a Python sandbox](../langchain/)
 - [Connect an MCP client to BlinkVM](../mcp-server/)
 
 <details>

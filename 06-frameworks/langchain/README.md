@@ -1,4 +1,4 @@
-# Give a LangChain agent a Python sandbox
+# Give a LangChain or LangGraph agent a Python sandbox
 
 Have a LangChain agent read a JSON inventory file and calculate how many notebooks to order, using a Python tool or the Deep Agents sandbox backend.
 
@@ -8,7 +8,7 @@ Have a LangChain agent read a JSON inventory file and calculate how many noteboo
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 6 s | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 3 s | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -105,7 +105,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-a1008e7c91e9-f0e0c03428ad2260 is ready
+Sandbox h-e67a09daf5ce-f0e0c0ea88a1e8c0 is ready
 Sandbox prints: 13
 Agent: Order 13 more notebooks to reach 40.
 ```
@@ -117,6 +117,7 @@ In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.js
 - The recipe puts `stock.json` in the sandbox. The model receives the target quantity and the file path.
 - Python uses `create_agent()` with a single `@tool` function. It calls `run_code()` and returns the printed value or the Python error.
 - TypeScript passes `BlinkVMSandbox` to `createDeepAgent()` as its `backend`. The built-in `execute` tool runs `python3` there, and `close()` deletes the sandbox.
+- Both agents run on LangGraph. To reuse the Python tool in any LangGraph graph, add `ToolNode([run_python])` from `langgraph.prebuilt` while the sandbox is open.
 
 ## Next steps
 
@@ -127,7 +128,7 @@ In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.js
 <summary>Copy a prompt for your coding agent</summary>
 
 ```text
-Run the BlinkVM cookbook recipe "Give a LangChain agent a Python sandbox" and show me the result.
+Run the BlinkVM cookbook recipe "Give a LangChain or LangGraph agent a Python sandbox" and show me the result.
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/langchain/python
 3. uv run main.py

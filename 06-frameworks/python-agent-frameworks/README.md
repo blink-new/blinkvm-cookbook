@@ -8,7 +8,7 @@ Choose a Python framework and let its agent count duplicate order IDs in a file 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | CrewAI, Agno, Pydantic AI, smolagents | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 4 s | under $0.001 | Python · CrewAI, Python · Agno, Python · Pydantic AI, Python · smolagents | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -29,14 +29,14 @@ Choose a Python framework and let its agent count duplicate order IDs in a file 
 
 4. Run any variant:
 
-   - **CrewAI** (uv): `cd crewai && uv run main.py`. No uv? `pip install blinkvm==1.0.6 crewai==1.15.52 && python main.py`
-   - **Agno** (uv): `cd agno && uv run main.py`. No uv? `pip install blinkvm==1.0.6 agno==3.3.4 openai==3.73.0 && python main.py`
-   - **Pydantic AI** (uv): `cd pydantic-ai && uv run main.py`. No uv? `pip install blinkvm==1.0.6 'pydantic-ai-slim[openai]==2.82.0' && python main.py`
-   - **smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `pip install blinkvm==1.0.6 'smolagents[openai]==1.26.1' && python main.py`
+   - **Python · CrewAI** (uv): `cd crewai && uv run main.py`. No uv? `pip install blinkvm==1.0.6 crewai==1.15.52 && python main.py`
+   - **Python · Agno** (uv): `cd agno && uv run main.py`. No uv? `pip install blinkvm==1.0.6 agno==3.3.4 openai==3.73.0 && python main.py`
+   - **Python · Pydantic AI** (uv): `cd pydantic-ai && uv run main.py`. No uv? `pip install blinkvm==1.0.6 'pydantic-ai-slim[openai]==2.82.0' && python main.py`
+   - **Python · smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `pip install blinkvm==1.0.6 'smolagents[openai]==1.26.1' && python main.py`
 
 ## The code
 
-### CrewAI: `crewai/main.py`
+### Python · CrewAI: `crewai/main.py`
 
 ```python
 # /// script
@@ -85,7 +85,7 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
 ```
 
 <details>
-<summary><b>Agno</b>: <code>agno/main.py</code></summary>
+<summary><b>Python · Agno</b>: <code>agno/main.py</code></summary>
 
 ```python
 # /// script
@@ -122,7 +122,7 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
 </details>
 
 <details>
-<summary><b>Pydantic AI</b>: <code>pydantic-ai/main.py</code></summary>
+<summary><b>Python · Pydantic AI</b>: <code>pydantic-ai/main.py</code></summary>
 
 ```python
 # /// script
@@ -160,7 +160,7 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
 </details>
 
 <details>
-<summary><b>smolagents</b>: <code>smolagents/main.py</code></summary>
+<summary><b>Python · smolagents</b>: <code>smolagents/main.py</code></summary>
 
 ```python
 # /// script
@@ -202,7 +202,7 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-f0e0c0847bd55f80 is ready
+Sandbox h-48624497517b-f0e0c030ff6efae0 is ready
 Sandbox prints: 2 A17 B04
 Agent: Two order IDs repeat: A17 and B04.
 ```
@@ -217,7 +217,7 @@ In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.js
 
 ## Next steps
 
-- [Give a LangChain agent a Python sandbox](../langchain/)
+- [Give a LangChain or LangGraph agent a Python sandbox](../langchain/)
 - [Give an OpenAI Agents SDK agent a sandbox tool](../openai-agents/)
 
 <details>

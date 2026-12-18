@@ -1,6 +1,6 @@
 {
   "title": "Let Claude Desktop, Cursor or any MCP client run code in sandboxes",
-  "summary": "Connect a TypeScript MCP client to the BlinkVM server over stdio, list the tools and run Python in a fresh sandbox.",
+  "summary": "Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools and run Python in a fresh sandbox.",
   "done": "the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.",
   "order": 5,
   "tags": [
@@ -18,9 +18,9 @@
     "\\S+ deleted$"
   ],
   "how": [
-    "`StdioClientTransport` launches the local `blinkvm-mcp` executable installed by `npm install`. `listTools()` shows the tools available to your key.",
-    "`callTool()` asks `run` to execute one command. The server creates the sandbox, runs Python with a 30-second limit and deletes the sandbox. `client.close()` shuts down the server.",
-    "For Claude Desktop (`claude_desktop_config.json`) or Cursor (`~/.cursor/mcp.json`), replace the path and key in this local config. Keep the key out of version control.\n\n  ```json\n  {\n    \"mcpServers\": {\n      \"blinkvm\": {\n        \"command\": \"/absolute/path/to/typescript/node_modules/.bin/blinkvm-mcp\",\n        \"env\": { \"BLINK_SANDBOX_API_KEY\": \"odr_sk_...\" }\n      }\n    }\n  }\n  ```"
+    "`npm install` installs the same pinned BlinkVM server in either directory. Python starts it with `Client` and `StdioServerParameters`. TypeScript uses `StdioClientTransport`.",
+    "`list_tools()` or `listTools()` shows the tools available to your key. Use `call_tool()` or `callTool()` to ask `run` to count routes between four cities. The server limits the command to 30 seconds and deletes the sandbox afterward.",
+    "For Claude Desktop (`claude_desktop_config.json`) or Cursor (`~/.cursor/mcp.json`), use the absolute path to the executable in your chosen directory and set your key. This config uses the TypeScript directory. Keep the key out of version control.\n\n  ```json\n  {\n    \"mcpServers\": {\n      \"blinkvm\": {\n        \"command\": \"/absolute/path/to/typescript/node_modules/.bin/blinkvm-mcp\",\n        \"env\": { \"BLINK_SANDBOX_API_KEY\": \"odr_sk_...\" }\n      }\n    }\n  }\n  ```"
   ],
   "next": [
     {
@@ -36,11 +36,20 @@
     "typescript": {
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts"
+    },
+    "python": {
+      "needs": "uv and Node 22.18 or later",
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "uv run --quiet main.py",
+      "files": [
+        "package.json"
+      ]
     }
   },
   "measured": {
     "runSeconds": {
-      "typescript": 1.5
+      "python": 2.6,
+      "typescript": 1.8
     },
     "costUsdAtMost": 0.000016,
     "sandboxes": 1,

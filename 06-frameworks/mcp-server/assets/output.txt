@@ -9,5 +9,5 @@ exit code 0
 
 --- stderr
 
---- exit 0 · 0.7s (start 0.3s, run 0.1s) · default · $0
-h-8640472b76d0-0b62a72b52a3b4a7 deleted
+--- exit 0 · 0.6s (start 0.3s, run 0.1s) · default · $0
+h-ccedbe231a4c-da74d3c8ce9ac807 deleted

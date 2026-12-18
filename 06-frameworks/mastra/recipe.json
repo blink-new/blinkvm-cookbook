@@ -37,7 +37,7 @@
   ],
   "next": [
     {
-      "title": "Give a LangChain agent a Python sandbox",
+      "title": "Give a LangChain or LangGraph agent a Python sandbox",
       "href": "../langchain/"
     },
     {
@@ -53,7 +53,7 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 1.5
+      "typescript": 1.8
     },
     "costUsdAtMost": 0.000016,
     "sandboxes": 1,
