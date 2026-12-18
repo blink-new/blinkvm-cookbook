@@ -1,0 +1,227 @@
+{
+  "generated": "scripts/build.mjs",
+  "repo": "https://github.com/blink-new/blinkvm-cookbook",
+  "sections": [
+    {
+      "id": "01-start-here",
+      "slug": "start-here",
+      "title": "Start here",
+      "intro": "Start a sandbox, run code in it, move files in and out, and share a web server, in TypeScript or Python.",
+      "recipes": [
+        {
+          "slug": "hello-sandbox",
+          "path": "01-start-here/hello-sandbox",
+          "title": "Run code in a cloud sandbox and delete it automatically",
+          "summary": "Start a Linux microVM, run a command, write and read a file, then delete it, in about a second.",
+          "done": "it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.",
+          "tags": [
+            "quickstart"
+          ],
+          "model": null,
+          "image": "01-start-here/hello-sandbox/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 1.6,
+              "typescript": 0.8
+            },
+            "costUsdAtMost": 0.000016,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-f1f4f3d671c1-16a7480c40929840 started in 0.24 s\nLinux 6.18.67 x86_64\nPython 3.12.16\nHello from BlinkVM\nSandbox deleted",
+          "how": [
+            "`Sandbox.create()` starts a microVM from the default template (Debian with Python, Node and git) and answers once it is ready.",
+            "`commands.run` runs a shell command and returns its exit code, stdout and stderr; `files.write` and `files.read` move text and bytes.",
+            "`timeoutMs` (Python: `timeout`) deletes the sandbox on its own if your program dies first, and `kill()` (or leaving the `with` block) deletes it now. You pay per second only while it runs."
+          ],
+          "next": [
+            {
+              "title": "Run a local project's tests in a sandbox",
+              "href": "../run-local-project/"
+            },
+            {
+              "title": "Let Claude run Python to answer questions",
+              "href": "../../02-code-interpreter/claude-code-interpreter/"
+            },
+            {
+              "title": "The SDK reference",
+              "href": "https://blinkvm.dev/docs/sdks/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Run code in a cloud sandbox and delete it automatically\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/hello-sandbox/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/01-start-here/hello-sandbox",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst started = Date.now();\n// The sandbox deletes itself after 5 minutes, even if this program crashes first.\nconst sbx = await Sandbox.create({ timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} started in ${((Date.now() - started) / 1000).toFixed(2)} s`);\ntry {\n  const result = await sbx.commands.run(\"uname -srm && python3 --version\");\n  console.log(result.stdout.trim());\n\n  await sbx.files.write(\"/home/user/hello.txt\", \"Hello from BlinkVM\");\n  console.log(await sbx.files.read(\"/home/user/hello.txt\"));\n} finally {\n  await sbx.kill();\n  console.log(\"Sandbox deleted\");\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport time\n\nfrom blinkvm import Sandbox\n\nstarted = time.perf_counter()\n# The sandbox deletes itself after 5 minutes, even if this program crashes first.\nwith Sandbox.create(timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} started in {time.perf_counter() - started:.2f} s\")\n    result = sbx.commands.run(\"uname -srm && python3 --version\")\n    print(result.stdout.strip())\n\n    sbx.files.write(\"/home/user/hello.txt\", \"Hello from BlinkVM\")\n    print(sbx.files.read(\"/home/user/hello.txt\"))\nprint(\"Sandbox deleted\")\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "02-code-interpreter",
+      "slug": "code-interpreter",
+      "title": "AI code interpreter and data",
+      "intro": "Let a model run the code it writes, keep notebook state between runs, turn data into charts, and keep secrets and the network locked down.",
+      "recipes": [
+        {
+          "slug": "claude-code-interpreter",
+          "path": "02-code-interpreter/claude-code-interpreter",
+          "title": "Let Claude run Python to answer questions",
+          "summary": "Claude writes Python, a sandbox runs it, and Claude answers with the result.",
+          "done": "it prints `Sandbox prints: 514229 10`, the output of the code Claude asked to run, and Claude's answer.",
+          "tags": [
+            "claude",
+            "tool use",
+            "code interpreter"
+          ],
+          "model": "anthropic",
+          "image": "02-code-interpreter/claude-code-interpreter/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 2.1,
+              "typescript": 3.9
+            },
+            "costUsdAtMost": 0.000029,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-f1f4f3d671c1-f1be439667c44469 is ready\nClaude runs:\na, b = 0, 1\nfibs = []\nfor _ in range(30):\n    fibs.append(a)\n    a, b = b, a + b\nprint(fibs[-1], sum(1 for f in fibs if f % 2 == 0))\nSandbox prints: 514229 10\nClaude: The 30th Fibonacci number is 514229, and 10 of the first 30 are even.",
+          "how": [
+            "The `run_python` tool tells Claude it can run Python; each `tool_use` block Claude returns is run with `runCode` (Python: `run_code`) in a `code-interpreter-v1` sandbox.",
+            "The kernel keeps variables and imports between calls, like a notebook, so Claude can build on earlier results.",
+            "What the code printed goes back to Claude as a `tool_result`, and the loop ends when Claude answers in text. An exception comes back as data with `is_error`, so Claude can fix its code."
+          ],
+          "next": [
+            {
+              "title": "Keep notebook state between runs, in six languages",
+              "href": "../stateful-notebook/"
+            },
+            {
+              "title": "Give OpenAI models a Python code interpreter",
+              "href": "../openai-code-interpreter/"
+            },
+            {
+              "title": "Run untrusted AI code with no internet and a hard timeout",
+              "href": "../untrusted-code/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Let Claude run Python to answer questions\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/claude-code-interpreter/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- claude-code-interpreter\n4. Done when: it prints `Sandbox prints: 514229 10`, the output of the code Claude asked to run, and Claude's answer.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/02-code-interpreter/claude-code-interpreter",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import Anthropic from \"@anthropic-ai/sdk\";\nimport { Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY\nconst tools: Anthropic.Tool[] = [\n  {\n    name: \"run_python\",\n    description: \"Run Python in a sandbox and return what it prints. Variables persist between calls.\",\n    input_schema: {\n      type: \"object\",\n      properties: { code: { type: \"string\", description: \"The Python code to run\" } },\n      required: [\"code\"],\n    },\n  },\n];\nconst question = \"What is the 30th Fibonacci number, and how many of the first 30 are even?\";\n\n// A Python kernel in a microVM; it deletes itself after 5 minutes even if this program crashes.\nconst sbx = await Sandbox.create(\"code-interpreter-v1\", { timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const messages: Anthropic.MessageParam[] = [{ role: \"user\", content: question }];\n  for (let turn = 0; turn < 10; turn++) {\n    const reply = await anthropic.messages.create({\n      model: \"claude-opus-5-5\",\n      max_tokens: 2048,\n      tools,\n      messages,\n    });\n    messages.push({ role: \"assistant\", content: reply.content });\n    const calls = reply.content.filter((b): b is Anthropic.ToolUseBlock => b.type === \"tool_use\");\n    if (calls.length === 0) {\n      for (const b of reply.content) if (b.type === \"text\") console.log(`Claude: ${b.text}`);\n      break;\n    }\n    const results: Anthropic.ToolResultBlockParam[] = [];\n    for (const call of calls) {\n      const { code } = call.input as { code: string };\n      console.log(`Claude runs:\\n${code}`);\n      const run = await sbx.runCode(code, { timeoutMs: 30_000 });\n      const output = run.error\n        ? `${run.error.name}: ${run.error.value}`\n        : [...run.logs.stdout, run.text ?? \"\"].join(\"\").trim();\n      console.log(`Sandbox prints: ${output}`);\n      results.push({ type: \"tool_result\", tool_use_id: call.id, content: output, is_error: Boolean(run.error) });\n    }\n    messages.push({ role: \"user\", content: results });\n  }\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"anthropic==2.22.0\", \"blinkvm==1.0.6\"]\n# ///\nimport anthropic\nfrom blinkvm import Sandbox\n\nclient = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY\ntools = [\n    {\n        \"name\": \"run_python\",\n        \"description\": \"Run Python in a sandbox and return what it prints. Variables persist between calls.\",\n        \"input_schema\": {\n            \"type\": \"object\",\n            \"properties\": {\"code\": {\"type\": \"string\", \"description\": \"The Python code to run\"}},\n            \"required\": [\"code\"],\n        },\n    }\n]\nquestion = \"What is the 30th Fibonacci number, and how many of the first 30 are even?\"\n\n# A Python kernel in a microVM; it deletes itself after 5 minutes even if this program crashes.\nwith Sandbox.create(\"code-interpreter-v1\", timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    messages = [{\"role\": \"user\", \"content\": question}]\n    for _ in range(10):\n        reply = client.messages.create(model=\"claude-opus-5-5\", max_tokens=2048, tools=tools, messages=messages)\n        messages.append({\"role\": \"assistant\", \"content\": reply.content})\n        calls = [b for b in reply.content if b.type == \"tool_use\"]\n        if not calls:\n            for b in reply.content:\n                if b.type == \"text\":\n                    print(f\"Claude: {b.text}\")\n            break\n        results = []\n        for call in calls:\n            code = call.input[\"code\"]\n            print(f\"Claude runs:\\n{code}\")\n            run = sbx.run_code(code, timeout=30)\n            if run.error:\n                output = f\"{run.error.name}: {run.error.value}\"\n            else:\n                output = (\"\".join(run.logs.stdout) + (run.text or \"\")).strip()\n            print(f\"Sandbox prints: {output}\")\n            results.append(\n                {\"type\": \"tool_result\", \"tool_use_id\": call.id, \"content\": output, \"is_error\": bool(run.error)}\n            )\n        messages.append({\"role\": \"user\", \"content\": results})\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-coding-agents",
+      "slug": "coding-agents",
+      "title": "Coding agents",
+      "intro": "Run Claude Code, Codex and other agent CLIs on a repo in a sandbox, or build your own agent that edits, runs and tests code.",
+      "recipes": []
+    },
+    {
+      "id": "04-app-previews",
+      "slug": "app-previews",
+      "title": "App previews",
+      "intro": "Run AI-written apps in a sandbox and share them at a live HTTPS preview URL: React, Next.js, Streamlit and Expo.",
+      "recipes": []
+    },
+    {
+      "id": "05-browser-and-computer-use",
+      "slug": "browser-and-computer-use",
+      "title": "Browser and computer use",
+      "intro": "Drive a headless browser, or give a model a full Linux desktop to see, click and type on.",
+      "recipes": []
+    },
+    {
+      "id": "06-frameworks",
+      "slug": "frameworks",
+      "title": "Agent frameworks and MCP",
+      "intro": "Give agents built with the OpenAI Agents SDK, LangChain, the AI SDK, Mastra, CrewAI and others a sandbox, or connect any MCP client.",
+      "recipes": []
+    },
+    {
+      "id": "07-rl-and-evals",
+      "slug": "rl-and-evals",
+      "title": "RL training and evals",
+      "intro": "Run rollouts in parallel sandboxes, score them with unit tests, and run benchmark tasks with Harbor.",
+      "recipes": []
+    },
+    {
+      "id": "08-persistence",
+      "slug": "persistence",
+      "title": "Persistence",
+      "intro": "Pause a sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.",
+      "recipes": []
+    },
+    {
+      "id": "09-templates",
+      "slug": "templates",
+      "title": "Custom templates",
+      "intro": "Package your tools and a ready-to-serve app into a template, or start from any public Docker image.",
+      "recipes": []
+    },
+    {
+      "id": "10-ci-runners",
+      "slug": "ci-runners",
+      "title": "CI runners",
+      "intro": "Run GitHub Actions jobs on BlinkVM runners by changing one line, and keep Docker layers cached between runs.",
+      "recipes": []
+    },
+    {
+      "id": "11-migrate",
+      "slug": "migrate",
+      "title": "Migrate",
+      "intro": "Bring code written for another sandbox provider to BlinkVM.",
+      "recipes": []
+    }
+  ]
+}

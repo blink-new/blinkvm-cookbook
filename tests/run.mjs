@@ -1,0 +1,354 @@
+#!/usr/bin/env node
+// Runs cookbook recipes against production BlinkVM and fails on any error.
+//
+//   node tests/run.mjs                          every recipe, every language
+//   node tests/run.mjs hello-sandbox            recipes whose folder name matches
+//   node tests/run.mjs --section 02-code-interpreter --lang python
+//   node tests/run.mjs --show hello-sandbox     print each run's output as well
+//   node tests/run.mjs --list                   what would run
+//
+// Each recipe folder holds a recipe.json. For each language it lists, the runner installs dependencies (without the
+// BlinkVM key in the environment), runs the recipe's command with a timeout, and checks:
+//   1. the command exits 0;
+//   2. every pattern in `expect` matches what the run printed;
+//   3. a recipe with a `model` called the scripted model (tests/mock-llm.mjs) and, when it lists `expectToolResult`,
+//      sent the sandbox's real output back to it. CI has no model key: ANTHROPIC_BASE_URL and OPENAI_BASE_URL point at
+//      a stand-in that answers with the recipe's fixed `mock` turns. With `"modelReach": "sandbox"` (an agent that
+//      calls the model from inside a sandbox) the stand-in runs in a sandbox of its own with a public port;
+//   4. the recipe left nothing behind. tests/track/ records every sandbox, template, snapshot, volume and secret the
+//      recipe's own create calls answered with; the runner checks each by that id, deletes any left over, and fails the
+//      recipe. It never deletes an id it only saw printed, and it never lists the team's sandboxes to delete matches.
+//      A printed sandbox id the tracker never saw fails the recipe, because then the runner cannot prove cleanup.
+// Results go to results/results*.json, logs to results/logs/, and in GitHub Actions a table to the job summary.
+import { spawn } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { startMockModel } from "./mock-llm.mjs";
+
+const ROOT = resolve(new URL("..", import.meta.url).pathname);
+const API = (process.env.BLINK_SANDBOX_URL ?? "https://api.blinkvm.dev").replace(/\/+$/, "").replace(/\/v1$/, "");
+const DOMAIN = process.env.BLINKVM_DOMAIN ?? new URL(API).hostname.replace(/^api\./, "");
+// List price (https://blinkvm.dev/pricing/): $0.000006 per vCPU-second plus $0.000002 per GiB-second, so the default
+// 2 vCPU, 2 GiB sandbox is $0.0576 an hour. A recipe on a bigger template states its shape in recipe.json.
+const usdPerSecond = (shape = {}) => (shape.vcpus ?? 2) * 0.000006 + (shape.memoryGiB ?? 2) * 0.000002;
+const ID_IN_OUTPUT = /\b(h-[0-9a-f]{12}-[0-9a-f]{16}|sbx_[0-9a-z]{8,})\b/g;
+
+const argv = process.argv.slice(2);
+const flag = (name) => {
+  const i = argv.indexOf(name);
+  return i >= 0 ? argv[i + 1] : undefined;
+};
+const valueFlags = new Set(["--section", "--lang", "--concurrency"]);
+const filters = argv.filter((a, i) => !a.startsWith("--") && !valueFlags.has(argv[i - 1]));
+const onlySection = flag("--section");
+const onlyLang = flag("--lang");
+const concurrency = Number(flag("--concurrency") ?? process.env.COOKBOOK_CONCURRENCY ?? 4);
+const listOnly = argv.includes("--list");
+const show = argv.includes("--show");
+
+const KEY = process.env.BLINK_SANDBOX_API_KEY ?? process.env.BLINKVM_API_KEY;
+if (!KEY && !listOnly) {
+  console.error("Set BLINK_SANDBOX_API_KEY to a BlinkVM key: https://blinkvm.dev/docs/api-keys/");
+  process.exit(2);
+}
+
+/** Every (recipe, language) job, in section and recipe order. */
+export function discover(root = ROOT) {
+  const jobs = [];
+  const sections = readdirSync(root, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && /^\d\d-/.test(d.name))
+    .map((d) => d.name)
+    .sort();
+  for (const section of sections) {
+    if (onlySection && section !== onlySection && !section.endsWith(`-${onlySection}`)) continue;
+    for (const name of readdirSync(join(root, section)).sort()) {
+      const manifest = join(root, section, name, "recipe.json");
+      if (!existsSync(manifest)) continue;
+      if (filters.length && !filters.some((f) => name === f || name.includes(f) || `${section}/${name}`.includes(f))) continue;
+      const recipe = JSON.parse(readFileSync(manifest, "utf8"));
+      for (const [lang, spec] of Object.entries(recipe.languages ?? {})) {
+        if (onlyLang && lang !== onlyLang && !lang.startsWith(onlyLang)) continue;
+        jobs.push({ section, name, lang, spec, recipe, dir: join(root, section, name, spec.dir ?? lang) });
+      }
+    }
+  }
+  return jobs;
+}
+
+function sh(cmd, cwd, env, timeoutMs) {
+  return new Promise((done) => {
+    const child = spawn("bash", ["-o", "pipefail", "-c", cmd], { cwd, env, detached: true });
+    let output = "";
+    let timedOut = false;
+    const take = (d) => {
+      output += d.toString();
+      if (output.length > 2_000_000) output = output.slice(-1_000_000);
+    };
+    child.stdout.on("data", take);
+    child.stderr.on("data", take);
+    const timer = setTimeout(() => {
+      timedOut = true;
+      output += `\n[runner] timed out after ${Math.round(timeoutMs / 1000)} s\n`;
+      try {
+        process.kill(-child.pid, "SIGKILL");
+      } catch {}
+    }, timeoutMs);
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      done({ code: timedOut ? 124 : (code ?? 1), output });
+    });
+  });
+}
+
+async function api(method, path, { body, headers, base = API } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(`${base}${path}`, {
+        method,
+        headers: {
+          authorization: `Bearer ${KEY}`,
+          "user-agent": "blinkvm-cookbook-tests",
+          ...(body !== undefined ? { "content-type": typeof body === "string" ? "application/octet-stream" : "application/json" } : {}),
+          ...headers,
+        },
+        body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
+        signal: AbortSignal.timeout(60_000),
+      });
+      if (res.status >= 500 && attempt < 2) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      let parsed = null;
+      try {
+        parsed = text ? JSON.parse(text) : null;
+      } catch {}
+      return { status: res.status, body: parsed, text };
+    } catch (e) {
+      if (attempt >= 2) return { status: 0, body: { error: String(e) }, text: String(e) };
+      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+    }
+  }
+}
+
+const GONE = new Set(["killed", "deleted", "stopped", "terminated", "gone"]);
+
+/** Deletes what a recipe left behind, by the ids its own create calls answered with. Returns what it deleted. */
+export async function cleanUp(tracked) {
+  const left = [];
+  // Sandboxes first: a template or volume still in use by a sandbox cannot be deleted.
+  const order = { sandbox: 0, snapshot: 1, volume: 2, secret: 3, template: 4 };
+  for (const { kind, id } of [...tracked].sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9))) {
+    const enc = encodeURIComponent(id);
+    if (kind === "sandbox") {
+      const info = await api("GET", `/v1/sandboxes/${enc}`);
+      if (info.status === 404 || info.status === 410) continue;
+      const status = String(info.body?.status ?? info.body?.state ?? "").toLowerCase();
+      if (info.status === 200 && GONE.has(status)) continue;
+      const del = await api("DELETE", `/v1/sandboxes/${enc}`);
+      if (del.status === 404) continue;
+      left.push(`sandbox ${id} (${status || `HTTP ${info.status}`}; delete answered ${del.status})`);
+    } else {
+      const path = { template: "templates", volume: "volumes", secret: "secrets", snapshot: "snapshots" }[kind];
+      if (!path) continue;
+      const del = await api("DELETE", `/v1/${path}/${enc}`);
+      if (del.status === 404 || del.status === 410) continue;
+      left.push(`${kind} ${id} (delete answered ${del.status})`);
+    }
+  }
+  return left;
+}
+
+export function readTracked(file) {
+  const seen = new Map();
+  if (existsSync(file)) {
+    for (const line of readFileSync(file, "utf8").split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const r = JSON.parse(line);
+        const k = `${r.kind}:${r.id}`;
+        if (!seen.has(k)) seen.set(k, { kind: r.kind, id: r.id, at: r.at });
+      } catch {}
+    }
+  }
+  return [...seen.values()];
+}
+
+/**
+ * The scripted model in a sandbox of its own whose port anyone can reach, for agents that call the model from inside
+ * a sandbox. The sandbox is made through the compatible create route, which is the one that offers public ports.
+ */
+async function startPublicMock(script, trackFile) {
+  const made = await api("POST", "/sandboxes", {
+    body: { templateID: "base", timeout: 1800, network: { allowPublicTraffic: true }, metadata: { purpose: "cookbook-scripted-model" } },
+    headers: { "x-api-key": KEY, authorization: "" },
+  });
+  const id = made.body?.sandboxID;
+  if (!id) throw new Error(`could not start the scripted model sandbox: HTTP ${made.status} ${made.text.slice(0, 200)}`);
+  appendFileSync(trackFile, `${JSON.stringify({ kind: "sandbox", id, at: Date.now(), runner: true })}\n`);
+  const put = (path, content) => api("PUT", `/v1/sandboxes/${id}/files?path=${encodeURIComponent(path)}`, { body: content });
+  await put("/tmp/model/mock-llm.mjs", readFileSync(join(ROOT, "tests", "mock-llm.mjs"), "utf8"));
+  await put("/tmp/model/script.json", JSON.stringify(script));
+  await api("POST", `/v1/sandboxes/${id}/exec`, {
+    body: { cmd: "cd /tmp/model && (nohup node mock-llm.mjs @script.json 4010 0.0.0.0 > mock.log 2>&1 </dev/null &) && sleep 1", timeoutSeconds: 30 },
+  });
+  const url = `https://4010-${id}.${DOMAIN}`;
+  for (let i = 0; i < 30; i++) {
+    try {
+      const r = await fetch(`${url}/__requests`, { signal: AbortSignal.timeout(5000) });
+      if (r.ok) break;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  return {
+    url,
+    requests: [],
+    async close() {
+      try {
+        const r = await fetch(`${url}/__requests`, { signal: AbortSignal.timeout(10_000) });
+        this.requests = await r.json();
+      } catch {}
+      await api("DELETE", `/v1/sandboxes/${encodeURIComponent(id)}`);
+    },
+  };
+}
+
+async function runJob(job) {
+  const id = `${job.section}/${job.name}/${job.lang}`;
+  const logDir = join(ROOT, "results", "logs", job.section);
+  mkdirSync(logDir, { recursive: true });
+  const trackFile = join(tmpdir(), `cookbook-track-${process.pid}-${job.name}-${job.lang}-${Date.now()}.jsonl`);
+  const { BLINK_SANDBOX_API_KEY: _k, BLINKVM_API_KEY: _k2, ...baseEnv } = process.env;
+  const plain = { ...baseEnv, FORCE_COLOR: "0", NO_COLOR: "1", PYTHONUNBUFFERED: "1", ...(job.recipe.env ?? {}), ...(job.spec.env ?? {}) };
+  const env = {
+    ...plain,
+    BLINK_SANDBOX_API_KEY: KEY,
+    COOKBOOK_TRACK_FILE: trackFile,
+    NODE_OPTIONS: [process.env.NODE_OPTIONS, `--import=${join(ROOT, "tests", "track", "node.mjs")}`].filter(Boolean).join(" "),
+    PYTHONPATH: [join(ROOT, "tests", "track"), process.env.PYTHONPATH].filter(Boolean).join(":"),
+  };
+  const problems = [];
+  let mock;
+  if (job.recipe.model) {
+    const script = job.spec.mock ?? job.recipe.mock ?? [{ text: "Done." }];
+    try {
+      mock = job.recipe.modelReach === "sandbox" ? await startPublicMock(script, trackFile) : await startMockModel(script);
+    } catch (e) {
+      problems.push(String(e.message ?? e));
+    }
+    if (mock)
+      Object.assign(env, {
+        ANTHROPIC_BASE_URL: mock.url,
+        ANTHROPIC_API_KEY: "sk-ant-cookbook-ci-fixed-reply",
+        OPENAI_BASE_URL: `${mock.url}/v1`,
+        OPENAI_API_KEY: "sk-cookbook-ci-fixed-reply",
+      });
+  }
+  const started = Date.now();
+  let install = { code: 0, output: "" };
+  if (job.spec.install && !problems.length) install = await sh(job.spec.install, job.dir, plain, 600_000);
+  const installSeconds = (Date.now() - started) / 1000;
+  const runStarted = Date.now();
+  let res = { code: install.code, output: "" };
+  if (install.code === 0 && !problems.length) {
+    res = await sh(job.spec.run, job.dir, env, (job.spec.timeout ?? job.recipe.timeout ?? 300) * 1000);
+  }
+  const ended = Date.now();
+  await mock?.close?.();
+
+  const tracked = readTracked(trackFile);
+  const leftovers = await cleanUp(tracked);
+  const known = new Set(tracked.map((t) => t.id));
+  const untracked = [...new Set([...res.output.matchAll(ID_IN_OUTPUT)].map((m) => m[1]))].filter((x) => !known.has(x));
+  const patterns = [...(job.recipe.expect ?? []), ...(job.spec.expect ?? [])];
+  const missing = patterns.filter((p) => !new RegExp(p, "m").test(res.output));
+  const modelCalls = mock?.requests.length ?? 0;
+  const toolResults = (mock?.requests ?? []).flatMap((r) => r.toolResults ?? []).join("\n");
+  const missingToolResults = (job.recipe.expectToolResult ?? []).filter((p) => !new RegExp(p, "m").test(toolResults));
+  if (install.code !== 0) problems.push(`install failed (exit ${install.code})`);
+  else if (res.code !== 0) problems.push(`exit ${res.code}`);
+  if (missing.length) problems.push(`output did not match: ${missing.map((p) => JSON.stringify(p)).join(", ")}`);
+  if (job.recipe.model && mock && modelCalls === 0) problems.push("never called the model");
+  if (missingToolResults.length)
+    problems.push(`the model never received a tool result matching ${missingToolResults.map((p) => JSON.stringify(p)).join(", ")}`);
+  if (leftovers.length) problems.push(`left behind: ${leftovers.join("; ")}`);
+  if (untracked.length) problems.push(`printed sandbox ids the tracker never saw, so cleanup is unproven: ${untracked.join(", ")}`);
+  const sandboxes = tracked.filter((t) => t.kind === "sandbox");
+  // An upper bound: each sandbox counted from its create to the end of the recipe, at the 2 vCPU, 2 GiB price.
+  const sandboxSeconds = sandboxes.reduce((s, t) => s + Math.max(1, (ended - (t.at ?? runStarted)) / 1000), 0);
+  writeFileSync(join(logDir, `${job.name}-${job.lang}.log`), res.output);
+  if (install.output) writeFileSync(join(logDir, `${job.name}-${job.lang}.install.log`), install.output);
+  return {
+    id,
+    section: job.section,
+    recipe: job.name,
+    lang: job.lang,
+    ok: problems.length === 0,
+    problems,
+    exitCode: res.code,
+    installSeconds: Math.round(installSeconds * 10) / 10,
+    runSeconds: Math.round(((ended - runStarted) / 1000) * 10) / 10,
+    sandboxes: sandboxes.length,
+    modelCalls,
+    costUsdAtMost: Math.round(sandboxSeconds * usdPerSecond(job.recipe.sandboxShape) * 1e6) / 1e6,
+    output: res.output.slice(-20_000),
+    installOutput: install.code !== 0 ? install.output.slice(-8000) : "",
+  };
+}
+
+async function main() {
+  const jobs = discover();
+  if (listOnly) {
+    for (const j of jobs) console.log(`${j.section}/${j.name} (${j.lang}): ${j.spec.run}`);
+    return;
+  }
+  if (!jobs.length) {
+    console.error("No recipes matched.");
+    process.exit(2);
+  }
+  // Recipes marked "serial" (template builds, big bursts) run one at a time after the rest, so they never compete
+  // with each other for the team's vCPU quota.
+  const parallel = jobs.filter((j) => !j.recipe.serial);
+  const serial = jobs.filter((j) => j.recipe.serial);
+  console.log(`Running ${jobs.length} recipe runs (${parallel.length} up to ${concurrency} at a time, ${serial.length} one at a time) against ${API}`);
+  const results = [];
+  const runQueue = async (queue, width) => {
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(width, queue.length) }, async () => {
+      while (next < queue.length) await report(await runJob(queue[next++]));
+    }));
+  };
+  const report = async (r) => {
+    results.push(r);
+    console.log(
+      `${r.ok ? "PASS" : "FAIL"} ${r.id} ${r.runSeconds}s, ${r.sandboxes} sandbox(es), ≤ $${r.costUsdAtMost}` +
+        (r.modelCalls ? `, ${r.modelCalls} scripted model replies` : ""),
+    );
+    if (show && r.ok) console.log(r.output.replace(/^/gm, "    | "));
+    if (!r.ok) {
+      console.log(`  ${r.problems.join("\n  ")}`);
+      if (r.installOutput) console.log(r.installOutput.slice(-3000).replace(/^/gm, "    install | "));
+      console.log(r.output.slice(-4000).replace(/^/gm, "    | "));
+    }
+  };
+  await runQueue(parallel, concurrency);
+  await runQueue(serial, 1);
+  results.sort((a, b) => a.id.localeCompare(b.id));
+  mkdirSync(join(ROOT, "results"), { recursive: true });
+  const out = join(ROOT, "results", `results${onlySection ? `-${onlySection}` : ""}${filters.length ? "-some" : ""}.json`);
+  writeFileSync(out, JSON.stringify(results, null, 2));
+  const failed = results.filter((r) => !r.ok);
+  const table = [
+    `### ${results.length - failed.length} of ${results.length} recipe runs passed${onlySection ? ` (${onlySection})` : ""}`,
+    "",
+    "| Recipe | Language | Result | Run time | Sandboxes | Cost at most |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...results.map(
+      (r) =>
+        `| ${r.section}/${r.recipe} | ${r.lang} | ${r.ok ? "pass" : `**fail**: ${r.problems.join("; ").replace(/\|/g, "\\|").slice(0, 300)}`} | ${r.runSeconds} s | ${r.sandboxes} | $${r.costUsdAtMost} |`,
+    ),
+  ].join("\n");
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${table}\n`);
+  console.log(`\n${table}`);
+  process.exit(failed.length ? 1 : 0);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) await main();

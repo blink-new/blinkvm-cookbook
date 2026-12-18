@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="695" height="276" viewBox="0 0 695 276" role="img" aria-label="claude-code-interpreter · TypeScript">
+  <style>
+    text { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #d6dde6; }
+    .hl { fill: #7ee2a8; } .cmd { fill: #8fc3ff; } .title { font-size: 12px; fill: #8b96a5; }
+  </style>
+  <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
+  <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
+  <text x="347" y="24" text-anchor="middle" class="title">claude-code-interpreter · TypeScript</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-f1f4f3d671c1-f1be439667c44469 is ready</text>
+  <text x="24" y="84" class="hl" xml:space="preserve">Claude runs:</text>
+  <text x="24" y="104" xml:space="preserve">a, b = 0, 1</text>
+  <text x="24" y="124" xml:space="preserve">fibs = []</text>
+  <text x="24" y="144" xml:space="preserve">for _ in range(30):</text>
+  <text x="24" y="164" xml:space="preserve">    fibs.append(a)</text>
+  <text x="24" y="184" xml:space="preserve">    a, b = b, a + b</text>
+  <text x="24" y="204" xml:space="preserve">print(fibs[-1], sum(1 for f in fibs if f % 2 == 0))</text>
+  <text x="24" y="224" class="hl" xml:space="preserve">Sandbox prints: 514229 10</text>
+  <text x="24" y="244" class="hl" xml:space="preserve">Claude: The 30th Fibonacci number is 514229, and 10 of the first 30 are even.</text>
+</svg>

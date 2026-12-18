@@ -1,0 +1,54 @@
+{
+  "title": "Run code in a cloud sandbox and delete it automatically",
+  "summary": "Start a Linux microVM, run a command, write and read a file, then delete it, in about a second.",
+  "done": "it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.",
+  "order": 1,
+  "tags": [
+    "quickstart"
+  ],
+  "model": null,
+  "expect": [
+    "^Sandbox \\S+ started in \\d+\\.\\d+ s$",
+    "^Linux \\S+ \\S+",
+    "^Python 3\\.",
+    "^Hello from BlinkVM$",
+    "^Sandbox deleted$"
+  ],
+  "how": [
+    "`Sandbox.create()` starts a microVM from the default template (Debian with Python, Node and git) and answers once it is ready.",
+    "`commands.run` runs a shell command and returns its exit code, stdout and stderr; `files.write` and `files.read` move text and bytes.",
+    "`timeoutMs` (Python: `timeout`) deletes the sandbox on its own if your program dies first, and `kill()` (or leaving the `with` block) deletes it now. You pay per second only while it runs."
+  ],
+  "next": [
+    {
+      "title": "Run a local project's tests in a sandbox",
+      "href": "../run-local-project/"
+    },
+    {
+      "title": "Let Claude run Python to answer questions",
+      "href": "../../02-code-interpreter/claude-code-interpreter/"
+    },
+    {
+      "title": "The SDK reference",
+      "href": "https://blinkvm.dev/docs/sdks/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 1.6,
+      "typescript": 0.8
+    },
+    "costUsdAtMost": 0.000016,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}

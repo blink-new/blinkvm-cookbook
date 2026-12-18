@@ -1,0 +1,5 @@
+Sandbox h-f1f4f3d671c1-16a7480c40929840 started in 0.24 s
+Linux 6.18.67 x86_64
+Python 3.12.16
+Hello from BlinkVM
+Sandbox deleted

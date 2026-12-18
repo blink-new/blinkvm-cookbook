@@ -1,0 +1,51 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { Sandbox } from "@blinkdotnew/blinkvm";
+
+const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
+const tools: Anthropic.Tool[] = [
+  {
+    name: "run_python",
+    description: "Run Python in a sandbox and return what it prints. Variables persist between calls.",
+    input_schema: {
+      type: "object",
+      properties: { code: { type: "string", description: "The Python code to run" } },
+      required: ["code"],
+    },
+  },
+];
+const question = "What is the 30th Fibonacci number, and how many of the first 30 are even?";
+
+// A Python kernel in a microVM; it deletes itself after 5 minutes even if this program crashes.
+const sbx = await Sandbox.create("code-interpreter-v1", { timeoutMs: 5 * 60_000 });
+console.log(`Sandbox ${sbx.sandboxId} is ready`);
+try {
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: question }];
+  for (let turn = 0; turn < 10; turn++) {
+    const reply = await anthropic.messages.create({
+      model: "claude-opus-5-5",
+      max_tokens: 2048,
+      tools,
+      messages,
+    });
+    messages.push({ role: "assistant", content: reply.content });
+    const calls = reply.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
+    if (calls.length === 0) {
+      for (const b of reply.content) if (b.type === "text") console.log(`Claude: ${b.text}`);
+      break;
+    }
+    const results: Anthropic.ToolResultBlockParam[] = [];
+    for (const call of calls) {
+      const { code } = call.input as { code: string };
+      console.log(`Claude runs:\n${code}`);
+      const run = await sbx.runCode(code, { timeoutMs: 30_000 });
+      const output = run.error
+        ? `${run.error.name}: ${run.error.value}`
+        : [...run.logs.stdout, run.text ?? ""].join("").trim();
+      console.log(`Sandbox prints: ${output}`);
+      results.push({ type: "tool_result", tool_use_id: call.id, content: output, is_error: Boolean(run.error) });
+    }
+    messages.push({ role: "user", content: results });
+  }
+} finally {
+  await sbx.kill();
+}

@@ -1,0 +1,10 @@
+Sandbox h-f1f4f3d671c1-f1be439667c44469 is ready
+Claude runs:
+a, b = 0, 1
+fibs = []
+for _ in range(30):
+    fibs.append(a)
+    a, b = b, a + b
+print(fibs[-1], sum(1 for f in fibs if f % 2 == 0))
+Sandbox prints: 514229 10
+Claude: The 30th Fibonacci number is 514229, and 10 of the first 30 are even.

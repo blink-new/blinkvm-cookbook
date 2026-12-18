@@ -1,0 +1,492 @@
+#!/usr/bin/env node
+// Builds every generated file from the recipe folders, so pages can never drift from the tested code:
+//   <section>/<recipe>/README.md   the recipe page (from recipe.json, the code files and assets/output.txt)
+//   <section>/<recipe>/assets/output.svg   a picture of the recipe's real output
+//   <section>/README.md            the section's index
+//   README.md                      the cookbook's front page
+//   llms.txt                       every recipe, for coding agents
+//   cookbook.json                  everything the blinkvm.dev/cookbook/ gallery shows
+//
+//   node scripts/build.mjs                    write them
+//   node scripts/build.mjs --check            exit 1 if any is stale or a recipe breaks a rule (CI runs this)
+//   node scripts/build.mjs --measure results/results*.json   record run times, cost and output from a test run
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+
+const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..");
+const REPO = "blink-new/blinkvm-cookbook";
+const GITHUB = `https://github.com/${REPO}`;
+const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
+const SITE = "https://blinkvm.dev/cookbook";
+export const SDK_VERSION = "1.0.6";
+const LANGS = {
+  typescript: { label: "TypeScript", fence: "ts", main: "index.ts", needs: "Node 22.18 or later" },
+  python: { label: "Python", fence: "python", main: "main.py", needs: "uv" },
+  yaml: { label: "GitHub Actions", fence: "yaml", main: ".github/workflows/ci.yml", needs: "a GitHub repository" },
+  shell: { label: "Shell", fence: "sh", main: "run.sh", needs: "bash and curl" },
+};
+const MODELS = {
+  anthropic: { name: "Claude", key: "ANTHROPIC_API_KEY", vendor: "Anthropic" },
+  openai: { name: "an OpenAI model", key: "OPENAI_API_KEY", vendor: "OpenAI" },
+};
+// Other sandbox vendors are named only in 12-migrate.
+const VENDOR = /\bE2B\b|@e2b\/|\bE2B_[A-Z_]+|\be2b[-_.]|\bdaytona\b|\bVercel Sandbox\b|@vercel\/sandbox|\bCloudflare Sandbox\b|@cloudflare\/sandbox|\bModal\b|modal\.com|e2b\.dev/i;
+
+const args = process.argv.slice(2);
+const check = args.includes("--check");
+const measureIdx = args.indexOf("--measure");
+
+const read = (p) => readFileSync(p, "utf8");
+const json = (p) => JSON.parse(read(p));
+
+export function loadSections() {
+  const sections = json(join(ROOT, "sections.json"));
+  for (const s of sections) {
+    const dir = join(ROOT, s.id);
+    s.recipes = !existsSync(dir)
+      ? []
+      : readdirSync(dir, { withFileTypes: true })
+          .filter((d) => d.isDirectory() && existsSync(join(dir, d.name, "recipe.json")))
+          .map((d) => ({ slug: d.name, section: s, dir: join(dir, d.name), ...json(join(dir, d.name, "recipe.json")) }))
+          .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.slug.localeCompare(b.slug));
+  }
+  return sections;
+}
+
+const rel = (r) => relative(ROOT, r.dir);
+const langsOf = (r) => Object.keys(r.languages ?? {});
+const mainFile = (r, lang) => r.languages[lang].main ?? LANGS[lang]?.main;
+const langDir = (r, lang) => join(r.dir, r.languages[lang].dir ?? lang);
+
+function heroImage(r) {
+  if (r.image) return r.image;
+  return "assets/output.svg";
+}
+
+function seconds(r) {
+  const m = r.measured?.runSeconds ?? {};
+  const vals = Object.values(m).filter((v) => typeof v === "number");
+  if (!vals.length) return null;
+  return Math.max(...vals);
+}
+
+function fmtSeconds(s) {
+  if (s == null) return "not measured yet";
+  if (s < 10) return `about ${Math.max(1, Math.round(s))} s`;
+  if (s < 90) return `about ${Math.round(s / 5) * 5} s`;
+  return `about ${Math.round(s / 60)} min`;
+}
+
+function fmtCost(r) {
+  const c = r.measured?.costUsdAtMost;
+  if (c == null) return "not measured yet";
+  if (c < 0.001) return "under $0.001";
+  return `under $${(Math.ceil(c * 1000) / 1000).toFixed(3)}`;
+}
+
+function runSteps(r, lang) {
+  const spec = r.languages[lang];
+  const install = spec.install ? spec.install.replace(/ --silent| --no-audit| --no-fund| --quiet/g, "") : null;
+  const run = spec.run.replace(/ --quiet/g, "");
+  return [install, run].filter(Boolean).join(" && ");
+}
+
+export function agentPrompt(r) {
+  const lang = langsOf(r)[0];
+  const model = MODELS[r.model];
+  const lines = [
+    `Run the BlinkVM cookbook recipe "${r.title}" and show me the result.`,
+    "1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.",
+    `2. git clone --depth 1 ${GITHUB}.git && cd blinkvm-cookbook/${rel(r)}/${r.languages[lang].dir ?? lang}`,
+    `3. ${runSteps(r, lang)}`,
+  ];
+  if (model)
+    lines.push(
+      `   If ${model.key} is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- ${r.slug}`,
+    );
+  lines.push(`4. Done when: ${r.done}`);
+  lines.push(`Then explain how ${r.languages[lang].dir ?? lang}/${mainFile(r, lang)} works and how I would use it in my project.`);
+  return lines.join("\n");
+}
+
+/** The pip equivalent of `uv run main.py`, from the script header's dependencies. */
+function pipLine(r) {
+  const spec = r.languages.python;
+  const p = join(langDir(r, "python"), mainFile(r, "python"));
+  if (!existsSync(p) || !/^uv run/.test(spec.run)) return null;
+  const deps = read(p).match(/^# dependencies = \[(.*)\]$/m)?.[1];
+  if (!deps) return null;
+  const list = deps.split(",").map((d) => d.trim().replace(/"/g, "")).filter(Boolean);
+  return `pip install ${list.map((d) => (/[\[<>]/.test(d) ? `'${d}'` : d)).join(" ")} && python ${mainFile(r, "python")}`;
+}
+
+function codeBlocks(r) {
+  const out = [];
+  for (const lang of langsOf(r)) {
+    const L = LANGS[lang];
+    const files = [mainFile(r, lang), ...(r.languages[lang].show ?? [])];
+    for (const f of files) {
+      const p = join(langDir(r, lang), f);
+      if (!existsSync(p)) throw new Error(`${rel(r)}: ${lang} file ${f} is missing`);
+      const fence = f.endsWith(".py") ? "python" : f.endsWith(".ts") ? "ts" : f.endsWith(".yml") || f.endsWith(".yaml") ? "yaml" : f.endsWith(".sh") ? "sh" : f.endsWith(".json") ? "json" : (L?.fence ?? "text");
+      out.push(`### ${L?.label ?? lang}: \`${r.languages[lang].dir ?? lang}/${f}\``, "", "```" + fence, read(p).trimEnd(), "```", "");
+    }
+    const extra = r.languages[lang].files ?? [];
+    if (extra.length)
+      out.push(
+        `Also in \`${r.languages[lang].dir ?? lang}/\`: ${extra.map((f) => `[\`${f}\`](${r.languages[lang].dir ?? lang}/${f})`).join(", ")}.`,
+        "",
+      );
+  }
+  return out.join("\n");
+}
+
+function output(r) {
+  const p = join(r.dir, "assets", "output.txt");
+  return existsSync(p) ? read(p).trimEnd() : null;
+}
+
+export function recipeReadme(r) {
+  const model = MODELS[r.model];
+  const langs = langsOf(r);
+  const out = [];
+  out.push(`# ${r.title}`, "", r.summary, "", `**Done when:** ${r.done}`, "");
+  out.push(`![${r.imageAlt ?? "What the recipe prints"}](${heroImage(r)})`, "");
+  const needs = ["a BlinkVM key", ...(model ? [`an ${model.vendor} key (optional, see below)`] : []), ...(r.needs ?? [])];
+  out.push(
+    "| Runs in | Sandbox cost per run | Languages | You need |",
+    "| --- | --- | --- | --- |",
+    `| ${fmtSeconds(seconds(r))} | ${fmtCost(r)} | ${langs.map((l) => LANGS[l]?.label ?? l).join(", ")} | ${needs.join(", ")} |`,
+    "",
+  );
+  out.push("## Run it", "");
+  out.push(
+    "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).",
+    "",
+    "   ```sh",
+    "   export BLINK_SANDBOX_API_KEY=odr_sk_...",
+    "   ```",
+    "",
+  );
+  let n = 2;
+  if (model) {
+    out.push(
+      `${n++}. Set your ${model.vendor} key: \`export ${model.key}=...\`. No key? From the cookbook root, \`npm run recipe -- ${r.slug}\` runs this recipe with the same fixed model reply CI uses.`,
+      "",
+    );
+  }
+  out.push(`${n}. Run it:`, "");
+  for (const lang of langs) {
+    const d = r.languages[lang].dir ?? lang;
+    out.push(
+      `   **${LANGS[lang]?.label ?? lang}** (${r.languages[lang].needs ?? LANGS[lang]?.needs})`,
+      "",
+      "   ```sh",
+      `   git clone --depth 1 ${GITHUB}.git`,
+      `   cd blinkvm-cookbook/${rel(r)}/${d}`,
+      `   ${runSteps(r, lang)}`,
+      "   ```",
+      "",
+    );
+    const pip = lang === "python" ? pipLine(r) : null;
+    if (pip) out.push(`   No uv? \`${pip}\``, "");
+  }
+  out.push("## The code", "", codeBlocks(r));
+  const o = output(r);
+  out.push("## What you'll see", "");
+  if (o) out.push("```text", o, "```", "");
+  else out.push("Not recorded yet: run `npm run recipe -- " + r.slug + "` from the cookbook root.", "");
+  if (model)
+    out.push(
+      `In CI, ${model.name} is replaced by a fixed reply (\`mock\` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key. Everything that happens in the sandbox runs for real. With your own key, ${model.name} writes the code, so its words and code will differ.`,
+      "",
+    );
+  if (r.how?.length) out.push("## How it works", "", ...r.how.map((h) => `- ${h}`), "");
+  if (r.next?.length) out.push("## Next steps", "", ...r.next.map((x) => (typeof x === "string" ? `- ${x}` : `- [${x.title}](${x.href})`)), "");
+  out.push(
+    "<details>",
+    "<summary>Copy a prompt for your coding agent</summary>",
+    "",
+    "```text",
+    agentPrompt(r),
+    "```",
+    "",
+    "</details>",
+    "",
+    `<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested))${r.measured?.date ? `. Last measured ${r.measured.date}` : ""}.</sub>`,
+    "",
+  );
+  return out.join("\n");
+}
+
+function sectionReadme(s) {
+  const out = [`# ${s.title}`, "", s.intro, ""];
+  if (!s.recipes.length) {
+    out.push("Recipes for this section are on their way.", "");
+    return out.join("\n");
+  }
+  out.push("| Recipe | What you get | Languages | Runs in |", "| --- | --- | --- | --- |");
+  for (const r of s.recipes)
+    out.push(
+      `| [${r.title}](${r.slug}/) | ${r.summary} | ${langsOf(r).map((l) => LANGS[l]?.label ?? l).join(", ")} | ${fmtSeconds(seconds(r))} |`,
+    );
+  out.push("", `[All sections](../README.md)`, "");
+  return out.join("\n");
+}
+
+function rootReadme(sections) {
+  const head = read(join(ROOT, "scripts", "readme-head.md")).trimEnd();
+  const all = sections.flatMap((s) => s.recipes);
+  const langCount = all.reduce((n, r) => n + langsOf(r).length, 0);
+  const out = [head.replace("{{RECIPES}}", String(all.length)).replace("{{RUNS}}", String(langCount)), ""];
+  out.push("## All recipes", "");
+  for (const s of sections) {
+    if (!s.recipes.length) continue;
+    out.push(`### [${s.title}](${s.id}/)`, "", s.intro, "");
+    for (const r of s.recipes) {
+      const tags = [langsOf(r).map((l) => LANGS[l]?.label ?? l).join(", "), MODELS[r.model] ? `${MODELS[r.model].vendor} key optional` : null]
+        .filter(Boolean)
+        .join(" · ");
+      out.push(`- [${r.title}](${rel(r)}/): ${r.summary} <sub>${tags}</sub>`);
+    }
+    out.push("");
+  }
+  out.push(read(join(ROOT, "scripts", "readme-tail.md")).trimEnd(), "");
+  return out.join("\n");
+}
+
+function llmsTxt(sections) {
+  const out = [
+    "# BlinkVM Cookbook",
+    "",
+    "> Runnable, tested recipes for BlinkVM sandboxes (Linux microVMs for AI agents) and BlinkVM GitHub Actions runners, in TypeScript and Python. Every recipe runs against production on every change. SDKs: npm `@blinkdotnew/blinkvm`, PyPI `blinkvm`. Key: `BLINK_SANDBOX_API_KEY`; an agent can get one with https://blinkvm.dev/agents.txt.",
+    "",
+  ];
+  for (const s of sections) {
+    if (!s.recipes.length) continue;
+    out.push(`## ${s.title}`, "");
+    for (const r of s.recipes) out.push(`- [${r.title}](${RAW}/${rel(r)}/README.md): ${r.summary}`);
+    out.push("");
+  }
+  return out.join("\n");
+}
+
+function cookbookJson(sections) {
+  return JSON.stringify(
+    {
+      generated: "scripts/build.mjs",
+      repo: GITHUB,
+      sections: sections.map((s) => ({
+        id: s.id,
+        slug: s.id.replace(/^\d\d-/, ""),
+        title: s.title,
+        intro: s.intro,
+        recipes: s.recipes.map((r) => ({
+          slug: r.slug,
+          path: rel(r),
+          title: r.title,
+          summary: r.summary,
+          done: r.done,
+          tags: r.tags ?? [],
+          model: r.model ?? null,
+          image: `${rel(r)}/${heroImage(r)}`,
+          imageAlt: r.imageAlt ?? null,
+          measured: r.measured ?? null,
+          output: output(r),
+          how: r.how ?? [],
+          next: r.next ?? [],
+          prompt: agentPrompt(r),
+          github: `${GITHUB}/tree/main/${rel(r)}`,
+          languages: langsOf(r).map((lang) => ({
+            id: lang,
+            label: LANGS[lang]?.label ?? lang,
+            dir: r.languages[lang].dir ?? lang,
+            run: runSteps(r, lang),
+            files: [mainFile(r, lang), ...(r.languages[lang].show ?? [])].map((f) => ({
+              name: f,
+              code: read(join(langDir(r, lang), f)),
+            })),
+          })),
+        })),
+      })),
+    },
+    null,
+    2,
+  );
+}
+
+// --- Output pictures --------------------------------------------------------------------------------------------
+
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+export function terminalSvg(text, title) {
+  const maxCols = 92;
+  const maxLines = 26;
+  let lines = text.replace(/\t/g, "  ").split("\n");
+  if (lines.length > maxLines) lines = [...lines.slice(0, maxLines - 1), `… ${lines.length - maxLines + 1} more lines`];
+  lines = lines.map((l) => (l.length > maxCols ? `${l.slice(0, maxCols - 1)}…` : l));
+  const cw = 8.4;
+  const lh = 20;
+  const width = Math.max(560, Math.min(maxCols, Math.max(...lines.map((l) => l.length), 40)) * cw + 48);
+  const height = 56 + lines.length * lh + 20;
+  const body = lines
+    .map((l, i) => {
+      const y = 64 + i * lh;
+      const cls = /^(Sandbox|Claude|GPT|Agent|PASS|Done|✓)/.test(l) ? "hl" : /^\s*(\$|>)/.test(l) ? "cmd" : "";
+      return `<text x="24" y="${y}"${cls ? ` class="${cls}"` : ""} xml:space="preserve">${esc(l)}</text>`;
+    })
+    .join("\n  ");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(width)}" height="${height}" viewBox="0 0 ${Math.round(width)} ${height}" role="img" aria-label="${esc(title)}">
+  <style>
+    text { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #d6dde6; }
+    .hl { fill: #7ee2a8; } .cmd { fill: #8fc3ff; } .title { font-size: 12px; fill: #8b96a5; }
+  </style>
+  <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
+  <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
+  <text x="${Math.round(width / 2)}" y="24" text-anchor="middle" class="title">${esc(title)}</text>
+  ${body}
+</svg>
+`;
+}
+
+// --- Rules ------------------------------------------------------------------------------------------------------
+
+function lint(sections) {
+  const problems = [];
+  const titles = new Set();
+  for (const s of sections) {
+    for (const r of s.recipes) {
+      const at = rel(r);
+      for (const k of ["title", "summary", "done"]) if (!r[k]) problems.push(`${at}: recipe.json needs "${k}"`);
+      if (r.title?.length > 72) problems.push(`${at}: title is ${r.title.length} characters; keep it under 72`);
+      if (r.summary?.length > 170) problems.push(`${at}: summary is ${r.summary.length} characters; keep it under 170`);
+      if (titles.has(r.title)) problems.push(`${at}: another recipe has the title "${r.title}"`);
+      titles.add(r.title);
+      if (!langsOf(r).length) problems.push(`${at}: recipe.json lists no languages`);
+      if (!r.expect?.length && !langsOf(r).every((l) => r.languages[l].expect?.length))
+        problems.push(`${at}: recipe.json needs "expect" patterns that prove it worked`);
+      if (r.model && !MODELS[r.model]) problems.push(`${at}: model must be ${Object.keys(MODELS).join(" or ")}`);
+      if (r.model && !r.mock?.length) problems.push(`${at}: a recipe that calls a model needs a "mock" script for CI`);
+      if (!r.next?.length) problems.push(`${at}: recipe.json needs "next" steps`);
+      if (!r.how?.length) problems.push(`${at}: recipe.json needs "how" bullets`);
+      const img = join(r.dir, heroImage(r));
+      if (!existsSync(img) && !(heroImage(r) === "assets/output.svg" && output(r))) problems.push(`${at}: no picture: add ${heroImage(r)} or record assets/output.txt`);
+      for (const lang of langsOf(r)) {
+        const spec = r.languages[lang];
+        if (!spec.run) problems.push(`${at}: ${lang} needs a "run" command`);
+        const d = langDir(r, lang);
+        if (!existsSync(join(d, mainFile(r, lang)))) problems.push(`${at}: ${lang} main file ${mainFile(r, lang)} is missing`);
+        if (lang === "typescript") {
+          const pkg = existsSync(join(d, "package.json")) ? json(join(d, "package.json")) : null;
+          if (!pkg) problems.push(`${at}: typescript/package.json is missing`);
+          const v = pkg?.dependencies?.["@blinkdotnew/blinkvm"];
+          if (v && v !== SDK_VERSION) problems.push(`${at}: pin @blinkdotnew/blinkvm to ${SDK_VERSION} (found ${v})`);
+          for (const [name, ver] of Object.entries({ ...pkg?.dependencies, ...pkg?.devDependencies }))
+            if (/^[\^~]|latest|\*/.test(String(ver))) problems.push(`${at}: pin ${name} to an exact version (found ${ver})`);
+        }
+        if (lang === "python" && existsSync(join(d, "main.py"))) {
+          const src = read(join(d, "main.py"));
+          const m = src.match(/"blinkvm(?:\[[^\]]*\])?==([^"]+)"/);
+          if (/^# \/\/\/ script/m.test(src) && src.includes('"blinkvm') && (!m || m[1] !== SDK_VERSION))
+            problems.push(`${at}: pin blinkvm==${SDK_VERSION} in main.py's script header`);
+          const deps = src.match(/^# dependencies = \[(.*)\]$/m)?.[1] ?? "";
+          for (const dep of deps.split(",").map((x) => x.trim().replace(/"/g, "")).filter(Boolean))
+            if (!/==/.test(dep)) problems.push(`${at}: pin ${dep} with == in main.py's script header`);
+        }
+      }
+      if (!s.id.endsWith("-migrate")) {
+        const texts = [read(join(r.dir, "recipe.json"))];
+        for (const lang of langsOf(r)) {
+          const d = langDir(r, lang);
+          for (const f of readdirSync(d, { recursive: true }))
+            if (/\.(ts|py|json|md|ya?ml|sh|txt|toml)$/.test(String(f)) && !String(f).includes("node_modules") && !/(package-lock\.json|uv\.lock)$/.test(String(f)))
+              texts.push(read(join(d, String(f))));
+        }
+        for (const t of texts) {
+          const m = t.match(VENDOR);
+          if (m) {
+            problems.push(`${at}: names another sandbox vendor ("${m[0]}"); only 12-migrate may`);
+            break;
+          }
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+// --- Measure ----------------------------------------------------------------------------------------------------
+
+function cleanOutput(text) {
+  return text
+    .replace(/\x1b\[[0-9;]*[A-Za-z]/g, "")
+    .split("\n")
+    .filter((l) => !/^(Installed|Resolved|Prepared|Downloaded|Audited|Uninstalled|Building|Built) \d+ package|^npm (warn|notice|WARN)|^added \d+ packages|^\[runner\]/.test(l))
+    .join("\n")
+    .trim();
+}
+
+function measure(files, sections) {
+  const byId = new Map();
+  for (const f of files) for (const r of json(f)) byId.set(`${r.section}/${r.recipe}`, [...(byId.get(`${r.section}/${r.recipe}`) ?? []), r]);
+  const date = new Date().toISOString().slice(0, 10);
+  let n = 0;
+  for (const s of sections)
+    for (const r of s.recipes) {
+      const runs = byId.get(rel(r));
+      if (!runs?.length || runs.some((x) => !x.ok)) continue;
+      const manifest = join(r.dir, "recipe.json");
+      const data = json(manifest);
+      data.measured = {
+        runSeconds: Object.fromEntries(runs.map((x) => [x.lang, x.runSeconds])),
+        costUsdAtMost: Math.max(...runs.map((x) => x.costUsdAtMost)),
+        sandboxes: Math.max(...runs.map((x) => x.sandboxes)),
+        date,
+      };
+      writeFileSync(manifest, `${JSON.stringify(data, null, 2)}\n`);
+      const first = runs.find((x) => x.lang === langsOf(r)[0]) ?? runs[0];
+      const log = join(ROOT, "results", "logs", r.section.id, `${r.slug}-${first.lang}.log`);
+      const text = cleanOutput(existsSync(log) ? read(log) : first.output);
+      mkdirSync(join(r.dir, "assets"), { recursive: true });
+      if (text) writeFileSync(join(r.dir, "assets", "output.txt"), `${text}\n`);
+      n++;
+    }
+  console.log(`Recorded ${n} recipes from ${files.length} result file(s).`);
+}
+
+// --- Main -------------------------------------------------------------------------------------------------------
+
+function main() {
+  let sections = loadSections();
+  if (measureIdx >= 0) {
+    measure(args.slice(measureIdx + 1).filter((a) => !a.startsWith("--")), sections);
+    sections = loadSections();
+  }
+  const files = new Map();
+  for (const s of sections) {
+    for (const r of s.recipes) {
+      files.set(join(r.dir, "README.md"), recipeReadme(r));
+      const o = output(r);
+      if (o) files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${LANGS[langsOf(r)[0]]?.label ?? ""}`));
+    }
+    if (s.recipes.length) files.set(join(ROOT, s.id, "README.md"), sectionReadme(s));
+  }
+  files.set(join(ROOT, "README.md"), rootReadme(sections));
+  files.set(join(ROOT, "llms.txt"), llmsTxt(sections));
+  files.set(join(ROOT, "cookbook.json"), `${cookbookJson(sections)}\n`);
+  const problems = lint(sections);
+  if (check) {
+    for (const [p, text] of files) if (!existsSync(p) || read(p) !== text) problems.push(`${relative(ROOT, p)} is stale: run node scripts/build.mjs`);
+    if (problems.length) {
+      console.error(problems.map((p) => `- ${p}`).join("\n"));
+      process.exit(1);
+    }
+    console.log(`All ${sections.reduce((n, s) => n + s.recipes.length, 0)} recipes pass the rules and every generated file is current.`);
+    return;
+  }
+  for (const [p, text] of files) if (!existsSync(p) || read(p) !== text) writeFileSync(p, text);
+  if (problems.length) console.warn(`Rules to fix:\n${problems.map((p) => `- ${p}`).join("\n")}`);
+  console.log(`Wrote ${files.size} generated files.`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) main();

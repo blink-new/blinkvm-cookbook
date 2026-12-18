@@ -1,0 +1,68 @@
+{
+  "title": "Let Claude run Python to answer questions",
+  "summary": "Claude writes Python, a sandbox runs it, and Claude answers with the result.",
+  "done": "it prints `Sandbox prints: 514229 10`, the output of the code Claude asked to run, and Claude's answer.",
+  "order": 1,
+  "tags": [
+    "claude",
+    "tool use",
+    "code interpreter"
+  ],
+  "model": "anthropic",
+  "mock": [
+    {
+      "tool": "run_python",
+      "input": {
+        "code": "a, b = 0, 1\nfibs = []\nfor _ in range(30):\n    fibs.append(a)\n    a, b = b, a + b\nprint(fibs[-1], sum(1 for f in fibs if f % 2 == 0))"
+      }
+    },
+    {
+      "text": "The 30th Fibonacci number is 514229, and 10 of the first 30 are even."
+    }
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Sandbox prints: 514229 10$",
+    "^Claude: The 30th Fibonacci number is 514229"
+  ],
+  "expectToolResult": [
+    "^514229 10$"
+  ],
+  "how": [
+    "The `run_python` tool tells Claude it can run Python; each `tool_use` block Claude returns is run with `runCode` (Python: `run_code`) in a `code-interpreter-v1` sandbox.",
+    "The kernel keeps variables and imports between calls, like a notebook, so Claude can build on earlier results.",
+    "What the code printed goes back to Claude as a `tool_result`, and the loop ends when Claude answers in text. An exception comes back as data with `is_error`, so Claude can fix its code."
+  ],
+  "next": [
+    {
+      "title": "Keep notebook state between runs, in six languages",
+      "href": "../stateful-notebook/"
+    },
+    {
+      "title": "Give OpenAI models a Python code interpreter",
+      "href": "../openai-code-interpreter/"
+    },
+    {
+      "title": "Run untrusted AI code with no internet and a hard timeout",
+      "href": "../untrusted-code/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 2.1,
+      "typescript": 3.9
+    },
+    "costUsdAtMost": 0.000029,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}
