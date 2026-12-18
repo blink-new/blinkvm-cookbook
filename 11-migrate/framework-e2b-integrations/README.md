@@ -1,6 +1,6 @@
 # Keep your framework's E2B integration and run it on BlinkVM
 
-Inspect AI, smolagents, the OpenAI Agents SDK and NeMo Gym each ship an E2B sandbox integration; two environment variables point it at BlinkVM with no code change.
+Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on BlinkVM with two settings; OpenAI Agents also needs E2B_VALIDATE_API_KEY=false.
 
 **Done when:** each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.
 
@@ -8,7 +8,7 @@ Inspect AI, smolagents, the OpenAI Agents SDK and NeMo Gym each ship an E2B sand
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s | under $0.001 | Inspect AI, smolagents, OpenAI Agents, NeMo Gym | a BlinkVM key |
+| about 7 s | under $0.001 | Inspect AI, smolagents, OpenAI Agents, NeMo Gym | a BlinkVM key |
 
 ## Run it
 
@@ -202,10 +202,10 @@ Eval status: success, accuracy 1.0
 
 ## How it works
 
-- Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. Each framework's E2B integration then creates its sandboxes on BlinkVM, with the framework code unchanged.
+- Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. Inspect AI, smolagents and NeMo Gym need only those two settings; their E2B integrations then create sandboxes on BlinkVM, with the framework code unchanged.
 - Inspect AI runs a task with `sandbox="e2b"` from `inspect-sandboxes` and the built-in `mockllm/model`. smolagents runs a `CodeAgent` with `executor_type="e2b"` and a scripted model.
 - The OpenAI Agents SDK's `E2BSandboxClient` makes the session a `SandboxAgent` works in, and NeMo Gym's `E2BProvider` is the provider its YAML config selects.
-- Two version pins matter. `openai-agents[e2b]` pins `e2b` 2.31.0, which rejects a BlinkVM key before sending it, so that tab sets `E2B_VALIDATE_API_KEY=false` in code. NeMo Gym 0.7.0 works with `e2b` up to 2.52.1 and needs Python 3.13.14 or later, below 3.14.
+- The OpenAI Agents tab also needs `E2B_VALIDATE_API_KEY=false`: `openai-agents[e2b]` pins `e2b` 2.31.0, whose client checks the key's format and rejects a BlinkVM key before sending it, so the tab sets it in code. NeMo Gym 0.7.0 works with `e2b` up to 2.52.1 and needs Python 3.13.14 or later, below 3.14.
 
 ## Next steps
 

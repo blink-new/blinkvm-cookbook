@@ -12,7 +12,7 @@
   "serial": true,
   "expect": [
     "^Running Terminal-Bench 2\\.0 task fix-git with Harbor's oracle agent on BlinkVM$",
-    "^(Deleted template harbor-fix-git-[0-9a-f]+, which this run built|Reused a template built by an earlier run)$",
+    "^(Deleted template harbor-fix-git-[0-9a-f]+, which this run built|Kept template harbor-fix-git-[0-9a-f]+: it existed before this run|Reused a template built by an earlier run)$",
     "^Task fix-git ran in BlinkVM sandbox \\S+$",
     "^Setup \\d+\\.\\d s, solution \\d+\\.\\d s, tests \\d+\\.\\d s$",
     "^Oracle solution reward: 1\\.0$"
@@ -20,7 +20,7 @@
   "how": [
     "Harbor's BlinkVM environment is in review upstream ([harbor-framework/harbor#4890](https://github.com/harbor-framework/harbor/pull/4890)). Until it merges, the script header installs Harbor from that pull request's branch, pinned to commit `dd141fc9`.",
     "`harbor run -d terminal-bench@2.0 -i fix-git -a oracle` builds a BlinkVM template from the task's image (about a minute the first time), starts a sandbox from it, applies the task's reference solution, and runs the task's tests. The `oracle` agent calls no model.",
-    "`blinkvm_builds.py` is Harbor's BlinkVM environment plus a record of each template build it starts: the name and `buildSandboxId` from the build call's answer. Afterwards `Template.delete` removes only a template created during this run that still holds that build; templates that existed before are left alone. Drop the delete loop to keep the template, and later runs start in about 2 s.",
+    "`blinkvm_builds.py` is Harbor's BlinkVM environment plus a record of each template build it starts: the name and `buildSandboxId` from the build call's answer. Before the run, a read-only `Template.list()` notes which `harbor-` templates already exist. Afterwards `Template.delete` removes only a template that was absent before and still holds this run's build; one that existed before is never deleted. Drop the delete loop to keep the template, and later runs start in about 2 s.",
     "To grade a real agent, swap `-a oracle` for an agent such as `-a claude-code -m <model>`, and raise `-n` to run many trials at once."
   ],
   "next": [
@@ -48,9 +48,9 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 86.1
+      "python": 77.6
     },
-    "costUsdAtMost": 0.001518,
+    "costUsdAtMost": 0.001512,
     "sandboxes": 2,
     "date": "2026-12-18"
   }

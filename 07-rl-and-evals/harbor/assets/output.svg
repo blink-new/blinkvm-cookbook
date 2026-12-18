@@ -8,7 +8,7 @@
   <text x="347" y="24" text-anchor="middle" class="title">harbor · Python</text>
   <text x="24" y="64" xml:space="preserve">Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM</text>
   <text x="24" y="84" xml:space="preserve">Deleted template harbor-fix-git-c953bdd907df, which this run built</text>
-  <text x="24" y="104" xml:space="preserve">Task fix-git ran in BlinkVM sandbox h-a89d9e2ff1d1-48fe91e5475a5cd9</text>
-  <text x="24" y="124" xml:space="preserve">Setup 58.3 s, solution 0.7 s, tests 5.5 s</text>
+  <text x="24" y="104" xml:space="preserve">Task fix-git ran in BlinkVM sandbox h-b4d442872c61-4ab1fe89946aad70</text>
+  <text x="24" y="124" xml:space="preserve">Setup 58.7 s, solution 0.6 s, tests 7.6 s</text>
   <text x="24" y="144" xml:space="preserve">Oracle solution reward: 1.0</text>
 </svg>

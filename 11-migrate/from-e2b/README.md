@@ -88,7 +88,7 @@ print("Sandbox killed")
 ## What you'll see
 
 ```text
-Sandbox 1c4pfyp3bq0snyy8g64yxm9m is ready
+Sandbox 1c73u7xvcg6fggzpgcu94w6x is ready
 Hello from Linux
 File says: written with files.write
 runCode result: 10100

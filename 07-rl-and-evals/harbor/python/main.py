@@ -12,7 +12,6 @@ import os
 import subprocess
 import sys
 import tempfile
-import time
 from datetime import datetime
 from pathlib import Path
 
@@ -24,7 +23,8 @@ jobs = Path(tempfile.mkdtemp())
 builds = jobs / "builds.jsonl"
 env = {**os.environ, "HARBOR_BUILDS_FILE": str(builds),
        "PYTHONPATH": os.pathsep.join(filter(None, [str(here), os.environ.get("PYTHONPATH")]))}
-started_ms = time.time() * 1000
+# Harbor rebuilds a failed or stale template under its old name, so remember which of its templates exist already.
+existed = {t["name"] for t in Template.list() if t.get("name", "").startswith("harbor-")}
 print(f"Running Terminal-Bench 2.0 task {TASK} with Harbor's oracle agent on BlinkVM")
 try:
     # Harbor builds a template from the task's image the first time and reuses it after that.
@@ -36,16 +36,17 @@ try:
     if run.returncode != 0:
         sys.exit(f"harbor run failed:\n{run.stdout}\n{run.stderr}")
 finally:
-    # Delete only a template this run created, and only while it still holds this run's build. A template that existed
-    # before is left alone. Drop this loop to keep the template: the next run then starts in about 2 s.
+    # Delete only a template that did not exist before this run and still holds the build this run started. One that
+    # existed before is never deleted. Drop this loop to keep the template: the next run then starts in about 2 s.
     for line in builds.read_text().splitlines() if builds.exists() else []:
         built = json.loads(line)
-        info = Template.get_info(built["name"])
-        if info.get("buildSandboxId") == built["buildSandboxId"] and float(info.get("createdAt") or 0) >= started_ms - 5000:
+        if built["name"] in existed:
+            print(f"Kept template {built['name']}: it existed before this run")
+        elif Template.get_info(built["name"]).get("buildSandboxId") == built["buildSandboxId"]:
             Template.delete(built["name"])
             print(f"Deleted template {built['name']}, which this run built")
         else:
-            print(f"Kept template {built['name']}: it is not a new template holding this run's build")
+            print(f"Kept template {built['name']}: another build replaced this run's")
 
 if not builds.exists():
     print("Reused a template built by an earlier run")
