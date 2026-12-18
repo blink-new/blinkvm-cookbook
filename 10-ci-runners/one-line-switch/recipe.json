@@ -48,13 +48,14 @@
     }
   },
   "verifiedOn": {
-    "where": "BlinkVM runners in a private repository",
+    "where": "BlinkVM runners in this repository",
     "date": "2026-12-18",
-    "what": "the job ran on runner `odr-154996002053-5ncjgu` and took 7 s, 21 s from push to green"
+    "what": "the job ran on runner `odr-155378457541-alcg5t` and took 9 s, 28 s from `workflow_dispatch` to green",
+    "run": "https://github.com/blink-new/blinkvm-cookbook/actions/runs/50365511714"
   },
   "measured": {
     "runSeconds": {
-      "yaml": 7
+      "yaml": 9
     },
     "costUsdAtMost": 0.0003,
     "date": "2026-12-18"

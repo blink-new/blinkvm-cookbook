@@ -44,15 +44,16 @@
     }
   },
   "verifiedOn": {
-    "where": "BlinkVM runners in a private repository",
+    "where": "BlinkVM runners in this repository",
     "date": "2026-12-18",
-    "what": "the first build took 24 s; the second, on a fresh runner, took 15 s with every layer `CACHED`"
+    "what": "the first build took 27 s; the second, on a fresh runner, took 13 s with every layer `CACHED`",
+    "run": "https://github.com/blink-new/blinkvm-cookbook/actions/runs/50365511714"
   },
   "measured": {
     "runSeconds": {
-      "yaml": 15
+      "yaml": 13
     },
-    "costUsdAtMost": 0.0011,
+    "costUsdAtMost": 0.0009,
     "date": "2026-12-18"
   },
   "pushTwice": true,
@@ -61,11 +62,11 @@
     "kind": "rows",
     "style": "stack",
     "from": [
-      "^#7 \\[(2/5)\\] (.+)\\n#7 (CACHED)",
-      "^#8 \\[(3/5)\\] (COPY package\\.json) package-lock\\.json",
-      "^#8 (CACHED)",
-      "^#9 \\[(4/5)\\] (.+)\\n#9 (CACHED)",
-      "^#10 \\[(5/5)\\] (.+)\\n#10 (CACHED)",
+      "^#\\d+ \\[(2/5)\\] (.+)\\n#\\d+ (CACHED)",
+      "^#\\d+ \\[(3/5)\\] (COPY package\\.json) package-lock\\.json",
+      "^#\\d+ \\[3/5\\] COPY package\\.json package-lock\\.json \\./\\n#\\d+ (CACHED)",
+      "^#\\d+ \\[(4/5)\\] (.+)\\n#\\d+ (CACHED)",
+      "^#\\d+ \\[(5/5)\\] (.+)\\n#\\d+ (CACHED)",
       "succeeded in (\\d+) s on runs-on: (\\S+) \\(first run: (\\d+) s\\)"
     ],
     "alt": "The second run, on a fresh BlinkVM runner, found every layer in the cache ($2: $3, $5: $6, $8: $9, ${11}: ${12}) and finished in ${13} s instead of ${15} s",

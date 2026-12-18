@@ -1,13 +1,13 @@
-Runner name: 'odr-154998509783-68ag5j'    (second run, a fresh microVM)
-#6 importing cache manifest from gha:5001303260856988252
-#6 DONE 0.7s
-#7 [2/5] WORKDIR /app
+Runner name: 'odr-155378884909-uwv7ur'    (second run, a fresh microVM)
+#6 importing cache manifest from gha:12073120743129405656
+#6 DONE 0.3s
+#7 [4/5] RUN npm ci --omit=dev
 #7 CACHED
-#8 [3/5] COPY package.json package-lock.json ./
+#8 [2/5] WORKDIR /app
 #8 CACHED
-#9 [4/5] RUN npm ci --omit=dev
+#9 [3/5] COPY package.json package-lock.json ./
 #9 CACHED
 #10 [5/5] COPY src ./src
 #10 CACHED
-#11 exporting to GitHub Actions Cache
-Job build succeeded in 15 s on runs-on: blink-4vcpu (first run: 24 s)
+The npm ci layer came from the cache on odr-155378884909-uwv7ur
+Job build succeeded in 13 s on runs-on: blink-4vcpu (first run: 27 s)

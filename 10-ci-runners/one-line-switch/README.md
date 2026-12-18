@@ -8,9 +8,9 @@ Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fre
 
 | Job takes | Runner cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 7 s | under $0.001 | GitHub Actions | a private GitHub repository with the BlinkVM GitHub App installed |
+| about 9 s | under $0.001 | GitHub Actions | a private GitHub repository with the BlinkVM GitHub App installed |
 
-Verified on BlinkVM runners in a private repository on 2026-12-18: the job ran on runner `odr-154996002053-5ncjgu` and took 7 s, 21 s from push to green.
+Verified on BlinkVM runners in this repository on 2026-12-18 ([run](https://github.com/blink-new/blinkvm-cookbook/actions/runs/50365511714)): the job ran on runner `odr-155378457541-alcg5t` and took 9 s, 28 s from `workflow_dispatch` to green.
 
 ## Run it
 
@@ -59,19 +59,19 @@ test("trims leading and trailing dashes", () => assert.equal(slugify("  --Ship i
 ## What you'll see on a BlinkVM runner
 
 ```text
-Runner name: 'odr-154996002053-5ncjgu'
+Runner name: 'odr-155378457541-alcg5t'
 Run actions/checkout@v7
 Run actions/setup-node@v7
 Run npm ci
 Run npm test
-✔ lower-cases and joins words with dashes (1.8ms)
-✔ drops accents (0.2ms)
-✔ trims leading and trailing dashes (0.1ms)
+✔ lower-cases and joins words with dashes (1.674131ms)
+✔ drops accents (0.559427ms)
+✔ trims leading and trailing dashes (0.128596ms)
 ℹ tests 3
 ℹ pass 3
 ```
 
-This is the log of the verified run on 2026-12-18. On every pull request from this repository and every push to main, CI checks the workflow's runner label and steps and runs the example project's own commands.
+This is the log of the verified run on 2026-12-18. Every push to main runs this workflow on BlinkVM runners in this repository ([`runners.yml`](../../.github/workflows/runners.yml)), and every pull request from this repository checks its runner label and steps and runs the example project's own commands.
 
 ## How it works
 
@@ -98,4 +98,4 @@ Move this repository's GitHub Actions jobs to BlinkVM runners, following the Bli
 
 </details>
 
-<sub>CI checks this workflow on pull requests from this repository and on every push to main; it last ran on BlinkVM runners on 2026-12-18 ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI checks this workflow on pull requests from this repository and on every push to main, and every push to main runs it on BlinkVM runners; last verified there on 2026-12-18 ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

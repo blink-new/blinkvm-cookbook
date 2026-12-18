@@ -388,7 +388,8 @@ export function recipeReadme(r) {
     `| ${timeLabel(r)} | ${fmtCost(r)} | ${runtimesOf(r).join(", ")} | ${needs.join(", ")} |`,
     "",
   );
-  if (r.verifiedOn) out.push(`Verified on ${r.verifiedOn.where} on ${r.verifiedOn.date}: ${r.verifiedOn.what}.`, "");
+  if (r.verifiedOn)
+    out.push(`Verified on ${r.verifiedOn.where} on ${r.verifiedOn.date}${r.verifiedOn.run ? ` ([run](${r.verifiedOn.run}))` : ""}: ${r.verifiedOn.what}.`, "");
   const note = interactiveNote(r);
   if (note) out.push(note, "");
   out.push("## Run it", "", runItMarkdown(r), "");
@@ -402,7 +403,7 @@ export function recipeReadme(r) {
   if (o) out.push("```text", o, "```", "");
   else out.push("Not recorded yet: run `npm run recipe -- " + r.slug + "` from the cookbook root.", "");
   if (isWorkflow(r) && r.verifiedOn)
-    out.push(`This is the log of the verified run on ${r.verifiedOn.date}. On every pull request from this repository and every push to main, CI checks the workflow's runner label and steps and runs the example project's own commands.`, "");
+    out.push(`This is the log of the verified run on ${r.verifiedOn.date}. Every push to main runs this workflow on BlinkVM runners in this repository ([\`runners.yml\`](../../.github/workflows/runners.yml)), and every pull request from this repository checks its runner label and steps and runs the example project's own commands.`, "");
   if (models.length)
     out.push(
       `In CI, the model is replaced by a fixed script of replies (\`mock\` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ. Model calls add to the run time shown here, and to the sandbox cost only while a sandbox is running during the call.`,
@@ -418,7 +419,7 @@ export function recipeReadme(r) {
   out.push(
     `<sub>${
       isWorkflow(r)
-        ? `CI checks this workflow on pull requests from this repository and on every push to main${r.verifiedOn ? `; it last ran on BlinkVM runners on ${r.verifiedOn.date}` : ""}`
+        ? `CI checks this workflow on pull requests from this repository and on every push to main${r.verifiedOn ? `, and every push to main runs it on BlinkVM runners; last verified there on ${r.verifiedOn.date}` : ""}`
         : "CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main"
     } ([how we test](../../README.md#how-every-recipe-is-tested))${r.measured?.date ? `. Last measured ${r.measured.date}` : ""}.</sub>`,
     "",
