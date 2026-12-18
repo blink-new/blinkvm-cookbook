@@ -19,8 +19,13 @@ approaches = [
 ]
 repo = "/home/user/repo"
 local = Path(__file__).parent.parent / "repo"
-# Claude Code reads its key from the environment, and ANTHROPIC_BASE_URL too when you go through a gateway.
-envs = {"ANTHROPIC_API_KEY": os.environ.get("ANTHROPIC_API_KEY", "")}
+# The original test files and the names of the tests in them.
+test_files = sorted(local.glob("*.test.js"))
+test_names = [name for f in test_files for name in re.findall(r'^test\("([^"]+)"', f.read_text(), re.M)]
+# Claude Code reads its key from the environment. It goes in as a secret, so the sandbox masks its value as [REDACTED]
+# in any output; ANTHROPIC_BASE_URL goes in too when you go through a gateway.
+secrets = {"ANTHROPIC_API_KEY": os.environ.get("ANTHROPIC_API_KEY", "")}
+envs = {}
 if os.environ.get("ANTHROPIC_BASE_URL"):
     envs["ANTHROPIC_BASE_URL"] = os.environ["ANTHROPIC_BASE_URL"]
 
@@ -40,24 +45,31 @@ def count(out, word):
 
 
 def candidate(n, approach):
-    with Sandbox.create("claude", envs=envs, timeout=300) as sbx:
+    with Sandbox.create("claude", envs=envs, secrets=secrets, timeout=300) as sbx:
         print(f"Candidate {n}: sandbox {sbx.sandbox_id} is ready")
         for f in local.iterdir():
             sbx.files.write(f"{repo}/{f.name}", f.read_text(), user="user")
         run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start")
         prompt = f"{task} Approach: {approach}"
         run(sbx, f"claude -p {shlex.quote(prompt)} --model claude-opus-5-5 --dangerously-skip-permissions", timeout=240)
-        # Judge each patch by running the tests yourself, not by what the agent says.
-        tests = run(sbx, "npm test").stdout
+        # Judge each patch yourself, not by what the agent says. Put the original tests back first, so a candidate
+        # cannot pass by editing them.
+        for f in test_files:
+            sbx.files.write(f"{repo}/{f.name}", f.read_text(), user="user")
+        tests = run(sbx, "npm test")
+        passed_names = set(re.findall(r"^ok \d+ - (.*)$", tests.stdout, re.M))
         diff = run(sbx, "git diff").stdout
-        return {"n": n, "passed": count(tests, "pass"), "failed": count(tests, "fail"), "diff": diff}
+        # Keep a patch only when npm test exits 0, every original test passes, and the patch changes something.
+        good = tests.exit_code == 0 and all(t in passed_names for t in test_names) and diff.strip() != ""
+        out = tests.stdout
+        return {"n": n, "passed": count(out, "pass"), "failed": count(out, "fail"), "good": good, "diff": diff}
 
 
 for i, a in enumerate(approaches, 1):
     print(f"Candidate {i} tries: {a}")
 with ThreadPoolExecutor(len(approaches)) as pool:
     results = list(pool.map(candidate, range(1, len(approaches) + 1), approaches))
-kept = next((r for r in results if r["failed"] == 0 and r["passed"] > 0), None)
+kept = next((r for r in results if r["good"]), None)
 for r in results:
     print(f"Candidate {r['n']}: {r['passed']} passed, {r['failed']} failed, {'kept' if r is kept else 'rejected'}")
 if not kept:

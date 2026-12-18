@@ -3,8 +3,10 @@ import { CommandExitError, Sandbox } from "@blinkdotnew/blinkvm";
 
 const task = "The tests in this Node.js repository fail. Find the bug, fix it, and run npm test to check.";
 const repo = "/home/user/repo";
-// Claude Code reads its key from the environment, and ANTHROPIC_BASE_URL too when you go through a gateway.
-const envs: Record<string, string> = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? "" };
+// Claude Code reads its key from the environment. It goes in as a secret, so the sandbox masks its value as [REDACTED]
+// in any output; ANTHROPIC_BASE_URL goes in too when you go through a gateway.
+const secrets = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? "" };
+const envs: Record<string, string> = {};
 if (process.env.ANTHROPIC_BASE_URL) envs.ANTHROPIC_BASE_URL = process.env.ANTHROPIC_BASE_URL;
 
 // Runs a command as `user`, since Claude Code refuses to skip permission prompts as root, and returns its result
@@ -18,7 +20,7 @@ async function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {
 const count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\d+)$`, "m"))?.[1];
 
 // The `claude` template has Claude Code installed.
-const sbx = await Sandbox.create("claude", { envs, timeoutMs: 5 * 60_000 });
+const sbx = await Sandbox.create("claude", { envs, secrets, timeoutMs: 5 * 60_000 });
 console.log(`Sandbox ${sbx.sandboxId} is ready`);
 try {
   const local = new URL("../repo/", import.meta.url);
