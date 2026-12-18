@@ -2,13 +2,13 @@
 
 Replace a React component in a running Vite project and share a signed link to an interactive color palette.
 
-**Done when:** it prints `Vite served: Coastal dusk` and the preview host. Open the link in your terminal and click **Next palette** to switch to Alpine lake.
+**Done when:** it prints `Next palette: Coastal dusk → Alpine lake` and the preview host. Open the link and click **Next palette** to switch colors.
 
 ![Coastal dusk shows five swatches from navy to coral, their hex codes and a Next palette button.](assets/result.png)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 9 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.
 
@@ -85,18 +85,32 @@ export default function App() {
 }`);
 
   const url = new URL(await sbx.ports.previewUrl(5173));
-  // Keep the signature and request the module Vite compiles for the browser.
-  const moduleUrl = new URL(url);
-  moduleUrl.pathname = "/src/App.tsx";
-  const deadline = Date.now() + 60_000;
-  let title;
-  while (!title && Date.now() < deadline) {
-    const page = await fetch(moduleUrl, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
-    if (page?.ok) title = (await page.text()).match(/Coastal dusk/)?.[0];
-    if (!title) await sleep(1000);
+  const browser = await start("playwright");
+  try {
+    console.log(`Browser sandbox ${browser.sandboxId} is ready`);
+    await browser.files.write("/tmp/check.py", `import os
+from playwright.sync_api import expect, sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page()
+    page.goto(os.environ["PREVIEW_URL"], timeout=60_000)
+    heading = page.get_by_role("heading", level=1)
+    expect(heading).to_have_text("Coastal dusk", timeout=15_000)
+    before = heading.inner_text()
+    page.get_by_role("button", name="Next palette").click()
+    expect(heading).to_have_text("Alpine lake")
+    print("Next palette:", before, "→", heading.inner_text())
+    browser.close()
+`);
+    const check = await browser.commands.run("python3 /tmp/check.py", {
+      envs: { PREVIEW_URL: url.href }, timeoutMs: 100_000,
+    });
+    console.log(check.stdout.trim());
+  } finally {
+    await browser.kill();
   }
-  if (!title) throw new Error("Vite did not serve the edited component");
-  console.log("Vite served:", title);
+
   console.log("Preview host:", url.host);
   if (process.stdout.isTTY) {
     console.log("Open within 60 seconds:", url.href);
@@ -115,11 +129,8 @@ export default function App() {
 # requires-python = ">=3.10"
 # dependencies = ["blinkvm==1.0.6"]
 # ///
-import re
 import sys
 import time
-from urllib.error import URLError
-from urllib.request import urlopen
 from urllib.parse import urlsplit
 
 from blinkvm import Sandbox, SandboxError
@@ -168,21 +179,28 @@ export default function App() {
 }''')
 
     url = urlsplit(sbx.ports.preview_url(5173))
-    # Keep the signature and request the module Vite compiles for the browser.
-    module_url = url._replace(path="/src/App.tsx").geturl()
-    deadline = time.monotonic() + 60
-    while time.monotonic() < deadline:
-        try:
-            with urlopen(module_url, timeout=10) as page:
-                title = re.search("Coastal dusk", page.read().decode())
-                if title:
-                    break
-        except (URLError, TimeoutError):
-            pass
-        time.sleep(1)
-    else:
-        raise RuntimeError("Vite did not serve the edited component")
-    print("Vite served:", title.group())
+    with start("playwright") as browser:
+        print(f"Browser sandbox {browser.sandbox_id} is ready")
+        browser.files.write("/tmp/check.py", '''import os
+from playwright.sync_api import expect, sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page()
+    page.goto(os.environ["PREVIEW_URL"], timeout=60_000)
+    heading = page.get_by_role("heading", level=1)
+    expect(heading).to_have_text("Coastal dusk", timeout=15_000)
+    before = heading.inner_text()
+    page.get_by_role("button", name="Next palette").click()
+    expect(heading).to_have_text("Alpine lake")
+    print("Next palette:", before, "→", heading.inner_text())
+    browser.close()
+''')
+        check = browser.commands.run(
+            "python3 /tmp/check.py", envs={"PREVIEW_URL": url.geturl()}, timeout=100
+        )
+        print(check.stdout.strip())
+
     print("Preview host:", url.netloc)
     if sys.stdout.isatty():
         print("Open within 60 seconds:", url.geturl())
@@ -194,17 +212,18 @@ export default function App() {
 ## What you'll see
 
 ```text
-Sandbox h-962faaabee08-ce03b01367acf11f is ready
-Vite served: Coastal dusk
-Preview host: 5173-h-962faaabee08-ce03b01367acf11f.blinkvm.dev
+Sandbox h-a89d9e2ff1d1-7dba14ed07389afd is ready
+Browser sandbox h-6d76fd5e24ee-b4c6fac8a1737a9c is ready
+Next palette: Coastal dusk → Alpine lake
+Preview host: 5173-h-a89d9e2ff1d1-7dba14ed07389afd.blinkvm.dev
 ```
 
 ## How it works
 
 - `Sandbox.create("vite-react")` starts Vite on port 5173. `files.write` replaces `src/App.tsx` while the server runs.
-- `ports.previewUrl` (Python `ports.preview_url`) signs the link. The check fetches `/src/App.tsx` with the same signature because the root HTML only loads the JavaScript.
+- `ports.previewUrl` (Python `ports.preview_url`) signs the link. `commands.run` opens it in Chromium in a second `playwright` sandbox, clicks **Next palette** and checks that the heading changes from Coastal dusk to Alpine lake.
 - In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host.
-- Swap `vite-react` for `nextjs` or `vue` in `Sandbox.create`. For Next.js edit `src/app/page.tsx` and check `/` on port 3000. For Vue edit `src/App.vue` and check that module on port 5173.
+- Swap `vite-react` for `nextjs` or `vue` in `Sandbox.create`. For Next.js edit `src/app/page.tsx` and preview port 3000. For Vue edit `src/App.vue` and preview port 5173.
 
 ## Next steps
 
@@ -220,7 +239,7 @@ Run the BlinkVM cookbook recipe "Edit a running React app and share a live previ
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/live-app-preview/typescript
 3. npm install && node index.ts
-4. Done when: it prints `Vite served: Coastal dusk` and the preview host. Open the link in your terminal and click **Next palette** to switch to Alpine lake.
+4. Done when: it prints `Next palette: Coastal dusk → Alpine lake` and the preview host. Open the link and click **Next palette** to switch colors.
 Then explain how typescript/index.ts works and how I would use it in my project.
 ```
 

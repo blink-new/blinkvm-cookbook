@@ -46,18 +46,32 @@ export default function App() {
 }`);
 
   const url = new URL(await sbx.ports.previewUrl(5173));
-  // Keep the signature and request the module Vite compiles for the browser.
-  const moduleUrl = new URL(url);
-  moduleUrl.pathname = "/src/App.tsx";
-  const deadline = Date.now() + 60_000;
-  let title;
-  while (!title && Date.now() < deadline) {
-    const page = await fetch(moduleUrl, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
-    if (page?.ok) title = (await page.text()).match(/Coastal dusk/)?.[0];
-    if (!title) await sleep(1000);
+  const browser = await start("playwright");
+  try {
+    console.log(`Browser sandbox ${browser.sandboxId} is ready`);
+    await browser.files.write("/tmp/check.py", `import os
+from playwright.sync_api import expect, sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page()
+    page.goto(os.environ["PREVIEW_URL"], timeout=60_000)
+    heading = page.get_by_role("heading", level=1)
+    expect(heading).to_have_text("Coastal dusk", timeout=15_000)
+    before = heading.inner_text()
+    page.get_by_role("button", name="Next palette").click()
+    expect(heading).to_have_text("Alpine lake")
+    print("Next palette:", before, "→", heading.inner_text())
+    browser.close()
+`);
+    const check = await browser.commands.run("python3 /tmp/check.py", {
+      envs: { PREVIEW_URL: url.href }, timeoutMs: 100_000,
+    });
+    console.log(check.stdout.trim());
+  } finally {
+    await browser.kill();
   }
-  if (!title) throw new Error("Vite did not serve the edited component");
-  console.log("Vite served:", title);
+
   console.log("Preview host:", url.host);
   if (process.stdout.isTTY) {
     console.log("Open within 60 seconds:", url.href);

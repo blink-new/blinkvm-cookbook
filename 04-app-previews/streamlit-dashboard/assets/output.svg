@@ -6,9 +6,9 @@
   <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="284" y="24" text-anchor="middle" class="title">streamlit-dashboard · Python</text>
-  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-ccedbe231a4c-d588ee4c0d7519bf is ready</text>
-  <text x="24" y="84" xml:space="preserve">Browser sandbox h-6facc05f3187-c93904b1142a7d39 is ready</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-fe73c71d4011-1f8209fb08055a50 is ready</text>
+  <text x="24" y="84" xml:space="preserve">Browser sandbox h-5a6e12405df8-4bab1e3ff3c7d153 is ready</text>
   <text x="24" y="104" xml:space="preserve">Bike rentals</text>
   <text x="24" y="124" xml:space="preserve">Weekly rides: 604</text>
-  <text x="24" y="144" xml:space="preserve">Preview host: 8501-h-ccedbe231a4c-d588ee4c0d7519bf.blinkvm.dev</text>
+  <text x="24" y="144" xml:space="preserve">Preview host: 8501-h-fe73c71d4011-1f8209fb08055a50.blinkvm.dev</text>
 </svg>

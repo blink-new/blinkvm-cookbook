@@ -2,11 +2,8 @@
 # requires-python = ">=3.10"
 # dependencies = ["blinkvm==1.0.6"]
 # ///
-import re
 import sys
 import time
-from urllib.error import URLError
-from urllib.request import urlopen
 from urllib.parse import urlsplit
 
 from blinkvm import Sandbox, SandboxError
@@ -55,21 +52,28 @@ export default function App() {
 }''')
 
     url = urlsplit(sbx.ports.preview_url(5173))
-    # Keep the signature and request the module Vite compiles for the browser.
-    module_url = url._replace(path="/src/App.tsx").geturl()
-    deadline = time.monotonic() + 60
-    while time.monotonic() < deadline:
-        try:
-            with urlopen(module_url, timeout=10) as page:
-                title = re.search("Coastal dusk", page.read().decode())
-                if title:
-                    break
-        except (URLError, TimeoutError):
-            pass
-        time.sleep(1)
-    else:
-        raise RuntimeError("Vite did not serve the edited component")
-    print("Vite served:", title.group())
+    with start("playwright") as browser:
+        print(f"Browser sandbox {browser.sandbox_id} is ready")
+        browser.files.write("/tmp/check.py", '''import os
+from playwright.sync_api import expect, sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page()
+    page.goto(os.environ["PREVIEW_URL"], timeout=60_000)
+    heading = page.get_by_role("heading", level=1)
+    expect(heading).to_have_text("Coastal dusk", timeout=15_000)
+    before = heading.inner_text()
+    page.get_by_role("button", name="Next palette").click()
+    expect(heading).to_have_text("Alpine lake")
+    print("Next palette:", before, "→", heading.inner_text())
+    browser.close()
+''')
+        check = browser.commands.run(
+            "python3 /tmp/check.py", envs={"PREVIEW_URL": url.geturl()}, timeout=100
+        )
+        print(check.stdout.strip())
+
     print("Preview host:", url.netloc)
     if sys.stdout.isatty():
         print("Open within 60 seconds:", url.geturl())
