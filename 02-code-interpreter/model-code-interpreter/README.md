@@ -8,7 +8,7 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | Claude · TypeScript, Claude · Python, GPT · TypeScript, GPT · Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below), an Anthropic or OpenAI key |
+| about 4 s | under $0.001 | Claude · TypeScript, Claude · Python, GPT · TypeScript, GPT · Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -16,8 +16,6 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
 
    ```sh
    export BLINK_SANDBOX_API_KEY=odr_sk_...
-   export ANTHROPIC_API_KEY=...   # for the Claude variants
-   export OPENAI_API_KEY=...      # for the GPT variants
    ```
 
 2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- model-code-interpreter` runs every variant with the same fixed model reply CI uses.
@@ -355,8 +353,6 @@ In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.js
 ```text
 Run the BlinkVM cookbook recipe "Let Claude or GPT run Python to answer questions and draw charts" and show me the result.
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-   Then: export ANTHROPIC_API_KEY=...   # for the Claude variants
-   Then: export OPENAI_API_KEY=...      # for the GPT variants
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter/claude/typescript
 3. npm install && node index.ts
    If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- model-code-interpreter

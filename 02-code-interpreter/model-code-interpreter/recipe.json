@@ -38,17 +38,10 @@
       "href": "../csv-to-charts/"
     }
   ],
-  "needs": [
-    "an Anthropic or OpenAI key"
-  ],
-  "exports": [
-    "ANTHROPIC_API_KEY=...   # for the Claude variants",
-    "OPENAI_API_KEY=...      # for the GPT variants"
-  ],
   "languages": {
     "claude-typescript": {
       "dir": "claude/typescript",
-      "label": "Claude · TypeScript",
+      "label": "Claude \u00b7 TypeScript",
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts",
       "needs": "Node 22.18 or later",
@@ -67,7 +60,7 @@
     },
     "claude-python": {
       "dir": "claude/python",
-      "label": "Claude · Python",
+      "label": "Claude \u00b7 Python",
       "run": "uv run --quiet main.py",
       "needs": "uv",
       "model": "anthropic",
@@ -85,7 +78,7 @@
     },
     "openai-typescript": {
       "dir": "openai/typescript",
-      "label": "GPT · TypeScript",
+      "label": "GPT \u00b7 TypeScript",
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts",
       "needs": "Node 22.18 or later",
@@ -104,7 +97,7 @@
     },
     "openai-python": {
       "dir": "openai/python",
-      "label": "GPT · Python",
+      "label": "GPT \u00b7 Python",
       "run": "uv run --quiet main.py",
       "needs": "uv",
       "model": "openai",
@@ -130,7 +123,7 @@
       "openai-python": 2.8,
       "openai-typescript": 0.9
     },
-    "costUsdAtMost": 0.000021,
+    "costUsdAtMost": 2.1e-05,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

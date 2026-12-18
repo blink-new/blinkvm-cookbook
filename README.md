@@ -1,6 +1,6 @@
 # BlinkVM Cookbook
 
-Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 39 recipes: 35 TypeScript and 42 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request and push; the workflows are checked on every change and verified on BlinkVM runners.
+Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 39 recipes: 35 TypeScript and 43 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request and push; the workflows are checked on every change and verified on BlinkVM runners.
 
 **Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).**
 
@@ -82,10 +82,10 @@ Give agents built with the OpenAI Agents SDK, LangChain, the AI SDK, Mastra, Cre
 
 - [Give an OpenAI Agents SDK agent a sandbox tool](06-frameworks/openai-agents/): Ask an agent to calculate net sales from a CSV file that only its Python tool can read inside a BlinkVM sandbox. <sub>Python, TypeScript · OpenAI key optional</sub>
 - [Give an AI SDK agent a sandbox tool](06-frameworks/vercel-ai-sdk/): Use Vercel AI SDK 7 to run two Python cells in one sandbox and compare the average request time before and after removing the slowest request. <sub>TypeScript · OpenAI key optional</sub>
-- [Give a LangChain agent a Python sandbox](06-frameworks/langchain/): Have a LangChain agent read a JSON inventory file and calculate how many notebooks to order, using a Python tool or the Deep Agents sandbox backend. <sub>Python, TypeScript · OpenAI key optional</sub>
+- [Give a LangChain or LangGraph agent a Python sandbox](06-frameworks/langchain/): Have a LangChain agent read a JSON inventory file and calculate how many notebooks to order, using a Python tool or the Deep Agents sandbox backend. <sub>Python, TypeScript · OpenAI key optional</sub>
 - [Give a Mastra agent a BlinkVM workspace](06-frameworks/mastra/): Have a Mastra agent count HTTP responses by status code in a sandbox, then read the report it saved before deleting the workspace. <sub>TypeScript · OpenAI key optional</sub>
-- [Let Claude Desktop, Cursor or any MCP client run code in sandboxes](06-frameworks/mcp-server/): Connect a TypeScript MCP client to the BlinkVM server over stdio, list the tools and run Python in a fresh sandbox. <sub>TypeScript</sub>
-- [Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool](06-frameworks/python-agent-frameworks/): Choose a Python framework and let its agent count duplicate order IDs in a file inside a BlinkVM sandbox. <sub>CrewAI, Agno, Pydantic AI, smolagents · OpenAI key optional</sub>
+- [Let Claude Desktop, Cursor or any MCP client run code in sandboxes](06-frameworks/mcp-server/): Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools and run Python in a fresh sandbox. <sub>TypeScript, Python</sub>
+- [Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool](06-frameworks/python-agent-frameworks/): Choose a Python framework and let its agent count duplicate order IDs in a file inside a BlinkVM sandbox. <sub>Python · CrewAI, Python · Agno, Python · Pydantic AI, Python · smolagents · OpenAI key optional</sub>
 
 ### [RL training and evals](07-rl-and-evals/)
 
