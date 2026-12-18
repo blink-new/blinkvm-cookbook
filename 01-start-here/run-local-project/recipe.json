@@ -52,5 +52,13 @@
     "costUsdAtMost": 0.00006,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": "(\\d+) passed in [\\d.]+s",
+    "big": "$1 of $1 tests passed",
+    "lines": [
+      "Output streamed live from the sandbox",
+      "report.xml downloaded to your machine"
+    ]
   }
 }

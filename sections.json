@@ -2,56 +2,67 @@
   {
     "id": "01-start-here",
     "title": "Start here",
-    "intro": "Start a sandbox, run code in it, move files in and out, and share a web server, in TypeScript or Python."
+    "intro": "Start a sandbox, run code in it, move files in and out, and share a web server, in TypeScript or Python.",
+    "accent": "#22c55e"
   },
   {
     "id": "02-code-interpreter",
     "title": "AI code interpreter and data",
-    "intro": "Let a model run the code it writes, keep notebook state between runs, turn data into charts, and keep secrets and the network locked down."
+    "intro": "Let a model run the code it writes, keep notebook state between runs, turn data into charts, and keep secrets and the network locked down.",
+    "accent": "#6366f1"
   },
   {
     "id": "03-coding-agents",
     "title": "Coding agents",
-    "intro": "Run Claude Code, Codex and other agent CLIs on a repo in a sandbox, or build your own agent that edits, runs and tests code."
+    "intro": "Run Claude Code, Codex and other agent CLIs on a repo in a sandbox, or build your own agent that edits, runs and tests code.",
+    "accent": "#14b8a6"
   },
   {
     "id": "04-app-previews",
     "title": "App previews",
-    "intro": "Run AI-written apps in a sandbox and share them at a live HTTPS preview URL: React, Next.js, Streamlit and Expo."
+    "intro": "Run AI-written apps in a sandbox and share them at a live HTTPS preview URL: React, Next.js, Streamlit and Expo.",
+    "accent": "#f59e0b"
   },
   {
     "id": "05-browser-and-computer-use",
     "title": "Browser and computer use",
-    "intro": "Drive a headless browser, or give a model a full Linux desktop to see, click and type on."
+    "intro": "Drive a headless browser, or give a model a full Linux desktop to see, click and type on.",
+    "accent": "#ec4899"
   },
   {
     "id": "06-frameworks",
     "title": "Agent frameworks and MCP",
-    "intro": "Give agents built with the OpenAI Agents SDK, LangChain, the AI SDK, Mastra, CrewAI and others a sandbox, or connect any MCP client."
+    "intro": "Give agents built with the OpenAI Agents SDK, LangChain, the AI SDK, Mastra, CrewAI and others a sandbox, or connect any MCP client.",
+    "accent": "#8b5cf6"
   },
   {
     "id": "07-rl-and-evals",
     "title": "RL training and evals",
-    "intro": "Run rollouts in parallel sandboxes, score them with unit tests, and run benchmark tasks with Harbor."
+    "intro": "Run rollouts in parallel sandboxes, score them with unit tests, and run benchmark tasks with Harbor.",
+    "accent": "#f43f5e"
   },
   {
     "id": "08-persistence",
     "title": "Persistence",
-    "intro": "Pause a sandbox with its memory and resume it later, fork it into copies, and keep files on volumes."
+    "intro": "Pause a sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.",
+    "accent": "#0ea5e9"
   },
   {
     "id": "09-templates",
     "title": "Custom templates",
-    "intro": "Package your tools and a ready-to-serve app into a template, or start from any public Docker image."
+    "intro": "Package your tools and a ready-to-serve app into a template, or start from any public Docker image.",
+    "accent": "#84cc16"
   },
   {
     "id": "10-ci-runners",
     "title": "CI runners",
-    "intro": "Run GitHub Actions jobs on BlinkVM runners by changing one line, and keep Docker layers cached between runs."
+    "intro": "Run GitHub Actions jobs on BlinkVM runners by changing one line, and keep Docker layers cached between runs.",
+    "accent": "#f97316"
   },
   {
     "id": "11-migrate",
     "title": "Migrate",
-    "intro": "Bring code written for another sandbox provider to BlinkVM. Step-by-step guides for each provider are at [blinkvm.dev/docs/migrate](https://blinkvm.dev/docs/migrate/)."
+    "intro": "Bring code written for another sandbox provider to BlinkVM. Step-by-step guides for each provider are at [blinkvm.dev/docs/migrate](https://blinkvm.dev/docs/migrate/).",
+    "accent": "#94a3b8"
   }
 ]

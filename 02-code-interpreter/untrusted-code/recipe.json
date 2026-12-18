@@ -52,5 +52,13 @@
     "costUsdAtMost": 0.000154,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": "Endless loop stopped after (\\d+) s",
+    "big": "No internet. Loop stopped at $1 s.",
+    "lines": [
+      "DNS and direct connections both fail",
+      "The kernel still answers afterwards"
+    ]
   }
 }

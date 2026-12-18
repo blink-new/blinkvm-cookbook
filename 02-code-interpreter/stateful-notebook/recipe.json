@@ -58,5 +58,16 @@
     "costUsdAtMost": 0.000175,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "Total: ([\\d.]+)",
+      "-> (12\\.566)"
+    ],
+    "big": "State kept across cells in 6 languages",
+    "lines": [
+      "Python, JavaScript, TypeScript, R, Java, Bash",
+      "Python total carried between cells: $1"
+    ]
   }
 }

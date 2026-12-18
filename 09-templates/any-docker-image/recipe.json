@@ -48,5 +48,15 @@
     "costUsdAtMost": 0.000385,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "created from (\\S+) in ([\\d.]+) s",
+      "^(Ubuntu [\\d.]+ LTS)$"
+    ],
+    "big": "$1 booted as a sandbox",
+    "lines": [
+      "$3, first create $2 s"
+    ]
   }
 }

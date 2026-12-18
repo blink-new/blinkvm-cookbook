@@ -3209,7 +3209,7 @@
             "date": "2026-12-18",
             "what": "the job ran on runner `odr-154996002053-5ncjgu` and took 7 s, 21 s from push to green"
           },
-          "output": "Runner name: 'odr-154996002053-5ncjgu'\nRun actions/checkout@v7\nRun actions/setup-node@v7\nRun npm ci\nRun npm test\n✔ lower-cases and joins words with dashes (1.8ms)\n✔ drops accents (0.2ms)\n✔ trims leading and trailing dashes (0.1ms)\nℹ tests 3\nℹ pass 3\nJob test succeeded in 7 s on runs-on: blink",
+          "output": "Runner name: 'odr-154996002053-5ncjgu'\nRun actions/checkout@v7\nRun actions/setup-node@v7\nRun npm ci\nRun npm test\n✔ lower-cases and joins words with dashes (1.8ms)\n✔ drops accents (0.2ms)\n✔ trims leading and trailing dashes (0.1ms)\nℹ tests 3\nℹ pass 3",
           "how": [
             "Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository, then change one line: `runs-on: blink`. Nothing else in the workflow changes.",
             "Each job gets its own fresh microVM with the tools GitHub's Ubuntu runner has, and it is deleted when the job ends. Bigger labels: `blink-4vcpu`, `blink-8vcpu`, `blink-16vcpu`, and `blink-arm64` for Arm.",

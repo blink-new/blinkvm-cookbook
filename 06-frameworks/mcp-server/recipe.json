@@ -54,5 +54,13 @@
     "costUsdAtMost": 0.000016,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": "(\\d+) unique routes",
+    "big": "Any MCP client can run code",
+    "lines": [
+      "Code run over MCP printed: $1 unique routes",
+      "Python and TypeScript clients"
+    ]
   }
 }

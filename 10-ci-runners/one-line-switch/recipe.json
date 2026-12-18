@@ -1,7 +1,7 @@
 {
   "title": "Move a GitHub Actions job to a BlinkVM runner in one line",
   "summary": "Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM microVM.",
-  "done": "the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-\u2026'`) and `npm test` prints `pass 3`.",
+  "done": "the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.",
   "order": 1,
   "tags": [
     "github actions",
@@ -58,5 +58,13 @@
     "costUsdAtMost": 0.0003,
     "date": "2026-12-18"
   },
-  "agentTask": "In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else."
+  "agentTask": "In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.",
+  "card": {
+    "from": "ℹ pass (\\d+)",
+    "big": "runs-on: blink",
+    "lines": [
+      "One-line change, same workflow",
+      "Verified on a BlinkVM runner: $1 tests pass"
+    ]
+  }
 }

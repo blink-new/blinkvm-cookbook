@@ -50,5 +50,16 @@
     "costUsdAtMost": 0.000543,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "Before pause \\(PID (\\d+)\\): counter = (\\d+)",
+      "After reconnect \\(PID \\d+\\): counter = (\\d+)"
+    ],
+    "big": "Counter $2 → $3 after resume",
+    "lines": [
+      "Same process (PID $1) kept its memory",
+      "Auto-pause on timeout, resume on connect"
+    ]
   }
 }

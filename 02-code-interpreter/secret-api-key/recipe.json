@@ -53,5 +53,16 @@
     "costUsdAtMost": 0.000032,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "read its own status: (\\w+)",
+      "example\\.com: (HTTP \\d+)"
+    ],
+    "big": "The key never entered the sandbox",
+    "lines": [
+      "Authenticated API call worked: $1",
+      "Placeholder sent elsewhere: $2"
+    ]
   }
 }

@@ -468,6 +468,72 @@ export function terminalSvg(text, title, { maxCols = 92, maxLines = 26 } = {}) {
 `;
 }
 
+/**
+ * The values a recipe's result card states, taken from its recorded output: `card.from` is one regex or a list, and
+ * their capture groups fill $1, $2 … in `card.big` and `card.lines` in order. Returns null if a pattern doesn't match,
+ * so a card can never claim something the run didn't print.
+ */
+export function cardText(r, out) {
+  const spec = r.card;
+  if (!spec || !out) return null;
+  const caps = [];
+  for (const pattern of [].concat(spec.from ?? [])) {
+    const m = out.match(new RegExp(pattern, "m"));
+    if (!m) return null;
+    caps.push(...m.slice(1));
+  }
+  const fill = (t) => t.replace(/\$(\d)/g, (_, i) => caps[Number(i) - 1] ?? "");
+  return { big: fill(spec.big), lines: (spec.lines ?? []).map(fill) };
+}
+
+/** Breaks text into lines of at most `width` characters, on spaces. */
+function wrap(text, width) {
+  const out = [];
+  let line = "";
+  for (const w of text.split(/\s+/)) {
+    if (line && (line + " " + w).length > width) {
+      out.push(line);
+      line = w;
+    } else line = line ? `${line} ${w}` : w;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+/** A designed 16:10 result card: the section, one headline result from the real run, and up to two short lines. */
+export function resultCardSvg({ section, accent, big, lines, footer }) {
+  const W = 640;
+  const H = 400;
+  const size = big.length <= 24 ? 46 : big.length <= 40 ? 38 : 31;
+  const bigLines = wrap(big, size >= 46 ? 24 : size >= 38 ? 29 : 36).slice(0, 3);
+  const lh = Math.round(size * 1.18);
+  const top = 128;
+  const subTop = top + bigLines.length * lh + 18;
+  const big1 = bigLines.map((l, i) => `<text x="40" y="${top + i * lh}" class="big">${esc(l)}</text>`).join("\n  ");
+  const subs = lines.slice(0, 2).map((l, i) => `<text x="40" y="${subTop + i * 32}" class="sub">${esc(l.length > 52 ? `${l.slice(0, 51)}…` : l)}</text>`).join("\n  ");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${big}. ${lines.join(". ")}`)}">
+  <defs>
+    <radialGradient id="glow" cx="0.92" cy="0.08" r="0.75"><stop offset="0" stop-color="${accent}" stop-opacity="0.55"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient>
+  </defs>
+  <style>
+    text { font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .label { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; fill: ${accent}; }
+    .big { font-size: ${size}px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.01em; }
+    .sub { font-size: 20px; fill: #cbd5e1; }
+    .foot { font-size: 14px; fill: #94a3b8; }
+  </style>
+  <rect width="100%" height="100%" rx="18" fill="#0b1020"/>
+  <rect width="100%" height="100%" rx="18" fill="url(#glow)"/>
+  <rect x="40" y="44" width="28" height="4" rx="2" fill="${accent}"/>
+  <text x="40" y="78" class="label">${esc(section.toUpperCase())}</text>
+  ${big1}
+  ${subs}
+  <circle cx="48" cy="${H - 38}" r="7" fill="none" stroke="${accent}" stroke-width="2"/><path d="M44.5 ${H - 38} l2.5 2.5 l4.5 -5" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="${H - 33}" class="foot">${esc(footer)}</text>
+</svg>
+`;
+}
+
 /** A 16:10 card with a few large lines, legible at gallery-thumbnail size. */
 export function cardSvg(text, title) {
   const W = 640;
@@ -536,6 +602,7 @@ function lint(sections) {
         if (m && !(r.languages[lang].mock ?? r.mock)?.length) problems.push(`${at}: ${lang} calls a model, so it needs a "mock" script for CI`);
       }
       if (!r.next?.length) problems.push(`${at}: recipe.json needs "next" steps`);
+      if (r.card && output(r) && !cardText(r, output(r))) problems.push(`${at}: a card.from pattern doesn't match the recorded output, so the card would state something the run didn't print`);
       for (const e of [...(r.exports ?? []), ...langsOf(r).flatMap((l) => r.languages[l].exports ?? [])])
         if (/\.\.\.|<[^>]*>/.test(e)) problems.push(`${at}: export "${e}" is a placeholder; exports must be real values (model keys come from \`model\`)`);
       if (!r.how?.length) problems.push(`${at}: recipe.json needs "how" bullets`);
@@ -641,8 +708,13 @@ function main() {
       const o = output(r);
       if (o) {
         files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${labelOf(r, langsOf(r)[0])}`));
-        // A short, wide-type version for gallery thumbnails: the lines that say what happened, legible at card size.
-        files.set(join(r.dir, "assets", "card.svg"), cardSvg(cardLines(o, r), r.slug));
+        // The gallery card: a designed result card when the recipe states its headline result, else its proof lines.
+        const t = cardText(r, o);
+        const footer = isWorkflow(r) && r.verifiedOn ? `Verified on BlinkVM runners · ${r.verifiedOn.date}` : `Real run on BlinkVM${r.measured?.date ? ` · ${r.measured.date}` : ""}`;
+        files.set(
+          join(r.dir, "assets", "card.svg"),
+          t ? resultCardSvg({ section: s.title, accent: s.accent ?? "#22c55e", big: t.big, lines: t.lines, footer }) : cardSvg(cardLines(o, r), r.slug),
+        );
       }
     }
     if (s.recipes.length) files.set(join(ROOT, s.id, "README.md"), sectionReadme(s));

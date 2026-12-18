@@ -53,5 +53,16 @@
     "costUsdAtMost": 0.001375,
     "sandboxes": 2,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "Oracle solution reward: ([\\d.]+)",
+      "Setup ([\\d.]+) s, solution ([\\d.]+) s, tests ([\\d.]+) s"
+    ],
+    "big": "Terminal-Bench task: reward $1",
+    "lines": [
+      "Harbor ran fix-git on BlinkVM",
+      "Setup $2 s, solution $3 s, tests $4 s"
+    ]
   }
 }

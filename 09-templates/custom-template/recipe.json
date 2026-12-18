@@ -51,5 +51,17 @@
     "costUsdAtMost": 0.001466,
     "sandboxes": 2,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "built in ([\\d.]+) s",
+      "created in ([\\d.]+) s",
+      "HTTP (\\d+) — (\\{.+\\})"
+    ],
+    "big": "Template answered HTTP $3",
+    "lines": [
+      "Built in $1 s, sandbox created in $2 s",
+      "$4"
+    ]
   }
 }

@@ -56,5 +56,13 @@
     "date": "2026-12-18"
   },
   "pushTwice": true,
-  "agentTask": "In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source. Push twice and show me the second run's log with the dependency layer `CACHED`."
+  "agentTask": "In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source. Push twice and show me the second run's log with the dependency layer `CACHED`.",
+  "card": {
+    "from": "#9 \\[4/5\\] RUN npm ci[^\\n]*\\n#9 (CACHED)",
+    "big": "Every layer CACHED",
+    "lines": [
+      "Second build, on a fresh runner",
+      "npm ci layer: $1"
+    ]
+  }
 }

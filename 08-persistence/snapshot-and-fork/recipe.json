@@ -50,5 +50,13 @@
     "costUsdAtMost": 0.000925,
     "sandboxes": 4,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": "After edits: A = (\\w+), B = (\\w+), source = (\\w+)",
+    "big": "1 snapshot, 2 forks, 3 timelines",
+    "lines": [
+      "A = $1, B = $2, source = $3",
+      "The snapshot still restores the original"
+    ]
   }
 }

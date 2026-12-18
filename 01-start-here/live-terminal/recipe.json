@@ -51,5 +51,16 @@
     "costUsdAtMost": 0.000019,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "^Now in: (\\S+)$",
+      "^New size: (\\d+) (\\d+)$"
+    ],
+    "big": "A live shell, driven from code",
+    "lines": [
+      "cd kept its state: $1",
+      "Resized to $2 × $3 rows and columns"
+    ]
   }
 }

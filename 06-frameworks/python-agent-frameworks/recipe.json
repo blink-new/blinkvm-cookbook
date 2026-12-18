@@ -90,5 +90,13 @@
     "costUsdAtMost": 0.000038,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": "^Agent: (.+)$",
+    "big": "$1",
+    "lines": [
+      "CrewAI · agno · Pydantic AI · smolagents",
+      "One sandbox tool for each framework"
+    ]
   }
 }

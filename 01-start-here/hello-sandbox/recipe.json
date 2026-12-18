@@ -50,5 +50,13 @@
     "costUsdAtMost": 0.000016,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": "^Sandbox \\S+ started in (\\d+\\.\\d+) s$",
+    "big": "Sandbox up in $1 s",
+    "lines": [
+      "Ran a command, wrote and read a file",
+      "Deleted itself when the program ended"
+    ]
   }
 }

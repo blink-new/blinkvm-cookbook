@@ -98,5 +98,12 @@
   "exports": [
     "E2B_API_KEY=$BLINK_SANDBOX_API_KEY",
     "E2B_DOMAIN=blinkvm.dev"
-  ]
+  ],
+  "card": {
+    "big": "4 frameworks' E2B code, unchanged",
+    "lines": [
+      "Inspect AI · smolagents · OpenAI Agents · NeMo Gym",
+      "Pointed at BlinkVM with two settings"
+    ]
+  }
 }

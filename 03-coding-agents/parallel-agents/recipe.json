@@ -151,5 +151,13 @@
     "costUsdAtMost": 0.000299,
     "sandboxes": 3,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": "Candidate (\\d+): \\d+ passed, 0 failed, kept",
+    "big": "3 agents raced, 1 patch kept",
+    "lines": [
+      "The others failed the original tests",
+      "Kept candidate $1's passing patch"
+    ]
   }
 }

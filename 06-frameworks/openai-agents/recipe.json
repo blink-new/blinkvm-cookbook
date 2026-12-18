@@ -61,5 +61,16 @@
     "costUsdAtMost": 0.000061,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "Sandbox prints: (\\d+)",
+      "^Agent: (.+)$"
+    ],
+    "big": "$2",
+    "lines": [
+      "OpenAI Agents SDK tool ran in a sandbox",
+      "The sandbox printed $1"
+    ]
   }
 }

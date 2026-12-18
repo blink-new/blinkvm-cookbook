@@ -69,7 +69,6 @@ Run npm test
 ✔ trims leading and trailing dashes (0.1ms)
 ℹ tests 3
 ℹ pass 3
-Job test succeeded in 7 s on runs-on: blink
 ```
 
 This is the log of the verified run on 2026-12-18. On every change, CI checks the workflow's runner label and steps and runs the example project's own commands.

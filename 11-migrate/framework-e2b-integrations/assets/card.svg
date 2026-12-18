@@ -1,11 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="framework-e2b-integrations">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="4 frameworks' E2B code, unchanged. Inspect AI · smolagents · OpenAI Agents · NeMo Gym. Pointed at BlinkVM with two settings">
+  <defs>
+    <radialGradient id="glow" cx="0.92" cy="0.08" r="0.75"><stop offset="0" stop-color="#94a3b8" stop-opacity="0.55"/><stop offset="1" stop-color="#94a3b8" stop-opacity="0"/></radialGradient>
+  </defs>
   <style>
-    text { font: 22px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #d6dde6; }
-    .hl { fill: #7ee2a8; } .title { font-size: 15px; fill: #8b96a5; }
+    text { font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .label { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; fill: #94a3b8; }
+    .big { font-size: 38px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.01em; }
+    .sub { font-size: 20px; fill: #cbd5e1; }
+    .foot { font-size: 14px; fill: #94a3b8; }
   </style>
-  <rect width="100%" height="100%" rx="16" fill="#0e1116"/>
-  <circle cx="28" cy="28" r="7" fill="#ff5f57"/><circle cx="52" cy="28" r="7" fill="#febc2e"/><circle cx="76" cy="28" r="7" fill="#28c840"/>
-  <text x="320" y="33" text-anchor="middle" class="title">framework-e2b-integrations</text>
-  <text x="32" y="192" class="hl" xml:space="preserve">Sandbox printed: 42</text>
-  <text x="32" y="226" xml:space="preserve">Eval status: success, accuracy 1.0</text>
+  <rect width="100%" height="100%" rx="18" fill="#0b1020"/>
+  <rect width="100%" height="100%" rx="18" fill="url(#glow)"/>
+  <rect x="40" y="44" width="28" height="4" rx="2" fill="#94a3b8"/>
+  <text x="40" y="78" class="label">MIGRATE</text>
+  <text x="40" y="128" class="big">4 frameworks' E2B code,</text>
+  <text x="40" y="173" class="big">unchanged</text>
+  <text x="40" y="236" class="sub">Inspect AI · smolagents · OpenAI Agents · NeMo Gym</text>
+  <text x="40" y="268" class="sub">Pointed at BlinkVM with two settings</text>
+  <circle cx="48" cy="362" r="7" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M44.5 362 l2.5 2.5 l4.5 -5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="367" class="foot">Real run on BlinkVM · 2026-12-18</text>
 </svg>

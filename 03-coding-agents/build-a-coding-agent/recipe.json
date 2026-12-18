@@ -91,5 +91,16 @@
     "costUsdAtMost": 0.000043,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "Tests before: (\\d+) passed, (\\d+) failed",
+      "Tests after: (\\d+) passed, (\\d+) failed"
+    ],
+    "big": "Failing tests: $2 → $4",
+    "lines": [
+      "Your own agent loop: read, write, run",
+      "Every command ran in the sandbox"
+    ]
   }
 }

@@ -47,5 +47,13 @@
     "costUsdAtMost": 0.000795,
     "sandboxes": 2,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": "Read /data/checkpoint\\.txt: (\\S+)",
+    "big": "$1 outlived its sandbox",
+    "lines": [
+      "Written in one sandbox, read in the next",
+      "The volume was deleted at the end"
+    ]
   }
 }

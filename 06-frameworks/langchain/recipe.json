@@ -73,5 +73,16 @@
     "costUsdAtMost": 0.000023,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "Sandbox prints: (\\d+)",
+      "^Agent: (.+)$"
+    ],
+    "big": "$2",
+    "lines": [
+      "LangChain agent ran Python in a sandbox",
+      "The sandbox printed $1"
+    ]
   }
 }

@@ -50,5 +50,13 @@
     "costUsdAtMost": 0.000079,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "card": {
+    "from": "^(Hello from my image)$",
+    "big": "Docker inside a sandbox",
+    "lines": [
+      "Built and ran demo:v1: “$1”",
+      "Both containers exited 0"
+    ]
   }
 }

@@ -63,5 +63,12 @@
   "exports": [
     "E2B_API_KEY=$BLINK_SANDBOX_API_KEY",
     "E2B_DOMAIN=blinkvm.dev"
-  ]
+  ],
+  "card": {
+    "big": "Same E2B code, two settings changed",
+    "lines": [
+      "Commands, files, run_code and kill work",
+      "E2B_API_KEY and E2B_DOMAIN point at BlinkVM"
+    ]
+  }
 }
