@@ -1,6 +1,6 @@
 # BlinkVM Cookbook
 
-Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents that start in under a second) and GitHub Actions runners. 24 recipes, 46 programs in TypeScript and Python, every one run against production on every change.
+Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents that start in under a second) and GitHub Actions runners. 30 recipes, 58 programs in TypeScript and Python, every one run against production on every change.
 
 **Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).**
 
@@ -38,7 +38,13 @@ Start a sandbox, run code in it, move files in and out, and share a web server, 
 
 Let a model run the code it writes, keep notebook state between runs, turn data into charts, and keep secrets and the network locked down.
 
-- [Let Claude run Python to answer questions](02-code-interpreter/claude-code-interpreter/): Claude writes Python, a sandbox runs it, and Claude answers with the result. <sub>TypeScript, Python · Anthropic key optional</sub>
+- [Let Claude run Python to answer questions and draw charts](02-code-interpreter/claude-code-interpreter/): Claude writes Python, a sandbox runs it, and you get Claude's answer plus the matplotlib chart the code drew, saved as a PNG. <sub>TypeScript, Python · Anthropic key optional</sub>
+- [Give OpenAI models a Python code interpreter with tool calling](02-code-interpreter/openai-code-interpreter/): An OpenAI model calls a run_python function through the Responses API, a sandbox runs the code, and the model answers from the real output and chart. <sub>TypeScript, Python · OpenAI key optional</sub>
+- [Run notebook cells that keep their state, in six languages](02-code-interpreter/stateful-notebook/): Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash kernels in one sandbox; each kernel keeps its variables between cells. <sub>TypeScript, Python</sub>
+- [Turn a CSV into charts with pandas and matplotlib](02-code-interpreter/csv-to-charts/): Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, and download the PNG. <sub>Python, TypeScript</sub>
+- [Query a million-row Parquet file with DuckDB in a sandbox](02-code-interpreter/duckdb-sql/): Install DuckDB in a running sandbox, write a million orders to a Parquet file, and get exact revenue by region back from one SQL query. <sub>Python, TypeScript</sub>
+- [Run untrusted AI code with no internet and a hard timeout](02-code-interpreter/untrusted-code/): Run code you did not write in a sandbox with no network, stop an endless loop at a time limit, and get every failure back as data, not exceptions. <sub>TypeScript, Python</sub>
+- [Let an agent call an API with a key it can never read](02-code-interpreter/secret-api-key/): Give a sandbox an API key as a secret rule: requests to the allowed host are authenticated on the way out, and code inside only ever sees a placeholder. <sub>TypeScript, Python</sub>
 
 ### [Coding agents](03-coding-agents/)
 
