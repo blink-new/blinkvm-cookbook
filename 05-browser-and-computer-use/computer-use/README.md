@@ -1,0 +1,240 @@
+# Let Claude or an OpenAI model fill out a form on a Linux desktop
+
+A model sees a sandbox's desktop in screenshots, clicks and types until a sign-up form in Chrome is sent, and the recipe checks what the form saved.
+
+**Done when:** it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>-<random>/` folder.
+
+![Screenshots from a real run, in order: the blank sign-up form in Chrome, the name and email typed in, the Team plan picked, and the thank-you page for Ada Lovelace](assets/result.gif)
+
+| Runs in | Sandbox cost per run | Languages | You need |
+| --- | --- | --- | --- |
+| about 10 s plus the model's own time | under $0.001 | Python, TypeScript | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+
+## Run it
+
+1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).
+
+   ```sh
+   export BLINK_SANDBOX_API_KEY=odr_sk_...
+   ```
+
+2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- computer-use` runs every variant with the same fixed model reply CI uses.
+
+3. Get the code:
+
+   ```sh
+   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
+   cd blinkvm-cookbook/05-browser-and-computer-use/computer-use
+   ```
+
+4. Run any variant:
+
+   - **Claude · Python** (uv): `cd claude-python && uv run main.py`. No uv? `cd claude-python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+   - **Claude · TypeScript** (Node 22.18 or later): `cd claude-typescript && npm install && node index.ts`
+   - **OpenAI · Python** (uv): `cd openai-python && uv run main.py`. No uv? `cd openai-python && pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`
+   - **OpenAI · TypeScript** (Node 22.18 or later): `cd openai-typescript && npm install && node index.ts`
+
+## The code
+
+### Claude · Python: `claude-python/main.py`
+
+```python
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["anthropic==2.22.0", "blinkvm==1.0.6"]
+# ///
+import base64
+import json
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+import anthropic
+from blinkvm import Sandbox
+
+client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
+task = "Sign up for the beta with the form on the screen: name Ada Lovelace, email ada@example.com, Team plan."
+expected = {"name": "Ada Lovelace", "email": "ada@example.com", "plan": "Team"}
+CLICKS = {
+    "left_click": "click 1",
+    "right_click": "click 3",
+    "middle_click": "click 2",
+    "double_click": "click --repeat 2 1",
+    "triple_click": "click --repeat 3 1",
+}
+
+# An Xfce desktop with Chrome and xdotool; it deletes itself after 5 minutes even if this program crashes.
+with Sandbox.create("desktop", timeout=300) as sbx:
+    print(f"Sandbox {sbx.sandbox_id} is ready")
+
+    def sh(cmd, **envs):
+        return sbx.commands.run(cmd, envs={"DISPLAY": ":0", **envs}, timeout=60)
+
+    def start(cmd):
+        sbx.commands.run(cmd, background=True, envs={"DISPLAY": ":0"})
+
+    start("Xvfb :0 -screen 0 1024x768x24 -nolisten tcp")
+    sh("until xdpyinfo > /dev/null 2>&1; do sleep 0.2; done")
+    start("startxfce4")
+    sbx.files.write("/home/user/form_app.py", (Path(__file__).parent.parent / "form_app.py").read_text())
+    start("python3 /home/user/form_app.py")
+    sh("until pgrep -x xfdesktop > /dev/null && curl -sf localhost:8000 > /dev/null; do sleep 0.2; done")
+    start("google-chrome --kiosk --no-first-run --disable-gpu --password-store=basic http://localhost:8000/")
+    sh("until xdotool search --onlyvisible --name 'Sign up' > /dev/null; do sleep 0.2; done")
+    print("Chrome shows a sign-up form on a 1024x768 desktop")
+
+    # Every screen the model sees is also kept, with the mouse pointer drawn in, in a new folder for this run.
+    # The random suffix keeps two runs that start in the same second apart.
+    Path("screenshots").mkdir(exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
+    shot_dir = Path("screenshots") / Path(tempfile.mkdtemp(prefix=f"{stamp}-", dir="screenshots")).name
+    shots = []
+
+    def screenshot():
+        sh("scrot --pointer -o /tmp/screen.png")
+        png = sbx.files.read("/tmp/screen.png", format="bytes")
+        shots.append(png)
+        (shot_dir / f"{len(shots):02d}.png").write_bytes(png)
+        return png
+
+    def act(name, inp):
+        """Runs one member of Claude's computer toolset with xdotool. Coordinates are screen pixels, as the screenshots are."""
+        xy = lambda c: " ".join(str(round(float(n))) for n in c)  # noqa: E731
+        at = f"mousemove {xy(inp['coordinate'])} " if inp.get("coordinate") else ""
+        held = lambda cmd: f'keydown "$TEXT" {cmd} keyup "$TEXT"' if inp.get("text") else cmd  # noqa: E731
+        xdo = lambda args: sh(f"xdotool {args}", TEXT=str(inp.get("text", "")))  # noqa: E731
+        if name == "screenshot":
+            data = base64.b64encode(screenshot()).decode()
+            return [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}}]
+        elif name in CLICKS:
+            xdo(at + held(CLICKS[name]))
+        elif name == "mouse_move":
+            xdo(at)
+        elif name == "left_click_drag":
+            xdo(f"mousemove {xy(inp['start_coordinate'])} " + held(f"mousedown 1 mousemove {xy(inp['coordinate'])} mouseup 1"))
+        elif name in ("left_mouse_down", "left_mouse_up"):
+            xdo("mousedown 1" if name == "left_mouse_down" else "mouseup 1")
+        elif name == "type":
+            # xdotool types "\n" as a key most apps ignore, so press Return between lines.
+            for i, line in enumerate(str(inp["text"]).split("\n")):
+                if i > 0:
+                    sh("xdotool key Return")
+                if line:
+                    sh('xdotool type --delay 20 -- "$LINE"', LINE=line)
+        elif name == "key":
+            xdo(f'key --repeat {round(inp.get("repeat", 1))} -- "$TEXT"')
+        elif name == "hold_key":
+            xdo(f'keydown "$TEXT" sleep {float(inp["duration"])} keyup "$TEXT"')
+        elif name == "scroll":
+            button = {"up": 4, "down": 5, "left": 6, "right": 7}[inp["scroll_direction"]]
+            xdo(at + held(f"click --repeat {round(inp.get('scroll_amount', 1))} {button}"))
+        elif name == "wait":
+            sh(f"sleep {float(inp['duration'])}")
+        elif name == "cursor_position":
+            out = xdo("getmouselocation --shell").stdout
+            return ", ".join(line for line in out.splitlines() if line[:2] in ("X=", "Y="))
+        else:
+            raise ValueError(f"{name} is not available on this desktop")
+        return "OK"
+
+    messages = [{"role": "user", "content": task}]
+    for _ in range(30):
+        reply = client.messages.create(
+            model="claude-opus-5-5",
+            max_tokens=16000,
+            # Zoom needs image cropping this executor does not do, so it is turned off.
+            tools=[{"type": "computer_toolset_20260801", "configs": {"zoom": {"enabled": False}}}],
+            messages=messages,
+        )
+        messages.append({"role": "assistant", "content": reply.content})
+        calls = [b for b in reply.content if b.type == "tool_use"]
+        if not calls:
+            for b in reply.content:
+                if b.type == "text":
+                    print(f"Claude: {b.text}")
+            break
+        # Several actions can come in one turn: run them in order and stop at the first failure.
+        results, failed = [], False
+        for call in calls:
+            result = {"type": "tool_result", "tool_use_id": call.id, "toolset_name": "computer"}
+            if failed:
+                results.append({**result, "content": "Not executed: an earlier computer action in this turn failed.", "is_error": True})
+                continue
+            print(f"Claude: {call.name} {json.dumps(call.input, separators=(',', ':'))}")
+            try:
+                results.append({**result, "content": act(call.name, call.input)})
+            except Exception as e:
+                failed = True
+                results.append({**result, "content": f"Error: {e}", "is_error": True})
+        messages.append({"role": "user", "content": results})
+
+    # The form's server wrote what the browser posted; check it.
+    sh("for i in $(seq 50); do test -f /home/user/submission.json && break; sleep 0.2; done")
+    if not sbx.files.exists("/home/user/submission.json"):
+        raise SystemExit("The form was not sent")
+    saved = json.loads(sbx.files.read("/home/user/submission.json"))
+    screenshot()
+    print(f"Saved {len(shots)} screenshots in {shot_dir}/")
+    for field, want in expected.items():
+        if saved.get(field) != want:
+            raise SystemExit(f"The form saved {field}={saved.get(field)!r}, expected {want!r}")
+    print(f"Form saved: name={saved['name']}, email={saved['email']}, plan={saved['plan']} (all three match)")
+```
+
+The other variants:
+
+- **Claude · TypeScript**: [`claude-typescript/index.ts`](claude-typescript/index.ts)
+- **OpenAI · Python**: [`openai-python/main.py`](openai-python/main.py)
+- **OpenAI · TypeScript**: [`openai-typescript/index.ts`](openai-typescript/index.ts)
+
+Also in this recipe: [`form_app.py`](form_app.py).
+
+## What you'll see
+
+```text
+Sandbox h-ccedbe231a4c-115b2d4ad5096d2d is ready
+Chrome shows a sign-up form on a 1024x768 desktop
+Claude: screenshot {}
+Claude: left_click {"coordinate":[520,201]}
+Claude: type {"text":"Ada Lovelace"}
+Claude: left_click {"coordinate":[520,303]}
+Claude: type {"text":"ada@example.com"}
+Claude: left_click {"coordinate":[712,407]}
+Claude: screenshot {}
+Claude: left_click {"coordinate":[520,493]}
+Claude: screenshot {}
+Claude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says "Thanks, Ada Lovelace!"
+Saved 4 screenshots in screenshots/2026-12-18T11-11-26-10ltaf9e/
+Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)
+```
+
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+
+## How it works
+
+- `Sandbox.create("desktop")` starts a microVM with Xfce, Chrome and xdotool; `commands.run(..., { background: true })` starts the screen, the session, a small form server ([`form_app.py`](form_app.py)) and Chrome showing the form.
+- Claude gets the `computer_toolset_20260801` tool: each `tool_use` block names one action (`screenshot`, `left_click`, `type`, `key`, ...), and every `tool_result` echoes `toolset_name: "computer"`. An OpenAI model gets the Responses API's `computer` tool: each `computer_call` holds a batch of `actions`, answered with a `computer_call_output` screenshot.
+- Every action runs with `xdotool` through `commands.run`, and screenshots come from `scrot` through `files.read`. When the model stops asking for actions, the recipe reads the `submission.json` the form server wrote and checks each field against the expected values, failing on the first one that differs, so the check does not rely on the model's own report.
+
+## Next steps
+
+- [Watch and control a sandbox desktop from your browser](../live-desktop/)
+- [Claude's computer use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool)
+- [OpenAI's computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use)
+
+<details>
+<summary>Copy a prompt for your coding agent</summary>
+
+```text
+Run the BlinkVM cookbook recipe "Let Claude or an OpenAI model fill out a form on a Linux desktop" and show me the result.
+1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/computer-use/claude-python
+3. uv run main.py
+   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- computer-use:claude-python
+4. Done when: it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>-<random>/` folder.
+Then explain how claude-python/main.py works and how I would use it in my project.
+```
+
+</details>
+
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

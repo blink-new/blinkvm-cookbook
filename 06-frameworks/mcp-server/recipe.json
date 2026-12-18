@@ -1,0 +1,66 @@
+{
+  "title": "Let Claude Desktop, Cursor or any MCP client run code in sandboxes",
+  "summary": "Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools and run Python in a fresh sandbox.",
+  "done": "the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.",
+  "order": 5,
+  "tags": [
+    "mcp",
+    "cursor",
+    "claude desktop",
+    "stdio"
+  ],
+  "model": null,
+  "expect": [
+    "^Available tools:$",
+    "^.*\\brun\\b.*$",
+    "^exit code 0$",
+    "^12 unique routes$",
+    "\\S+ deleted$"
+  ],
+  "how": [
+    "`npm install` installs the same pinned BlinkVM server in either directory. Python starts it with `Client` and `StdioServerParameters`. TypeScript uses `StdioClientTransport`.",
+    "`list_tools()` or `listTools()` shows the tools available to your key. Use `call_tool()` or `callTool()` to ask `run` to count routes between four cities. The server limits the command to 30 seconds and deletes the sandbox afterward.",
+    "For Claude Desktop (`claude_desktop_config.json`) or Cursor (`~/.cursor/mcp.json`), use the absolute path to the executable in your chosen directory and set your key. This config uses the TypeScript directory. Keep the key out of version control.\n\n  ```json\n  {\n    \"mcpServers\": {\n      \"blinkvm\": {\n        \"command\": \"/absolute/path/to/typescript/node_modules/.bin/blinkvm-mcp\",\n        \"env\": { \"BLINK_SANDBOX_API_KEY\": \"odr_sk_...\" }\n      }\n    }\n  }\n  ```"
+  ],
+  "next": [
+    {
+      "title": "Give an OpenAI Agents SDK agent a sandbox tool",
+      "href": "../openai-agents/"
+    },
+    {
+      "title": "Read the BlinkVM SDK reference",
+      "href": "https://blinkvm.dev/docs/sdks/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "needs": "uv and Node 22.18 or later",
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "uv run --quiet main.py",
+      "files": [
+        "package.json"
+      ]
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "typescript": 1.5,
+      "python": 2
+    },
+    "costUsdAtMost": 0.000016,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  },
+  "card": {
+    "from": "(\\d+) unique routes",
+    "big": "Any MCP client can run code",
+    "lines": [
+      "Code run over MCP printed: $1 unique routes",
+      "Python and TypeScript clients"
+    ]
+  }
+}

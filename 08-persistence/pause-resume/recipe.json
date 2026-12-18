@@ -1,0 +1,65 @@
+{
+  "title": "Pause a sandbox and resume it later with memory intact",
+  "summary": "Keep a Python counter in memory through a manual pause and a timeout, then reconnect to the same process each time.",
+  "done": "the same Python process prints `40`, `41` and `42` across two pauses.",
+  "order": 1,
+  "tags": [
+    "pause",
+    "resume",
+    "timeout",
+    "python"
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Before pause .*counter = 40$",
+    "^After reconnect .*counter = 41$",
+    "^After timeout: paused$",
+    "^After second reconnect .*counter = 42$"
+  ],
+  "how": [
+    "`runCode` (Python `run_code`) starts a Python kernel. Each call reads its process ID and updates a variable in memory.",
+    "`pause()` saves memory and disk. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.",
+    "`Sandbox.connect(id)` resumes the sandbox. A second pause happens automatically because `lifecycle` sets `onTimeout` (Python `on_timeout`) to `pause` and we shorten the remaining lifetime to 30 seconds.",
+    "`getInfo()` (Python `get_info()`) checks for `paused` without waking the sandbox. Reconnecting lets the kernel increment the counter again."
+  ],
+  "next": [
+    {
+      "title": "Snapshot a sandbox and fork it into independent copies",
+      "href": "../snapshot-and-fork/"
+    },
+    {
+      "title": "Pause, resume and timeouts",
+      "href": "https://blinkvm.dev/docs/sandboxes/pause-resume/"
+    }
+  ],
+  "model": null,
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "typescript": 34,
+      "python": 34.1
+    },
+    "costUsdAtMost": 0.000543,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "Before pause \\(PID (\\d+)\\): counter = (\\d+)",
+      "After reconnect \\(PID \\d+\\): counter = (\\d+)"
+    ],
+    "big": "Counter $2 → $3 after resume",
+    "lines": [
+      "Same process (PID $1) kept its memory",
+      "Auto-pause on timeout, resume on connect"
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "title": "Run and grade a Terminal-Bench task with Harbor on BlinkVM",
+  "summary": "Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a BlinkVM sandbox and get its reward, with no model.",
+  "done": "it prints `Oracle solution reward: 1.0` for the `fix-git` task, after deleting the template this run built (or reusing one an earlier run kept).",
+  "order": 3,
+  "tags": [
+    "harbor",
+    "terminal-bench",
+    "evals"
+  ],
+  "model": null,
+  "serial": true,
+  "expect": [
+    "^Running Terminal-Bench 2\\.0 task fix-git with Harbor's oracle agent on BlinkVM$",
+    "^(Deleted template harbor-fix-git-[0-9a-f]+, which this run built|Kept template harbor-fix-git-[0-9a-f]+: it existed before this run|Reused a template built by an earlier run)$",
+    "^Task fix-git ran in BlinkVM sandbox \\S+$",
+    "^Setup \\d+\\.\\d s, solution \\d+\\.\\d s, tests \\d+\\.\\d s$",
+    "^Oracle solution reward: 1\\.0$"
+  ],
+  "how": [
+    "Harbor's BlinkVM environment is in review upstream ([harbor-framework/harbor#4890](https://github.com/harbor-framework/harbor/pull/4890)). Until it merges, the script header installs Harbor from that pull request's branch, pinned to commit `dd141fc9`.",
+    "`harbor run -d terminal-bench@2.0 -i fix-git -a oracle` builds a BlinkVM template from the task's image (about a minute the first time), starts a sandbox from it, applies the task's reference solution, and runs the task's tests. The `oracle` agent calls no model.",
+    "`blinkvm_builds.py` is Harbor's BlinkVM environment plus a record of each template build it starts: the name and `buildSandboxId` from the build call's answer. Before the run, a read-only `Template.list()` notes which `harbor-` templates already exist. Afterwards `Template.delete` removes only a template that was absent before and still holds this run's build; one that existed before is never deleted. Drop the delete loop to keep the template, and later runs start in about 2 s.",
+    "To grade a real agent, swap `-a oracle` for an agent such as `-a claude-code -m <model>`, and raise `-n` to run many trials at once."
+  ],
+  "next": [
+    {
+      "title": "Run RL rollouts in parallel sandboxes from one warm snapshot",
+      "href": "../parallel-rollouts/"
+    },
+    {
+      "title": "Harbor's documentation",
+      "href": "https://harborframework.com/docs"
+    },
+    {
+      "title": "Build a template with your tools",
+      "href": "../../09-templates/custom-template/"
+    }
+  ],
+  "languages": {
+    "python": {
+      "run": "uv run --quiet main.py",
+      "timeout": 540,
+      "show": [
+        "blinkvm_builds.py"
+      ]
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 75.1
+    },
+    "costUsdAtMost": 0.001449,
+    "sandboxes": 2,
+    "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "Oracle solution reward: ([\\d.]+)",
+      "Setup ([\\d.]+) s, solution ([\\d.]+) s, tests ([\\d.]+) s"
+    ],
+    "big": "Terminal-Bench task: reward $1",
+    "lines": [
+      "Harbor ran fix-git on BlinkVM",
+      "Setup $2 s, solution $3 s, tests $4 s"
+    ]
+  }
+}

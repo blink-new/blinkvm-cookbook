@@ -1,0 +1,59 @@
+{
+  "title": "Keep files across sandboxes with a volume",
+  "summary": "Write a checkpoint to a 1 GiB volume, delete the writer and read the same file from a fresh sandbox.",
+  "done": "the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.",
+  "order": 3,
+  "tags": [
+    "volumes",
+    "files",
+    "storage"
+  ],
+  "expect": [
+    "^Writer sandbox (\\S+)\\nWrote epoch=12\\nWriter deleted\\nReader sandbox (?!\\1$)\\S+$",
+    "^Read /data/checkpoint.txt: epoch=12$",
+    "^Volume \\S+ deleted$"
+  ],
+  "how": [
+    "`SandboxClient` creates a named volume. `volumeMounts` (Python `volume_mounts`) maps `/data` to that name in each `Sandbox.create` call.",
+    "`files.write` saves the checkpoint on the volume. After the writer closes, the reader mounts the volume and calls `files.read` on the same path.",
+    "One sandbox can mount the volume at a time. If it is still detaching, retry `volume_in_use` after five seconds.",
+    "`volumes.delete` (Python `delete_volume`) removes the volume after the reader closes. Keep it to share the file with a later run."
+  ],
+  "next": [
+    {
+      "title": "Snapshot a sandbox and fork it into independent copies",
+      "href": "../snapshot-and-fork/"
+    },
+    {
+      "title": "Pause a sandbox with memory intact",
+      "href": "../pause-resume/"
+    }
+  ],
+  "model": null,
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "typescript": 18.8,
+      "python": 37.8
+    },
+    "costUsdAtMost": 0.000801,
+    "sandboxes": 2,
+    "date": "2026-12-18"
+  },
+  "card": {
+    "from": "Read /data/checkpoint\\.txt: (\\S+)",
+    "big": "$1 outlived its sandbox",
+    "lines": [
+      "Written in one sandbox, read in the next",
+      "The volume was deleted at the end"
+    ]
+  }
+}

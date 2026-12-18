@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="No internet. Loop stopped at 3 s.. DNS and direct connections both fail. The kernel still answers afterwards">
+  <defs>
+    <radialGradient id="glow" cx="0.92" cy="0.08" r="0.75"><stop offset="0" stop-color="#6366f1" stop-opacity="0.55"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
+  </defs>
+  <style>
+    text { font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .label { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; fill: #6366f1; }
+    .big { font-size: 38px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.01em; }
+    .sub { font-size: 20px; fill: #cbd5e1; }
+    .foot { font-size: 14px; fill: #94a3b8; }
+  </style>
+  <rect width="100%" height="100%" rx="18" fill="#0b1020"/>
+  <rect width="100%" height="100%" rx="18" fill="url(#glow)"/>
+  <rect x="40" y="44" width="28" height="4" rx="2" fill="#6366f1"/>
+  <text x="40" y="78" class="label">AI CODE INTERPRETER AND DATA</text>
+  <text x="40" y="128" class="big">No internet. Loop stopped at</text>
+  <text x="40" y="173" class="big">3 s.</text>
+  <text x="40" y="236" class="sub">DNS and direct connections both fail</text>
+  <text x="40" y="268" class="sub">The kernel still answers afterwards</text>
+  <circle cx="48" cy="362" r="7" fill="none" stroke="#6366f1" stroke-width="2"/><path d="M44.5 362 l2.5 2.5 l4.5 -5" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="367" class="foot">Real run on BlinkVM · 2026-12-18</text>
+</svg>

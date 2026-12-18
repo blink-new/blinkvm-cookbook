@@ -1,0 +1,5 @@
+Sandbox 1c7mdcluoslw27f83pjqmapm is ready
+Hello from Linux
+File says: written with files.write
+runCode result: 10100
+Sandbox killed

@@ -1,0 +1,65 @@
+{
+  "title": "Run RL rollouts in parallel sandboxes from one warm snapshot",
+  "summary": "Warm one sandbox with your grader's tools, snapshot it, start one sandbox per rollout from the snapshot, score each candidate with pytest, and get throughput and cost.",
+  "done": "it prints `Rollouts: 24 finished, 0 failed` and `Mean reward: 0.4375`, then the throughput, start p50 and sandbox cost.",
+  "order": 1,
+  "tags": [
+    "rl",
+    "rollouts",
+    "snapshot",
+    "pytest"
+  ],
+  "model": null,
+  "serial": true,
+  "env": {
+    "ROLLOUTS": "24",
+    "CONCURRENCY": "8"
+  },
+  "expect": [
+    "^Warm sandbox \\S+ saved as a snapshot in \\d+\\.\\d s$",
+    "^Rollouts: 24 finished, 0 failed, in \\d+\\.\\d s \\(\\d+\\.\\d rollouts/s, 8 at a time\\)$",
+    "^Mean reward: 0\\.4375 \\(6 scored 1\\.0, 6 scored 0\\.5, 6 scored 0\\.25, 6 scored 0\\.0\\)$",
+    "^Start from snapshot p50: \\d+ ms, p95: \\d+ ms$",
+    "^Sandbox cost: \\$\\d+\\.\\d{4} for \\d+ sandbox-seconds$"
+  ],
+  "how": [
+    "One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.",
+    "Each rollout calls `AsyncSandbox.create` (TypeScript: `Sandbox.create`) with `snapshot` set, writes its candidate with `files.write`, runs pytest with `commands.run`, and kills the sandbox. The reward is the share of the 4 tests that pass. Only a real pytest outcome scores: all 4 tests ran (exit 0 or 1), or the candidate's own file failed to import (exit 2). Any other exit, or no pytest summary, is a grader failure, not a zero.",
+    "`ROLLOUTS` and `CONCURRENCY` set the run size: 24 rollouts, 8 at a time, unless you set them. For 1,000 rollouts, 100 at a time: `ROLLOUTS=1000 CONCURRENCY=100 uv run main.py` (your team's sandbox limit must allow 100 running at once).",
+    "The snapshot's delete is armed as soon as it exists, so it runs even if shutting down the warm sandbox fails. After any failure no new rollout starts; the running ones finish and delete their sandboxes first. Any sandbox or snapshot whose delete fails is printed by ID, and the run exits non-zero with how many rollouts failed and never started. Cost counts each sandbox from its create call to its kill, at the 2 vCPU, 2 GiB list price. The Python version also saves `rollouts.png`."
+  ],
+  "next": [
+    {
+      "title": "Score model-written Python with unit tests as a TRL GRPO reward",
+      "href": "../unit-test-rewards/"
+    },
+    {
+      "title": "Snapshot a sandbox and fork it into independent copies",
+      "href": "../../08-persistence/snapshot-and-fork/"
+    },
+    {
+      "title": "Pricing and sandbox limits",
+      "href": "https://blinkvm.dev/docs/billing/"
+    }
+  ],
+  "languages": {
+    "python": {
+      "run": "uv run --quiet main.py"
+    },
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    }
+  },
+  "image": "assets/result.png",
+  "imageAlt": "Step chart of rollouts finished over time: 24 rollouts, 8 sandboxes at a time, all finished in about 10 seconds",
+  "measured": {
+    "runSeconds": {
+      "python": 19.9,
+      "typescript": 18.6
+    },
+    "costUsdAtMost": 0.003382,
+    "sandboxes": 25,
+    "date": "2026-12-18"
+  }
+}

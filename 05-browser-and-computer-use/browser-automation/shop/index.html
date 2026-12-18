@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Field Supply Co.</title>
+  <style>
+    body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: #f6f4ef; color: #1d1b16; }
+    header { padding: 28px 40px; background: #1d1b16; color: #f6f4ef; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 4px 0 0; opacity: .7; }
+    main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 32px 40px; }
+    .product { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px #0002; }
+    .product h2 { margin: 0 0 8px; font-size: 19px; }
+    .price { font-size: 24px; font-weight: 700; }
+    .stock { margin-top: 6px; color: #2f7d32; }
+    .stock.out { color: #b3261e; }
+  </style>
+</head>
+<body>
+  <header><h1>Field Supply Co.</h1><p>Loading products…</p></header>
+  <main id="products"></main>
+  <script>
+    // The products arrive from JavaScript after the page loads, so only a real browser sees them.
+    fetch("products.json").then((r) => r.json()).then((items) => {
+      document.querySelector("header p").textContent = `${items.length} products`;
+      document.getElementById("products").innerHTML = items.map((p) => `
+        <article class="product">
+          <h2 class="name">${p.name}</h2>
+          <div class="price">$${p.price.toFixed(2)}</div>
+          <div class="stock${p.stock === "Sold out" ? " out" : ""}">${p.stock}</div>
+        </article>`).join("");
+    });
+  </script>
+</body>
+</html>

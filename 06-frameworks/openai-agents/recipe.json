@@ -1,0 +1,76 @@
+{
+  "title": "Give an OpenAI Agents SDK agent a sandbox tool",
+  "summary": "Ask an agent to calculate net sales from a CSV file that only its Python tool can read inside a BlinkVM sandbox.",
+  "done": "the sandbox prints `18750` and the agent reports `$187.50` in net sales.",
+  "order": 1,
+  "tags": [
+    "openai",
+    "agents",
+    "python",
+    "csv"
+  ],
+  "model": "openai",
+  "mock": [
+    {
+      "tool": "run_python",
+      "input": {
+        "code": "import csv\nwith open('/tmp/sales.csv') as f:\n    print(sum(int(row['cents']) for row in csv.DictReader(f)))"
+      }
+    },
+    {
+      "text": "Net sales were $187.50."
+    }
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Sandbox prints: 18750$",
+    "^Agent: .*\\$187\\.50"
+  ],
+  "expectToolResult": [
+    "^18750$"
+  ],
+  "how": [
+    "`files.write()` puts three payments and a refund in `/tmp/sales.csv`. The agent gets the path and the column name.",
+    "`@function_tool` in Python and `tool()` in TypeScript expose `run_python`. The sandbox runs the code with internet access disabled and returns the printed total or a Python error.",
+    "`Runner` sends the result to the model for the dollar conversion. Tracing is disabled to keep the code and sales data out of exported traces."
+  ],
+  "next": [
+    {
+      "title": "Give an AI SDK agent a sandbox tool",
+      "href": "../vercel-ai-sdk/"
+    },
+    {
+      "title": "Run Python in a stateful kernel",
+      "href": "https://blinkvm.dev/docs/sandboxes/templates/code-interpreter/"
+    }
+  ],
+  "languages": {
+    "python": {
+      "run": "uv run --quiet main.py"
+    },
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 2.3,
+      "typescript": 1.4
+    },
+    "costUsdAtMost": 0.000022,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "Sandbox prints: (\\d+)",
+      "^Agent: (.+)$"
+    ],
+    "big": "$2",
+    "lines": [
+      "OpenAI Agents SDK tool ran in a sandbox",
+      "The sandbox printed $1"
+    ]
+  }
+}

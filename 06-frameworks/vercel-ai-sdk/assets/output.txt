@@ -1,0 +1,4 @@
+Sandbox h-5a6e12405df8-f0e0c06ae06b2970 is ready
+Sandbox prints: 300
+Sandbox prints: 125
+Agent: The average fell from 300 ms to 125 ms, a drop of 175 ms.

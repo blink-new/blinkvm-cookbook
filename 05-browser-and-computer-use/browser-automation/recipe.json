@@ -1,0 +1,73 @@
+{
+  "title": "Screenshot and scrape a web page with Playwright, get PNG and JSON back",
+  "summary": "Headless Chromium in a sandbox loads a page that renders with JavaScript, saves a screenshot and extracts every product into JSON.",
+  "done": "it saves `page.png` and `rows.json` and prints `All 6 rows equal shop/products.json`.",
+  "order": 1,
+  "tags": [
+    "playwright",
+    "chromium",
+    "scraping",
+    "screenshot"
+  ],
+  "model": null,
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Chromium loaded \"Field Supply Co\\.\" and found 6 products$",
+    "^Saved page\\.png \\(\\d+ KB\\) and rows\\.json$",
+    "^  Steel water bottle +\\$ +31\\.99  In stock$",
+    "^All 6 rows equal shop/products\\.json$"
+  ],
+  "how": [
+    "`Sandbox.create(\"playwright\")` starts a microVM with Playwright for Node and Python and its Chromium, Firefox and WebKit.",
+    "`files.write` uploads the shop page from [`shop/`](shop/), and `commands.run(..., { background: true })` serves it on port 8000 inside the sandbox, so the run depends on no outside website.",
+    "The scraper waits for the products JavaScript renders, saves a screenshot and reads each card; `files.read` with the `bytes` format brings the PNG back, and the JSON is compared with the data the page was built from."
+  ],
+  "next": [
+    {
+      "title": "Let Claude or an OpenAI model fill out a form on a Linux desktop",
+      "href": "../computer-use/"
+    },
+    {
+      "title": "Watch and control a sandbox desktop from your browser",
+      "href": "../live-desktop/"
+    },
+    {
+      "title": "The template gallery",
+      "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/"
+    }
+  ],
+  "image": "assets/result.png",
+  "imageAlt": "The Field Supply Co. shop page as headless Chromium rendered it in the sandbox: six product cards with names, prices and stock",
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts",
+      "show": [
+        "scrape.cjs"
+      ],
+      "files": [
+        "../shop/index.html",
+        "../shop/products.json"
+      ]
+    },
+    "python": {
+      "run": "uv run --quiet main.py",
+      "show": [
+        "scrape.py"
+      ],
+      "files": [
+        "../shop/index.html",
+        "../shop/products.json"
+      ]
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "typescript": 4.4,
+      "python": 4.4
+    },
+    "costUsdAtMost": 0.000069,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "title": "Open a live terminal in a sandbox and drive it from code",
+  "summary": "Send commands to one shell, stream its replies and check the working directory and terminal size from inside the sandbox.",
+  "done": "the shell prints `/home/user`, then `/home/user/session` and a new size of `40 120` before exiting with code 0.",
+  "order": 4,
+  "tags": [
+    "terminal",
+    "pty",
+    "shell",
+    "streaming"
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Initial size: 24 80$",
+    "^Started in: /home/user$",
+    "^Now in: /home/user/session$",
+    "^New size: 40 120$",
+    "^Shell exited with code 0$"
+  ],
+  "how": [
+    "`pty.create` opens an interactive shell with 24 rows and 80 columns. `stty -echo` keeps the terminal from printing each command back to you.",
+    "`onData` (Python `on_data`) receives bytes as the shell writes them. Wait for the initial size to arrive before resizing, since one line can span several callbacks.",
+    "`pty.write` sends each line to the same shell. A later `pwd` shows the directory selected by the earlier `cd`.",
+    "`pty.resize` changes the dimensions. `stty size` prints rows first, then columns. Send `exit` and call `wait()` to get the shell’s exit code."
+  ],
+  "next": [
+    {
+      "title": "Run a local project's tests and stream the output",
+      "href": "../run-local-project/"
+    },
+    {
+      "title": "Pause a sandbox and resume it later with memory intact",
+      "href": "../../08-persistence/pause-resume/"
+    }
+  ],
+  "model": null,
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "typescript": 1.2,
+      "python": 1
+    },
+    "costUsdAtMost": 0.000017,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  },
+  "card": {
+    "from": [
+      "^Now in: (\\S+)$",
+      "^New size: (\\d+) (\\d+)$"
+    ],
+    "big": "A live shell, driven from code",
+    "lines": [
+      "cd kept its state: $1",
+      "Resized to $2 × $3 rows and columns"
+    ]
+  }
+}

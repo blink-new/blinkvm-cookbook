@@ -1,0 +1,163 @@
+{
+  "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
+  "summary": "Run three Claude Code agents at once, one sandbox each, with a different approach each; run the tests on every patch and keep the one that passes.",
+  "done": "it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.",
+  "order": 3,
+  "tags": [
+    "claude code",
+    "parallel",
+    "best of n",
+    "coding agent"
+  ],
+  "model": "anthropic",
+  "modelReach": "sandbox",
+  "mock": [
+    {
+      "when": "Approach: Trim the title",
+      "turns": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js",
+            "old_string": "return title.toLowerCase().replaceAll(\" \", \"-\");",
+            "new_string": "return title.trim().toLowerCase().replaceAll(\" \", \"-\");"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "text": "Trimmed the title before replacing spaces."
+        }
+      ]
+    },
+    {
+      "when": "Approach: Remove punctuation",
+      "turns": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js",
+            "old_string": "return title.toLowerCase().replaceAll(\" \", \"-\");",
+            "new_string": "return title.toLowerCase().replace(/[^a-z0-9 ]/g, \"\").replaceAll(\" \", \"-\");"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "text": "Removed punctuation before replacing spaces."
+        }
+      ]
+    },
+    {
+      "when": "Approach: Replace each run",
+      "turns": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js",
+            "old_string": "return title.toLowerCase().replaceAll(\" \", \"-\");",
+            "new_string": "return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "text": "Replaced each run of other characters with one dash. Both tests pass."
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "^Candidate 1: sandbox \\S+ is ready$",
+    "^Candidate 2: sandbox \\S+ is ready$",
+    "^Candidate 3: sandbox \\S+ is ready$",
+    "^Candidate 1: 1 passed, 1 failed, rejected$",
+    "^Candidate 2: 1 passed, 1 failed, rejected$",
+    "^Candidate 3: 2 passed, 0 failed, kept$",
+    "^Kept the patch from candidate 3:$",
+    "^\\+  return title\\.toLowerCase\\(\\)\\.replace\\(/\\[\\^a-z0-9\\]\\+/g"
+  ],
+  "expectToolResult": [
+    "# fail 1",
+    "# pass 2"
+  ],
+  "how": [
+    "[`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, its own approach, and your key through `secrets`, masked as `[REDACTED]` in output.",
+    "`Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.",
+    "After each agent finishes, the program puts the original test file back and runs `npm test`. It keeps the first patch where `npm test` exits 0, every original test passes and `git diff` is not empty; it rejects the others, and every sandbox is deleted.",
+    "With your own key, Claude writes each patch, so any candidate may pass, or none may (then the program exits with an error). In CI, a scripted model makes candidates 1 and 2 fail a test and candidate 3 pass both."
+  ],
+  "next": [
+    {
+      "title": "Run Claude Code, Codex or OpenCode on a repo in a sandbox",
+      "href": "../agent-cli/"
+    },
+    {
+      "title": "Build a coding agent that edits, runs and tests code",
+      "href": "../build-a-coding-agent/"
+    },
+    {
+      "title": "Run coding agents",
+      "href": "https://blinkvm.dev/docs/sandboxes/coding-agents/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "typescript": 5.8,
+      "python": 6.2
+    },
+    "costUsdAtMost": 0.000288,
+    "sandboxes": 3,
+    "date": "2026-12-18"
+  },
+  "card": {
+    "from": "Candidate (\\d+): \\d+ passed, 0 failed, kept",
+    "big": "3 agents raced, 1 patch kept",
+    "lines": [
+      "The others failed the original tests",
+      "Kept candidate $1's passing patch"
+    ]
+  }
+}

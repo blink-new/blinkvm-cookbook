@@ -1,0 +1,3 @@
+Sandbox sbx_xik2mvlhhdtv created from ubuntu:24.04 in 20.70 s
+Ubuntu 24.04.5 LTS
+Architecture: amd64

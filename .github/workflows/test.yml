@@ -1,0 +1,140 @@
+# Runs every recipe against production BlinkVM on every pull request and every push to main. No schedule: a recipe is
+# re-tested whenever anything in the cookbook changes. CI has no model keys; recipes that call a model get a fixed
+# scripted reply (tests/mock-llm.mjs).
+name: Test recipes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pages:
+    name: Pages match the code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/build.mjs --check
+
+  harness:
+    name: Harness tests (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v7
+      - run: node --test tests/harness.test.mjs
+
+  plan:
+    name: List sections
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sections: ${{ steps.list.outputs.sections }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        run: |
+          sections=$(node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync("sections.json","utf8")).map(x=>x.id).filter(id=>fs.existsSync(id)&&fs.readdirSync(id).some(d=>fs.existsSync(`${id}/${d}/recipe.json`)));console.log(JSON.stringify(s))')
+          echo "sections=$sections" >> "$GITHUB_OUTPUT"
+
+  recipes:
+    name: ${{ matrix.section }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        section: ${{ fromJSON(needs.plan.outputs.sections) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # No Python pin: uv picks a Python that matches each script's `requires-python`, as it does for users.
+      - uses: astral-sh/setup-uv@v7
+      - name: Run the section's recipes
+        env:
+          BLINK_SANDBOX_API_KEY: ${{ secrets.BLINKVM_API_KEY }}
+          COOKBOOK_TRACK_DIR: ${{ runner.temp }}/cookbook-track
+        run: |
+          if [ -z "$BLINK_SANDBOX_API_KEY" ]; then
+            echo "::error::This run needs the BLINKVM_API_KEY secret, which GitHub does not give pull requests from forks. A maintainer runs them after review."
+            exit 1
+          fi
+          node tests/run.mjs --section "${{ matrix.section }}"
+      # Runs even when the job is cancelled: deletes anything a stopped recipe left, by its own tracked ids.
+      - name: Delete anything left behind
+        if: always()
+        env:
+          BLINK_SANDBOX_API_KEY: ${{ secrets.BLINKVM_API_KEY }}
+        run: node tests/cleanup.mjs "${{ runner.temp }}/cookbook-track"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.section }}
+          path: results/
+          retention-days: 14
+
+  first-success:
+    name: Quickstart from a clean runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v7
+      - name: Run the README's first-sandbox commands and time them
+        env:
+          BLINK_SANDBOX_API_KEY: ${{ secrets.BLINKVM_API_KEY }}
+          COOKBOOK_TRACK_FILE: ${{ runner.temp }}/cookbook-track/quickstart.jsonl
+        run: |
+          mkdir -p "$RUNNER_TEMP/cookbook-track"
+          export NODE_OPTIONS="--import=$GITHUB_WORKSPACE/tests/track/node.mjs" PYTHONPATH="$GITHUB_WORKSPACE/tests/track"
+          # The no-clone line, against this commit's copy of the file (the README points at main).
+          start=$(date +%s)
+          (cd "$(mktemp -d)" && uv run "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/01-start-here/hello-sandbox/python/main.py")
+          url=$(( $(date +%s) - start ))
+          cd 01-start-here/hello-sandbox
+          start=$(date +%s)
+          (cd typescript && npm install --no-audit --no-fund && node index.ts)
+          ts=$(( $(date +%s) - start ))
+          start=$(date +%s)
+          (cd python && uv run main.py)
+          py=$(( $(date +%s) - start ))
+          echo "### Quickstart, from install to output: no clone ${url} s, TypeScript ${ts} s, Python ${py} s" >> "$GITHUB_STEP_SUMMARY"
+          [ "$url" -le 90 ] && [ "$ts" -le 90 ] && [ "$py" -le 90 ]
+      - name: Check the quickstart left nothing behind
+        if: always()
+        env:
+          BLINK_SANDBOX_API_KEY: ${{ secrets.BLINKVM_API_KEY }}
+        run: node tests/cleanup.mjs "${{ runner.temp }}/cookbook-track"
+
+  all:
+    name: All recipes pass
+    if: always()
+    needs: [pages, harness, recipes, first-success]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "pages: ${{ needs.pages.result }}, harness: ${{ needs.harness.result }}, recipes: ${{ needs.recipes.result }}, quickstart: ${{ needs.first-success.result }}"
+          [ "${{ needs.pages.result }}" = success ] && [ "${{ needs.harness.result }}" = success ] && [ "${{ needs.recipes.result }}" = success ] && [ "${{ needs.first-success.result }}" = success ]

@@ -1,0 +1,8 @@
+[
+  { "name": "Trail coffee mug", "price": 14.0, "stock": "In stock" },
+  { "name": "Canvas tote bag", "price": 22.5, "stock": "In stock" },
+  { "name": "Wool beanie", "price": 28.0, "stock": "Only 3 left" },
+  { "name": "Steel water bottle", "price": 31.99, "stock": "In stock" },
+  { "name": "Notebook, dot grid", "price": 9.75, "stock": "Sold out" },
+  { "name": "Desk lamp", "price": 64.0, "stock": "In stock" }
+]

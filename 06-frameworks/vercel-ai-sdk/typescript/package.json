@@ -1,0 +1,17 @@
+{
+  "name": "blinkvm-cookbook-vercel-ai-sdk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "4.0.140",
+    "@blinkdotnew/blinkvm": "1.0.6",
+    "ai": "7.1.14",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "title": "Keep your framework's E2B integration and run it on BlinkVM",
+  "summary": "Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on BlinkVM with two settings; OpenAI Agents also needs E2B_VALIDATE_API_KEY=false.",
+  "done": "each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.",
+  "order": 2,
+  "tags": [
+    "e2b",
+    "migrate",
+    "inspect ai",
+    "smolagents"
+  ],
+  "model": null,
+  "envFromKey": [
+    "E2B_API_KEY"
+  ],
+  "env": {
+    "E2B_DOMAIN": "blinkvm.dev"
+  },
+  "expect": [],
+  "how": [
+    "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. Inspect AI, smolagents and NeMo Gym need only those two settings; their E2B integrations then create sandboxes on BlinkVM, with the framework code unchanged.",
+    "Inspect AI runs a task with `sandbox=\"e2b\"` from `inspect-sandboxes` and the built-in `mockllm/model`. smolagents runs a `CodeAgent` with `executor_type=\"e2b\"` and a scripted model.",
+    "The OpenAI Agents SDK's `E2BSandboxClient` makes the session a `SandboxAgent` works in, and NeMo Gym's `E2BProvider` is the provider its YAML config selects.",
+    "The OpenAI Agents tab also needs `E2B_VALIDATE_API_KEY=false`: `openai-agents[e2b]` pins `e2b` 2.31.0, whose client checks the key's format and rejects a BlinkVM key before sending it, so the tab sets it in code. NeMo Gym 0.7.0 works with `e2b` up to 2.52.1 and needs Python 3.13.14 or later, below 3.14."
+  ],
+  "next": [
+    {
+      "title": "Run your existing E2B code on BlinkVM by changing two settings",
+      "href": "../from-e2b/"
+    },
+    {
+      "title": "Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool with the BlinkVM SDK",
+      "href": "../../06-frameworks/python-agent-frameworks/"
+    },
+    {
+      "title": "Migrate from E2B",
+      "href": "https://blinkvm.dev/docs/migrate/e2b/"
+    }
+  ],
+  "languages": {
+    "inspect-ai": {
+      "dir": "inspect-ai",
+      "label": "Inspect AI",
+      "run": "uv run --quiet main.py",
+      "expect": [
+        "^Sandbox printed: 42$",
+        "^Eval status: success, accuracy 1\\.0$"
+      ],
+      "done": "it prints `Sandbox printed: 42` and `Eval status: success, accuracy 1.0`."
+    },
+    "smolagents": {
+      "dir": "smolagents",
+      "label": "smolagents",
+      "run": "uv run --quiet main.py",
+      "expect": [
+        "^smolagents started sandbox \\S+ at https://api\\.blinkvm\\.dev$",
+        "^Agent answer from the sandbox: 3628810$",
+        "^Sandbox killed$"
+      ],
+      "done": "it prints `Agent answer from the sandbox: 3628810` and `Sandbox killed`."
+    },
+    "openai-agents": {
+      "dir": "openai-agents",
+      "label": "OpenAI Agents",
+      "run": "uv run --quiet main.py",
+      "expect": [
+        "^OpenAI Agents started sandbox \\S+$",
+        "^Shell printed: 42$",
+        "^File says: written by the agent's sandbox$",
+        "^Sandbox killed$"
+      ],
+      "done": "it prints `Shell printed: 42`, `File says: written by the agent's sandbox` and `Sandbox killed`."
+    },
+    "nemo-gym": {
+      "dir": "nemo-gym",
+      "label": "NeMo Gym",
+      "run": "uv run --quiet main.py",
+      "expect": [
+        "^NeMo Gym started sandbox \\S+$",
+        "^Shell printed: 42$",
+        "^File says: 1\\.0$",
+        "^Sandbox killed$"
+      ],
+      "done": "it prints `Shell printed: 42`, `File says: 1.0` and `Sandbox killed`."
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "inspect-ai": 6.5,
+      "smolagents": 2.8,
+      "openai-agents": 3.2,
+      "nemo-gym": 2.4
+    },
+    "costUsdAtMost": 0.000042,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  },
+  "exports": [
+    "E2B_API_KEY=$BLINK_SANDBOX_API_KEY",
+    "E2B_DOMAIN=blinkvm.dev"
+  ],
+  "card": {
+    "big": "4 frameworks’ E2B code on BlinkVM",
+    "lines": [
+      "Inspect AI · smolagents · OpenAI Agents · NeMo Gym",
+      "2 settings each; OpenAI Agents needs a 3rd"
+    ]
+  }
+}

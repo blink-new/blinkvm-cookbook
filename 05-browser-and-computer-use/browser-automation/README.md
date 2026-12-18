@@ -1,0 +1,159 @@
+# Screenshot and scrape a web page with Playwright, get PNG and JSON back
+
+Headless Chromium in a sandbox loads a page that renders with JavaScript, saves a screenshot and extracts every product into JSON.
+
+**Done when:** it saves `page.png` and `rows.json` and prints `All 6 rows equal shop/products.json`.
+
+![The Field Supply Co. shop page as headless Chromium rendered it in the sandbox: six product cards with names, prices and stock](assets/result.png)
+
+| Runs in | Sandbox cost per run | Languages | You need |
+| --- | --- | --- | --- |
+| about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+
+## Run it
+
+1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).
+
+   ```sh
+   export BLINK_SANDBOX_API_KEY=odr_sk_...
+   ```
+
+2. Get the code:
+
+   ```sh
+   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
+   cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation
+   ```
+
+3. Run any variant:
+
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+## The code
+
+### TypeScript: `typescript/index.ts`
+
+`typescript/index.ts`
+
+```ts
+import { readFileSync, writeFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
+import { Sandbox } from "@blinkdotnew/blinkvm";
+
+// A small shop page that renders its products with JavaScript, served from the sandbox itself.
+const shop = new URL("../shop/", import.meta.url);
+const expected = JSON.parse(readFileSync(new URL("products.json", shop), "utf8"));
+
+// Chromium and Playwright come with the template; it deletes itself after 5 minutes even if this program crashes.
+const sbx = await Sandbox.create("playwright", { timeoutMs: 5 * 60_000 });
+console.log(`Sandbox ${sbx.sandboxId} is ready`);
+try {
+  for (const file of ["index.html", "products.json"]) {
+    await sbx.files.write(`/home/user/shop/${file}`, readFileSync(new URL(file, shop)));
+  }
+  await sbx.commands.run("python3 -m http.server 8000 --directory /home/user/shop", { background: true });
+  console.log("Serving the shop page on port 8000");
+
+  await sbx.files.write("/home/user/scrape.cjs", readFileSync(new URL("scrape.cjs", import.meta.url)));
+  const run = await sbx.commands.run("node scrape.cjs", { cwd: "/home/user", timeoutMs: 120_000 });
+  console.log(run.stdout.trim());
+
+  const png = await sbx.files.read("/home/user/page.png", { format: "bytes" });
+  const rows = JSON.parse(await sbx.files.read("/home/user/rows.json"));
+  writeFileSync("page.png", png);
+  writeFileSync("rows.json", JSON.stringify(rows, null, 2));
+  console.log(`Saved page.png (${Math.round(png.length / 1024)} KB) and rows.json`);
+  for (const r of rows) console.log(`  ${r.name.padEnd(20)} $${r.price.toFixed(2).padStart(6)}  ${r.stock}`);
+
+  if (!isDeepStrictEqual(rows, expected)) throw new Error("the scraped rows differ from shop/products.json");
+  console.log(`All ${rows.length} rows equal shop/products.json`);
+} finally {
+  await sbx.kill();
+}
+```
+
+`typescript/scrape.cjs`
+
+```js
+// Runs inside the sandbox with the Playwright the template ships.
+const { chromium } = require("playwright");
+const { writeFileSync } = require("node:fs");
+
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1200, height: 640 }, deviceScaleFactor: 2 });
+  // The web server started a moment ago; retry until it answers.
+  for (let i = 0; ; i++) {
+    try {
+      await page.goto("http://localhost:8000/");
+      break;
+    } catch (e) {
+      if (i === 50) throw e;
+      await page.waitForTimeout(200);
+    }
+  }
+  await page.locator(".product").first().waitFor();
+  await page.screenshot({ path: "/home/user/page.png" });
+  const rows = await page.locator(".product").evaluateAll((cards) =>
+    cards.map((card) => ({
+      name: card.querySelector(".name").textContent.trim(),
+      price: Number(card.querySelector(".price").textContent.replace("$", "")),
+      stock: card.querySelector(".stock").textContent.trim(),
+    })),
+  );
+  writeFileSync("/home/user/rows.json", JSON.stringify(rows, null, 2));
+  console.log(`Chromium loaded "${await page.title()}" and found ${rows.length} products`);
+  await browser.close();
+})();
+```
+
+Also used: [`shop/index.html`](shop/index.html), [`shop/products.json`](shop/products.json).
+
+The other variant:
+
+- **Python**: [`python/main.py`](python/main.py), [`python/scrape.py`](python/scrape.py)
+
+## What you'll see
+
+```text
+Sandbox h-ccedbe231a4c-1db28d7942872df8 is ready
+Serving the shop page on port 8000
+Chromium loaded "Field Supply Co." and found 6 products
+Saved page.png (88 KB) and rows.json
+  Trail coffee mug     $ 14.00  In stock
+  Canvas tote bag      $ 22.50  In stock
+  Wool beanie          $ 28.00  Only 3 left
+  Steel water bottle   $ 31.99  In stock
+  Notebook, dot grid   $  9.75  Sold out
+  Desk lamp            $ 64.00  In stock
+All 6 rows equal shop/products.json
+```
+
+## How it works
+
+- `Sandbox.create("playwright")` starts a microVM with Playwright for Node and Python and its Chromium, Firefox and WebKit.
+- `files.write` uploads the shop page from [`shop/`](shop/), and `commands.run(..., { background: true })` serves it on port 8000 inside the sandbox, so the run depends on no outside website.
+- The scraper waits for the products JavaScript renders, saves a screenshot and reads each card; `files.read` with the `bytes` format brings the PNG back, and the JSON is compared with the data the page was built from.
+
+## Next steps
+
+- [Let Claude or an OpenAI model fill out a form on a Linux desktop](../computer-use/)
+- [Watch and control a sandbox desktop from your browser](../live-desktop/)
+- [The template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/)
+
+<details>
+<summary>Copy a prompt for your coding agent</summary>
+
+```text
+Run the BlinkVM cookbook recipe "Screenshot and scrape a web page with Playwright, get PNG and JSON back" and show me the result.
+1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/typescript
+3. npm install && node index.ts
+4. Done when: it saves `page.png` and `rows.json` and prints `All 6 rows equal shop/products.json`.
+Then explain how typescript/index.ts works and how I would use it in my project.
+```
+
+</details>
+
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

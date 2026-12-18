@@ -1,0 +1,6 @@
+Writer sandbox sbx_sttqyih77vl5
+Wrote epoch=12
+Writer deleted
+Reader sandbox sbx_jdunirwfzuzl
+Read /data/checkpoint.txt: epoch=12
+Volume vol-9303bc58994e deleted

@@ -1,0 +1,69 @@
+{
+  "title": "Give a Mastra agent a BlinkVM workspace",
+  "summary": "Have a Mastra agent count HTTP responses by status code in a sandbox, then read the report it saved before deleting the workspace.",
+  "done": "the saved report shows `200 4`, `404 2` and `503 1` and the agent reports three failed requests.",
+  "order": 4,
+  "tags": [
+    "mastra",
+    "workspace",
+    "shell"
+  ],
+  "model": "openai",
+  "mock": [
+    {
+      "tool": "mastra_workspace_execute_command",
+      "input": {
+        "command": "sort /home/user/requests.log | uniq -c | sort -nr | awk '{print $2, $1}' | tee /home/user/counts.txt"
+      }
+    },
+    {
+      "text": "Three requests failed. Two returned 404 and one returned 503."
+    }
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Saved report:\\n200 4\\n404 2\\n503 1$",
+    "^Agent: Three requests failed"
+  ],
+  "expectToolResult": [
+    "200 4",
+    "404 2",
+    "503 1"
+  ],
+  "how": [
+    "`BlinkVMSandbox.start()` boots the workspace. `sandbox.blinkvm.files.write()` puts a seven-line log in the sandbox.",
+    "`new Workspace({ sandbox })` gives the agent Mastra’s `mastra_workspace_execute_command` tool. The shell command prints the counts and saves a copy in `counts.txt`.",
+    "`files.read()` retrieves the report directly from the sandbox. `destroy()` deletes the sandbox and its files."
+  ],
+  "next": [
+    {
+      "title": "Give a LangChain or LangGraph agent a Python sandbox",
+      "href": "../langchain/"
+    },
+    {
+      "title": "Connect an MCP client to BlinkVM",
+      "href": "../mcp-server/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "typescript": 1.8
+    },
+    "costUsdAtMost": 0.000016,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  },
+  "card": {
+    "from": "^Agent: (.+)$",
+    "big": "$1",
+    "lines": [
+      "Mastra agent read logs in a BlinkVM workspace"
+    ]
+  }
+}

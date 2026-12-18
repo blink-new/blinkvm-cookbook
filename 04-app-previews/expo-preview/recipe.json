@@ -1,0 +1,64 @@
+{
+  "title": "Preview an Expo app in the browser",
+  "summary": "Edit an Expo Router screen and open a water tracker built with React Native at a signed web URL.",
+  "done": "it prints `Add a glass: 5 of 8 glasses → 6 of 8 glasses` and the preview host. Open the link and tap **Add a glass** to fill the next bar.",
+  "order": 3,
+  "tags": [
+    "expo",
+    "react native",
+    "metro",
+    "preview"
+  ],
+  "model": null,
+  "timeout": 300,
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Browser sandbox \\S+ is ready$",
+    "^Add a glass: 5 of 8 glasses → 6 of 8 glasses$",
+    "^Preview host: 8081-[\\w-]+\\.blinkvm\\.dev$"
+  ],
+  "how": [
+    "`Sandbox.create(\"expo\")` starts Metro on port 8081. A team's first start can take a minute, so the script retries HTTP 503 responses.",
+    "`files.write` replaces the sample tabs with an Expo Router `Slot` and writes the home screen in `src/app/index.tsx`.",
+    "`ports.previewUrl` (Python `ports.preview_url`) signs the link. Chromium in a `playwright` sandbox gives Metro up to 90 seconds to load the page, clicks **Add a glass** and checks that the count increases from 5 to 6.",
+    "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
+  ],
+  "next": [
+    {
+      "title": "Turn a prompt into a running web app with a live preview",
+      "href": "../prompt-to-app/"
+    },
+    {
+      "title": "Explore the template gallery",
+      "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/"
+    },
+    {
+      "title": "Share a port with a signed URL",
+      "href": "https://blinkvm.dev/docs/sandboxes/ports/"
+    }
+  ],
+  "imageAlt": "Water tracker shows five filled blue bars out of eight and a green Add a glass button.",
+  "image": "assets/result.png",
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "interactive": {
+    "holdSeconds": 60,
+    "what": "keeps the preview running for you to try"
+  },
+  "measured": {
+    "runSeconds": {
+      "typescript": 26.3,
+      "python": 27.2
+    },
+    "costUsdAtMost": 0.000713,
+    "sandboxes": 2,
+    "date": "2026-12-18"
+  }
+}

@@ -1,0 +1,130 @@
+# Keep files across sandboxes with a volume
+
+Write a checkpoint to a 1 GiB volume, delete the writer and read the same file from a fresh sandbox.
+
+**Done when:** the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.
+
+![epoch=12 outlived its sandbox. Written in one sandbox, read in the next. The volume was deleted at the end](assets/card.svg)
+
+| Runs in | Sandbox cost per run | Languages | You need |
+| --- | --- | --- | --- |
+| about 40 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+
+## Run it
+
+1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).
+
+   ```sh
+   export BLINK_SANDBOX_API_KEY=odr_sk_...
+   ```
+
+2. Get the code:
+
+   ```sh
+   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
+   cd blinkvm-cookbook/08-persistence/volumes
+   ```
+
+3. Run any variant:
+
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+## The code
+
+### TypeScript: `typescript/index.ts`
+
+```ts
+import { setTimeout as sleep } from "node:timers/promises";
+import { Sandbox, SandboxClient, SandboxError } from "@blinkdotnew/blinkvm";
+
+const client = new SandboxClient();
+const name = `vol-${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
+const path = "/data/checkpoint.txt";
+const options = { volumeMounts: { "/data": name }, timeoutMs: 5 * 60_000 };
+
+// Detaching the volume can finish a few seconds after the sandbox stops.
+async function whenFree<T>(action: () => Promise<T>): Promise<T> {
+  const deadline = Date.now() + 60_000;
+  while (true) {
+    try {
+      return await action();
+    } catch (e) {
+      if (!(e instanceof SandboxError) || e.status !== 409 ||
+          e.code !== "volume_in_use" || Date.now() >= deadline) throw e;
+      await sleep(5000);
+    }
+  }
+}
+
+async function deleteVolume() {
+  await whenFree(() => client.volumes.delete(name));
+  console.log(`Volume ${name} deleted`);
+}
+
+await client.volumes.create({ name, sizeGb: 1 });
+try {
+  const writer = await whenFree(() => Sandbox.create(options));
+  try {
+    console.log(`Writer sandbox ${writer.sandboxId}`);
+    await writer.files.write(path, "epoch=12", { user: "root" });
+    console.log("Wrote epoch=12");
+  } finally {
+    await writer.kill();
+  }
+  console.log("Writer deleted");
+
+  const reader = await whenFree(() => Sandbox.create(options));
+  try {
+    console.log(`Reader sandbox ${reader.sandboxId}`);
+    console.log(`Read ${path}: ${await reader.files.read(path, { user: "root" })}`);
+  } finally {
+    await reader.kill();
+  }
+} finally {
+  await deleteVolume(); // Drop this line to keep the volume.
+}
+```
+
+The other variant:
+
+- **Python**: [`python/main.py`](python/main.py)
+
+## What you'll see
+
+```text
+Writer sandbox sbx_sttqyih77vl5
+Wrote epoch=12
+Writer deleted
+Reader sandbox sbx_jdunirwfzuzl
+Read /data/checkpoint.txt: epoch=12
+Volume vol-9303bc58994e deleted
+```
+
+## How it works
+
+- `SandboxClient` creates a named volume. `volumeMounts` (Python `volume_mounts`) maps `/data` to that name in each `Sandbox.create` call.
+- `files.write` saves the checkpoint on the volume. After the writer closes, the reader mounts the volume and calls `files.read` on the same path.
+- One sandbox can mount the volume at a time. If it is still detaching, retry `volume_in_use` after five seconds.
+- `volumes.delete` (Python `delete_volume`) removes the volume after the reader closes. Keep it to share the file with a later run.
+
+## Next steps
+
+- [Snapshot a sandbox and fork it into independent copies](../snapshot-and-fork/)
+- [Pause a sandbox with memory intact](../pause-resume/)
+
+<details>
+<summary>Copy a prompt for your coding agent</summary>
+
+```text
+Run the BlinkVM cookbook recipe "Keep files across sandboxes with a volume" and show me the result.
+1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/volumes/typescript
+3. npm install && node index.ts
+4. Done when: the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.
+Then explain how typescript/index.ts works and how I would use it in my project.
+```
+
+</details>
+
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
