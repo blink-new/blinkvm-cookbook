@@ -1,4 +1,0 @@
-Sandbox h-a89d9e2ff1d1-7dba14ed07389afd is ready
-Browser sandbox h-6d76fd5e24ee-b4c6fac8a1737a9c is ready
-Next palette: Coastal dusk → Alpine lake
-Preview host: 5173-h-a89d9e2ff1d1-7dba14ed07389afd.blinkvm.dev

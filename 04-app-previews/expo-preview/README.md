@@ -218,10 +218,10 @@ with sync_playwright() as p:
 ## What you'll see
 
 ```text
-Sandbox h-a89d9e2ff1d1-1bae05deee62aed2 is ready
-Browser sandbox h-6d76fd5e24ee-20a55994247638a9 is ready
+Sandbox h-ccedbe231a4c-0aa8fbba61946c1a is ready
+Browser sandbox h-fe73c71d4011-2f0e82d1dcb79186 is ready
 Add a glass: 5 of 8 glasses → 6 of 8 glasses
-Preview host: 8081-h-a89d9e2ff1d1-1bae05deee62aed2.blinkvm.dev
+Preview host: 8081-h-ccedbe231a4c-0aa8fbba61946c1a.blinkvm.dev
 ```
 
 ## How it works
@@ -233,7 +233,7 @@ Preview host: 8081-h-a89d9e2ff1d1-1bae05deee62aed2.blinkvm.dev
 
 ## Next steps
 
-- [Share a live React preview](../live-app-preview/)
+- [Turn a prompt into a running web app with a live preview](../prompt-to-app/)
 - [Explore the template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/)
 - [Share a port with a signed URL](https://blinkvm.dev/docs/sandboxes/ports/)
 

@@ -1,8 +1,8 @@
 {
   "title": "Turn a prompt into a running web app with a live preview",
-  "summary": "Ask Claude for a React tip calculator, render it in Chromium and send the heading back to Claude before sharing the preview.",
-  "done": "it prints `Browser read: Tip calculator`, Claude’s reply and the preview host.",
-  "order": 2,
+  "summary": "Ask Claude to build a React tip calculator, check the bill split in Chromium and share the running app with a signed link.",
+  "done": "Chromium changes **People** from 3 to 4 and the script prints `3 people: $38.40`, `4 people: $28.80` and the preview host.",
+  "order": 1,
   "tags": [
     "claude",
     "react",
@@ -18,29 +18,33 @@
       }
     },
     {
-      "text": "The Tip calculator rendered with the requested heading."
+      "text": "Changing People from 3 to 4 reduced the cost per person from $38.40 to $28.80."
     }
   ],
   "expect": [
     "^Sandbox \\S+ is ready$",
     "^Browser sandbox \\S+ is ready$",
     "^Browser read: Tip calculator$",
-    "^Claude: The Tip calculator rendered",
+    "^3 people: \\$38\\.40$",
+    "^4 people: \\$28\\.80$",
+    "^Claude: Changing People from 3 to 4",
     "^Preview host: 5173-[\\w-]+\\.blinkvm\\.dev$"
   ],
   "expectToolResult": [
-    "^Tip calculator$"
+    "^Tip calculator$",
+    "^3 people: \\$38\\.40$",
+    "^4 people: \\$28\\.80$"
   ],
   "how": [
-    "Claude calls `preview` with a complete React component. `files.write` replaces `src/App.tsx` in a `vite-react` sandbox.",
-    "`ports.previewUrl` (Python `ports.preview_url`) signs the link. `commands.run` opens it in a separate `playwright` sandbox and reads the page heading.",
-    "The second `messages.create` call gives Claude the heading as a `tool_result`. The signed link stays out of the model conversation.",
-    "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
+    "Claude calls `preview` with a React component. `files.write` replaces `src/App.tsx` in a running `vite-react` sandbox. `ports.previewUrl` (Python `ports.preview_url`) signs the link.",
+    "In a `playwright` sandbox, Chromium changes **People** from 3 to 4. The script sends the heading and both totals back to Claude as a `tool_result`.",
+    "With only a BlinkVM key, run `npm run recipe -- prompt-to-app` from the cookbook root. A fixed Claude reply supplies the component for the same live preview and Chromium test in both languages.",
+    "The same preview code works with `nextjs` or `vue`. For Next.js, request a client component for `src/app/page.tsx` and use port 3000. For Vue, request `src/App.vue` and keep port 5173."
   ],
   "next": [
     {
-      "title": "Edit the React component yourself",
-      "href": "../live-app-preview/"
+      "title": "Build an AI data analyst web app with Next.js",
+      "href": "../ai-data-analyst-app/"
     },
     {
       "title": "Let Claude or GPT run Python to answer questions and draw charts",
@@ -64,14 +68,14 @@
   },
   "interactive": {
     "holdSeconds": 60,
-    "what": "keeps the preview open so you can open it"
+    "what": "keeps the signed preview link live"
   },
   "measured": {
     "runSeconds": {
-      "python": 9.3,
-      "typescript": 8.1
+      "python": 9.5,
+      "typescript": 8.7
     },
-    "costUsdAtMost": 0.000209,
+    "costUsdAtMost": 0.00022,
     "sandboxes": 2,
     "date": "2026-12-18"
   }

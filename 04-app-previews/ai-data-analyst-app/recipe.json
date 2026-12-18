@@ -2,7 +2,7 @@
   "title": "Build an AI data analyst web app with Next.js",
   "summary": "Ask Claude a question about a CSV and get a Next.js report with the answer, the Python behind it and a downloadable chart.",
   "done": "it prints `Search` with `3140` and verifies the answer, Python source, download link and original chart on the live report.",
-  "order": 5,
+  "order": 4,
   "tags": [
     "next.js",
     "claude",
@@ -69,9 +69,9 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 10.4
+      "typescript": 10.6
     },
-    "costUsdAtMost": 0.000304,
+    "costUsdAtMost": 0.000309,
     "sandboxes": 2,
     "date": "2026-12-18"
   }

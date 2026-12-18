@@ -184,11 +184,11 @@ with sync_playwright() as p:
 ## What you'll see
 
 ```text
-Sandbox h-fe73c71d4011-1f8209fb08055a50 is ready
-Browser sandbox h-5a6e12405df8-4bab1e3ff3c7d153 is ready
+Sandbox h-a249d984c2f5-c99d4d5d14f84621 is ready
+Browser sandbox h-d23eb912a0d2-0f3d450ec4ea7158 is ready
 Bike rentals
 Weekly rides: 604
-Preview host: 8501-h-fe73c71d4011-1f8209fb08055a50.blinkvm.dev
+Preview host: 8501-h-a249d984c2f5-c99d4d5d14f84621.blinkvm.dev
 ```
 
 ## How it works
@@ -200,7 +200,7 @@ Preview host: 8501-h-fe73c71d4011-1f8209fb08055a50.blinkvm.dev
 
 ## Next steps
 
-- [Edit a running React app](../live-app-preview/)
+- [Turn a prompt into a running web app with a live preview](../prompt-to-app/)
 - [Explore the template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/)
 - [Share a port with a signed URL](https://blinkvm.dev/docs/sandboxes/ports/)
 

@@ -24,7 +24,12 @@ const tools: Anthropic.Tool[] = [{
 }];
 const messages: Anthropic.MessageParam[] = [{
   role: "user",
-  content: "Build a tip calculator with an h1 of “Tip calculator”. Start at $96, 20% and 3 people. Show the cost per person. After previewing, summarize the result in one sentence.",
+  content: "Build a tip calculator with an h1 of “Tip calculator”. " +
+    "Start with a $96 bill, a 20% tip and 3 people. " +
+    "Use a number input labeled “People”. " +
+    "Show the per-person total in a single <output> as USD with a dollar sign and two decimals. " +
+    "Recalculate on input. " +
+    "Summarize the preview test in one sentence.",
 }];
 const reply = await client.messages.create({
   model, tools, messages, max_tokens: 4096,
@@ -40,30 +45,41 @@ try {
   const url = new URL(await sbx.ports.previewUrl(5173));
 
   const browser = await start("playwright");
-  let title: string;
+  let proof: string;
   try {
     console.log(`Browser sandbox ${browser.sandboxId} is ready`);
     await browser.files.write("/tmp/check.py", `import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page()
     page.goto(os.environ["PREVIEW_URL"])
     print(page.get_by_role("heading", name="Tip calculator", exact=True, level=1).inner_text())
+    people = page.get_by_label("People", exact=True)
+    total = page.locator("output")
+    expect(people).to_have_value("3")
+    expect(total).to_be_visible()
+    expect(total).to_have_text("$38.40")
+    print("3 people:", total.inner_text())
+    people.fill("4")
+    expect(people).to_have_value("4")
+    expect(total).to_have_text("$28.80")
+    expect(total).to_be_visible()
+    print("4 people:", total.inner_text())
     browser.close()
 `);
     const result = await browser.commands.run("python3 /tmp/check.py", {
       envs: { PREVIEW_URL: url.href }, timeoutMs: 60_000,
     });
-    title = result.stdout.trim();
-    console.log("Browser read:", title);
+    proof = result.stdout.trim();
+    console.log("Browser read:", proof);
   } finally {
     await browser.kill();
   }
 
   messages.push({ role: "assistant", content: reply.content });
-  messages.push({ role: "user", content: [{ type: "tool_result", tool_use_id: call.id, content: title }] });
+  messages.push({ role: "user", content: [{ type: "tool_result", tool_use_id: call.id, content: proof }] });
   const answer = await client.messages.create({ model, tools, messages, max_tokens: 512, tool_choice: { type: "none" } });
   for (const b of answer.content) if (b.type === "text") console.log("Claude:", b.text);
   console.log("Preview host:", url.host);

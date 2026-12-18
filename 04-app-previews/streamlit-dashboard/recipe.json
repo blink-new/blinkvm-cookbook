@@ -2,7 +2,7 @@
   "title": "Publish a Streamlit dashboard from a sandbox",
   "summary": "Turn 14 days of bike rental counts into a live bar chart, then open the signed link in Chromium to verify the dashboard.",
   "done": "the browser reads `Bike rentals` and `Weekly rides: 604` from the live dashboard.",
-  "order": 3,
+  "order": 2,
   "tags": [
     "streamlit",
     "charts",
@@ -24,8 +24,8 @@
   ],
   "next": [
     {
-      "title": "Edit a running React app",
-      "href": "../live-app-preview/"
+      "title": "Turn a prompt into a running web app with a live preview",
+      "href": "../prompt-to-app/"
     },
     {
       "title": "Explore the template gallery",
@@ -53,10 +53,10 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 10.6,
-      "typescript": 10.3
+      "python": 10.1,
+      "typescript": 10.4
     },
-    "costUsdAtMost": 0.000283,
+    "costUsdAtMost": 0.000281,
     "sandboxes": 2,
     "date": "2026-12-18"
   }

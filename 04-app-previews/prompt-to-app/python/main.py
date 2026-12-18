@@ -31,7 +31,14 @@ tools = [{
 }]
 messages = [{
     "role": "user",
-    "content": "Build a tip calculator with an h1 of “Tip calculator”. Start at $96, 20% and 3 people. Show the cost per person. After previewing, summarize the result in one sentence.",
+    "content": (
+        "Build a tip calculator with an h1 of “Tip calculator”. "
+        "Start with a $96 bill, a 20% tip and 3 people. "
+        "Use a number input labeled “People”. "
+        "Show the per-person total in a single <output> as USD with a dollar sign and two decimals. "
+        "Recalculate on input. "
+        "Summarize the preview test in one sentence."
+    ),
 }]
 reply = client.messages.create(
     model=model, tools=tools, messages=messages, max_tokens=4096,
@@ -49,23 +56,34 @@ with start("vite-react") as sbx:
     with start("playwright") as browser:
         print(f"Browser sandbox {browser.sandbox_id} is ready")
         browser.files.write("/tmp/check.py", '''import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page()
     page.goto(os.environ["PREVIEW_URL"])
     print(page.get_by_role("heading", name="Tip calculator", exact=True, level=1).inner_text())
+    people = page.get_by_label("People", exact=True)
+    total = page.locator("output")
+    expect(people).to_have_value("3")
+    expect(total).to_be_visible()
+    expect(total).to_have_text("$38.40")
+    print("3 people:", total.inner_text())
+    people.fill("4")
+    expect(people).to_have_value("4")
+    expect(total).to_have_text("$28.80")
+    expect(total).to_be_visible()
+    print("4 people:", total.inner_text())
     browser.close()
 ''')
         result = browser.commands.run(
             "python3 /tmp/check.py", envs={"PREVIEW_URL": url.geturl()}, timeout=60
         )
-        title = result.stdout.strip()
-        print("Browser read:", title)
+        proof = result.stdout.strip()
+        print("Browser read:", proof)
 
     messages.append({"role": "assistant", "content": reply.content})
-    tool_result = {"type": "tool_result", "tool_use_id": call.id, "content": title}
+    tool_result = {"type": "tool_result", "tool_use_id": call.id, "content": proof}
     messages.append({"role": "user", "content": [tool_result]})
     answer = client.messages.create(
         model=model, tools=tools, messages=messages, max_tokens=512, tool_choice={"type": "none"}

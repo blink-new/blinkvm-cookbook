@@ -2,7 +2,7 @@
   "title": "Preview an Expo app in the browser",
   "summary": "Edit an Expo Router screen and open a water tracker built with React Native at a signed web URL.",
   "done": "it prints `Add a glass: 5 of 8 glasses → 6 of 8 glasses` and the preview host. Open the link and tap **Add a glass** to fill the next bar.",
-  "order": 4,
+  "order": 3,
   "tags": [
     "expo",
     "react native",
@@ -25,8 +25,8 @@
   ],
   "next": [
     {
-      "title": "Share a live React preview",
-      "href": "../live-app-preview/"
+      "title": "Turn a prompt into a running web app with a live preview",
+      "href": "../prompt-to-app/"
     },
     {
       "title": "Explore the template gallery",
@@ -54,10 +54,10 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 27.6,
-      "typescript": 27.9
+      "python": 27.3,
+      "typescript": 27.6
     },
-    "costUsdAtMost": 0.000719,
+    "costUsdAtMost": 0.00072,
     "sandboxes": 2,
     "date": "2026-12-18"
   }
