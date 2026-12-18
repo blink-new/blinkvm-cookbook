@@ -105,7 +105,7 @@ Also used: [`python/check.py`](python/check.py), [`browser.py`](browser.py).
 
 The other variant:
 
-- **TypeScript**: [`typescript/index.ts`](typescript/index.ts)
+- **TypeScript**: [`typescript/index.ts`](typescript/index.ts), [`typescript/check.ts`](typescript/check.ts), [`browser.py`](browser.py)
 
 Also in this recipe: [`typescript/check.ts`](typescript/check.ts).
 

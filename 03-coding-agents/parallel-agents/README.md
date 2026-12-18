@@ -35,7 +35,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
 
    <details><summary>No uv? The same with pip</summary>
 

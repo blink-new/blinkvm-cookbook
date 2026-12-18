@@ -123,7 +123,7 @@ Also used: [`shop/index.html`](shop/index.html), [`shop/products.json`](shop/pro
 
 The other variant:
 
-- **Python**: [`python/main.py`](python/main.py), [`python/scrape.py`](python/scrape.py)
+- **Python**: [`python/main.py`](python/main.py), [`python/scrape.py`](python/scrape.py), [`shop/index.html`](shop/index.html), [`shop/products.json`](shop/products.json)
 
 ## What you'll see
 

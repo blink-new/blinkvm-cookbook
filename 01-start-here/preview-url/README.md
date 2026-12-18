@@ -86,7 +86,7 @@ Also used: [`typescript/check.ts`](typescript/check.ts).
 
 The other variant:
 
-- **Python**: [`python/main.py`](python/main.py)
+- **Python**: [`python/main.py`](python/main.py), [`python/check.py`](python/check.py)
 
 Also in this recipe: [`python/check.py`](python/check.py).
 

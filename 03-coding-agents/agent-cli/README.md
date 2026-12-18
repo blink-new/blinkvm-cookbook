@@ -27,19 +27,24 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
    cd blinkvm-cookbook/03-coding-agents/agent-cli
    ```
 
-4. Run the Claude Code · TypeScript variant (Node 22.18 or later):
+4. Run the Claude Code · TypeScript variant with your Anthropic key (Node 22.18 or later):
 
    ```sh
    cd typescript && npm install && node index.ts
    ```
 
+   Or run the Codex · TypeScript variant with your OpenAI key (Node 22.18 or later):
+
+   ```sh
+   cd typescript && npm install && node index.ts codex
+   ```
+
    Other variants, from the same folder:
 
-   - **Claude Code · Python** (uv): `cd python && uv run main.py`
-   - **Codex · TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts codex`
-   - **Codex · Python** (uv): `cd python && uv run main.py codex`
-   - **OpenCode · TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts opencode`
-   - **OpenCode · Python** (uv): `cd python && uv run main.py opencode`
+   - **Claude Code · Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
+   - **Codex · Python** (uv, OPENAI_API_KEY): `cd python && uv run main.py codex`
+   - **OpenCode · TypeScript** (Node 22.18 or later, ANTHROPIC_API_KEY): `cd typescript && npm install && node index.ts opencode`
+   - **OpenCode · Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py opencode`
 
    <details><summary>No uv? The same with pip</summary>
 

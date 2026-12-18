@@ -35,7 +35,7 @@ Claude reads a repo, writes a fix and runs the tests through three tools you run
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
 
    <details><summary>No uv? The same with pip</summary>
 

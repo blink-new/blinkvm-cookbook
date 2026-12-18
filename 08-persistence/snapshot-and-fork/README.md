@@ -4,7 +4,7 @@ Save a file in a snapshot, try two different edits in live forks and recover the
 
 **Done when:** the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.
 
-![One snapshot of a source sandbox holding draft. Fork A changed it to blue, fork B to green, the source to revised, and a sandbox restored from the snapshot still reads draft](assets/card.svg)
+![A source sandbox holding draft was saved as snapshot snap-fdaa632abe1945fe8df9 and forked twice. Fork A changed it to blue, fork B to green, the source to revised, and a sandbox restored from the snapshot still reads draft](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

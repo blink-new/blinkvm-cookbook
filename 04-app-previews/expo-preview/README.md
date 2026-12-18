@@ -94,7 +94,7 @@ Also used: [`typescript/check.ts`](typescript/check.ts), [`screen.tsx`](screen.t
 
 The other variant:
 
-- **Python**: [`python/main.py`](python/main.py)
+- **Python**: [`python/main.py`](python/main.py), [`python/check.py`](python/check.py), [`screen.tsx`](screen.tsx), [`browser.py`](browser.py)
 
 Also in this recipe: [`python/check.py`](python/check.py).
 

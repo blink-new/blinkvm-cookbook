@@ -221,7 +221,8 @@ function codeBlocks(r) {
   const shown = new Set(files.map((f) => recipePath(r, first, f)));
   const others = new Map();
   for (const lang of rest) {
-    const paths = [mainFile(r, lang), ...(r.languages[lang].show ?? [])].map((f) => recipePath(r, lang, f)).filter((p) => !shown.has(p));
+    // Its own files, plus the helpers it imports (`files`), so every variant's code is one click away.
+    const paths = [...new Set([mainFile(r, lang), ...(r.languages[lang].show ?? []), ...(r.languages[lang].files ?? [])].map((f) => recipePath(r, lang, f)))].filter((p) => !shown.has(p));
     if (!paths.length) continue;
     const key = paths.join("|");
     others.set(key, { paths, labels: [...(others.get(key)?.labels ?? []), labelOf(r, lang)] });
@@ -307,21 +308,24 @@ export function runItMarkdown(r) {
     "   ```",
     "",
   );
-  // One command to copy for the first variant; the others as one line each; pip versions folded away.
+  // One command to copy for the first variant (one per model provider, so an OpenAI key never runs a Claude
+  // variant); the others as one line each; pip versions folded away.
   const command = (lang, run = runSteps(r, lang)) =>
     `cd ${dirOf(r, lang)} && ${(r.languages[lang].exports ?? []).map((e) => `export ${e} && `).join("")}${run}`;
-  const [first, ...rest] = langs;
-  out.push(
-    `${n}. Run ${langs.length > 1 ? `the ${labelOf(r, first)} variant` : "it"} (${needsOf(r, first)}):`,
-    "",
-    "   ```sh",
-    `   ${command(first)}`,
-    "   ```",
-    "",
-  );
+  const needs = (lang) => [needsOf(r, lang), modelOf(r, lang)?.key].filter(Boolean).join(", ");
+  const providers = modelsOf(r);
+  const primaries =
+    providers.length > 1 ? providers.map((m) => langs.find((l) => modelOf(r, l)?.key === m.key)).filter(Boolean) : [langs[0]];
+  primaries.forEach((lang, i) => {
+    const m = modelOf(r, lang);
+    const lead = i === 0 ? `${n}. Run` : "   Or run";
+    const what = langs.length > 1 ? `the ${labelOf(r, lang)} variant` : "it";
+    out.push(`${lead} ${what}${providers.length > 1 ? ` with your ${m.vendor} key` : ""} (${needsOf(r, lang)}):`, "", "   ```sh", `   ${command(lang)}`, "   ```", "");
+  });
+  const rest = langs.filter((l) => !primaries.includes(l));
   if (rest.length) {
     out.push("   Other variants, from the same folder:", "");
-    for (const lang of rest) out.push(`   - **${labelOf(r, lang)}** (${needsOf(r, lang)}): \`${command(lang)}\``);
+    for (const lang of rest) out.push(`   - **${labelOf(r, lang)}** (${needs(lang)}): \`${command(lang)}\``);
     out.push("");
   }
   const pips = langs.map((lang) => [lang, /\buv run\b/.test(r.languages[lang].run) ? pipLine(r, lang) : null]).filter(([, p]) => p);
@@ -454,9 +458,12 @@ function llmsTxt(sections) {
       const langs = runtimesOf(r).join(", ");
       const keys = isWorkflow(r) ? "the BlinkVM GitHub App" : `a BlinkVM key${modelsOf(r).length ? ` (${modelsOf(r).map((m) => m.vendor).join(" or ")} key optional: CI uses a fixed reply)` : ""}`;
       // Each variant's main file too, so an agent can fetch the code it wants without reading the page first.
-      const code = [...new Map(langsOf(r).map((l) => [`${dirOf(r, l)}/${mainFile(r, l)}`, labelOf(r, l)])).entries()]
-        .map(([file, label]) => `[${label}](${RAW}/${rel(r)}/${file})`)
-        .join(", ");
+      const byFile = new Map();
+      for (const l of langsOf(r)) {
+        const file = `${dirOf(r, l)}/${mainFile(r, l)}`;
+        byFile.set(file, [...(byFile.get(file) ?? []), labelOf(r, l)]);
+      }
+      const code = [...byFile].map(([file, labels]) => `[${labels.join(", ")}](${RAW}/${rel(r)}/${file})`).join("; ");
       out.push(`- [${r.title}](${RAW}/${rel(r)}/README.md): ${r.summary} ${langs}. Needs ${keys}. Code: ${code}.`);
     }
     out.push("");
@@ -725,8 +732,8 @@ export function measureChoices(files, sections, { sameCode = sameCodeAsRevision 
         ? "no single run with a run id and commit covers every variant"
         : rows.some((x) => !x.ok)
           ? "its newest complete run failed"
-          : typeof rows[0].output !== "string" || rows[0].outputComplete === false
-            ? "that run kept no complete output"
+          : rows.some((x) => typeof x.output !== "string" || x.outputComplete === false || !cleanOutput(x.output))
+            ? "a variant in that run kept no complete output"
             : !sameCode(r, run.revision)
               ? `its code changed since the run's commit ${String(run.revision).slice(0, 7)}`
               : null;

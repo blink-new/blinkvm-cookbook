@@ -27,17 +27,22 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
    cd blinkvm-cookbook/05-browser-and-computer-use/computer-use
    ```
 
-4. Run the Claude · Python variant (uv):
+4. Run the Claude · Python variant with your Anthropic key (uv):
 
    ```sh
    cd claude-python && uv run main.py
    ```
 
+   Or run the OpenAI · Python variant with your OpenAI key (uv):
+
+   ```sh
+   cd openai-python && uv run main.py
+   ```
+
    Other variants, from the same folder:
 
-   - **Claude · TypeScript** (Node 22.18 or later): `cd claude-typescript && npm install && node index.ts`
-   - **OpenAI · Python** (uv): `cd openai-python && uv run main.py`
-   - **OpenAI · TypeScript** (Node 22.18 or later): `cd openai-typescript && npm install && node index.ts`
+   - **Claude · TypeScript** (Node 22.18 or later, ANTHROPIC_API_KEY): `cd claude-typescript && npm install && node index.ts`
+   - **OpenAI · TypeScript** (Node 22.18 or later, OPENAI_API_KEY): `cd openai-typescript && npm install && node index.ts`
 
    <details><summary>No uv? The same with pip</summary>
 
@@ -119,9 +124,9 @@ Also used: [`desktop.py`](desktop.py).
 
 The other variants:
 
-- **Claude · TypeScript**: [`claude-typescript/index.ts`](claude-typescript/index.ts)
-- **OpenAI · Python**: [`openai-python/main.py`](openai-python/main.py)
-- **OpenAI · TypeScript**: [`openai-typescript/index.ts`](openai-typescript/index.ts)
+- **Claude · TypeScript**: [`claude-typescript/index.ts`](claude-typescript/index.ts), [`desktop.ts`](desktop.ts)
+- **OpenAI · Python**: [`openai-python/main.py`](openai-python/main.py), [`desktop.py`](desktop.py)
+- **OpenAI · TypeScript**: [`openai-typescript/index.ts`](openai-typescript/index.ts), [`desktop.ts`](desktop.ts)
 
 Also in this recipe: [`form_app.py`](form_app.py).
 

@@ -60,7 +60,7 @@
       "Source now reads (\\w+)",
       "Restored snapshot reads (\\w+)"
     ],
-    "alt": "One snapshot of a source sandbox holding $1. Fork A changed it to $3, fork B to $4, the source to $5, and a sandbox restored from the snapshot still reads $6",
+    "alt": "A source sandbox holding $1 was saved as snapshot $2 and forked twice. Fork A changed it to $3, fork B to $4, the source to $5, and a sandbox restored from the snapshot still reads $6",
     "root": {
       "label": "Source",
       "value": "$1"
@@ -74,11 +74,13 @@
       },
       {
         "label": "Fork A",
-        "value": "$3"
+        "value": "$3",
+        "from": "source"
       },
       {
         "label": "Fork B",
-        "value": "$4"
+        "value": "$4",
+        "from": "source"
       },
       {
         "label": "Restored",

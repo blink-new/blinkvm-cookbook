@@ -4,7 +4,7 @@ Give a sandbox an API key as a secret rule: requests to the allowed host are aut
 
 **Done when:** it prints that the sandbox read its own status (`running`) with no key, that sending the placeholder elsewhere got `HTTP 403`, and `the real key is not there`.
 
-![Inside the sandbox the key is a placeholder, blink_sec_.... The call to the BlinkVM API got the real key and read status running; the placeholder sent to example.com got HTTP 403](assets/card.svg)
+![Inside the sandbox the key is a placeholder, blink_sec_.... The call to the BlinkVM API had the real key added on the way out and read status running; a request carrying the placeholder to example.com was refused by the egress proxy with HTTP 403](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Inside the sandbox the key is a placeholder, blink_sec_.... The call to the BlinkVM API got the real key and read status running; the placeholder sent to example.com got HTTP 403">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Inside the sandbox the key is a placeholder, blink_sec_.... The call to the BlinkVM API had the real key added on the way out and read status running; a request carrying the placeholder to example.com was refused by the egress proxy with HTTP 403">
   <style>
     svg{--bg:#ffffff;--panel:#f6f8fa;--line:#d1d9e0;--ink:#1f2328;--ink2:#4b5563;--ink3:#6b7280;--ok:#1a7f37;--okbg:#dafbe1;--no:#cf222e;--nobg:#ffebe9;--warn:#bf8700;--mark:#6366f1;--acc:#5e61e5;--accbg:#ecedfd;--okt:#197934;--not:#cf222e}
     @media (prefers-color-scheme:dark){svg{--bg:#161b22;--panel:#0d1117;--line:#30363d;--ink:#e6edf3;--ink2:#c0c8d2;--ink3:#8b949e;--ok:#3fb950;--okbg:#1b3629;--no:#f85149;--nobg:#3f2529;--warn:#d29922;--mark:#6366f1;--acc:#7a7df3;--accbg:#252a4b;--okt:#3fb950;--not:#f96b64}}
@@ -23,11 +23,11 @@
   <text x="396" y="160" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">API GETS THE KEY</text>
   <text x="396" y="190" class="m okt" font-size="22" font-weight="600" xml:space="preserve">running</text>
   <rect x="380" y="250" width="224" height="90" rx="12" class="pn" stroke-width="1.5"/>
-  <text x="396" y="278" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">EXAMPLE.COM GETS</text>
+  <text x="396" y="278" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">PROXY BLOCKED IT</text>
   <text x="396" y="308" class="m not" font-size="22" font-weight="600" xml:space="preserve">HTTP 403</text>
   <path d="M148 234 L148 285 Q148 295 158 295 L373 295" class="edn" stroke-width="2" stroke-linecap="round"/>
   <path d="M366 289 L374 295 L366 301" class="edn" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="166" y="283" class="i3" font-size="14" font-weight="600" xml:space="preserve">placeholder only</text>
+  <text x="166" y="283" class="i3" font-size="14" font-weight="600" xml:space="preserve">request to example.com</text>
   <circle cx="44" cy="368" r="8" class="eda" stroke-width="2"/><path d="M40.5 368 l2.5 2.5 l4.5 -5" class="eda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real run on BlinkVM · 2026-12-18</text>
 </svg>

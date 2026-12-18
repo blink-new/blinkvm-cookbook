@@ -61,7 +61,7 @@
       "read its own status: (\\w+)",
       "Sending the placeholder to (\\S+): (HTTP \\d+)"
     ],
-    "alt": "Inside the sandbox the key is a placeholder, $1. The call to the BlinkVM API got the real key and read status $2; the placeholder sent to $3 got $4",
+    "alt": "Inside the sandbox the key is a placeholder, $1. The call to the BlinkVM API had the real key added on the way out and read status $2; a request carrying the placeholder to $3 was refused by the egress proxy with $4",
     "title": "The key stays outside",
     "nodes": [
       {
@@ -78,9 +78,9 @@
       "key added"
     ],
     "branch": {
-      "edge": "placeholder only",
+      "edge": "request to $3",
       "node": {
-        "label": "$3 gets",
+        "label": "Proxy blocked it",
         "value": "$4",
         "tone": "no"
       }

@@ -4,7 +4,7 @@ Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools 
 
 **Done when:** the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.
 
-![An MCP client called the BlinkVM MCP server's tools (run, create, exec and more); the code ran in a sandbox and printed 12 unique routes, exit code 0](assets/card.svg)
+![An MCP client listed the BlinkVM MCP server's tools (run, create, exec and more) and called run; the code ran in a sandbox and printed 12 unique routes, exit code 0](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ print(len(list(permutations(cities, 2))), "unique routes")'`,
 
 The other variant:
 
-- **Python**: [`python/main.py`](python/main.py)
+- **Python**: [`python/main.py`](python/main.py), [`python/package.json`](python/package.json)
 
 ## What you'll see
 

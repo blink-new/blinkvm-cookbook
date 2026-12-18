@@ -35,14 +35,14 @@ Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, LangGra
 
    Other variants, from the same folder:
 
-   - **TypeScript · OpenAI Agents SDK** (Node 22.18 or later): `cd openai-typescript && npm install && node index.ts`
-   - **TypeScript · AI SDK** (Node 22.18 or later): `cd ai-sdk && npm install && node index.ts`
-   - **Python · LangChain / LangGraph** (uv): `cd langchain-python && uv run main.py`
-   - **TypeScript · LangChain / LangGraph** (Node 22.18 or later): `cd langchain-typescript && npm install && node index.ts`
-   - **Python · CrewAI** (uv): `cd crewai && uv run main.py`
-   - **Python · Agno** (uv): `cd agno && uv run main.py`
-   - **Python · Pydantic AI** (uv): `cd pydantic-ai && uv run main.py`
-   - **Python · smolagents** (uv): `cd smolagents && uv run main.py`
+   - **TypeScript · OpenAI Agents SDK** (Node 22.18 or later, OPENAI_API_KEY): `cd openai-typescript && npm install && node index.ts`
+   - **TypeScript · AI SDK** (Node 22.18 or later, OPENAI_API_KEY): `cd ai-sdk && npm install && node index.ts`
+   - **Python · LangChain / LangGraph** (uv, OPENAI_API_KEY): `cd langchain-python && uv run main.py`
+   - **TypeScript · LangChain / LangGraph** (Node 22.18 or later, OPENAI_API_KEY): `cd langchain-typescript && npm install && node index.ts`
+   - **Python · CrewAI** (uv, OPENAI_API_KEY): `cd crewai && uv run main.py`
+   - **Python · Agno** (uv, OPENAI_API_KEY): `cd agno && uv run main.py`
+   - **Python · Pydantic AI** (uv, OPENAI_API_KEY): `cd pydantic-ai && uv run main.py`
+   - **Python · smolagents** (uv, OPENAI_API_KEY): `cd smolagents && uv run main.py`
 
    <details><summary>No uv? The same with pip</summary>
 

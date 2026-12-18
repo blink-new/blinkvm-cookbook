@@ -27,17 +27,22 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
    cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter
    ```
 
-4. Run the Claude · TypeScript variant (Node 22.18 or later):
+4. Run the Claude · TypeScript variant with your Anthropic key (Node 22.18 or later):
 
    ```sh
    cd claude/typescript && npm install && node index.ts
    ```
 
+   Or run the GPT · TypeScript variant with your OpenAI key (Node 22.18 or later):
+
+   ```sh
+   cd openai/typescript && npm install && node index.ts
+   ```
+
    Other variants, from the same folder:
 
-   - **Claude · Python** (uv): `cd claude/python && uv run main.py`
-   - **GPT · TypeScript** (Node 22.18 or later): `cd openai/typescript && npm install && node index.ts`
-   - **GPT · Python** (uv): `cd openai/python && uv run main.py`
+   - **Claude · Python** (uv, ANTHROPIC_API_KEY): `cd claude/python && uv run main.py`
+   - **GPT · Python** (uv, OPENAI_API_KEY): `cd openai/python && uv run main.py`
 
    <details><summary>No uv? The same with pip</summary>
 

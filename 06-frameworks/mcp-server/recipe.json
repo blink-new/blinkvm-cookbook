@@ -62,7 +62,7 @@
       "^(\\d+ unique routes)$",
       "^exit code (\\d+)$"
     ],
-    "alt": "An MCP client called the BlinkVM MCP server's tools ($1, $2, $3 and more); the code ran in a sandbox and printed $4, exit code $5",
+    "alt": "An MCP client listed the BlinkVM MCP server's tools ($1, $2, $3 and more) and called $6; the code ran in a sandbox and printed $4, exit code $5",
     "title": "Any MCP client runs code",
     "nodes": [
       {
@@ -70,8 +70,9 @@
         "value": "Python or TypeScript"
       },
       {
-        "label": "MCP server",
-        "value": "$1, $2, $3 …",
+        "label": "MCP tool",
+        "value": "$6",
+        "sub": "called",
         "tone": "acc"
       },
       {
@@ -84,6 +85,12 @@
     "edges": [
       "calls",
       "runs"
+    ],
+    "code": [
+      {
+        "file": "python/main.py",
+        "re": "call_tool\\(\"(\\w+)\""
+      }
     ]
   }
 }

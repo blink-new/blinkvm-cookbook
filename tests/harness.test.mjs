@@ -276,6 +276,9 @@ test("measurements come from one complete, passing run of the current code, date
   assert.deepEqual(pick.rows.map((x) => x.output), ["2026-11-01T00:30:00Z-4 typescript", "2026-11-01T00:30:00Z-4 python"]);
   assert.equal(pick.date, "2026-11-01", "dated by the run, not by today");
   assert.match(measureChoices([good], sections, { sameCode: () => false })[0].why, /code changed since/);
+  // Every variant's output must be complete, or none is recorded: never one new output beside one stale one.
+  const cut = file("g.json", [row("2026-12-18T05:00:00Z-6", "typescript"), { ...row("2026-12-18T05:00:00Z-6", "python"), outputComplete: false }]);
+  assert.match(measureChoices([cut], sections, same)[0].why, /kept no complete output/);
   assert.match(measureChoices([file("f.json", [{ ...row("x", "typescript"), run: undefined }, { ...row("x", "python"), run: undefined }])], sections, same)[0].why, /no single run/);
 });
 

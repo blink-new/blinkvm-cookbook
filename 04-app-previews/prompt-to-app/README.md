@@ -37,7 +37,7 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
 
    <details><summary>No uv? The same with pip</summary>
 
@@ -118,7 +118,7 @@ Also used: [`typescript/check.ts`](typescript/check.ts), [`browser.py`](browser.
 
 The other variant:
 
-- **Python**: [`python/main.py`](python/main.py)
+- **Python**: [`python/main.py`](python/main.py), [`python/check.py`](python/check.py), [`browser.py`](browser.py)
 
 Also in this recipe: [`python/check.py`](python/check.py).
 
