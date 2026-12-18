@@ -1,0 +1,15 @@
+{
+  "name": "blinkvm-cookbook-ai-data-analyst-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.22.0",
+    "@blinkdotnew/blinkvm": "1.0.6"
+  }
+}
