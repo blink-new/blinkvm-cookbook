@@ -1,4 +1,4 @@
-Runner name: 'odr-155378884909-uwv7ur'    (second build in the same run, a fresh microVM)
+Runner name: 'odr-155378884909-uwv7ur'    (second build in the same run, a fresh runner)
 #6 importing cache manifest from gha:12073120743129405656
 #6 DONE 0.3s
 #7 [4/5] RUN npm ci --omit=dev

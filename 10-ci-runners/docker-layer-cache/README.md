@@ -63,7 +63,7 @@ CMD ["node", "src/server.js"]
 ## What you'll see on a BlinkVM runner
 
 ```text
-Runner name: 'odr-155378884909-uwv7ur'    (second build in the same run, a fresh microVM)
+Runner name: 'odr-155378884909-uwv7ur'    (second build in the same run, a fresh runner)
 #6 importing cache manifest from gha:12073120743129405656
 #6 DONE 0.3s
 #7 [4/5] RUN npm ci --omit=dev
@@ -82,7 +82,7 @@ This is the log of the verified run on 2026-12-18. Every push to main also runs 
 
 ## How it works
 
-- `docker/build-push-action` with `cache-to: type=gha,mode=max` saves every layer to the GitHub Actions cache, and `cache-from: type=gha` restores them on the next run, even though each BlinkVM runner is a fresh microVM.
+- `docker/build-push-action` with `cache-to: type=gha,mode=max` saves every layer to the GitHub Actions cache, and `cache-from: type=gha` restores them on the next run, even though each job gets a fresh BlinkVM runner.
 - The Dockerfile copies `package.json` and `package-lock.json` before the source, so the `npm ci` layer is reused until either of them changes.
 - `blink-4vcpu` gives Buildx four vCPUs; the same workflow runs on `blink` (2 vCPUs) or `blink-8vcpu`.
 

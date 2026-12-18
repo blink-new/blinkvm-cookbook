@@ -1,6 +1,6 @@
 # Move a GitHub Actions job to a BlinkVM runner in one line
 
-Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM microVM.
+Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM runner.
 
 **Done when:** the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.
 
@@ -76,7 +76,7 @@ This is the log of the verified run on 2026-12-18. Every push to main also runs 
 ## How it works
 
 - Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository, then change one line: `runs-on: blink`. Nothing else in the workflow changes.
-- Each job gets its own fresh microVM with the tools GitHub's Ubuntu runner has, and it is deleted when the job ends. Bigger labels: `blink-4vcpu`, `blink-8vcpu`, `blink-16vcpu`, and `blink-arm64` for Arm.
+- Each job runs on its own fresh EC2 instance with the tools GitHub's Ubuntu runner has, used for that job only. Bigger labels: `blink-4vcpu`, `blink-8vcpu`, `blink-16vcpu`, and `blink-arm64` for Arm.
 - Billing is per second while the job runs. To go back, change the line back to `ubuntu-latest`.
 
 ## Next steps
