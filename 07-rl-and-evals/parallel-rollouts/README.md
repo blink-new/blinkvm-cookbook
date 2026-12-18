@@ -188,11 +188,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Warm sandbox h-ccedbe231a4c-c434e4f2130f8558 saved as a snapshot in 7.1 s
-Rollouts: 24 finished, 0 failed, in 11.3 s (2.1 rollouts/s, 8 at a time)
+Warm sandbox h-e0ade5eb6150-6692e5e4b8b88eba saved as a snapshot in 7.6 s
+Rollouts: 24 finished, 0 failed, in 10.8 s (2.2 rollouts/s, 8 at a time)
 Mean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)
-Start from snapshot p50: 1441 ms, p95: 1811 ms
-Sandbox cost: $0.0014 for 89 sandbox-seconds
+Start from snapshot p50: 1341 ms, p95: 1815 ms
+Sandbox cost: $0.0014 for 87 sandbox-seconds
 Saved rollouts.png
 ```
 

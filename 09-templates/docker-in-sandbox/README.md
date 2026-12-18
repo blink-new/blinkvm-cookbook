@@ -81,7 +81,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-6facc05f3187-4313fa33a07e5b56 is ready
+Sandbox h-6facc05f3187-5d96fcb63c0c1b6f is ready
 Hello from BusyBox
 Hello from my image
 greeting demo:v1 Exited (0) Less than a second ago

@@ -8,7 +8,7 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 2 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 6 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -119,7 +119,7 @@ The other variants:
 ## What you'll see
 
 ```text
-Sandbox h-fe73c71d4011-aabe769d11ffa3d3 is ready
+Sandbox h-962faaabee08-942c6f5924d4d79a is ready
 Claude runs:
 import matplotlib.pyplot as plt
 

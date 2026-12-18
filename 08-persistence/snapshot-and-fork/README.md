@@ -95,15 +95,15 @@ The other variant:
 ## What you'll see
 
 ```text
-Source sandbox h-29c989dd0335-464ee5c201e594d8
-Snapshot snap-b9f5732531214fa2a768 saved
-Fork A sandbox h-29c989dd0335-79a51050d386ebd4
+Source sandbox h-8640472b76d0-a5dc8f8f1b6e83a6
+Snapshot snap-f5c41b6cf01d4701be12 saved
+Fork A sandbox h-8640472b76d0-949ca1cdad139111
 Fork A starts with draft
-Fork B sandbox h-29c989dd0335-0001239e9d41597e
+Fork B sandbox h-8640472b76d0-b23eeb628d476b85
 Fork B starts with draft
 After edits: A = blue, B = green, source = draft
 Source now reads revised
-Restored sandbox h-29c989dd0335-39de8c5481591fc8
+Restored sandbox h-8640472b76d0-c44c41d578d3f24c
 Restored snapshot reads draft
 ```
 

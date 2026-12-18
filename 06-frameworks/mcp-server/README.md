@@ -93,8 +93,8 @@ exit code 0
 
 --- stderr
 
---- exit 0 · 0.7s (start 0.4s, run 0.1s) · default · $0
-h-ccedbe231a4c-9efdc96613cc31c1 deleted
+--- exit 0 · 0.7s (start 0.3s, run 0.1s) · default · $0
+h-a249d984c2f5-390eb2d94d859ea5 deleted
 ```
 
 ## How it works

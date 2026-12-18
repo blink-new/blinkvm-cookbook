@@ -4,7 +4,7 @@ Start a Linux microVM, run a command, write and read a file, then delete it, in 
 
 **Done when:** it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.
 
-![Sandbox up in 0.23 s. Ran a command, wrote and read a file. Deleted itself when the program ended](assets/card.svg)
+![Sandbox up in 0.48 s. Ran a command, wrote and read a file. Deleted itself when the program ended](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -66,7 +66,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-29c989dd0335-1351386d3449ecd6 started in 0.23 s
+Sandbox h-b4d442872c61-e2de18c290663d5e started in 0.48 s
 Linux 6.18.67 x86_64
 Python 3.12.16
 Hello from BlinkVM

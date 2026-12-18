@@ -8,7 +8,7 @@ Write a checkpoint to a 1 GiB volume, delete the writer and read the same file f
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 35 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 40 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -93,12 +93,12 @@ The other variant:
 ## What you'll see
 
 ```text
-Writer sandbox sbx_nq5qafsl4pey
+Writer sandbox sbx_sttqyih77vl5
 Wrote epoch=12
 Writer deleted
-Reader sandbox sbx_rjpr44moy7a7
+Reader sandbox sbx_jdunirwfzuzl
 Read /data/checkpoint.txt: epoch=12
-Volume vol-bddd30b697af deleted
+Volume vol-9303bc58994e deleted
 ```
 
 ## How it works

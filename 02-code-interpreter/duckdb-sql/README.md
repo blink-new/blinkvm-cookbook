@@ -8,7 +8,7 @@ Install DuckDB in a running sandbox, write a million orders to a Parquet file, q
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | Python, TypeScript | a BlinkVM key |
+| about 8 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 
 ## Run it
 
@@ -116,14 +116,14 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-3cbf1dc4056f5e70 is ready
+Sandbox h-a249d984c2f5-595ab84febde08ff is ready
 Wrote orders.parquet: 6.5 MB
 north   285,715 orders  $ 15,712,920.83  average $55.00
 east    285,714 orders  $ 15,712,786.68  average $54.99
 south   285,714 orders  $ 15,712,761.66  average $54.99
 west    142,857 orders  $  7,856,530.83  average $55.00
 Total  1,000,000 orders  $ 54,995,000.00
-Query took 19 ms
+Query took 20 ms
 Saved the chart to revenue.png (1032x542 pixels)
 ```
 

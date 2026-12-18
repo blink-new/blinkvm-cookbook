@@ -1,5 +1,5 @@
-Sandbox h-e0ade5eb6150-f0e0c00aaec86e30 is ready, with no internet access
+Sandbox h-b4d442872c61-f0e0c0b5227673d0 is ready, with no internet access
 Request to example.com failed: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
 Connection to 1.1.1.1:443 failed: TimeoutError: timed out
 Endless loop stopped after 3 s: TimeoutError
-The kernel still answers; the loop counted to 88,920,537
+The kernel still answers; the loop counted to 89,552,566

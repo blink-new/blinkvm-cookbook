@@ -147,13 +147,13 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-29c989dd0335-bfeeb68f3b9fea6e is ready
-Browser sandbox h-5a6e12405df8-9dca6ad6251a5a47 is ready
+Sandbox h-a249d984c2f5-d5faabd2917698f1 is ready
+Browser sandbox h-8640472b76d0-c080504d7b74a975 is ready
 Browser read: Tip calculator
 3 people: $38.40
 4 people: $28.80
 Claude: Changing People from 3 to 4 reduced the cost per person from $38.40 to $28.80.
-Preview host: 5173-h-29c989dd0335-bfeeb68f3b9fea6e.blinkvm.dev
+Preview host: 5173-h-a249d984c2f5-d5faabd2917698f1.blinkvm.dev
 ```
 
 In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.

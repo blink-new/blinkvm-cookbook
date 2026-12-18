@@ -8,7 +8,7 @@ Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 6 s | under $0.001 | Python | a BlinkVM key |
+| about 7 s | under $0.001 | Python | a BlinkVM key |
 
 ## Run it
 

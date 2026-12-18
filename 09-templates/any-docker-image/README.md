@@ -4,7 +4,7 @@ Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu
 
 **Done when:** it prints the create time, `Ubuntu 24.04` with its release details and the architecture reported by `dpkg`.
 
-![ubuntu:24.04 booted as a sandbox. Ubuntu 24.04.5 LTS, first create 20.76 s](assets/card.svg)
+![ubuntu:24.04 booted as a sandbox. Ubuntu 24.04.5 LTS, first create 20.70 s](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -60,7 +60,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox sbx_gqo25hdhrr5a created from ubuntu:24.04 in 20.76 s
+Sandbox sbx_xik2mvlhhdtv created from ubuntu:24.04 in 20.70 s
 Ubuntu 24.04.5 LTS
 Architecture: amd64
 ```

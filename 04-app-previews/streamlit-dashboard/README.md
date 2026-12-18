@@ -119,11 +119,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-6facc05f3187-a135c4d9cdddc5b2 is ready
-Browser sandbox h-d23eb912a0d2-3841d7d360e6a9f5 is ready
+Sandbox h-fe73c71d4011-8baa5b58d9dfac5d is ready
+Browser sandbox h-a249d984c2f5-0f5bb426ac653a63 is ready
 Bike rentals
 Weekly rides: 604
-Preview host: 8501-h-6facc05f3187-a135c4d9cdddc5b2.blinkvm.dev
+Preview host: 8501-h-fe73c71d4011-8baa5b58d9dfac5d.blinkvm.dev
 ```
 
 ## How it works

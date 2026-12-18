@@ -138,10 +138,10 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-1135321b34f984cb is ready
-Browser sandbox h-d23eb912a0d2-b0e93e3ddc8f5d4b is ready
+Sandbox h-b4d442872c61-6db7e96d6bce739e is ready
+Browser sandbox h-a249d984c2f5-1202bd9211206c19 is ready
 Add a glass: 5 of 8 glasses → 6 of 8 glasses
-Preview host: 8081-h-6d76fd5e24ee-1135321b34f984cb.blinkvm.dev
+Preview host: 8081-h-b4d442872c61-6db7e96d6bce739e.blinkvm.dev
 ```
 
 ## How it works

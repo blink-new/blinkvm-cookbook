@@ -8,7 +8,7 @@ Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed l
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -80,10 +80,10 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-b4d442872c61-4d37b7bc04f09c8b is ready
-Preview host: 3000-h-b4d442872c61-4d37b7bc04f09c8b.blinkvm.dev
+Sandbox h-685c32e59929-e8602ba3de3ba960 is ready
+Preview host: 3000-h-685c32e59929-e8602ba3de3ba960.blinkvm.dev
 HTTP 200 — Hello from port 3000
-Link expires: 2026-12-18T10:51:09.000Z
+Link expires: 2026-12-18T11:19:47.000Z
 ```
 
 ## How it works

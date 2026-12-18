@@ -75,7 +75,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-ccedbe231a4c-f0e0c01a866c4810 is ready
+Sandbox h-ccedbe231a4c-f0e0c0fea953aa30 is ready
 Saved report:
 200 4
 404 2

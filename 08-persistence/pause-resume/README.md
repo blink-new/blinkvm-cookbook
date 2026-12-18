@@ -4,7 +4,7 @@ Keep a Python counter in memory through a manual pause and a timeout, then recon
 
 **Done when:** the same Python process prints `40`, `41` and `42` across two pauses.
 
-![Counter 40 → 41 after resume. Same process (PID 660) kept its memory. Auto-pause on timeout, resume on connect](assets/card.svg)
+![Counter 40 → 41 after resume. Same process (PID 661) kept its memory. Auto-pause on timeout, resume on connect](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -94,11 +94,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-5a6e12405df8-b9b3178ab9cf0079 is ready
-Before pause (PID 660): counter = 40
-After reconnect (PID 660): counter = 41
+Sandbox h-ccedbe231a4c-5d59696b59422b53 is ready
+Before pause (PID 661): counter = 40
+After reconnect (PID 661): counter = 41
 After timeout: paused
-After second reconnect (PID 660): counter = 42
+After second reconnect (PID 661): counter = 42
 ```
 
 ## How it works

@@ -247,12 +247,14 @@
   },
   "measured": {
     "runSeconds": {
-      "claude-typescript": 5.9,
-      "claude-python": 6.2,
-      "codex-typescript": 6,
-      "opencode-python": 8.2
+      "claude-typescript": 5.7,
+      "claude-python": 5.8,
+      "codex-typescript": 6.9,
+      "codex-python": 6.3,
+      "opencode-typescript": 8.6,
+      "opencode-python": 8.8
     },
-    "costUsdAtMost": 0.000128,
+    "costUsdAtMost": 0.000138,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
