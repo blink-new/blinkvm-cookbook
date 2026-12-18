@@ -10,9 +10,6 @@
     "desktop"
   ],
   "model": null,
-  "needs": [
-    "an Anthropic or OpenAI key (optional: CI uses a fixed model reply)"
-  ],
   "requireScreenshots": true,
   "files": [
     "form_app.py"
@@ -47,7 +44,7 @@
   "languages": {
     "claude-python": {
       "dir": "claude-python",
-      "label": "Claude · Python",
+      "label": "Claude \u00b7 Python",
       "model": "anthropic",
       "run": "uv run --quiet main.py",
       "mock": [
@@ -131,7 +128,7 @@
     },
     "claude-typescript": {
       "dir": "claude-typescript",
-      "label": "Claude · TypeScript",
+      "label": "Claude \u00b7 TypeScript",
       "model": "anthropic",
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts",
@@ -216,7 +213,7 @@
     },
     "openai-python": {
       "dir": "openai-python",
-      "label": "OpenAI · Python",
+      "label": "OpenAI \u00b7 Python",
       "model": "openai",
       "run": "uv run --quiet main.py",
       "mock": [
@@ -280,7 +277,7 @@
     },
     "openai-typescript": {
       "dir": "openai-typescript",
-      "label": "OpenAI · TypeScript",
+      "label": "OpenAI \u00b7 TypeScript",
       "model": "openai",
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts",

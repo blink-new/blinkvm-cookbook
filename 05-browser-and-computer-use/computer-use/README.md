@@ -8,7 +8,7 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s | under $0.001 | Claude · Python, Claude · TypeScript, OpenAI · Python, OpenAI · TypeScript | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below), an Anthropic or OpenAI key (optional: CI uses a fixed model reply) |
+| about 15 s | under $0.001 | Claude · Python, Claude · TypeScript, OpenAI · Python, OpenAI · TypeScript | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
