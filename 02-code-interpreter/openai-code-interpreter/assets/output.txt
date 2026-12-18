@@ -1,0 +1,29 @@
+Sandbox h-a89d9e2ff1d1-9313d431ca99ac53 is ready
+Model runs:
+import matplotlib.pyplot as plt
+import numpy as np
+
+n = 1_000_000
+is_prime = np.ones(n, dtype=bool)
+is_prime[:2] = False
+for i in range(2, int(n**0.5) + 1):
+    if is_prime[i]:
+        is_prime[i * i :: i] = False
+primes = np.flatnonzero(is_prime)
+per_block = np.bincount(primes // 100_000)
+print(f"{len(primes):,} primes below 1,000,000")
+print("Per block of 100,000:", ", ".join(f"{c:,}" for c in per_block))
+
+fig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)
+labels = [f"{i * 100}k" for i in range(10)]
+ax.bar(labels, per_block, color="#10a37f")
+ax.bar_label(ax.containers[0], fmt="{:,.0f}", fontsize=8, padding=2)
+ax.set_title("Primes in each block of 100,000 numbers")
+ax.set_xlabel("Block starting at")
+ax.set_ylim(0, per_block.max() * 1.12)
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
+Sandbox prints: 78,498 primes below 1,000,000
+Per block of 100,000: 9,592, 8,392, 8,013, 7,863, 7,678, 7,560, 7,445, 7,408, 7,323, 7,224
+Saved the chart to chart.png (1039x646 pixels)
+Model: There are 78,498 primes below 1,000,000. They thin out slowly: 9,592 fall below 100,000 and 7,224 between 900,000 and 1,000,000, as the chart shows.
