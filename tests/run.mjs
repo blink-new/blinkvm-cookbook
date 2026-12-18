@@ -25,10 +25,11 @@ import { execFileSync, spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { runtimeOf } from "../scripts/build.mjs";
 import { startMockModel } from "./mock-llm.mjs";
 
-const ROOT = resolve(new URL("..", import.meta.url).pathname);
+const ROOT = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
 const API = (process.env.BLINK_SANDBOX_URL ?? "https://api.blinkvm.dev").replace(/\/+$/, "").replace(/\/v1$/, "");
 const DOMAIN = process.env.BLINKVM_DOMAIN ?? new URL(API).hostname.replace(/^api\./, "");
 // List price (https://blinkvm.dev/pricing/): $0.000006 per vCPU-second plus $0.000002 per GiB-second, so the default
@@ -37,22 +38,43 @@ const usdPerSecond = (shape = {}) => (shape.vcpus ?? 2) * 0.000006 + (shape.memo
 // Sandbox ids: native ones, and the compatible API's short ids when a line names them as a sandbox.
 const ID_IN_OUTPUT = /\b(h-[0-9a-f]{12}-[0-9a-f]{16}|sbx_[0-9a-z]{8,})\b|(?<=\b[Ss]andbox:? )([0-9a-z]{20,24})\b/g;
 
-const argv = process.argv.slice(2);
-const flag = (name) => {
-  const i = argv.indexOf(name);
-  return i >= 0 ? argv[i + 1] : undefined;
-};
-const valueFlags = new Set(["--section", "--lang", "--concurrency"]);
-const filters = argv.filter((a, i) => !a.startsWith("--") && !valueFlags.has(argv[i - 1]));
-const onlySection = flag("--section");
-const onlyLang = flag("--lang");
-const concurrency = Number(flag("--concurrency") ?? process.env.COOKBOOK_CONCURRENCY ?? 4);
+// Flags are parsed strictly: an unknown flag, a missing value or a stray `=` stops the runner before any paid work.
+const VALUE_FLAGS = new Set(["--section", "--lang", "--concurrency"]);
+const BOOL_FLAGS = new Set(["--list", "--show"]);
+const opts = {};
+const filters = [];
+{
+  const argv = process.argv.slice(2);
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (!a.startsWith("--")) {
+      filters.push(a);
+      continue;
+    }
+    const [name, inline] = a.includes("=") ? [a.slice(0, a.indexOf("=")), a.slice(a.indexOf("=") + 1)] : [a, undefined];
+    if (BOOL_FLAGS.has(name) && inline === undefined) opts[name] = true;
+    else if (VALUE_FLAGS.has(name)) {
+      const value = inline ?? argv[++i];
+      if (!value || value.startsWith("--")) {
+        console.error(`${name} needs a value`);
+        process.exit(2);
+      }
+      opts[name] = value;
+    } else {
+      console.error(`Unknown option ${a}. Options: ${[...VALUE_FLAGS].map((f) => `${f} <value>`).join(", ")}, ${[...BOOL_FLAGS].join(", ")}`);
+      process.exit(2);
+    }
+  }
+}
+const onlySection = opts["--section"];
+const onlyLang = opts["--lang"];
+const concurrency = Number(opts["--concurrency"] ?? process.env.COOKBOOK_CONCURRENCY ?? 4);
 if (!Number.isInteger(concurrency) || concurrency < 1) {
-  console.error(`--concurrency must be a positive whole number (got ${flag("--concurrency") ?? process.env.COOKBOOK_CONCURRENCY})`);
+  console.error(`--concurrency must be a positive whole number (got ${opts["--concurrency"] ?? process.env.COOKBOOK_CONCURRENCY})`);
   process.exit(2);
 }
-const listOnly = argv.includes("--list");
-const show = argv.includes("--show");
+const listOnly = Boolean(opts["--list"]);
+const show = Boolean(opts["--show"]);
 
 const KEY = process.env.BLINK_SANDBOX_API_KEY ?? process.env.BLINKVM_API_KEY;
 // Every result row names the run and commit it came from, so measurements never mix runs (scripts/build.mjs --measure).
@@ -412,7 +434,8 @@ async function runJob(job) {
     ...Object.fromEntries((job.recipe.envFromKey ?? []).map((k) => [k, KEY])),
     BLINK_SANDBOX_API_KEY: KEY,
     COOKBOOK_TRACK_FILE: trackFile,
-    NODE_OPTIONS: [process.env.NODE_OPTIONS, `--import=${join(ROOT, "tests", "track", "node.mjs")}`].filter(Boolean).join(" "),
+    // A file URL has no spaces, so it survives NODE_OPTIONS being split on spaces.
+    NODE_OPTIONS: [process.env.NODE_OPTIONS, `--import=${pathToFileURL(join(ROOT, "tests", "track", "node.mjs")).href}`].filter(Boolean).join(" "),
     PYTHONPATH: [join(ROOT, "tests", "track"), process.env.PYTHONPATH].filter(Boolean).join(":"),
   };
   const problems = [];
@@ -465,7 +488,7 @@ async function runJob(job) {
   else if (res.code !== 0) problems.push(`exit ${res.code}`);
   if (missing.length) problems.push(`output did not match: ${missing.map((p) => JSON.stringify(p)).join(", ")}`);
   if (model && mock && modelCalls === 0) problems.push("never called the model");
-  if (mock?.rejected?.length) problems.push(`the model got ${mock.rejected.length} tool result(s) without a screenshot`);
+  if (mock?.rejected?.length) problems.push(`the model refused ${mock.rejected.length} request(s) whose computer-use calls had a missing, extra or invalid screenshot reply`);
   if (missingToolResults.length)
     problems.push(`the model never received a tool result matching ${missingToolResults.map((p) => JSON.stringify(p)).join(", ")}`);
   if (leftovers.length) problems.push(`left behind: ${leftovers.join("; ")}`);
@@ -596,4 +619,5 @@ async function main() {
   process.exit(failed.length ? 1 : 0);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await main();
+// Compare paths, not URLs: a folder name with a space is %20 in the URL.
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) await main();

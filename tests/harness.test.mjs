@@ -9,9 +9,10 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
 
-const ROOT = resolve(new URL("..", import.meta.url).pathname);
+const ROOT = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
 const scratch = mkdtempSync(join(tmpdir(), "cookbook-harness-"));
 process.env.BLINK_SANDBOX_API_KEY = "test-key-not-real";
 process.env.COOKBOOK_WAIT_SCALE = "0";
@@ -77,11 +78,41 @@ test("both model protocols reject screenshot results that aren't real PNGs in th
   assert.equal(resultsWithoutImages("anthropic", claude(image(zeros))), 1);
   assert.equal(resultsWithoutImages("anthropic", claude(image(b64, "image/jpeg"))), 1);
   assert.equal(resultsWithoutImages("anthropic", claude({ type: "text", text: "done" })), 1);
-  const openai = (output) => ({ input: [{ type: "computer_call_output", call_id: "c1", output }] });
+  const openai = (output) => ({ input: [{ type: "computer_call", call_id: "c1", action: { type: "screenshot" } }, { type: "computer_call_output", call_id: "c1", output }] });
   assert.equal(resultsWithoutImages("responses", openai({ type: "computer_screenshot", image_url: `data:image/png;base64,${b64}` })), 0);
   assert.equal(resultsWithoutImages("responses", openai({ type: "computer_screenshot", image_url: `data:image/png;base64,${zeros}` })), 1);
   assert.equal(resultsWithoutImages("responses", openai({ type: "input_text", text: "ok" })), 1);
   assert.equal(resultsWithoutImages("responses", openai({ type: "computer_screenshot", image_url: "" })), 1);
+});
+
+test("an interlaced PNG is refused: screenshots never are, and its data can't be size-checked in one pass", () => {
+  const good = png();
+  const ihdrStart = 8 + 8; // after the signature, the IHDR length and type
+  const interlaced = Buffer.from(good);
+  interlaced[ihdrStart + 12] = 1;
+  interlaced.writeUInt32BE(crc(interlaced.subarray(12, 12 + 4 + 13)), 12 + 4 + 13);
+  assert.equal(isDecodablePng(interlaced), false);
+});
+
+test("every computer-use call needs exactly one reply, and a screenshot's reply needs a real PNG", () => {
+  const b64 = png().toString("base64");
+  const image = { type: "image", source: { type: "base64", media_type: "image/png", data: b64 } };
+  const call = (id, action) => ({ type: "tool_use", id, name: "computer", input: { action } });
+  const reply = (id, content) => ({ type: "tool_result", tool_use_id: id, content });
+  const convo = (calls, replies) => ({ messages: [{ role: "assistant", content: calls }, { role: "user", content: replies }] });
+  const calls = [call("s1", "screenshot"), call("c1", "left_click")];
+  assert.equal(resultsWithoutImages("anthropic", convo(calls, [reply("s1", [image]), reply("c1", [{ type: "text", text: "OK" }])])), 0);
+  // The reviewer's case: plain replies under ids nobody asked for, so the screenshot goes unanswered.
+  assert.ok(resultsWithoutImages("anthropic", convo(calls, [reply("x1", [{ type: "text", text: "OK" }]), reply("c1", [{ type: "text", text: "OK" }])])) > 0);
+  assert.ok(resultsWithoutImages("anthropic", convo(calls, [reply("c1", [{ type: "text", text: "OK" }])])) > 0, "missing reply");
+  assert.ok(resultsWithoutImages("anthropic", convo(calls, [reply("s1", [image]), reply("s1", [image]), reply("c1", [])])) > 0, "duplicate reply");
+  const shot = { type: "computer_screenshot", image_url: `data:image/png;base64,${b64}` };
+  const oc = (id) => ({ type: "computer_call", call_id: id, action: { type: "screenshot" } });
+  const oo = (id, output = shot) => ({ type: "computer_call_output", call_id: id, output });
+  assert.equal(resultsWithoutImages("responses", { input: [oc("k1"), oo("k1")] }), 0);
+  assert.ok(resultsWithoutImages("responses", { input: [oc("k1"), oo("k9")] }) > 0, "reply to a call nobody made");
+  assert.ok(resultsWithoutImages("responses", { input: [oc("k1")] }) > 0, "unanswered call");
+  assert.ok(resultsWithoutImages("responses", { input: [oc("k1"), oo("k1"), oo("k1")] }) > 0, "two replies");
 });
 
 // --- Cleanup -------------------------------------------------------------------------------------------------
@@ -160,6 +191,9 @@ test("a template that existed before the run is never deleted", async () => {
 test("malformed recipe selectors are refused before anything runs", () => {
   const list = (sel) => spawnSync(process.execPath, ["tests/run.mjs", "--list", sel], { cwd: ROOT, encoding: "utf8", env: { ...process.env } });
   for (const sel of ["agent-cli:", "agent-cli:claude-python:typo", ":x", "computer"]) assert.equal(list(sel).status, 2, sel);
+  const flags = (...a) => spawnSync(process.execPath, ["tests/run.mjs", "--list", ...a], { cwd: ROOT, encoding: "utf8", env: { ...process.env } });
+  assert.equal(flags("--section=01-start-here").stdout.trim().split("\n").length, flags("--section", "01-start-here").stdout.trim().split("\n").length);
+  for (const bad of [["--section"], ["--sectoin", "01-start-here"], ["--show=x"], ["--concurrency", "0"]]) assert.equal(flags(...bad).status, 2, bad.join(" "));
   const one = list("agent-cli:claude-python");
   assert.equal(one.status, 0);
   assert.deepEqual(one.stdout.trim().split("\n"), ["03-coding-agents/agent-cli (claude-python): uv run --quiet main.py"]);
@@ -191,6 +225,23 @@ test("the workflow check runs the job's own commands and fails when a step fails
   assert.match(failing.stderr, /step 2 failed \(exit 3\)/);
 });
 
+test("a disabled job or step, a missing build context or a cache saved where it's never read fails the check", () => {
+  const disabled = checkWorkflow(workflow("      - run: npm ci\n      - if: false\n        run: npm test\n"), "--run", "npm test", "--exec", "test");
+  assert.equal(disabled.status, 1);
+  assert.match(disabled.stderr, /step 3 has an `if:` condition/);
+  const docker = (context, from, to) =>
+    workflow(`      - uses: docker/build-push-action@v7\n        with:\n          context: ${context}\n          cache-from: ${from}\n          cache-to: ${to}\n`);
+  const build = ["--job", "test", "--docker-build", "docker/build-push-action", "demo"];
+  const missing = checkWorkflow(docker("./missing", "type=gha", "type=gha,mode=max"), ...build);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /context '\.\/missing' is not a folder/);
+  const scopes = checkWorkflow(docker(".", "type=gha", "type=gha,mode=max,scope=other"), ...build);
+  assert.equal(scopes.status, 1);
+  assert.match(scopes.stderr, /never restores from it/);
+  assert.equal(checkWorkflow(docker("./missing", "type=gha", "type=gha"), "--with", "docker/build-push-action", "context", ".").status, 1, "context must equal, not contain");
+  assert.equal(checkWorkflow(workflow("      - run: npm test\n"), "--bogus").status, 1);
+});
+
 test("an echo, a comment or a missing trigger can't satisfy the workflow check", () => {
   const flags = ["--run", "npm test"];
   assert.equal(checkWorkflow(workflow("      - run: npm test\n"), ...flags).status, 0);
@@ -202,21 +253,40 @@ test("an echo, a comment or a missing trigger can't satisfy the workflow check",
 
 // --- Measurements --------------------------------------------------------------------------------------------
 
-test("measurements come from one complete, passing run, never a mix of runs", () => {
+test("measurements come from one complete, passing run of the current code, dated by that run", () => {
   const r = { slug: "demo", dir: join(ROOT, "99-test", "demo"), languages: { typescript: { run: "node index.ts" }, python: { run: "uv run main.py" } } };
   const sections = [{ id: "99-test", recipes: [r] }];
-  const row = (run, lang, ok = true) => ({ section: "99-test", recipe: "demo", lang, ok, run, runSeconds: 1, costUsdAtMost: 0.1, sandboxes: 1, output: `${run} ${lang}`, outputComplete: true });
+  const row = (run, lang, { ok = true, revision = "aaaaaaa" } = {}) => ({ section: "99-test", recipe: "demo", lang, ok, run, revision, runSeconds: 1, costUsdAtMost: 0.1, sandboxes: 1, output: `${run} ${lang}`, outputComplete: true });
   const file = (name, rows) => {
     const p = join(scratch, name);
     writeFileSync(p, JSON.stringify(rows));
     return p;
   };
+  const same = { sameCode: () => true };
   const older = file("a.json", [row("2026-12-18T01:00:00Z-1", "typescript")]);
   const newer = file("b.json", [row("2026-12-18T02:00:00Z-2", "python")]);
-  assert.equal(measureChoices([older, newer], sections)[0].why, "no single run covers every variant");
-  const failed = file("c.json", [row("2026-12-18T03:00:00Z-3", "typescript"), row("2026-12-18T03:00:00Z-3", "python", false)]);
-  assert.equal(measureChoices([older, newer, failed], sections)[0].why, "its newest complete run failed");
-  const good = file("d.json", [row("2026-12-18T00:30:00Z-4", "typescript"), row("2026-12-18T00:30:00Z-4", "python")]);
-  const pick = measureChoices([good, older, newer], sections)[0];
-  assert.deepEqual(pick.rows.map((x) => x.output), ["2026-12-18T00:30:00Z-4 typescript", "2026-12-18T00:30:00Z-4 python"]);
+  assert.match(measureChoices([older, newer], sections, same)[0].why, /no single run/);
+  const failed = file("c.json", [row("2026-12-18T03:00:00Z-3", "typescript"), row("2026-12-18T03:00:00Z-3", "python", { ok: false })]);
+  assert.equal(measureChoices([older, newer, failed], sections, same)[0].why, "its newest complete run failed");
+  // Two commits under one run id never make one complete run.
+  const mixed = file("e.json", [row("2026-12-18T04:00:00Z-5", "typescript"), row("2026-12-18T04:00:00Z-5", "python", { revision: "bbbbbbb" })]);
+  assert.match(measureChoices([mixed], sections, same)[0].why, /no single run/);
+  const good = file("d.json", [row("2026-11-01T00:30:00Z-4", "typescript"), row("2026-11-01T00:30:00Z-4", "python")]);
+  const pick = measureChoices([good, older, newer], sections, same)[0];
+  assert.deepEqual(pick.rows.map((x) => x.output), ["2026-11-01T00:30:00Z-4 typescript", "2026-11-01T00:30:00Z-4 python"]);
+  assert.equal(pick.date, "2026-11-01", "dated by the run, not by today");
+  assert.match(measureChoices([good], sections, { sameCode: () => false })[0].why, /code changed since/);
+  assert.match(measureChoices([file("f.json", [{ ...row("x", "typescript"), run: undefined }, { ...row("x", "python"), run: undefined }])], sections, same)[0].why, /no single run/);
+});
+
+test("the runner and the page check work from a folder whose name has a space", () => {
+  const dir = join(mkdtempSync(join(tmpdir(), "cookbook space-")), "My Projects");
+  mkdirSync(dir, { recursive: true });
+  for (const p of ["scripts", "tests", "sections.json", "package.json", "01-start-here"])
+    spawnSync("cp", ["-R", join(ROOT, p), join(dir, p)]);
+  const list = spawnSync(process.execPath, ["tests/run.mjs", "--list", "hello-sandbox"], { cwd: dir, encoding: "utf8", env: { ...process.env } });
+  assert.equal(list.status, 0, list.stderr);
+  assert.equal(list.stdout.trim().split("\n").length, 2);
+  const check = spawnSync(process.execPath, ["scripts/build.mjs", "--check"], { cwd: dir, encoding: "utf8" });
+  assert.match(`${check.stdout}${check.stderr}`, /recipes pass the rules|is stale|Rules to fix|needs/, "the page check ran");
 });

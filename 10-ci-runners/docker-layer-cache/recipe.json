@@ -40,7 +40,7 @@
         "Dockerfile"
       ],
       "needs": "a GitHub repository",
-      "run": "uv run --quiet ../../../tests/check_workflow.py .github/workflows/build.yml --on push --on pull_request --runs-on blink-4vcpu --uses actions/checkout --uses docker/setup-buildx-action --uses docker/build-push-action --with docker/build-push-action context . --with docker/build-push-action cache-from type=gha --with docker/build-push-action cache-to type=gha,mode=max && docker build -t cookbook-cache-demo . 2>&1 | tail -3"
+      "run": "uv run --quiet ../../../tests/check_workflow.py .github/workflows/build.yml --on push --on pull_request --runs-on blink-4vcpu --job build --uses actions/checkout --uses docker/setup-buildx-action --with docker/build-push-action context . --with docker/build-push-action cache-from type=gha --with docker/build-push-action cache-to type=gha,mode=max --docker-build docker/build-push-action cookbook-cache-demo"
     }
   },
   "verifiedOn": {

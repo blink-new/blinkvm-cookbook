@@ -10,10 +10,12 @@
 //   node scripts/build.mjs                    write them
 //   node scripts/build.mjs --check            exit 1 if any is stale or a recipe breaks a rule (CI runs this)
 //   node scripts/build.mjs --measure results/results*.json   record run times, cost and output from a test run
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = "blink-new/blinkvm-cookbook";
 const GITHUB = `https://github.com/${REPO}`;
 const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
@@ -114,8 +116,8 @@ const RUNTIME_LABELS = { typescript: "TypeScript", python: "Python", yaml: "GitH
 const runtimesOf = (r) => [...new Set(langsOf(r).map((l) => RUNTIME_LABELS[runtimeOf(r, l)] ?? labelOf(r, l)))];
 const modelOf = (r, lang) => MODELS[r.languages[lang].model ?? r.model] ?? null;
 const modelsOf = (r) => [...new Map(langsOf(r).map((l) => modelOf(r, l)).filter(Boolean).map((m) => [m.key, m])).values()];
-/** The measured run time, saying when a model's part was the fixed reply CI uses (a real model adds its own time). */
-const timeLabel = (r) => `${fmtSeconds(seconds(r))}${seconds(r) != null && modelsOf(r).length ? " with the fixed model reply" : ""}`;
+/** The measured run time. For a model recipe it was measured with CI's instant scripted replies, so a real model adds its own time. */
+const timeLabel = (r) => `${fmtSeconds(seconds(r))}${seconds(r) != null && modelsOf(r).length ? " plus the model's own time" : ""}`;
 /** What a sandbox of the recipe's shape costs an hour (default 2 vCPUs and 2 GiB). */
 const hourly = (r) => ((r.sandboxShape?.vcpus ?? 2) * 0.000006 + (r.sandboxShape?.memoryGiB ?? 2) * 0.000002) * 3600;
 const exportsOf = (r, lang) => [...(r.exports ?? []), ...(lang ? (r.languages[lang].exports ?? []) : [])];
@@ -265,8 +267,19 @@ export function runItMarkdown(r) {
     const keys = models.map((m) => `your ${m.vendor} key (\`export ${m.key}=...\`)`).join(" or ");
     out.push(`${n++}. Set ${keys}. No key? From the cookbook root, \`npm run recipe -- ${r.slug}\` runs every variant with the same fixed model reply CI uses.`, "");
   }
+  if (r.noClone) {
+    // Tested on every change by CI's quickstart job, from the same file at the commit under test.
+    out.push(
+      `${n++}. Run the ${labelOf(r, r.noClone)} version with nothing to clone ([uv](https://docs.astral.sh/uv/)):`,
+      "",
+      "   ```sh",
+      `   uv run ${RAW}/${rel(r)}/${dirOf(r, r.noClone)}/${mainFile(r, r.noClone)}`,
+      "   ```",
+      "",
+    );
+  }
   out.push(
-    `${n++}. Get the code:`,
+    `${n++}. ${r.noClone ? "Or get the code for every variant" : "Get the code"}:`,
     "",
     "   ```sh",
     `   git clone --depth 1 ${GITHUB}.git`,
@@ -321,7 +334,7 @@ export function recipeReadme(r) {
     out.push(`This is the log of the verified run on ${r.verifiedOn.date}. On every pull request from this repository and every push to main, CI checks the workflow's runner label and steps and runs the example project's own commands.`, "");
   if (models.length)
     out.push(
-      `In CI, the model is replaced by a fixed reply (\`mock\` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.`,
+      `In CI, the model is replaced by a fixed script of replies (\`mock\` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.`,
       "",
     );
   if (r.how?.length) out.push("## How it works", "", ...r.how.map((h) => `- ${h}`), "");
@@ -704,45 +717,68 @@ function cleanOutput(text) {
  * the output comes from that run's own rows (never from a log file another run may have written). Anything else leaves
  * the recipe's last measurement as it is.
  */
-export function measureChoices(files, sections) {
-  const byRecipe = new Map(); // "section/recipe" -> Map(run -> { order, fileIndex, rows: Map(lang -> row) })
-  files.forEach((f, fileIndex) => {
+/**
+ * True when a recipe's code is the same now as at `revision`: every file in the recipe folder except the generated
+ * README and pictures, and the parts of recipe.json that decide what runs. Unknown revisions count as different.
+ */
+function sameCodeAsRevision(r, revision) {
+  if (!/^[0-9a-f]{7,40}$/.test(String(revision))) return false;
+  const dir = rel(r);
+  try {
+    // Exit 0 means no difference between that commit and the working tree.
+    execFileSync("git", ["diff", "--quiet", revision, "--", dir, `:(exclude)${dir}/README.md`, `:(exclude)${dir}/assets`, `:(exclude)${dir}/recipe.json`], { cwd: ROOT, stdio: "ignore" });
+    const then = JSON.parse(execFileSync("git", ["show", `${revision}:${dir}/recipe.json`], { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString());
+    const runs = (x) => JSON.stringify([x.languages, x.env, x.envFromKey, x.sandboxShape, x.model, x.mock, x.modelReach]);
+    return runs(then) === runs(json(join(r.dir, "recipe.json")));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * For each recipe, the result rows to record, or why its last measurement stays. Rows count only together with the
+ * other rows of their own run (same run id and commit); the newest run that covers every current variant wins; it
+ * must have passed, kept its output, and run the code the recipe has now.
+ */
+export function measureChoices(files, sections, { sameCode = sameCodeAsRevision } = {}) {
+  const byRecipe = new Map(); // "section/recipe" -> Map(run|revision -> { run, revision, rows: Map(lang -> row) })
+  for (const f of files)
     for (const x of json(f)) {
       const key = `${x.section}/${x.recipe}`;
-      const runKey = x.run ?? `file:${f}`; // older files without run ids: one run per file
+      const runKey = `${x.run ?? ""}|${x.revision ?? ""}`;
       if (!byRecipe.has(key)) byRecipe.set(key, new Map());
       const runs = byRecipe.get(key);
-      if (!runs.has(runKey)) runs.set(runKey, { order: x.run ?? "", fileIndex, rows: new Map() });
+      if (!runs.has(runKey)) runs.set(runKey, { run: x.run, revision: x.revision, rows: new Map() });
       runs.get(runKey).rows.set(x.lang, x);
     }
-  });
   const choices = [];
   for (const s of sections)
     for (const r of s.recipes) {
       const runs = byRecipe.get(rel(r));
       if (!runs || r.verifiedOn) continue; // verifiedOn: measured on real runners, not here
       const complete = [...runs.values()]
-        .filter((g) => langsOf(r).every((l) => g.rows.has(l)))
-        .sort((a, b) => (a.order === b.order ? a.fileIndex - b.fileIndex : a.order < b.order ? -1 : 1));
+        .filter((g) => /^\d{4}-\d{2}-\d{2}T/.test(g.run ?? "") && g.revision && langsOf(r).every((l) => g.rows.has(l)))
+        .sort((a, b) => (a.run < b.run ? -1 : a.run > b.run ? 1 : 0));
       const run = complete.at(-1);
       const rows = run ? langsOf(r).map((l) => run.rows.get(l)) : [];
       const why = !run
-        ? "no single run covers every variant"
+        ? "no single run with a run id and commit covers every variant"
         : rows.some((x) => !x.ok)
           ? "its newest complete run failed"
           : typeof rows[0].output !== "string" || rows[0].outputComplete === false
             ? "that run kept no complete output"
-            : null;
-      choices.push(why ? { r, why } : { r, rows });
+            : !sameCode(r, run.revision)
+              ? `its code changed since the run's commit ${String(run.revision).slice(0, 7)}`
+              : null;
+      choices.push(why ? { r, why } : { r, rows, date: run.run.slice(0, 10), revision: run.revision });
     }
   return choices;
 }
 
 function measure(files, sections) {
-  const date = new Date().toISOString().slice(0, 10);
   let n = 0;
   const skipped = [];
-  for (const { r, rows, why } of measureChoices(files, sections)) {
+  for (const { r, rows, why, date } of measureChoices(files, sections)) {
     if (why) {
       skipped.push(`${rel(r)} (${why})`);
       continue;
@@ -814,4 +850,5 @@ function main() {
   console.log(`Wrote ${files.size} generated files.`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+// Compare paths, not URLs: a folder name with a space is %20 in the URL.
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main();

@@ -45,36 +45,14 @@
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts",
       "needs": "Node 22.18 or later",
-      "model": "anthropic",
-      "mock": [
-        {
-          "tool": "run_python",
-          "input": {
-            "code": "import matplotlib.pyplot as plt\n\nyears = list(range(31))\nbalance = [10_000 * 1.07**y for y in years]\nprint(f\"After 30 years: ${balance[-1]:,.2f}\")\n\nfig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)\nax.plot(years, balance, color=\"#2563eb\", linewidth=2.5)\nax.fill_between(years, balance, color=\"#2563eb\", alpha=0.12)\nax.set_title(\"$10,000 growing at 7% a year\")\nax.set_xlabel(\"Year\")\nax.yaxis.set_major_formatter(lambda v, _: f\"${v:,.0f}\")\nax.grid(alpha=0.3)\nax.spines[[\"top\", \"right\"]].set_visible(False)\nplt.show()"
-          }
-        },
-        {
-          "text": "After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you put in. The chart shows the growth speeding up as interest earns interest."
-        }
-      ]
+      "model": "anthropic"
     },
     "claude-python": {
       "dir": "claude/python",
       "label": "Claude · Python",
       "run": "uv run --quiet main.py",
       "needs": "uv",
-      "model": "anthropic",
-      "mock": [
-        {
-          "tool": "run_python",
-          "input": {
-            "code": "import matplotlib.pyplot as plt\n\nyears = list(range(31))\nbalance = [10_000 * 1.07**y for y in years]\nprint(f\"After 30 years: ${balance[-1]:,.2f}\")\n\nfig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)\nax.plot(years, balance, color=\"#2563eb\", linewidth=2.5)\nax.fill_between(years, balance, color=\"#2563eb\", alpha=0.12)\nax.set_title(\"$10,000 growing at 7% a year\")\nax.set_xlabel(\"Year\")\nax.yaxis.set_major_formatter(lambda v, _: f\"${v:,.0f}\")\nax.grid(alpha=0.3)\nax.spines[[\"top\", \"right\"]].set_visible(False)\nplt.show()"
-          }
-        },
-        {
-          "text": "After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you put in. The chart shows the growth speeding up as interest earns interest."
-        }
-      ]
+      "model": "anthropic"
     },
     "openai-typescript": {
       "dir": "openai/typescript",
@@ -82,36 +60,14 @@
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts",
       "needs": "Node 22.18 or later",
-      "model": "openai",
-      "mock": [
-        {
-          "tool": "run_python",
-          "input": {
-            "code": "import matplotlib.pyplot as plt\n\nyears = list(range(31))\nbalance = [10_000 * 1.07**y for y in years]\nprint(f\"After 30 years: ${balance[-1]:,.2f}\")\n\nfig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)\nax.plot(years, balance, color=\"#2563eb\", linewidth=2.5)\nax.fill_between(years, balance, color=\"#2563eb\", alpha=0.12)\nax.set_title(\"$10,000 growing at 7% a year\")\nax.set_xlabel(\"Year\")\nax.yaxis.set_major_formatter(lambda v, _: f\"${v:,.0f}\")\nax.grid(alpha=0.3)\nax.spines[[\"top\", \"right\"]].set_visible(False)\nplt.show()"
-          }
-        },
-        {
-          "text": "After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you put in. The chart shows the growth speeding up as interest earns interest."
-        }
-      ]
+      "model": "openai"
     },
     "openai-python": {
       "dir": "openai/python",
       "label": "GPT · Python",
       "run": "uv run --quiet main.py",
       "needs": "uv",
-      "model": "openai",
-      "mock": [
-        {
-          "tool": "run_python",
-          "input": {
-            "code": "import matplotlib.pyplot as plt\n\nyears = list(range(31))\nbalance = [10_000 * 1.07**y for y in years]\nprint(f\"After 30 years: ${balance[-1]:,.2f}\")\n\nfig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)\nax.plot(years, balance, color=\"#2563eb\", linewidth=2.5)\nax.fill_between(years, balance, color=\"#2563eb\", alpha=0.12)\nax.set_title(\"$10,000 growing at 7% a year\")\nax.set_xlabel(\"Year\")\nax.yaxis.set_major_formatter(lambda v, _: f\"${v:,.0f}\")\nax.grid(alpha=0.3)\nax.spines[[\"top\", \"right\"]].set_visible(False)\nplt.show()"
-          }
-        },
-        {
-          "text": "After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you put in. The chart shows the growth speeding up as interest earns interest."
-        }
-      ]
+      "model": "openai"
     }
   },
   "image": "assets/result.png",
@@ -126,5 +82,16 @@
     "costUsdAtMost": 0.000016,
     "sandboxes": 1,
     "date": "2026-12-18"
-  }
+  },
+  "mock": [
+    {
+      "tool": "run_python",
+      "input": {
+        "code": "import matplotlib.pyplot as plt\n\nyears = list(range(31))\nbalance = [10_000 * 1.07**y for y in years]\nprint(f\"After 30 years: ${balance[-1]:,.2f}\")\n\nfig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)\nax.plot(years, balance, color=\"#2563eb\", linewidth=2.5)\nax.fill_between(years, balance, color=\"#2563eb\", alpha=0.12)\nax.set_title(\"$10,000 growing at 7% a year\")\nax.set_xlabel(\"Year\")\nax.yaxis.set_major_formatter(lambda v, _: f\"${v:,.0f}\")\nax.grid(alpha=0.3)\nax.spines[[\"top\", \"right\"]].set_visible(False)\nplt.show()"
+      }
+    },
+    {
+      "text": "After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you put in. The chart shows the growth speeding up as interest earns interest."
+    }
+  ]
 }

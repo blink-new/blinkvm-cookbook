@@ -58,5 +58,6 @@
       "Ran a command, wrote and read a file",
       "Deleted itself when the program ended"
     ]
-  }
+  },
+  "noClone": "python"
 }

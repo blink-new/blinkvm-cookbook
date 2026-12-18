@@ -38,7 +38,14 @@ def reward(exit_code, stdout):
     count = lambda word: int(m.group(1)) if (m := re.search(rf"(\d+) {word}", last)) else 0  # noqa: E731
     if exit_code in (0, 1) and "error" not in last and count("passed") + count("failed") == 4:
         return count("passed") / 4
-    if exit_code == 2 and "error during collection" in stdout and "solution.py" in stdout:
+    # A candidate that doesn't parse: pytest's traceback points at the candidate's own file and ends in a SyntaxError.
+    # A missing module or a broken test file is the grader failing, not the candidate.
+    candidate_syntax_error = (
+        re.search(r'^E\s+File "/home/user/task/solution\.py", line \d+$', stdout, re.M)
+        and re.search(r"^E\s+SyntaxError: ", stdout, re.M)
+        and not re.search(r"ModuleNotFoundError|ImportError", stdout)
+    )
+    if exit_code == 2 and "1 error during collection" in stdout and candidate_syntax_error:
         return 0.0
     raise RuntimeError(f"the grader failed: exit {exit_code}, " + (f'"{last}"' if last else "no pytest summary"))
 

@@ -8,7 +8,7 @@ Choose a Python framework and let its agent count duplicate order IDs in a file 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s with the fixed model reply | under $0.001 | Python | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 4 s plus the model's own time | under $0.001 | Python | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -98,7 +98,7 @@ Sandbox prints: 2 A17 B04
 Agent: Two order IDs repeat: A17 and B04.
 ```
 
-In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
 
 ## How it works
 

@@ -8,7 +8,7 @@ Ask Claude a question about a CSV and get a Next.js report with the answer, the 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s with the fixed model reply | under $0.001 | TypeScript | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 10 s plus the model's own time | under $0.001 | TypeScript | a BlinkVM key, an Anthropic key (optional, see below) |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0010.
 
@@ -230,7 +230,7 @@ GET / returned HTTP 200 with the answer, Python source and chart download link
 Preview host: 3000-h-6d76fd5e24ee-3579697e615f1296.blinkvm.dev
 ```
 
-In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
 
 ## How it works
 

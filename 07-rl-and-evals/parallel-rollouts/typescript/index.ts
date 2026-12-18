@@ -25,7 +25,11 @@ function reward(exitCode: number, stdout: string): number {
   const count = (word: string) => Number(last.match(new RegExp(`(\\d+) ${word}`))?.[1] ?? 0);
   if ((exitCode === 0 || exitCode === 1) && !/error/.test(last) && count("passed") + count("failed") === 4)
     return count("passed") / 4;
-  if (exitCode === 2 && stdout.includes("error during collection") && stdout.includes("solution.py")) return 0;
+  // A candidate that doesn't parse: pytest's traceback points at the candidate's own file and ends in a SyntaxError.
+  // A missing module or a broken test file is the grader failing, not the candidate.
+  const candidateSyntaxError =
+    /^E\s+File "\/home\/user\/task\/solution\.py", line \d+$/m.test(stdout) && /^E\s+SyntaxError: /m.test(stdout) && !/ModuleNotFoundError|ImportError/.test(stdout);
+  if (exitCode === 2 && stdout.includes("1 error during collection") && candidateSyntaxError) return 0;
   throw new Error(`the grader failed: exit ${exitCode}, ${last ? `"${last}"` : "no pytest summary"}`);
 }
 

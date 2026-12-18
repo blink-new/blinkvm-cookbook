@@ -8,7 +8,7 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s with the fixed model reply | under $0.001 | Python, TypeScript | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 10 s plus the model's own time | under $0.001 | Python, TypeScript | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -208,7 +208,7 @@ Saved 4 screenshots in screenshots/2026-12-18T10-50-52-448ww7d1/
 Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)
 ```
 
-In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
 
 ## How it works
 

@@ -8,7 +8,7 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 8 s with the fixed model reply | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 8 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -32,6 +32,8 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
    - **Claude Code · TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
    - **Claude Code · Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
    - **Codex · TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts codex`
+   - **Codex · Python** (uv): `cd python && uv run main.py codex`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py codex`
+   - **OpenCode · TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts opencode`
    - **OpenCode · Python** (uv): `cd python && uv run main.py opencode`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py opencode`
 
 ## The code
@@ -124,7 +126,7 @@ try {
 
 The other variants:
 
-- **Claude Code · Python**, **OpenCode · Python**: [`python/main.py`](python/main.py)
+- **Claude Code · Python**, **Codex · Python**, **OpenCode · Python**: [`python/main.py`](python/main.py)
 
 ## What you'll see
 
@@ -147,7 +149,7 @@ index 4874ae3..b0443f9 100644
  }
 ```
 
-In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
 
 ## How it works
 

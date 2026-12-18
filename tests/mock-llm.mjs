@@ -14,6 +14,8 @@
 //   // ANTHROPIC_BASE_URL=mock.url  OPENAI_BASE_URL=`${mock.url}/v1`
 import { createServer } from "node:http";
 import { inflateSync } from "node:zlib";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 let seq = 0;
 const nextId = (prefix) => `${prefix}_mock${String(++seq).padStart(4, "0")}`;
@@ -106,39 +108,60 @@ export function isDecodablePng(bytes) {
   } catch {
     return false;
   }
-  if (ihdr[12] !== 0) return raw.length > height; // interlaced: inflating cleanly is the check
+  if (ihdr[12] !== 0) return false; // interlaced: screenshots never are, and the size check below covers only one pass
   const stride = Math.ceil((width * channels * depth) / 8) + 1;
   if (raw.length !== height * stride) return false;
   for (let y = 0; y < height; y++) if (raw[y * stride] > 4) return false;
   return true;
 }
 
+// Every computer call this server has handed out, so a reply can be matched to a call even when a client sends only
+// its new outputs (with previous_response_id) instead of the whole conversation.
+const issuedComputerCalls = new Set();
+
 /**
- * How many screenshot results in a request carry no real screenshot, for computer-use recipes: the result of a
- * screenshot must be the provider's image wrapper around a PNG that decodes (Claude: an `image` block with a base64
- * `image/png` source; OpenAI: a `computer_screenshot` with a `data:image/png;base64,` URL), or the scripted clicks
- * would run blind.
+ * How many problems a computer-use request has with its screenshots: a call with no reply, a reply to a call nobody
+ * made, two replies to one call, or a screenshot reply that isn't the provider's image wrapper around a PNG that
+ * decodes (Claude: an `image` block with a base64 `image/png` source; OpenAI: a `computer_screenshot` with a
+ * `data:image/png;base64,` URL). Any of these means the scripted clicks would run blind.
  */
 export function resultsWithoutImages(api, body) {
   const png = (b64) => typeof b64 === "string" && /^[A-Za-z0-9+/=\s]+$/.test(b64) && isDecodablePng(Buffer.from(b64, "base64"));
+  let problems = 0;
   if (api === "anthropic") {
-    // Only results of a screenshot action must hold an image (other actions may answer in text).
-    const screenshotIds = new Set(
-      (body.messages ?? []).flatMap((m) =>
-        Array.isArray(m.content)
-          ? m.content.filter((c) => c?.type === "tool_use" && (c.name === "screenshot" || c.input?.action === "screenshot")).map((c) => c.id)
-          : [],
-      ),
-    );
-    const results = (body.messages ?? []).flatMap((m) => (Array.isArray(m.content) ? m.content.filter((c) => c?.type === "tool_result") : []));
+    const blocks = (role, type) =>
+      (body.messages ?? []).filter((m) => m.role === role).flatMap((m) => (Array.isArray(m.content) ? m.content.filter((c) => c?.type === type) : []));
+    // Each tool call must get exactly one result; only a screenshot's result must hold an image.
+    const calls = new Map(blocks("assistant", "tool_use").map((c) => [c.id, c.name === "screenshot" || c.input?.action === "screenshot"]));
+    const replies = new Map();
+    for (const r of blocks("user", "tool_result")) {
+      if (!calls.has(r.tool_use_id)) problems++;
+      else replies.set(r.tool_use_id, [...(replies.get(r.tool_use_id) ?? []), r]);
+    }
     const isImage = (c) => c?.type === "image" && c.source?.type === "base64" && c.source?.media_type === "image/png" && png(c.source?.data);
-    return results.filter((r) => screenshotIds.has(r.tool_use_id) && !(Array.isArray(r.content) && r.content.some(isImage))).length;
+    for (const [id, screenshot] of calls) {
+      const got = replies.get(id) ?? [];
+      if (got.length !== 1) problems++;
+      else if (screenshot && !(Array.isArray(got[0].content) && got[0].content.some(isImage))) problems++;
+    }
+    return problems;
   }
   if (api === "responses") {
     const input = Array.isArray(body.input) ? body.input : [];
     const prefix = "data:image/png;base64,";
     const isShot = (o) => o?.type === "computer_screenshot" && typeof o.image_url === "string" && o.image_url.startsWith(prefix) && png(o.image_url.slice(prefix.length));
-    return input.filter((i) => i?.type === "computer_call_output" && !isShot(i.output)).length;
+    // Every computer call's reply is a screenshot. Calls in this request (or handed out earlier, for clients that send
+    // only new items) must each get exactly one.
+    const calls = new Set(input.filter((i) => i?.type === "computer_call").map((i) => i.call_id));
+    const replies = new Map();
+    for (const o of input.filter((i) => i?.type === "computer_call_output")) {
+      if (!calls.has(o.call_id) && !issuedComputerCalls.has(o.call_id)) problems++;
+      else replies.set(o.call_id, (replies.get(o.call_id) ?? 0) + 1);
+      if (!isShot(o.output)) problems++;
+    }
+    for (const id of calls) if (replies.get(id) !== 1) problems++;
+    for (const [id, n] of replies) if (!calls.has(id) && n !== 1) problems++;
+    return problems;
   }
   return 0;
 }
@@ -269,7 +292,11 @@ function responsesObject(body, turn) {
   const item = turn.computer
     ? // OpenAI's computer-use tool: one action, such as { type: "click", x, y } or { type: "screenshot" }.
       // `actions` is the current API's batch form; `action` is kept for older clients.
-      { type: "computer_call", id: nextId("cu"), call_id: nextId("call"), action: turn.computer, actions: [turn.computer], pending_safety_checks: [], status: "completed" }
+      (() => {
+        const callId = nextId("call");
+        issuedComputerCalls.add(callId);
+        return { type: "computer_call", id: nextId("cu"), call_id: callId, action: turn.computer, actions: [turn.computer], pending_safety_checks: [], status: "completed" };
+      })()
     : turn.tool && typeof turn.input === "string"
     ? // A freeform (custom) tool takes plain text, such as Codex's `exec`, which takes JavaScript.
       { type: "custom_tool_call", id: nextId("ctc"), call_id: nextId("call"), name: turn.tool, input: turn.input, status: "completed" }
@@ -387,7 +414,7 @@ export function startMockModel(script, { host = "127.0.0.1", port = 0, requireIm
       if (!api) return sendJson(res, 404, { error: { type: "not_found", message: `no route POST ${path}` } });
       if (requireImages && resultsWithoutImages(api, body) > 0) {
         rejected.push({ api, path });
-        return sendJson(res, 400, { error: { type: "invalid_request_error", message: "a computer-use tool result has no screenshot" } });
+        return sendJson(res, 400, { error: { type: "invalid_request_error", message: "a computer-use call has a missing, extra or invalid screenshot reply" } });
       }
       const turn = pickTurn(script, api, body);
       requests.push({
@@ -427,7 +454,7 @@ export function startMockModel(script, { host = "127.0.0.1", port = 0, requireIm
 
 // `node tests/mock-llm.mjs '<script JSON or @file>' [port] [host]` serves a script by itself: for trying a recipe by
 // hand, and inside the public sandbox the runner starts for agents that call the model from a sandbox.
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const arg = process.argv[2] ?? '[{"text":"Hello from the mock model."}]';
   const { readFileSync } = await import("node:fs");
   const script = JSON.parse(arg.startsWith("@") ? readFileSync(arg.slice(1), "utf8") : arg);

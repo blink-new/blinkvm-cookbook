@@ -145,6 +145,70 @@
         "^codex says: Fixed slugify"
       ]
     },
+    "codex-python": {
+      "label": "Codex · Python",
+      "dir": "python",
+      "run": "uv run --quiet main.py codex",
+      "model": "openai",
+      "mock": [
+        {
+          "tool": "exec",
+          "input": "text(await tools.exec_command({ cmd: \"cat slugify.js slugify.test.js\" }));"
+        },
+        {
+          "tool": "exec",
+          "input": "text(await tools.apply_patch(`*** Begin Patch\n*** Update File: slugify.js\n@@\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }\n*** End Patch\n`));"
+        },
+        {
+          "tool": "exec",
+          "input": "text(await tools.exec_command({ cmd: \"npm test\" }));"
+        },
+        {
+          "text": "Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass."
+        }
+      ],
+      "expect": [
+        "^Running codex ",
+        "^codex says: Fixed slugify"
+      ]
+    },
+    "opencode-typescript": {
+      "label": "OpenCode · TypeScript",
+      "dir": "typescript",
+      "run": "node index.ts opencode",
+      "model": "anthropic",
+      "mock": [
+        {
+          "tool": "read",
+          "input": {
+            "filePath": "/home/user/repo/slugify.js"
+          }
+        },
+        {
+          "tool": "edit",
+          "input": {
+            "filePath": "/home/user/repo/slugify.js",
+            "oldString": "return title.toLowerCase().replaceAll(\" \", \"-\");",
+            "newString": "return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");"
+          }
+        },
+        {
+          "tool": "bash",
+          "input": {
+            "command": "npm test"
+          }
+        },
+        {
+          "text": "Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass."
+        }
+      ],
+      "expect": [
+        "^Running opencode ",
+        "^opencode says: Fixed slugify"
+      ],
+      "needs": "Node 22.18 or later",
+      "install": "npm install --no-audit --no-fund --silent"
+    },
     "opencode-python": {
       "label": "OpenCode · Python",
       "dir": "python",

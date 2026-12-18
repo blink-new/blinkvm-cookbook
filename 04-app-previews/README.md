@@ -4,9 +4,9 @@ Run AI-written apps in a sandbox and share them at a live HTTPS preview URL: Rea
 
 | Recipe | What you get | Languages | Runs in |
 | --- | --- | --- | --- |
-| [Turn a prompt into a running web app with a live preview](prompt-to-app/) | Ask Claude to build a React tip calculator, check the bill split in Chromium and share the running app with a signed link. | TypeScript, Python | about 10 s with the fixed model reply |
+| [Turn a prompt into a running web app with a live preview](prompt-to-app/) | Ask Claude to build a React tip calculator, check the bill split in Chromium and share the running app with a signed link. | TypeScript, Python | about 10 s plus the model's own time |
 | [Publish a Streamlit dashboard from a sandbox](streamlit-dashboard/) | Turn 14 days of bike rental counts into a live bar chart, then open the signed link in Chromium to verify the dashboard. | Python, TypeScript | about 10 s |
 | [Preview an Expo app in the browser](expo-preview/) | Edit an Expo Router screen and open a water tracker built with React Native at a signed web URL. | TypeScript, Python | about 25 s |
-| [Build an AI data analyst web app with Next.js](ai-data-analyst-app/) | Ask Claude a question about a CSV and get a Next.js report with the answer, the Python behind it and a downloadable chart. | TypeScript | about 10 s with the fixed model reply |
+| [Build an AI data analyst web app with Next.js](ai-data-analyst-app/) | Ask Claude a question about a CSV and get a Next.js report with the answer, the Python behind it and a downloadable chart. | TypeScript | about 10 s plus the model's own time |
 
 [All sections](../README.md)

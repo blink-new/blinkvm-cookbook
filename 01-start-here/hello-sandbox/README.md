@@ -18,14 +18,20 @@ Start a Linux microVM, run a command, write and read a file, then delete it, in 
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Get the code:
+2. Run the Python version with nothing to clone ([uv](https://docs.astral.sh/uv/)):
+
+   ```sh
+   uv run https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/01-start-here/hello-sandbox/python/main.py
+   ```
+
+3. Or get the code for every variant:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
    cd blinkvm-cookbook/01-start-here/hello-sandbox
    ```
 
-3. Run any variant:
+4. Run any variant:
 
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
    - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
