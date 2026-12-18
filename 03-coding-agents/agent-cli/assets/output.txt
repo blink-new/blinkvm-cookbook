@@ -1,0 +1,16 @@
+Sandbox h-0f262e917937-f987e80391be7abf is ready
+Uploaded 3 files to /home/user/repo
+Tests before: 1 passed, 1 failed
+Running codex exec --dangerously-bypass-approvals-and-sandbox "$TASK"
+codex says: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.
+Tests after: 2 passed, 0 failed
+diff --git a/slugify.js b/slugify.js
+index 4874ae3..b0443f9 100644
+--- a/slugify.js
++++ b/slugify.js
+@@ -1,4 +1,4 @@
+ // Turns a title into a URL slug: "Hello, World!" becomes "hello-world".
+ export function slugify(title) {
+-  return title.toLowerCase().replaceAll(" ", "-");
++  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+ }

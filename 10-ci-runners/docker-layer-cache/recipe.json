@@ -1,28 +1,58 @@
 {
   "title": "Cache Docker layers between CI runs",
   "summary": "Build a Docker image on a BlinkVM runner and reuse unchanged layers from the GitHub Actions cache on the next run.",
-  "done": "the second run's build log shows the `npm ci` layer as `CACHED`.",
+  "done": "the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.",
   "order": 2,
-  "tags": ["docker", "buildx", "cache"],
+  "tags": [
+    "docker",
+    "buildx",
+    "cache"
+  ],
   "model": null,
-  "needs": ["a private GitHub repository with the BlinkVM GitHub App installed"],
-  "expect": ["^Job build runs on blink-4vcpu: linux-x64, 4 vCPUs$", "is a valid workflow for BlinkVM runners$", "naming to docker.io/library/cookbook-cache-demo"],
+  "needs": [
+    "a private GitHub repository with the BlinkVM GitHub App installed"
+  ],
+  "expect": [
+    "^Job build runs on blink-4vcpu: linux-x64, 4 vCPUs$",
+    "is a valid workflow for BlinkVM runners$",
+    "naming to docker.io/library/cookbook-cache-demo"
+  ],
   "how": [
     "`docker/build-push-action` with `cache-to: type=gha,mode=max` saves every layer to the GitHub Actions cache, and `cache-from: type=gha` restores them on the next run, even though each BlinkVM runner is a fresh microVM.",
     "The Dockerfile copies `package.json` and `package-lock.json` before the source, so the `npm ci` layer is reused until the lockfile changes.",
     "`blink-4vcpu` gives Buildx four vCPUs; the same workflow runs on `blink` (2 vCPUs) or `blink-8vcpu`."
   ],
   "next": [
-    { "title": "Move a GitHub Actions job to a BlinkVM runner in one line", "href": "../one-line-switch/" },
-    { "title": "Docker Buildx layer cache guide", "href": "https://blinkvm.dev/docs/runners/guides/docker-buildx-layer-cache/" }
+    {
+      "title": "Move a GitHub Actions job to a BlinkVM runner in one line",
+      "href": "../one-line-switch/"
+    },
+    {
+      "title": "Docker Buildx layer cache guide",
+      "href": "https://blinkvm.dev/docs/runners/guides/docker-buildx-layer-cache/"
+    }
   ],
   "languages": {
     "yaml": {
       "dir": "project",
       "main": ".github/workflows/build.yml",
-      "show": ["Dockerfile"],
+      "show": [
+        "Dockerfile"
+      ],
       "needs": "a GitHub repository",
       "run": "uv run --quiet ../../../tests/check_workflow.py .github/workflows/build.yml && docker build -t cookbook-cache-demo . 2>&1 | tail -3"
     }
+  },
+  "verifiedOn": {
+    "where": "BlinkVM runners in a private repository",
+    "date": "2026-12-18",
+    "what": "the first build took 24 s; the second, on a fresh runner, took 15 s with every layer `CACHED`"
+  },
+  "measured": {
+    "runSeconds": {
+      "yaml": 15
+    },
+    "costUsdAtMost": 0.0011,
+    "date": "2026-12-18"
   }
 }

@@ -1,0 +1,11 @@
+Runner name: 'odr-154996002053-5ncjgu'
+Run actions/checkout@v7
+Run actions/setup-node@v7
+Run npm ci
+Run npm test
+✔ lower-cases and joins words with dashes (1.8ms)
+✔ drops accents (0.2ms)
+✔ trims leading and trailing dashes (0.1ms)
+ℹ tests 3
+ℹ pass 3
+Job test succeeded in 7 s on runs-on: blink

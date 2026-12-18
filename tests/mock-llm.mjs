@@ -30,7 +30,7 @@ export function toolResultsSoFar(api, body) {
   if (api === "chat") return (body.messages ?? []).filter((m, i, all) => m.role === "tool" || isTextObservation(m, all[i - 1])).length;
   // Responses: the input is a string or a list of items; tool results are function_call_output items.
   const input = Array.isArray(body.input) ? body.input : [];
-  return input.filter((i) => i?.type === "function_call_output" || i?.type === "computer_call_output").length;
+  return input.filter((i) => ["function_call_output", "custom_tool_call_output", "computer_call_output"].includes(i?.type)).length;
 }
 
 /**
@@ -53,7 +53,7 @@ export function toolResultTexts(api, body) {
   if (api === "chat")
     return (body.messages ?? []).filter((m, i, all) => m.role === "tool" || isTextObservation(m, all[i - 1])).map((m) => flat(m.content));
   const input = Array.isArray(body.input) ? body.input : [];
-  return input.filter((i) => i?.type === "function_call_output").map((i) => flat(i.output));
+  return input.filter((i) => i?.type === "function_call_output" || i?.type === "custom_tool_call_output").map((i) => flat(i.output));
 }
 
 /** The tool names a request offers, in order. */
@@ -61,7 +61,10 @@ function toolNames(api, body) {
   const tools = body.tools ?? [];
   if (api === "anthropic") return tools.map((t) => t.name).filter(Boolean);
   if (api === "chat") return tools.map((t) => t.function?.name ?? t.name).filter(Boolean);
-  return tools.map((t) => t.name ?? t.function?.name).filter(Boolean);
+  // Codex also sends tools as an `additional_tools` input item, grouped in namespaces.
+  const extra = (Array.isArray(body.input) ? body.input : []).filter((i) => i?.type === "additional_tools").flatMap((i) => i.tools ?? []);
+  const flatten = (ts) => ts.flatMap((t) => (t.type === "namespace" ? flatten(t.tools ?? []) : [t]));
+  return flatten([...tools, ...extra]).map((t) => t.name ?? t.function?.name).filter(Boolean);
 }
 
 /** The text of the conversation's first user message, which `when` patterns match against. */
@@ -178,6 +181,9 @@ function responsesObject(body, turn) {
   const item = turn.computer
     ? // OpenAI's computer-use tool: one action, such as { type: "click", x, y } or { type: "screenshot" }.
       { type: "computer_call", id: nextId("cu"), call_id: nextId("call"), action: turn.computer, pending_safety_checks: [], status: "completed" }
+    : turn.tool && typeof turn.input === "string"
+    ? // A freeform (custom) tool takes plain text, such as Codex's `exec`, which takes JavaScript.
+      { type: "custom_tool_call", id: nextId("ctc"), call_id: nextId("call"), name: turn.tool, input: turn.input, status: "completed" }
     : turn.tool
     ? { type: "function_call", id: nextId("fc"), call_id: nextId("call"), name: turn.tool, arguments: JSON.stringify(turn.input ?? {}), status: "completed" }
     : {
@@ -223,7 +229,12 @@ function responsesEvents(r) {
   out.push(ev("response.created", { response: pending }));
   out.push(ev("response.in_progress", { response: pending }));
   const item = r.output[0];
-  if (item.type === "computer_call") {
+  if (item.type === "custom_tool_call") {
+    out.push(ev("response.output_item.added", { output_index: 0, item: { ...item, input: "", status: "in_progress" } }));
+    out.push(ev("response.custom_tool_call_input.delta", { item_id: item.id, output_index: 0, delta: item.input }));
+    out.push(ev("response.custom_tool_call_input.done", { item_id: item.id, output_index: 0, input: item.input }));
+    out.push(ev("response.output_item.done", { output_index: 0, item }));
+  } else if (item.type === "computer_call") {
     out.push(ev("response.output_item.added", { output_index: 0, item: { ...item, status: "in_progress" } }));
     out.push(ev("response.output_item.done", { output_index: 0, item }));
   } else if (item.type === "function_call") {

@@ -1,0 +1,74 @@
+{
+  "title": "Turn a prompt into a running web app with a live preview",
+  "summary": "Ask Claude for a React tip calculator, render it in Chromium and send the heading back to Claude before sharing the preview.",
+  "done": "it prints `Browser read: Tip calculator`, Claude’s reply and the preview host.",
+  "order": 2,
+  "tags": [
+    "claude",
+    "react",
+    "vite",
+    "tool use"
+  ],
+  "model": "anthropic",
+  "mock": [
+    {
+      "tool": "preview",
+      "input": {
+        "code": "import { useState } from \"react\";\n\nexport default function App() {\n  const [bill, setBill] = useState(\"96\");\n  const [people, setPeople] = useState(\"3\");\n  const [rate, setRate] = useState(20);\n  const amount = Math.max(0, Number(bill));\n  const count = Math.max(1, Math.floor(Number(people)));\n  const tip = Math.round(amount * rate) / 100;\n  const money = (value: number) => \"$\" + value.toFixed(2);\n\n  return <main className=\"tip\">\n    <style>{`\n      .tip { position:fixed; inset:0; display:grid; place-items:center; overflow:auto; color:#2f1746; background:#f1eafa; text-align:left; font:17px Arial; color-scheme:light }\n      .tip section { width:min(88vw,830px); padding:32px 0 }\n      .tip h1 { color:inherit; font: bold 52px Arial; letter-spacing:-2px; margin:0 0 30px }\n      .tip article { background:white; padding:22px; border-radius:28px; display:flex; flex-wrap:wrap; gap:16px; box-shadow:0 16px 40px #4423610d }\n      .tip aside, .tip form { flex:1 1 236px; padding:24px; display:grid; gap:18px }\n      .tip aside { background:#3d1e61; color:#fff; border-radius:18px; align-content:center; gap:16px }\n      .tip input, .tip button { width:100%; box-sizing:border-box; margin-top:8px; background:#f5f1fa; font: bold 20px Arial; border:none; padding:12px; border-radius:10px; color:#3d1e61 }\n      .tip button { cursor:pointer }\n      .tip button[aria-pressed=true] { background:#7431ce; color:white }\n      .tip div, .tip span { display:flex; justify-content:space-between; gap:8px }\n      .tip output { font:bold 52px Arial; color:#e9c6ff; padding-bottom:22px; border-bottom:1px solid #775f91 }\n    `}</style>\n    <section>\n      <h1>Tip calculator</h1>\n      <article>\n        <form onSubmit={e => e.preventDefault()}>\n          <label>Bill amount ($)<input type=\"number\" min=\"0\" step=\"0.01\" value={bill} onChange={e=>setBill(e.target.value)} /></label>\n          <label>People<input type=\"number\" min=\"1\" value={people} onChange={e=>setPeople(e.target.value)} /></label>\n          <section style={{width:\"auto\",padding:0}}>Tip<div>{[15,18,20,25].map(r =>\n            <button type=\"button\" key={r} aria-pressed={r===rate} onClick={()=>setRate(r)}>{r}%</button>\n          )}</div></section>\n        </form>\n        <aside>Each person pays\n          <output>{money((amount + tip) / count)}</output>\n          <span>Tip amount <b>{money(tip)}</b></span>\n          <span>Total bill <b>{money(amount+tip)}</b></span>\n        </aside>\n      </article>\n    </section>\n  </main>;\n}"
+      }
+    },
+    {
+      "text": "The Tip calculator rendered with the requested heading."
+    }
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Browser sandbox \\S+ is ready$",
+    "^Browser read: Tip calculator$",
+    "^Claude: The Tip calculator rendered",
+    "^Preview host: 5173-[\\w-]+\\.blinkvm\\.dev$"
+  ],
+  "expectToolResult": [
+    "^Tip calculator$"
+  ],
+  "how": [
+    "Claude calls `preview` with a complete React component. `files.write` replaces `src/App.tsx` in a `vite-react` sandbox.",
+    "`ports.previewUrl` (Python `ports.preview_url`) signs the link. `commands.run` opens it in a separate `playwright` sandbox and reads the page heading.",
+    "The second `messages.create` call gives Claude the heading as a `tool_result`. The signed link stays out of the model conversation.",
+    "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
+  ],
+  "next": [
+    {
+      "title": "Edit the React component yourself",
+      "href": "../live-app-preview/"
+    },
+    {
+      "title": "Give Claude a Python code interpreter",
+      "href": "../../02-code-interpreter/claude-code-interpreter/"
+    },
+    {
+      "title": "Share a port with a signed URL",
+      "href": "https://blinkvm.dev/docs/sandboxes/ports/"
+    }
+  ],
+  "imageAlt": "The React tip calculator splits a $96 bill with a 20% tip between three people at $38.40 each.",
+  "image": "assets/result.png",
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 9.2,
+      "typescript": 8.1
+    },
+    "costUsdAtMost": 0.000161,
+    "sandboxes": 2,
+    "date": "2026-12-18"
+  }
+}

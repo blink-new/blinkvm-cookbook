@@ -1,0 +1,68 @@
+{
+  "title": "Give an AI SDK agent a sandbox tool",
+  "summary": "Use Vercel AI SDK 7 to run two Python cells in one sandbox and compare the average request time before and after removing the slowest request.",
+  "done": "the sandbox prints `300` and `125` and the agent reports a drop of `175 ms`.",
+  "order": 2,
+  "tags": [
+    "vercel",
+    "ai sdk",
+    "tools",
+    "python"
+  ],
+  "model": "openai",
+  "mock": [
+    {
+      "tool": "run_python",
+      "input": {
+        "code": "from statistics import mean\ntimes = [110, 120, 140, 130, 1000]\nprint(mean(times))"
+      }
+    },
+    {
+      "tool": "run_python",
+      "input": {
+        "code": "times.remove(max(times))\nprint(mean(times))"
+      }
+    },
+    {
+      "text": "The average fell from 300 ms to 125 ms, a drop of 175 ms."
+    }
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Sandbox prints: 300\\nSandbox prints: 125$",
+    "^Agent: .*175 ms"
+  ],
+  "expectToolResult": [
+    "^300$",
+    "^125$"
+  ],
+  "how": [
+    "`tool()` defines a Python cell with one string input. Its `execute` function sends the code to `runCode()` and returns the output to the model.",
+    "Both calls use the same `code-interpreter-v1` sandbox. The second cell can read the `times` list that the first cell created.",
+    "`ToolLoopAgent.generate()` continues after each tool result until it gets a text answer or reaches the `isStepCount(5)` limit."
+  ],
+  "next": [
+    {
+      "title": "Give an OpenAI Agents SDK agent a sandbox tool",
+      "href": "../openai-agents/"
+    },
+    {
+      "title": "Run Python in a stateful kernel",
+      "href": "https://blinkvm.dev/docs/sandboxes/templates/code-interpreter/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "typescript": 1
+    },
+    "costUsdAtMost": 0.000016,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}

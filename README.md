@@ -1,6 +1,6 @@
 # BlinkVM Cookbook
 
-Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents that start in under a second) and GitHub Actions runners. 4 recipes, 6 programs in TypeScript and Python, every one run against production on every change.
+Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents that start in under a second) and GitHub Actions runners. 32 recipes, 60 programs in TypeScript and Python, every one run against production on every change.
 
 **Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).**
 
@@ -31,12 +31,65 @@ Here for CI runners? Start at [10-ci-runners](10-ci-runners/).
 Start a sandbox, run code in it, move files in and out, and share a web server, in TypeScript or Python.
 
 - [Run code in a cloud sandbox and delete it automatically](01-start-here/hello-sandbox/): Start a Linux microVM, run a command, write and read a file, then delete it, in about a second. <sub>TypeScript, Python</sub>
+- [Run a local project's tests in a sandbox and stream the output](01-start-here/run-local-project/): Upload a small Python package, watch each pytest result arrive and save the JUnit XML report on your computer. <sub>TypeScript, Python</sub>
+- [Share a web server from a sandbox with an expiring HTTPS link](01-start-here/preview-url/): Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed link expires. <sub>TypeScript, Python</sub>
 
 ### [AI code interpreter and data](02-code-interpreter/)
 
 Let a model run the code it writes, keep notebook state between runs, turn data into charts, and keep secrets and the network locked down.
 
-- [Let Claude run Python to answer questions](02-code-interpreter/claude-code-interpreter/): Claude writes Python, a sandbox runs it, and Claude answers with the result. <sub>TypeScript, Python · Anthropic key optional</sub>
+- [Let Claude run Python to answer questions and draw charts](02-code-interpreter/claude-code-interpreter/): Claude writes Python, a sandbox runs it, and you get Claude's answer plus the matplotlib chart the code drew, saved as a PNG. <sub>TypeScript, Python · Anthropic key optional</sub>
+- [Give OpenAI models a Python code interpreter with tool calling](02-code-interpreter/openai-code-interpreter/): An OpenAI model calls a run_python function through the Responses API, a sandbox runs the code, and the model answers from the real output and chart. <sub>TypeScript, Python · OpenAI key optional</sub>
+- [Run notebook cells that keep their state, in six languages](02-code-interpreter/stateful-notebook/): Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash kernels in one sandbox; each kernel keeps its variables between cells. <sub>TypeScript, Python</sub>
+- [Turn a CSV into charts with pandas and matplotlib](02-code-interpreter/csv-to-charts/): Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, and download the PNG. <sub>Python, TypeScript</sub>
+- [Query a million-row Parquet file with DuckDB in a sandbox](02-code-interpreter/duckdb-sql/): Install DuckDB in a running sandbox, write a million orders to a Parquet file, and get exact revenue by region back from one SQL query. <sub>Python, TypeScript</sub>
+- [Run untrusted AI code with no internet and a hard timeout](02-code-interpreter/untrusted-code/): Run code you did not write in a sandbox with no network, stop an endless loop at a time limit, and get every failure back as data, not exceptions. <sub>TypeScript, Python</sub>
+- [Let an agent call an API with a key it can never read](02-code-interpreter/secret-api-key/): Give a sandbox an API key as a secret rule: requests to the allowed host are authenticated on the way out, and code inside only ever sees a placeholder. <sub>TypeScript, Python</sub>
+
+### [Coding agents](03-coding-agents/)
+
+Run Claude Code, Codex and other agent CLIs on a repo in a sandbox, or build your own agent that edits, runs and tests code.
+
+- [Run Claude Code on a repo in a sandbox and get the diff back](03-coding-agents/claude-code-headless/): Upload a repo with a failing test, run Claude Code headless in a `claude` sandbox, then rerun the tests and print the diff it made. <sub>TypeScript, Python · Anthropic key optional</sub>
+- [Run Codex, Gemini CLI, OpenCode or any of 20 agent CLIs on a repo](03-coding-agents/agent-cli/): Run an agent CLI headless on a repo with a failing test, in a sandbox made from that agent's template; swap agents by changing one word. <sub>TypeScript, Python · OpenAI key optional</sub>
+- [Build a coding agent that edits, runs and tests code](03-coding-agents/build-a-coding-agent/): Claude reads a repo, writes a fix and runs the tests through three tools you run in a sandbox; then you rerun the tests and print the diff. <sub>TypeScript, Python · Anthropic key optional</sub>
+- [Race coding agents in parallel sandboxes and keep the patch that passes](03-coding-agents/parallel-agents/): Run three Claude Code agents at once, one sandbox each, with a different approach each; run the tests on every patch and keep the one that passes. <sub>TypeScript, Python · Anthropic key optional</sub>
+
+### [App previews](04-app-previews/)
+
+Run AI-written apps in a sandbox and share them at a live HTTPS preview URL: React, Next.js, Streamlit and Expo.
+
+- [Edit a running React app and share a live preview URL](04-app-previews/live-app-preview/): Replace a React component in a running Vite project and share a signed link to an interactive color palette. <sub>TypeScript, Python</sub>
+- [Turn a prompt into a running web app with a live preview](04-app-previews/prompt-to-app/): Ask Claude for a React tip calculator, render it in Chromium and send the heading back to Claude before sharing the preview. <sub>TypeScript, Python · Anthropic key optional</sub>
+- [Publish a Streamlit dashboard from a sandbox](04-app-previews/streamlit-dashboard/): Turn 14 days of bike rental counts into a live bar chart, then open the signed link in Chromium to verify the dashboard. <sub>Python, TypeScript</sub>
+- [Preview an Expo app in the browser](04-app-previews/expo-preview/): Edit an Expo Router screen and open a water tracker built with React Native at a signed web URL. <sub>TypeScript, Python</sub>
+- [Build an AI data analyst web app with Next.js](04-app-previews/ai-data-analyst-app/): Ask Claude a question about a CSV and get a Next.js report with the answer, the Python behind it and a downloadable chart. <sub>TypeScript · Anthropic key optional</sub>
+
+### [Agent frameworks and MCP](06-frameworks/)
+
+Give agents built with the OpenAI Agents SDK, LangChain, the AI SDK, Mastra, CrewAI and others a sandbox, or connect any MCP client.
+
+- [Give an OpenAI Agents SDK agent a sandbox tool](06-frameworks/openai-agents/): Ask an agent to calculate net sales from a CSV file that only its Python tool can read inside a BlinkVM sandbox. <sub>Python, TypeScript · OpenAI key optional</sub>
+- [Give an AI SDK agent a sandbox tool](06-frameworks/vercel-ai-sdk/): Use Vercel AI SDK 7 to run two Python cells in one sandbox and compare the average request time before and after removing the slowest request. <sub>TypeScript · OpenAI key optional</sub>
+- [Give a LangChain agent a Python sandbox](06-frameworks/langchain/): Have a LangChain agent read a JSON inventory file and calculate how many notebooks to order, using a Python tool or the Deep Agents sandbox backend. <sub>Python, TypeScript · OpenAI key optional</sub>
+- [Give a Mastra agent a BlinkVM workspace](06-frameworks/mastra/): Have a Mastra agent count HTTP responses by status code in a sandbox, then read the report it saved before deleting the workspace. <sub>TypeScript · OpenAI key optional</sub>
+- [Let Claude Desktop, Cursor or any MCP client run code in sandboxes](06-frameworks/mcp-server/): Connect a TypeScript MCP client to the BlinkVM server over stdio, list the tools and run Python in a fresh sandbox. <sub>TypeScript</sub>
+- [Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool](06-frameworks/python-agent-frameworks/): Choose a Python framework and let its agent count duplicate order IDs in a file inside a BlinkVM sandbox. <sub>CrewAI, Agno, Pydantic AI, smolagents · OpenAI key optional</sub>
+
+### [Persistence](08-persistence/)
+
+Pause a sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.
+
+- [Pause a sandbox and resume it later with memory intact](08-persistence/pause-resume/): Keep a Python counter in memory through a manual pause and a timeout, then reconnect to the same process each time. <sub>TypeScript, Python</sub>
+- [Snapshot a sandbox and fork it into independent copies](08-persistence/snapshot-and-fork/): Save a file in a snapshot, try two different edits in live forks and recover the original file after the source changes. <sub>TypeScript, Python</sub>
+- [Keep files across sandboxes with a volume](08-persistence/volumes/): Write a checkpoint to a 1 GiB volume, delete the writer and read the same file from a fresh sandbox. <sub>TypeScript, Python</sub>
+
+### [Custom templates](09-templates/)
+
+Package your tools and a ready-to-serve app into a template, or start from any public Docker image.
+
+- [Build a template with your tools and a ready-checked server](09-templates/custom-template/): Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a sandbox starts. <sub>TypeScript, Python</sub>
+- [Start a sandbox from any public Docker image](09-templates/any-docker-image/): Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu which release and architecture it runs. <sub>TypeScript, Python</sub>
 
 ### [CI runners](10-ci-runners/)
 

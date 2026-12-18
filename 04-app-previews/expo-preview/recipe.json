@@ -1,0 +1,59 @@
+{
+  "title": "Preview an Expo app in the browser",
+  "summary": "Edit an Expo Router screen and open a water tracker built with React Native at a signed web URL.",
+  "done": "it prints `Expo served: Water tracker` and the preview host. Open the link and tap **Add a glass** to fill the next bar.",
+  "order": 4,
+  "tags": [
+    "expo",
+    "react native",
+    "metro",
+    "preview"
+  ],
+  "model": null,
+  "timeout": 300,
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Expo served: Water tracker$",
+    "^Preview host: 8081-[\\w-]+\\.blinkvm\\.dev$"
+  ],
+  "how": [
+    "`Sandbox.create(\"expo\")` starts Metro on port 8081. We measured 11–15 seconds for the full script, including startup, in automated runs. A team's first start can take a minute, so the script retries HTTP 503 responses.",
+    "`files.write` replaces the sample tabs with an Expo Router `Slot` and writes the home screen in `src/app/index.tsx`.",
+    "`ports.previewUrl` (Python `ports.preview_url`) signs the link. The script gives Metro up to 90 seconds to serve HTML with the new heading and the Expo Router bundle.",
+    "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
+  ],
+  "next": [
+    {
+      "title": "Share a live React preview",
+      "href": "../live-app-preview/"
+    },
+    {
+      "title": "Explore the template gallery",
+      "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/"
+    },
+    {
+      "title": "Share a port with a signed URL",
+      "href": "https://blinkvm.dev/docs/sandboxes/ports/"
+    }
+  ],
+  "imageAlt": "Water tracker shows five filled blue bars out of eight and a green Add a glass button.",
+  "image": "assets/result.png",
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 11.9,
+      "typescript": 12.1
+    },
+    "costUsdAtMost": 0.00004,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}

@@ -93,7 +93,20 @@ function runSteps(r, lang) {
   return [install, run].filter(Boolean).join(" && ");
 }
 
+const isWorkflow = (r) => langsOf(r).length > 0 && langsOf(r).every((l) => l === "yaml");
+
 export function agentPrompt(r) {
+  if (isWorkflow(r)) {
+    const lang = langsOf(r)[0];
+    const wf = mainFile(r, lang);
+    return [
+      `Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe "${r.title}".`,
+      "1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.",
+      `2. Use ${GITHUB}/blob/main/${rel(r)}/${r.languages[lang].dir ?? lang}/${wf} as the reference.`,
+      "3. In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.",
+      `4. Push a branch and open a pull request. Done when: ${r.done}`,
+    ].join("\n");
+  }
   const lang = langsOf(r)[0];
   const model = MODELS[r.model];
   const lines = [
@@ -117,7 +130,7 @@ export function scriptDeps(src) {
   const block = src.match(/^# \/\/\/ script\s*$([\s\S]*?)^# \/\/\/\s*$/m)?.[1];
   if (block == null) return null;
   const toml = block.split("\n").map((l) => l.replace(/^#\s?/, "")).join("\n");
-  const list = toml.match(/^dependencies\s*=\s*\[([\s\S]*?)\]/m)?.[1] ?? "";
+  const list = toml.match(/^dependencies\s*=\s*\[([\s\S]*?)\]\s*$/m)?.[1] ?? "";
   return [...list.matchAll(/"([^"]+)"|'([^']+)'/g)].map((m) => (m[1] ?? m[2]).trim()).filter(Boolean);
 }
 
@@ -164,14 +177,25 @@ export function recipeReadme(r) {
   const out = [];
   out.push(`# ${r.title}`, "", r.summary, "", `**Done when:** ${r.done}`, "");
   out.push(`![${r.imageAlt ?? "What the recipe prints"}](${heroImage(r)})`, "");
-  const needs = ["a BlinkVM key", ...(model ? [`an ${model.vendor} key (optional, see below)`] : []), ...(r.needs ?? [])];
+  const needs = [...(isWorkflow(r) ? [] : ["a BlinkVM key"]), ...(model ? [`an ${model.vendor} key (optional, see below)`] : []), ...(r.needs ?? [])];
   out.push(
-    "| Runs in | Sandbox cost per run | Languages | You need |",
+    `| Runs in | ${langs.every((l) => l === "yaml") ? "Runner cost per run" : "Sandbox cost per run"} | Languages | You need |`,
     "| --- | --- | --- | --- |",
     `| ${fmtSeconds(seconds(r))} | ${fmtCost(r)} | ${langs.map((l) => labelOf(r, l)).join(", ")} | ${needs.join(", ")} |`,
     "",
   );
+  if (r.verifiedOn) out.push(`Verified on ${r.verifiedOn.where} on ${r.verifiedOn.date}: ${r.verifiedOn.what}.`, "");
   out.push("## Run it", "");
+  if (isWorkflow(r)) {
+    const lang = langsOf(r)[0];
+    const d = r.languages[lang].dir ?? lang;
+    out.push(
+      "1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.",
+      `2. Copy [\`${d}/${mainFile(r, lang)}\`](${d}/${mainFile(r, lang)}) into the same path in that repository, or make the same change in your own workflow. To try the whole example, copy the [\`${d}/\`](${d}/) folder as the repository's root.`,
+      `3. Push. Done when ${r.done}`,
+      "",
+    );
+  } else {
   out.push(
     "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).",
     "",
@@ -203,7 +227,10 @@ export function recipeReadme(r) {
     const pip = /^uv run/.test(r.languages[lang].run) ? pipLine(r, lang) : null;
     if (pip) out.push(`   No uv? \`${pip}\``, "");
   }
+  }
   out.push("## The code", "", codeBlocks(r));
+  if (r.files?.length)
+    out.push(`Also in this recipe: ${r.files.map((f) => `[\`${f}\`](${f})`).join(", ")}.`, "");
   const o = output(r);
   out.push("## What you'll see", "");
   if (o) out.push("```text", o, "```", "");
@@ -447,7 +474,7 @@ function measure(files, sections) {
   for (const s of sections)
     for (const r of s.recipes) {
       const runs = byId.get(rel(r));
-      if (!runs?.length || runs.some((x) => !x.ok)) continue;
+      if (!runs?.length || runs.some((x) => !x.ok) || r.verifiedOn) continue; // verifiedOn: measured on real runners, not here
       const manifest = join(r.dir, "recipe.json");
       const data = json(manifest);
       data.measured = {
@@ -480,7 +507,7 @@ function main() {
     for (const r of s.recipes) {
       files.set(join(r.dir, "README.md"), recipeReadme(r));
       const o = output(r);
-      if (o) files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${LANGS[langsOf(r)[0]]?.label ?? ""}`));
+      if (o) files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${labelOf(r, langsOf(r)[0])}`));
     }
     if (s.recipes.length) files.set(join(ROOT, s.id, "README.md"), sectionReadme(s));
   }

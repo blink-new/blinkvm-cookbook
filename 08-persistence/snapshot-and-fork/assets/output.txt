@@ -1,0 +1,10 @@
+Source sandbox h-0f262e917937-f06462e08b353eb3
+Snapshot snap-80c484c064f046098f2d saved
+Fork A sandbox h-0f262e917937-507a960acc658341
+Fork A starts with draft
+Fork B sandbox h-0f262e917937-8c7eb63d7539b565
+Fork B starts with draft
+After edits: A = blue, B = green, source = draft
+Source now reads revised
+Restored sandbox h-0f262e917937-e4c1fa3dd7f1dfa8
+Restored snapshot reads draft

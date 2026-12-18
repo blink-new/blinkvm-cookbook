@@ -1,0 +1,73 @@
+{
+  "title": "Build an AI data analyst web app with Next.js",
+  "summary": "Ask Claude a question about a CSV and get a Next.js report with the answer, the Python behind it and a downloadable chart.",
+  "done": "it prints `Search` with `3140` and confirms that `GET /api/chart` returned the original PNG.",
+  "order": 5,
+  "tags": [
+    "next.js",
+    "claude",
+    "pandas",
+    "matplotlib"
+  ],
+  "model": "anthropic",
+  "mock": [
+    {
+      "tool": "analyze",
+      "input": {
+        "code": "import pandas as pd\nimport matplotlib.pyplot as plt\n\nsales = pd.read_csv(\"/tmp/sales.csv\")\ntotals = sales.groupby(\"channel\").sales.sum().sort_values()\nprint(totals.to_string())\nfig, ax = plt.subplots(figsize=(9, 3.2))\nbars = ax.barh(totals.index, totals, color=[\"#BECBF6\"] * 4 + [\"#414FC6\"], height=0.62)\nax.bar_label(bars, labels=[f\"${v:,}\" for v in totals], padding=10, color=\"#192143\", fontsize=12)\nax.set_xlim(0, totals.max() * 1.2)\nax.set_xticks([])\nax.tick_params(axis=\"y\", length=0, pad=12, labelsize=12, colors=\"#192143\")\nax.set_frame_on(False)\nfig.tight_layout()\nfig.savefig(\"/tmp/chart.png\", dpi=160)"
+      }
+    },
+    {
+      "text": "Search led with $3,140 in sales, $840 ahead of Partners."
+    }
+  ],
+  "expect": [
+    "^Analysis sandbox \\S+ is ready$",
+    "^Next.js sandbox \\S+ is ready$",
+    "^Search\\s+3140$",
+    "^Claude: Search led with \\$3,140",
+    "^GET /api/chart returned the original PNG \\([1-9]\\d{3,} bytes\\)$",
+    "^Preview host: 3000-[\\w-]+\\.blinkvm\\.dev$"
+  ],
+  "expectToolResult": [
+    "^Search\\s+3140$",
+    "^Partners\\s+2300$"
+  ],
+  "how": [
+    "`files.write` copies the sample CSV into a `code-interpreter-v1` sandbox with internet access disabled. `runCode` runs Claude’s Python there. The model receives the printed totals in a `tool_result`.",
+    "`files.read` retrieves the chart. A separate `nextjs` sandbox serves the report and its `/api/chart` route. The script compares every byte of the downloaded PNG with the original.",
+    "With an Anthropic key, run `node index.ts \"How much did each channel sell on average?\"` to generate another report. Each run answers one question.",
+    "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
+  ],
+  "next": [
+    {
+      "title": "Give Claude a Python code interpreter",
+      "href": "../../02-code-interpreter/claude-code-interpreter/"
+    },
+    {
+      "title": "Publish a Streamlit dashboard",
+      "href": "../streamlit-dashboard/"
+    }
+  ],
+  "imageAlt": "A Next.js sales report shows Search leading five channels with $3,140 and offers the Python source and a chart download.",
+  "image": "assets/result.png",
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts",
+      "show": [
+        "sales.csv",
+        "route.ts",
+        "page.tsx"
+      ]
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "typescript": 9.6
+    },
+    "costUsdAtMost": 0.000224,
+    "sandboxes": 2,
+    "date": "2026-12-18"
+  }
+}

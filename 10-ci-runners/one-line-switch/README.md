@@ -2,31 +2,21 @@
 
 Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM microVM.
 
-**Done when:** the job's log shows `Runner name` starting with `blink` and `pass 3`.
+**Done when:** the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.
 
 ![What the recipe prints](assets/output.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in | Runner cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| not measured yet | not measured yet | GitHub Actions | a BlinkVM key, a private GitHub repository with the BlinkVM GitHub App installed |
+| about 7 s | under $0.001 | GitHub Actions | a private GitHub repository with the BlinkVM GitHub App installed |
+
+Verified on BlinkVM runners in a private repository on 2026-12-18: the job ran on runner `odr-154996002053-5ncjgu` and took 7 s, 21 s from push to green.
 
 ## Run it
 
-1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).
-
-   ```sh
-   export BLINK_SANDBOX_API_KEY=odr_sk_...
-   ```
-
-2. Run it:
-
-   **GitHub Actions** (a GitHub repository)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/10-ci-runners/one-line-switch/project
-   uv run ../../../tests/check_workflow.py .github/workflows/ci.yml && npm ci --no-audit --no-fund && npm test
-   ```
+1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.
+2. Copy [`project/.github/workflows/ci.yml`](project/.github/workflows/ci.yml) into the same path in that repository, or make the same change in your own workflow. To try the whole example, copy the [`project/`](project/) folder as the repository's root.
+3. Push. Done when the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.
 
 ## The code
 
@@ -66,7 +56,19 @@ test("trims leading and trailing dashes", () => assert.equal(slugify("  --Ship i
 
 ## What you'll see
 
-Not recorded yet: run `npm run recipe -- one-line-switch` from the cookbook root.
+```text
+Runner name: 'odr-154996002053-5ncjgu'
+Run actions/checkout@v7
+Run actions/setup-node@v7
+Run npm ci
+Run npm test
+✔ lower-cases and joins words with dashes (1.8ms)
+✔ drops accents (0.2ms)
+✔ trims leading and trailing dashes (0.1ms)
+ℹ tests 3
+ℹ pass 3
+Job test succeeded in 7 s on runs-on: blink
+```
 
 ## How it works
 
@@ -84,14 +86,13 @@ Not recorded yet: run `npm run recipe -- one-line-switch` from the cookbook root
 <summary>Copy a prompt for your coding agent</summary>
 
 ```text
-Run the BlinkVM cookbook recipe "Move a GitHub Actions job to a BlinkVM runner in one line" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/10-ci-runners/one-line-switch/project
-3. uv run ../../../tests/check_workflow.py .github/workflows/ci.yml && npm ci --no-audit --no-fund && npm test
-4. Done when: the job's log shows `Runner name` starting with `blink` and `pass 3`.
-Then explain how project/.github/workflows/ci.yml works and how I would use it in my project.
+Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe "Move a GitHub Actions job to a BlinkVM runner in one line".
+1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.
+2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/one-line-switch/project/.github/workflows/ci.yml as the reference.
+3. In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.
+4. Push a branch and open a pull request. Done when: the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.
 ```
 
 </details>
 
-<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)).</sub>
+<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
