@@ -17,3 +17,12 @@
 - [Publish a Streamlit dashboard from a sandbox](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/04-app-previews/streamlit-dashboard/README.md): Turn 14 days of bike rental counts into a live bar chart, then open the signed link in Chromium to verify the dashboard.
 - [Preview an Expo app in the browser](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/04-app-previews/expo-preview/README.md): Edit an Expo Router screen and open a water tracker built with React Native at a signed web URL.
 - [Build an AI data analyst web app with Next.js](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/04-app-previews/ai-data-analyst-app/README.md): Ask Claude a question about a CSV and get a Next.js report with the answer, the Python behind it and a downloadable chart.
+
+## Agent frameworks and MCP
+
+- [Give an OpenAI Agents SDK agent a sandbox tool](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/06-frameworks/openai-agents/README.md): Ask an agent to calculate net sales from a CSV file that only its Python tool can read inside a BlinkVM sandbox.
+- [Give an AI SDK agent a sandbox tool](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/06-frameworks/vercel-ai-sdk/README.md): Use Vercel AI SDK 7 to run two Python cells in one sandbox and compare the average request time before and after removing the slowest request.
+- [Give a LangChain agent a Python sandbox](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/06-frameworks/langchain/README.md): Have a LangChain agent read a JSON inventory file and calculate how many notebooks to order, using a Python tool or the Deep Agents sandbox backend.
+- [Give a Mastra agent a BlinkVM workspace](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/06-frameworks/mastra/README.md): Have a Mastra agent count HTTP responses by status code in a sandbox, then read the report it saved before deleting the workspace.
+- [Let Claude Desktop, Cursor or any MCP client run code in sandboxes](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/06-frameworks/mcp-server/README.md): Connect a TypeScript MCP client to the BlinkVM server over stdio, list the tools and run Python in a fresh sandbox.
+- [Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/06-frameworks/python-agent-frameworks/README.md): Choose a Python framework and let its agent count duplicate order IDs in a file inside a BlinkVM sandbox.

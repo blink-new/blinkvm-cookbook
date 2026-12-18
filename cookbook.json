@@ -550,7 +550,408 @@
       "slug": "frameworks",
       "title": "Agent frameworks and MCP",
       "intro": "Give agents built with the OpenAI Agents SDK, LangChain, the AI SDK, Mastra, CrewAI and others a sandbox, or connect any MCP client.",
-      "recipes": []
+      "recipes": [
+        {
+          "slug": "openai-agents",
+          "path": "06-frameworks/openai-agents",
+          "title": "Give an OpenAI Agents SDK agent a sandbox tool",
+          "summary": "Ask an agent to calculate net sales from a CSV file that only its Python tool can read inside a BlinkVM sandbox.",
+          "done": "the sandbox prints `18750` and the agent reports `$187.50` in net sales.",
+          "tags": [
+            "openai",
+            "agents",
+            "python",
+            "csv"
+          ],
+          "model": "openai",
+          "image": "06-frameworks/openai-agents/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 2.5,
+              "typescript": 1.4
+            },
+            "costUsdAtMost": 0.000016,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-0f262e917937-f0e0c01925185d10 is ready\nSandbox prints: 18750\nAgent: Net sales were $187.50.",
+          "how": [
+            "`files.write()` puts three payments and a refund in `/tmp/sales.csv`. The agent gets the path and the column name.",
+            "`@function_tool` in Python and `tool()` in TypeScript expose `run_python`. The sandbox runs the code with internet access disabled and returns the printed total or a Python error.",
+            "`Runner` sends the result to the model for the dollar conversion. Tracing is disabled to keep the code and sales data out of exported traces."
+          ],
+          "next": [
+            {
+              "title": "Give an AI SDK agent a sandbox tool",
+              "href": "../vercel-ai-sdk/"
+            },
+            {
+              "title": "Run Python in a stateful kernel",
+              "href": "https://blinkvm.dev/docs/sandboxes/templates/code-interpreter/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Give an OpenAI Agents SDK agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/openai-agents/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- openai-agents\n4. Done when: the sandbox prints `18750` and the agent reports `$187.50` in net sales.\nThen explain how python/main.py works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/openai-agents",
+          "languages": [
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\", \"openai-agents==0.27.0\"]\n# ///\nfrom agents import Agent, RunConfig, Runner, function_tool\nfrom blinkvm import Sandbox\n\nwith Sandbox.create(\"code-interpreter-v1\", allow_internet_access=False, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    sbx.files.write(\"/tmp/sales.csv\", \"cents\\n12000\\n4500\\n3750\\n-1500\\n\")\n\n    @function_tool\n    def run_python(code: str) -> str:\n        \"\"\"Run Python in a sandbox and return what it prints.\"\"\"\n        run = sbx.run_code(code, timeout=30)\n        if run.error:\n            return f\"{run.error.name}: {run.error.value}\"\n        output = \"\".join(run.logs.stdout).strip()\n        print(f\"Sandbox prints: {output}\")\n        return output\n\n    agent = Agent(name=\"Analyst\", model=\"gpt-6.3-astra\", tools=[run_python])\n    question = (\n        \"Use run_python to print the sum of the cents column in /tmp/sales.csv. \"\n        \"Report net sales in dollars.\"\n    )\n    result = Runner.run_sync(agent, question, max_turns=5, run_config=RunConfig(tracing_disabled=True))\n    print(f\"Agent: {result.final_output}\")\n"
+                }
+              ]
+            },
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { Sandbox } from \"@blinkdotnew/blinkvm\";\nimport { Agent, Runner, tool } from \"@openai/agents\";\nimport { z } from \"zod\";\n\nconst sbx = await Sandbox.create(\"code-interpreter-v1\", {\n  allowInternetAccess: false,\n  timeoutMs: 5 * 60_000,\n});\ntry {\n  console.log(`Sandbox ${sbx.sandboxId} is ready`);\n  await sbx.files.write(\"/tmp/sales.csv\", \"cents\\n12000\\n4500\\n3750\\n-1500\\n\");\n\n  const runPython = tool({\n    name: \"run_python\",\n    description: \"Run Python in a sandbox and return what it prints.\",\n    parameters: z.object({ code: z.string() }),\n    async execute({ code }) {\n      const run = await sbx.runCode(code, { timeoutMs: 30_000 });\n      if (run.error) return `${run.error.name}: ${run.error.value}`;\n      const output = run.logs.stdout.join(\"\").trim();\n      console.log(`Sandbox prints: ${output}`);\n      return output;\n    },\n  });\n\n  const agent = new Agent({ name: \"Analyst\", model: \"gpt-6.3-astra\", tools: [runPython] });\n  const runner = new Runner({ tracingDisabled: true });\n  const question = \"Use run_python to print the sum of the cents column in /tmp/sales.csv. Report net sales in dollars.\";\n  const result = await runner.run(agent, question, { maxTurns: 5 });\n  console.log(`Agent: ${result.finalOutput}`);\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "vercel-ai-sdk",
+          "path": "06-frameworks/vercel-ai-sdk",
+          "title": "Give an AI SDK agent a sandbox tool",
+          "summary": "Use Vercel AI SDK 7 to run two Python cells in one sandbox and compare the average request time before and after removing the slowest request.",
+          "done": "the sandbox prints `300` and `125` and the agent reports a drop of `175 ms`.",
+          "tags": [
+            "vercel",
+            "ai sdk",
+            "tools",
+            "python"
+          ],
+          "model": "openai",
+          "image": "06-frameworks/vercel-ai-sdk/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "typescript": 1
+            },
+            "costUsdAtMost": 0.000016,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-962faaabee08-f0e0c0eeff7c0cc0 is ready\nSandbox prints: 300\nSandbox prints: 125\nAgent: The average fell from 300 ms to 125 ms, a drop of 175 ms.",
+          "how": [
+            "`tool()` defines a Python cell with one string input. Its `execute` function sends the code to `runCode()` and returns the output to the model.",
+            "Both calls use the same `code-interpreter-v1` sandbox. The second cell can read the `times` list that the first cell created.",
+            "`ToolLoopAgent.generate()` continues after each tool result until it gets a text answer or reaches the `isStepCount(5)` limit."
+          ],
+          "next": [
+            {
+              "title": "Give an OpenAI Agents SDK agent a sandbox tool",
+              "href": "../openai-agents/"
+            },
+            {
+              "title": "Run Python in a stateful kernel",
+              "href": "https://blinkvm.dev/docs/sandboxes/templates/code-interpreter/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Give an AI SDK agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/vercel-ai-sdk/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- vercel-ai-sdk\n4. Done when: the sandbox prints `300` and `125` and the agent reports a drop of `175 ms`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/vercel-ai-sdk",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { openai } from \"@ai-sdk/openai\";\nimport { Sandbox } from \"@blinkdotnew/blinkvm\";\nimport { isStepCount, tool, ToolLoopAgent } from \"ai\";\nimport { z } from \"zod\";\n\nconst sbx = await Sandbox.create(\"code-interpreter-v1\", {\n  allowInternetAccess: false,\n  timeoutMs: 5 * 60_000,\n});\ntry {\n  console.log(`Sandbox ${sbx.sandboxId} is ready`);\n  const runPython = tool({\n    description: \"Run a Python cell and return what it prints. Variables persist between cells.\",\n    inputSchema: z.object({ code: z.string() }),\n    async execute({ code }) {\n      const run = await sbx.runCode(code, { timeoutMs: 30_000 });\n      if (run.error) return `${run.error.name}: ${run.error.value}`;\n      const output = run.logs.stdout.join(\"\").trim();\n      console.log(`Sandbox prints: ${output}`);\n      return output;\n    },\n  });\n\n  const agent = new ToolLoopAgent({\n    model: openai(\"gpt-6.3-astra\"),\n    tools: { run_python: runPython },\n    stopWhen: isStepCount(5),\n  });\n  const answer = await agent.generate({\n    prompt: \"Use two Python cells. First set times = [110, 120, 140, 130, 1000] in ms and print the mean. \" +\n      \"Then reuse times, remove the slowest request and print the new mean. How much did the mean drop?\",\n  });\n  console.log(`Agent: ${answer.text}`);\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "langchain",
+          "path": "06-frameworks/langchain",
+          "title": "Give a LangChain agent a Python sandbox",
+          "summary": "Have a LangChain agent read a JSON inventory file and calculate how many notebooks to order, using a Python tool or the Deep Agents sandbox backend.",
+          "done": "the sandbox prints `13` and the agent recommends ordering 13 notebooks.",
+          "tags": [
+            "langchain",
+            "langgraph",
+            "deep agents",
+            "python"
+          ],
+          "model": "openai",
+          "image": "06-frameworks/langchain/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 3.3,
+              "typescript": 1.9
+            },
+            "costUsdAtMost": 0.000021,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-d23eb912a0d2-e8c60bd7e3e49c92 is ready\nSandbox prints: 13\nAgent: Order 13 more notebooks to reach 40.",
+          "how": [
+            "The recipe puts `stock.json` in the sandbox. The model receives the target quantity and the file path.",
+            "Python uses `create_agent()` with a single `@tool` function. It calls `run_code()` and returns the printed value or the Python error.",
+            "TypeScript passes `BlinkVMSandbox` to `createDeepAgent()` as its `backend`. The built-in `execute` tool runs `python3` there, and `close()` deletes the sandbox."
+          ],
+          "next": [
+            {
+              "title": "Give a Mastra agent a BlinkVM workspace",
+              "href": "../mastra/"
+            },
+            {
+              "title": "Try the sandbox tool in four Python frameworks",
+              "href": "../python-agent-frameworks/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Give a LangChain agent a Python sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/langchain/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- langchain\n4. Done when: the sandbox prints `13` and the agent recommends ordering 13 notebooks.\nThen explain how python/main.py works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/langchain",
+          "languages": [
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.11\"\n# dependencies = [\"blinkvm==1.0.6\", \"langchain==1.7.0\", \"langchain-openai==1.8.11\"]\n# ///\nfrom blinkvm import Sandbox\nfrom langchain.agents import create_agent\nfrom langchain.tools import tool\nfrom langchain_openai import ChatOpenAI\n\nwith Sandbox.create(\"code-interpreter-v1\", allow_internet_access=False, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    sbx.files.write(\"/tmp/stock.json\", '{\"notebooks\": 27, \"pens\": 80}')\n\n    @tool\n    def run_python(code: str) -> str:\n        \"\"\"Run Python in the inventory sandbox and return what it prints.\"\"\"\n        run = sbx.run_code(code, timeout=30)\n        if run.error:\n            return f\"{run.error.name}: {run.error.value}\"\n        output = \"\".join(run.logs.stdout).strip()\n        print(f\"Sandbox prints: {output}\")\n        return output\n\n    agent = create_agent(model=ChatOpenAI(model=\"gpt-6.3-astra\"), tools=[run_python])\n    question = \"Use Python to read /tmp/stock.json. Print the number of notebooks to order to reach 40 in stock.\"\n    result = agent.invoke({\"messages\": [{\"role\": \"user\", \"content\": question}]})\n    print(f\"Agent: {result['messages'][-1].text}\")\n"
+                }
+              ]
+            },
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { BlinkVMSandbox } from \"@blinkdotnew/langchain-blinkvm\";\nimport { ChatOpenAI } from \"@langchain/openai\";\nimport { createDeepAgent } from \"deepagents\";\n\nconst sandbox = await BlinkVMSandbox.create({\n  initialFiles: { \"/tmp/stock.json\": '{\"notebooks\": 27, \"pens\": 80}' },\n  lifetime: 300,\n  timeout: 30,\n  allowInternetAccess: false,\n});\ntry {\n  console.log(`Sandbox ${sandbox.id} is ready`);\n  const agent = createDeepAgent({\n    model: new ChatOpenAI({ model: \"gpt-6.3-astra\" }),\n    backend: sandbox,\n    systemPrompt: \"Run Python with the execute tool and python3.\",\n  });\n  const question = \"Use Python to read /tmp/stock.json. Print the number of notebooks to order to reach 40 in stock.\";\n  const result = await agent.invoke({ messages: [{ role: \"user\", content: question }] });\n  for (const message of result.messages) {\n    if (message.type === \"tool\" && message.name === \"execute\") {\n      console.log(`Sandbox prints: ${message.text.trim()}`);\n    }\n  }\n  console.log(`Agent: ${result.messages.at(-1)?.text}`);\n} finally {\n  await sandbox.close();\n}\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "mastra",
+          "path": "06-frameworks/mastra",
+          "title": "Give a Mastra agent a BlinkVM workspace",
+          "summary": "Have a Mastra agent count HTTP responses by status code in a sandbox, then read the report it saved before deleting the workspace.",
+          "done": "the saved report shows `200 4`, `404 2` and `503 1` and the agent reports three failed requests.",
+          "tags": [
+            "mastra",
+            "workspace",
+            "shell"
+          ],
+          "model": "openai",
+          "image": "06-frameworks/mastra/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "typescript": 1.9
+            },
+            "costUsdAtMost": 0.000016,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-5a6e12405df8-f0e0c02c52691a10 is ready\nSaved report:\n200 4\n404 2\n503 1\nAgent: Three requests failed. Two returned 404 and one returned 503.",
+          "how": [
+            "`BlinkVMSandbox.start()` boots the workspace. `sandbox.blinkvm.files.write()` puts a seven-line log in the sandbox.",
+            "`new Workspace({ sandbox })` gives the agent Mastra’s `mastra_workspace_execute_command` tool. The shell command prints the counts and saves a copy in `counts.txt`.",
+            "`files.read()` retrieves the report directly from the sandbox. `destroy()` deletes the sandbox and its files."
+          ],
+          "next": [
+            {
+              "title": "Give a LangChain agent a Python sandbox",
+              "href": "../langchain/"
+            },
+            {
+              "title": "Connect an MCP client to BlinkVM",
+              "href": "../mcp-server/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Give a Mastra agent a BlinkVM workspace\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/mastra/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- mastra\n4. Done when: the saved report shows `200 4`, `404 2` and `503 1` and the agent reports three failed requests.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/mastra",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { openai } from \"@ai-sdk/openai\";\nimport { BlinkVMSandbox } from \"@blinkdotnew/blinkvm-mastra\";\nimport { Agent } from \"@mastra/core/agent\";\nimport { Workspace } from \"@mastra/core/workspace\";\n\nconst sandbox = new BlinkVMSandbox({\n  lifetimeMs: 5 * 60_000,\n  timeout: 30_000,\n  allowInternetAccess: false,\n});\ntry {\n  await sandbox.start();\n  console.log(`Sandbox ${sandbox.sandboxId} is ready`);\n  const files = sandbox.blinkvm.files;\n  await files.write(\"/home/user/requests.log\", \"200\\n404\\n200\\n503\\n404\\n200\\n200\\n\");\n\n  const agent = new Agent({\n    id: \"log-analyst\",\n    name: \"Log analyst\",\n    instructions: \"Use a shell command in the workspace to analyze logs.\",\n    model: openai(\"gpt-6.3-astra\"),\n    workspace: new Workspace({ sandbox }),\n  });\n  const result = await agent.generate(\n    \"Count each HTTP status in /home/user/requests.log. Print one 'status count' pair per line, \" +\n    \"most frequent first, and save the same output to /home/user/counts.txt. How many requests failed?\",\n    { maxSteps: 5 },\n  );\n  const report = await files.read(\"/home/user/counts.txt\");\n  console.log(`Saved report:\\n${report.trim()}`);\n  console.log(`Agent: ${result.text}`);\n} finally {\n  await sandbox.destroy();\n}\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "mcp-server",
+          "path": "06-frameworks/mcp-server",
+          "title": "Let Claude Desktop, Cursor or any MCP client run code in sandboxes",
+          "summary": "Connect a TypeScript MCP client to the BlinkVM server over stdio, list the tools and run Python in a fresh sandbox.",
+          "done": "the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.",
+          "tags": [
+            "mcp",
+            "cursor",
+            "claude desktop",
+            "stdio"
+          ],
+          "model": null,
+          "image": "06-frameworks/mcp-server/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "typescript": 1.6
+            },
+            "costUsdAtMost": 0.000016,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Available tools:\nrun, create, exec, push, pull\nread_file, write_file, list_files, process_output, list_processes\nkill_process, preview, list, get, logs\npause, resume, ai_usage, delete\nexit code 0\n--- stdout\n12 unique routes\n\n--- stderr\n\n--- exit 0 · 0.7s (start 0.3s, run 0.2s) · default · $0\nh-ccedbe231a4c-668490de51d20872 deleted",
+          "how": [
+            "`StdioClientTransport` launches the local `blinkvm-mcp` executable installed by `npm install`. `listTools()` shows the tools available to your key.",
+            "`callTool()` asks `run` to execute one command. The server creates the sandbox, runs Python with a 30-second limit and deletes the sandbox. `client.close()` shuts down the server.",
+            "For Claude Desktop (`claude_desktop_config.json`) or Cursor (`~/.cursor/mcp.json`), replace the path and key in this local config. Keep the key out of version control.\n\n  ```json\n  {\n    \"mcpServers\": {\n      \"blinkvm\": {\n        \"command\": \"/absolute/path/to/typescript/node_modules/.bin/blinkvm-mcp\",\n        \"env\": { \"BLINK_SANDBOX_API_KEY\": \"odr_sk_...\" }\n      }\n    }\n  }\n  ```"
+          ],
+          "next": [
+            {
+              "title": "Give an OpenAI Agents SDK agent a sandbox tool",
+              "href": "../openai-agents/"
+            },
+            {
+              "title": "Read the BlinkVM SDK reference",
+              "href": "https://blinkvm.dev/docs/sdks/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Let Claude Desktop, Cursor or any MCP client run code in sandboxes\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/mcp-server/typescript\n3. npm install && node index.ts\n4. Done when: the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/mcp-server",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { resolve } from \"node:path\";\nimport { Client } from \"@modelcontextprotocol/sdk/client/index.js\";\nimport { StdioClientTransport } from \"@modelcontextprotocol/sdk/client/stdio.js\";\n\nconst client = new Client({ name: \"route-counter\", version: \"1.0.0\" });\nconst transport = new StdioClientTransport({\n  command: resolve(\"node_modules/.bin/blinkvm-mcp\"),\n  env: process.env as Record<string, string>,\n});\n\ntry {\n  await client.connect(transport);\n  const { tools } = await client.listTools();\n  const names = tools.map((tool) => tool.name);\n  console.log(\"Available tools:\");\n  for (let i = 0; i < names.length; i += 5) {\n    console.log(names.slice(i, i + 5).join(\", \"));\n  }\n  if (!names.includes(\"run\")) {\n    throw new Error(\"The run tool needs create, exec and lifecycle permissions.\");\n  }\n\n  const result = await client.callTool({\n    name: \"run\",\n    arguments: {\n      command: `python3 -c 'from itertools import permutations\ncities = [\"NYC\", \"SFO\", \"LAX\", \"SEA\"]\nprint(len(list(permutations(cities, 2))), \"unique routes\")'`,\n      timeoutSeconds: 30,\n    },\n  });\n  if (!Array.isArray(result.content)) throw new Error(\"Missing MCP content\");\n  const output = result.content.filter((part) => part.type === \"text\").map((part) => part.text).join(\"\\n\");\n  console.log(output.replace(/ · (\\S+ deleted)$/, \"\\n$1\"));\n  if (result.isError || !output.startsWith(\"exit code 0\\n\")) throw new Error(\"Sandbox command failed\");\n} finally {\n  await client.close();\n}\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "python-agent-frameworks",
+          "path": "06-frameworks/python-agent-frameworks",
+          "title": "Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool",
+          "summary": "Choose a Python framework and let its agent count duplicate order IDs in a file inside a BlinkVM sandbox.",
+          "done": "the sandbox prints `2 A17 B04` and the agent identifies both repeated order IDs.",
+          "tags": [
+            "crewai",
+            "agno",
+            "pydantic-ai",
+            "smolagents"
+          ],
+          "model": "openai",
+          "image": "06-frameworks/python-agent-frameworks/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "agno": 2,
+              "crewai": 4.4,
+              "pydantic-ai": 2.7,
+              "smolagents": 2
+            },
+            "costUsdAtMost": 0.000035,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-5a6e12405df8-f0e0c0457321cdb0 is ready\nSandbox prints: 2 A17 B04\nAgent: Two order IDs repeat: A17 and B04.",
+          "how": [
+            "Each script writes six order IDs to `/tmp/orders.txt` in a new sandbox. One ID occurs twice and another occurs three times.",
+            "CrewAI and smolagents use `@tool`, Agno accepts a function in `tools`, and Pydantic AI registers it with `@agent.tool_plain`.",
+            "`run_python` calls `sbx.run_code()` with a 30-second timeout and sends the count and IDs back to the agent. Leaving the `with` block deletes the sandbox."
+          ],
+          "next": [
+            {
+              "title": "Give a LangChain agent a Python sandbox",
+              "href": "../langchain/"
+            },
+            {
+              "title": "Give an OpenAI Agents SDK agent a sandbox tool",
+              "href": "../openai-agents/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/crewai\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- python-agent-frameworks\n4. Done when: the sandbox prints `2 A17 B04` and the agent identifies both repeated order IDs.\nThen explain how crewai/main.py works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/python-agent-frameworks",
+          "languages": [
+            {
+              "id": "crewai",
+              "label": "CrewAI",
+              "dir": "crewai",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.11,<3.14\"\n# dependencies = [\"blinkvm==1.0.6\", \"crewai==1.15.52\"]\n# ///\nimport logging\n\nfrom blinkvm import Sandbox\nfrom crewai import Agent, LLM\nfrom crewai.events.utils.console_formatter import set_suppress_console_output\nfrom crewai.tools import tool\n\nset_suppress_console_output(True)\nlogging.getLogger(\"crewai.llms.base_llm\").setLevel(logging.ERROR)\n\nquestion = \"Use run_python to open /tmp/orders.txt. Print the count and names of the IDs that repeat, sorted by ID.\"\n\nwith Sandbox.create(\"code-interpreter-v1\", allow_internet_access=False, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    sbx.files.write(\"/tmp/orders.txt\", \"A17\\nB04\\nA17\\nC23\\nB04\\nB04\\n\")\n\n    @tool(\"run_python\")\n    def run_python(code: str) -> str:\n        \"\"\"Run Python in the sandbox and return what it prints.\n\n        Args:\n            code: Python source to execute.\n        \"\"\"\n        run = sbx.run_code(code, timeout=30)\n        if run.error:\n            return f\"{run.error.name}: {run.error.value}\"\n        output = \"\".join(run.logs.stdout).strip()\n        print(f\"Sandbox prints: {output}\")\n        return output\n\n    agent = Agent(\n        role=\"Order auditor\",\n        goal=\"Identify duplicate orders using Python.\",\n        backstory=\"You check the order log for data entry errors.\",\n        llm=LLM(model=\"openai/gpt-6.3-astra\", context_window_size=1_050_000),\n        tools=[run_python],\n        max_iter=5,\n    )\n    print(f\"Agent: {agent.kickoff(question).raw}\")\n"
+                }
+              ]
+            },
+            {
+              "id": "agno",
+              "label": "Agno",
+              "dir": "agno",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.11\"\n# dependencies = [\"blinkvm==1.0.6\", \"agno==3.3.4\", \"openai==3.73.0\"]\n# ///\nfrom blinkvm import Sandbox\nfrom agno.agent import Agent\nfrom agno.models.openai import OpenAIChat\n\nquestion = \"Use run_python to open /tmp/orders.txt. Print the count and names of the IDs that repeat, sorted by ID.\"\n\nwith Sandbox.create(\"code-interpreter-v1\", allow_internet_access=False, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    sbx.files.write(\"/tmp/orders.txt\", \"A17\\nB04\\nA17\\nC23\\nB04\\nB04\\n\")\n\n    def run_python(code: str) -> str:\n        \"\"\"Run Python in the sandbox and return what it prints.\n\n        Args:\n            code: Python source to execute.\n        \"\"\"\n        run = sbx.run_code(code, timeout=30)\n        if run.error:\n            return f\"{run.error.name}: {run.error.value}\"\n        output = \"\".join(run.logs.stdout).strip()\n        print(f\"Sandbox prints: {output}\")\n        return output\n\n    agent = Agent(model=OpenAIChat(id=\"gpt-6.3-astra\"), tools=[run_python], tool_call_limit=4)\n    print(f\"Agent: {agent.run(question).content}\")\n"
+                }
+              ]
+            },
+            {
+              "id": "pydantic-ai",
+              "label": "Pydantic AI",
+              "dir": "pydantic-ai",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.11\"\n# dependencies = [\"blinkvm==1.0.6\", \"pydantic-ai-slim[openai]==2.82.0\"]\n# ///\nfrom blinkvm import Sandbox\nfrom pydantic_ai import Agent\n\nquestion = \"Use run_python to open /tmp/orders.txt. Print the count and names of the IDs that repeat, sorted by ID.\"\n\nwith Sandbox.create(\"code-interpreter-v1\", allow_internet_access=False, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    sbx.files.write(\"/tmp/orders.txt\", \"A17\\nB04\\nA17\\nC23\\nB04\\nB04\\n\")\n\n    agent = Agent(\"openai:gpt-6.3-astra\")\n\n    @agent.tool_plain\n    def run_python(code: str) -> str:\n        \"\"\"Run Python in the sandbox and return what it prints.\n\n        Args:\n            code: Python source to execute.\n        \"\"\"\n        run = sbx.run_code(code, timeout=30)\n        if run.error:\n            return f\"{run.error.name}: {run.error.value}\"\n        output = \"\".join(run.logs.stdout).strip()\n        print(f\"Sandbox prints: {output}\")\n        return output\n\n    print(f\"Agent: {agent.run_sync(question).output}\")\n"
+                }
+              ]
+            },
+            {
+              "id": "smolagents",
+              "label": "smolagents",
+              "dir": "smolagents",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.11\"\n# dependencies = [\"blinkvm==1.0.6\", \"smolagents[openai]==1.26.1\"]\n# ///\nfrom blinkvm import Sandbox\nfrom smolagents import OpenAIModel, ToolCallingAgent, tool\nfrom smolagents.models import REMOVE_PARAMETER\n\nquestion = \"Use run_python to open /tmp/orders.txt. Print the count and names of the IDs that repeat, sorted by ID.\"\n\nwith Sandbox.create(\"code-interpreter-v1\", allow_internet_access=False, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    sbx.files.write(\"/tmp/orders.txt\", \"A17\\nB04\\nA17\\nC23\\nB04\\nB04\\n\")\n\n    @tool\n    def run_python(code: str) -> str:\n        \"\"\"Run Python in the sandbox and return what it prints.\n\n        Args:\n            code: Python source to execute.\n        \"\"\"\n        run = sbx.run_code(code, timeout=30)\n        if run.error:\n            return f\"{run.error.name}: {run.error.value}\"\n        output = \"\".join(run.logs.stdout).strip()\n        print(f\"Sandbox prints: {output}\")\n        return output\n\n    # The agent uses final_answer to stop, so omit the optional stop sequences.\n    model = OpenAIModel(model_id=\"gpt-6.3-astra\", stop=REMOVE_PARAMETER)\n    agent = ToolCallingAgent(tools=[run_python], model=model, max_steps=4, verbosity_level=0)\n    print(f\"Agent: {agent.run(question)}\")\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "07-rl-and-evals",
