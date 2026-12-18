@@ -55,9 +55,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      # No Python pin: uv picks a Python that matches each script's `requires-python`, as it does for users.
       - uses: astral-sh/setup-uv@v7
-        with:
-          python-version: "3.12"
       - name: Run the section's recipes
         env:
           BLINK_SANDBOX_API_KEY: ${{ secrets.BLINKVM_API_KEY }}
