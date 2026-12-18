@@ -2,7 +2,7 @@
   "title": "Build a coding agent that edits, runs and tests code",
   "summary": "Claude reads a repo, writes a fix and runs the tests through three tools you run in a sandbox; then you rerun the tests and print the diff.",
   "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.",
-  "order": 3,
+  "order": 2,
   "tags": [
     "claude",
     "tool use",
@@ -62,8 +62,8 @@
   ],
   "next": [
     {
-      "title": "Run Claude Code on a repo in a sandbox and get the diff back",
-      "href": "../claude-code-headless/"
+      "title": "Run Claude Code, Codex or OpenCode on a repo in a sandbox",
+      "href": "../agent-cli/"
     },
     {
       "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
@@ -85,10 +85,10 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 4.1,
-      "typescript": 3.2
+      "python": 4.4,
+      "typescript": 2.8
     },
-    "costUsdAtMost": 0.000047,
+    "costUsdAtMost": 0.000049,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

@@ -1,39 +1,23 @@
 {
-  "title": "Run Codex, Claude Code, Gemini CLI or OpenCode on a repo in a sandbox",
-  "summary": "Run Codex, Claude Code, Gemini CLI or OpenCode headless on a repo with a failing test, in a sandbox made from that agent's template.",
+  "title": "Run Claude Code, Codex or OpenCode on a repo in a sandbox",
+  "summary": "Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a sandbox made from that agent's template, then check the tests and print the diff.",
   "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff.",
-  "order": 2,
+  "order": 1,
   "tags": [
+    "claude code",
     "codex",
-    "gemini cli",
     "opencode",
     "coding agent"
   ],
-  "model": "openai",
   "modelReach": "sandbox",
-  "mock": [
-    {
-      "tool": "exec",
-      "input": "text(await tools.exec_command({ cmd: \"cat slugify.js slugify.test.js\" }));"
-    },
-    {
-      "tool": "exec",
-      "input": "text(await tools.apply_patch(`*** Begin Patch\n*** Update File: slugify.js\n@@\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }\n*** End Patch\n`));"
-    },
-    {
-      "tool": "exec",
-      "input": "text(await tools.exec_command({ cmd: \"npm test\" }));"
-    },
-    {
-      "text": "Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass."
-    }
+  "exports": [
+    "ANTHROPIC_API_KEY=sk-ant-...   # Claude Code (the default) and OpenCode",
+    "OPENAI_API_KEY=sk-...          # Codex"
   ],
   "expect": [
     "^Sandbox \\S+ is ready$",
     "^Uploaded 3 files to /home/user/repo$",
     "^Tests before: 1 passed, 1 failed$",
-    "^Running codex exec --dangerously-bypass-approvals-and-sandbox \"\\$TASK\"$",
-    "^codex says: Fixed slugify",
     "^Tests after: 2 passed, 0 failed$",
     "^\\+  return title\\.toLowerCase\\(\\)\\.replace\\(/\\[\\^a-z0-9\\]\\+/g"
   ],
@@ -43,14 +27,14 @@
   ],
   "how": [
     "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
-    "`Sandbox.create(agent, { envs, secrets })` starts the agent's template. Only that agent's key goes in, through `secrets`, so its value is masked as `[REDACTED]` in any output; a gateway's base URL goes in `envs`. `node index.ts claude` (Python: `uv run main.py claude`) picks another of the four agents.",
-    "Codex takes its base URL from a `[model_providers]` entry in `~/.codex/config.toml`, so the program writes one: it points at `OPENAI_BASE_URL` when you use a gateway, and at the OpenAI API otherwise.",
-    "`commands.run` runs the agent as `user` with the task in `$TASK`; then the program reruns `npm test` itself and prints `git diff`."
+    "`Sandbox.create(agent, { envs, secrets })` starts the `claude`, `codex` or `opencode` template. Only that agent's key goes in, through `secrets`, so its value is masked as `[REDACTED]` in any output; a gateway's base URL goes in `envs`.",
+    "`commands.run` runs the agent's headless command as `user` with the task in `$TASK`. Codex takes its base URL from a `[model_providers]` entry in `~/.codex/config.toml`, so the program writes one.",
+    "CI runs all three agents against a scripted model that makes each one's real tool calls (`mock` in [recipe.json](recipe.json)); the program then reruns `npm test` itself and prints `git diff`."
   ],
   "next": [
     {
-      "title": "Run Claude Code on a repo in a sandbox and get the diff back",
-      "href": "../claude-code-headless/"
+      "title": "Build a coding agent that edits, runs and tests code",
+      "href": "../build-a-coding-agent/"
     },
     {
       "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
@@ -62,20 +46,153 @@
     }
   ],
   "languages": {
-    "typescript": {
+    "claude-typescript": {
+      "label": "TypeScript",
+      "dir": "typescript",
+      "needs": "Node 22.18 or later",
       "install": "npm install --no-audit --no-fund --silent",
-      "run": "node index.ts"
+      "run": "node index.ts",
+      "model": "anthropic",
+      "mock": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js",
+            "old_string": "return title.toLowerCase().replaceAll(\" \", \"-\");",
+            "new_string": "return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "text": "Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass."
+        }
+      ],
+      "expect": [
+        "^Running claude ",
+        "^claude says: Fixed slugify"
+      ]
     },
-    "python": {
-      "run": "uv run --quiet main.py"
+    "claude-python": {
+      "label": "Python",
+      "dir": "python",
+      "run": "uv run --quiet main.py",
+      "model": "anthropic",
+      "mock": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js",
+            "old_string": "return title.toLowerCase().replaceAll(\" \", \"-\");",
+            "new_string": "return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "text": "Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass."
+        }
+      ],
+      "expect": [
+        "^Running claude ",
+        "^claude says: Fixed slugify"
+      ]
+    },
+    "codex-typescript": {
+      "label": "TypeScript, Codex",
+      "dir": "typescript",
+      "needs": "Node 22.18 or later",
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts codex",
+      "model": "openai",
+      "mock": [
+        {
+          "tool": "exec",
+          "input": "text(await tools.exec_command({ cmd: \"cat slugify.js slugify.test.js\" }));"
+        },
+        {
+          "tool": "exec",
+          "input": "text(await tools.apply_patch(`*** Begin Patch\n*** Update File: slugify.js\n@@\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }\n*** End Patch\n`));"
+        },
+        {
+          "tool": "exec",
+          "input": "text(await tools.exec_command({ cmd: \"npm test\" }));"
+        },
+        {
+          "text": "Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass."
+        }
+      ],
+      "expect": [
+        "^Running codex ",
+        "^codex says: Fixed slugify"
+      ]
+    },
+    "opencode-python": {
+      "label": "Python, OpenCode",
+      "dir": "python",
+      "run": "uv run --quiet main.py opencode",
+      "model": "anthropic",
+      "mock": [
+        {
+          "tool": "read",
+          "input": {
+            "filePath": "/home/user/repo/slugify.js"
+          }
+        },
+        {
+          "tool": "edit",
+          "input": {
+            "filePath": "/home/user/repo/slugify.js",
+            "oldString": "return title.toLowerCase().replaceAll(\" \", \"-\");",
+            "newString": "return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");"
+          }
+        },
+        {
+          "tool": "bash",
+          "input": {
+            "command": "npm test"
+          }
+        },
+        {
+          "text": "Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass."
+        }
+      ],
+      "expect": [
+        "^Running opencode ",
+        "^opencode says: Fixed slugify"
+      ]
     }
   },
   "measured": {
     "runSeconds": {
-      "python": 6.5,
-      "typescript": 6
+      "claude-python": 5.7,
+      "claude-typescript": 5.3,
+      "codex-typescript": 6.6,
+      "opencode-python": 8.4
     },
-    "costUsdAtMost": 0.0001,
+    "costUsdAtMost": 0.000131,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

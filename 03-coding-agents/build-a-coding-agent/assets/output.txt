@@ -1,4 +1,4 @@
-Sandbox h-fe73c71d4011-d7d72e0446742bf9 is ready
+Sandbox h-ccedbe231a4c-a980e91a1c8677b9 is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 > read_file slugify.test.js

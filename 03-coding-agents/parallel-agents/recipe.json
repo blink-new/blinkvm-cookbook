@@ -2,7 +2,7 @@
   "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
   "summary": "Run three Claude Code agents at once, one sandbox each, with a different approach each; run the tests on every patch and keep the one that passes.",
   "done": "it prints `Candidate 1: 1 passed, 1 failed, rejected`, the same for candidate 2, `Candidate 3: 2 passed, 0 failed, kept` and the kept diff.",
-  "order": 4,
+  "order": 3,
   "tags": [
     "claude code",
     "parallel",
@@ -121,8 +121,8 @@
   ],
   "next": [
     {
-      "title": "Run Claude Code on a repo in a sandbox and get the diff back",
-      "href": "../claude-code-headless/"
+      "title": "Run Claude Code, Codex or OpenCode on a repo in a sandbox",
+      "href": "../agent-cli/"
     },
     {
       "title": "Build a coding agent that edits, runs and tests code",
@@ -144,10 +144,10 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 6,
-      "typescript": 5.8
+      "python": 5.4,
+      "typescript": 5.4
     },
-    "costUsdAtMost": 0.000278,
+    "costUsdAtMost": 0.000255,
     "sandboxes": 3,
     "date": "2026-12-18"
   }
