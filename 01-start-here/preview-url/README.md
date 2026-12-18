@@ -28,7 +28,7 @@ Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed l
 3. Run any variant:
 
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`
 
 ## The code
 

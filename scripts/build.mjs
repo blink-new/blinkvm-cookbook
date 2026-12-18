@@ -136,7 +136,7 @@ export function agentPrompt(r) {
   ];
   if (model)
     lines.push(`   If ${model.key} is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- ${r.slug}`);
-  lines.push(`4. Done when: ${r.done}`);
+  lines.push(`4. Done when: ${r.languages[lang].done ?? r.done}`);
   lines.push(`Then explain how ${dirOf(r, lang)}/${mainFile(r, lang)} works and how I would use it in my project.`);
   return lines.join("\n");
 }
@@ -150,16 +150,19 @@ export function scriptDeps(src) {
   return [...list.matchAll(/"([^"]+)"|'([^']+)'/g)].map((m) => (m[1] ?? m[2]).trim()).filter(Boolean);
 }
 
-/** The pip equivalent of `uv run main.py`, from the script header's dependencies. */
+/**
+ * The same command with pip instead of uv: the variant's own steps, with only the `uv run … main.py` part replaced by
+ * `pip install <the script header's dependencies> && python main.py` (arguments kept).
+ */
 function pipLine(r, lang = "python") {
   const spec = r.languages[lang];
   const file = mainFile(r, lang);
   const p = join(langDir(r, lang), file);
-  if (!existsSync(p) || !/^uv run/.test(spec.run)) return null;
+  if (!existsSync(p) || !/\buv run\b/.test(spec.run)) return null;
   const list = scriptDeps(read(p));
   if (!list?.length) return null;
-  const args = spec.run.split(/\s+/).slice(spec.run.split(/\s+/).indexOf(file) + 1).join(" "); // e.g. `opencode`
-  return `pip install ${list.map((d) => (/[\[<>; ]/.test(d) ? `'${d}'` : d)).join(" ")} && python ${file}${args ? ` ${args}` : ""}`;
+  const pip = `pip install ${list.map((d) => (/[\[<>; ]/.test(d) ? `'${d}'` : d)).join(" ")} && python ${file}`;
+  return runSteps(r, lang).replace(new RegExp(`uv run(?: --?[\\w-]+(?:[ =][^\\s-][^\\s]*)?)* ${file.replace(".", "\\.")}`), pip);
 }
 
 /** A path relative to the recipe folder, for links: `python/../form_app.py` becomes `form_app.py`. */
@@ -246,8 +249,8 @@ export function runItMarkdown(r) {
   );
   for (const lang of langs) {
     const ex = (r.languages[lang].exports ?? []).map((e) => `export ${e} && `).join("");
-    const pip = /^uv run/.test(r.languages[lang].run) ? pipLine(r, lang) : null;
-    out.push(`   - **${labelOf(r, lang)}** (${needsOf(r, lang)}): \`cd ${dirOf(r, lang)} && ${ex}${runSteps(r, lang)}\`${pip ? `. No uv? \`${pip}\`` : ""}`);
+    const pip = /\buv run\b/.test(r.languages[lang].run) ? pipLine(r, lang) : null;
+    out.push(`   - **${labelOf(r, lang)}** (${needsOf(r, lang)}): \`cd ${dirOf(r, lang)} && ${ex}${runSteps(r, lang)}\`${pip ? `. No uv? \`cd ${dirOf(r, lang)} && ${ex}${pip}\`` : ""}`);
   }
   return out.join("\n").trimEnd();
 }
@@ -533,6 +536,8 @@ function lint(sections) {
         if (m && !(r.languages[lang].mock ?? r.mock)?.length) problems.push(`${at}: ${lang} calls a model, so it needs a "mock" script for CI`);
       }
       if (!r.next?.length) problems.push(`${at}: recipe.json needs "next" steps`);
+      for (const e of [...(r.exports ?? []), ...langsOf(r).flatMap((l) => r.languages[l].exports ?? [])])
+        if (/\.\.\.|<[^>]*>/.test(e)) problems.push(`${at}: export "${e}" is a placeholder; exports must be real values (model keys come from \`model\`)`);
       if (!r.how?.length) problems.push(`${at}: recipe.json needs "how" bullets`);
       const img = join(r.dir, heroImage(r));
       if (!existsSync(img) && !(heroImage(r) === "assets/output.svg" && output(r))) problems.push(`${at}: no picture: add ${heroImage(r)} or record assets/output.txt`);

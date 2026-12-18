@@ -30,7 +30,7 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
 3. Run any variant:
 
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
 
 ## The code
 

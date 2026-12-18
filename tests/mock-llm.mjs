@@ -62,7 +62,14 @@ export function toolResultTexts(api, body) {
  * blind. "Real" means a base64 image of at least 1,000 characters.
  */
 export function resultsWithoutImages(api, body) {
-  const big = (d) => typeof d === "string" && d.replace(/^data:image\/[a-z]+;base64,/, "").length >= 1000;
+  // A real screenshot decodes to a PNG or JPEG of at least 1,000 bytes; zero bytes or text don't count.
+  const big = (d) => {
+    if (typeof d !== "string") return false;
+    const bytes = Buffer.from(d.replace(/^data:image\/[a-z]+;base64,/, ""), "base64");
+    const png = bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    const jpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    return bytes.length >= 1000 && (png || jpeg);
+  };
   if (api === "anthropic") {
     // Only results of a screenshot action must hold an image (other actions may answer in text).
     const screenshotIds = new Set(

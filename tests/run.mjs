@@ -151,6 +151,22 @@ async function api(method, path, { body, headers, base = API } = {}) {
 
 const GONE = new Set(["killed", "deleted", "stopped", "terminated", "gone"]);
 
+/** Masks signed preview URLs and keys in anything the runner writes: logs, results, the console, CI artifacts. */
+export function redactOutput(text) {
+  let t = String(text)
+    .replace(/([?&](?:odr_preview|token|access_token|signature|sig)=)[^\s&"'<>)]+/g, "$1<token>")
+    .replace(/\b(odr_sk_|blink_sec_|sk-ant-|sk-proj-)[A-Za-z0-9_-]{6,}/g, "$1<redacted>");
+  if (KEY) t = t.split(KEY).join("<blinkvm-key>");
+  return t;
+}
+
+/** The team's template names right now, or null if the list can't be read (then no template is ever deleted). */
+async function templateNames() {
+  const res = await api("GET", "/v1/templates");
+  if (res.status !== 200 || !Array.isArray(res.body?.templates)) return null;
+  return res.body.templates.map((t) => t.name).filter(Boolean);
+}
+
 /** Deletes what a recipe left behind, by the ids its own create calls answered with. Returns what it deleted. */
 /**
  * Deletes what a recipe left behind, by the ids its own create calls answered with. Returns what was left (and what
@@ -160,6 +176,15 @@ const GONE = new Set(["killed", "deleted", "stopped", "terminated", "gone"]);
 export async function cleanUp(tracked, { since = Number.POSITIVE_INFINITY } = {}) {
   const left = [];
   const gone = (status) => status === 404 || status === 410;
+  // Template names that existed when the recipe started: never deleted, even when rebuilt during the run.
+  const pre = tracked.find((t) => t.kind === "pre-templates");
+  const preTemplates = pre ? new Set(pre.names ?? []) : null;
+  // A scripted-model create whose answer was lost (or cut off by a cancel): find it by its unique marker.
+  for (const m of tracked.filter((t) => t.kind === "marker")) {
+    const found = await reconcileMarker(m.id);
+    if (found) left.push(`scripted-model sandbox for marker ${m.id} (found and deleted)`);
+  }
+  tracked = tracked.filter((t) => t.kind !== "marker" && t.kind !== "pre-templates");
   // Sandboxes first: a template or volume still in use by a sandbox cannot be deleted.
   const order = { sandbox: 0, snapshot: 1, volume: 2, secret: 3, template: 4 };
   for (const t of [...tracked].sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9))) {
@@ -186,12 +211,16 @@ export async function cleanUp(tracked, { since = Number.POSITIVE_INFINITY } = {}
       left.push(`${kind} ${id}: state unknown (HTTP ${info.status})`);
       continue;
     }
-    let owned = t.created === true;
-    if (kind === "template" && !owned && info.status === 200) {
-      // A build answers 202 for a new template and for a rebuild alike. It is ours only if it was first created
-      // after this recipe started, by the build this recipe started.
+    let owned = t.created === true && kind !== "template";
+    if (kind === "template" && info.status === 200) {
+      // A build answers 202 for a new template and for a rebuild alike. It is ours only if its name was absent when
+      // the recipe started, it was created after that, and its current build is the one the recipe started.
       const created = Number(info.body?.createdAt ?? 0);
-      owned = created >= since - 5000 && (!t.buildSandboxId || info.body?.buildSandboxId === t.buildSandboxId);
+      owned =
+        preTemplates !== null &&
+        !preTemplates.has(id) &&
+        created >= since - 5000 &&
+        (!t.buildSandboxId || info.body?.buildSandboxId === t.buildSandboxId);
     }
     if (!owned) {
       left.push(`${kind} ${id} still exists (not deleted: the runner can't prove the recipe created it)`);
@@ -220,6 +249,7 @@ export function readTracked(file) {
           seen.set(k, {
             kind: r.kind,
             id: r.id,
+            names: r.names,
             created: r.created === true,
             buildSandboxId: r.buildSandboxId,
             at: Math.min(r.started ?? r.at, r.at),
@@ -231,16 +261,24 @@ export function readTracked(file) {
   return [...seen.values()];
 }
 
-/** Deletes the sandboxes whose metadata carries this exact, attempt-unique marker (for a create whose answer was lost). */
-async function reconcileMarker(marker) {
+/**
+ * Deletes the sandboxes whose metadata carries this exact, attempt-unique marker (a create whose answer was lost).
+ * New sandboxes can take a moment to show up, so an empty answer is retried for about 10 s. Only exact marker matches
+ * are deleted, even if the server ignored the filter. Returns how many it deleted.
+ */
+export async function reconcileMarker(marker) {
+  let deleted = 0;
   for (let i = 0; i < 5; i++) {
-    const list = await api("GET", `/v1/sandboxes?limit=100&labels=${encodeURIComponent(`cookbookMarker=${marker}`)}`);
+    const list = await api("GET", `/v1/sandboxes?limit=100&label=${encodeURIComponent(`cookbookMarker:${marker}`)}`);
     const mine = (list.body?.sandboxes ?? []).filter((s) => (s.labels ?? s.metadata ?? {}).cookbookMarker === marker);
-    for (const s of mine) await api("DELETE", `/v1/sandboxes/${encodeURIComponent(s.id)}`);
-    if (list.status === 200) return mine.length;
+    for (const s of mine) {
+      const del = await api("DELETE", `/v1/sandboxes/${encodeURIComponent(s.id)}`);
+      if (del.status < 300 || del.status === 404) deleted++;
+    }
+    if (mine.length) return deleted;
     await new Promise((r) => setTimeout(r, 2000));
   }
-  return 0;
+  return deleted;
 }
 
 /**
@@ -256,7 +294,6 @@ async function startPublicMock(script, trackFile, lifetimeSeconds) {
     body: { templateID: "base", timeout: lifetimeSeconds, network: { allowPublicTraffic: true }, metadata: { cookbookMarker: marker } },
     headers: { "x-api-key": KEY, authorization: "" },
   });
-  if (!made.body?.sandboxID && (made.status === 0 || made.status >= 500)) await reconcileMarker(marker);
   const id = made.body?.sandboxID;
   // A create answer carries access tokens, so name only its status and error fields, never the body.
   const why = [made.body?.code, made.body?.message ?? made.body?.error].filter((x) => typeof x === "string").join(": ");
@@ -289,12 +326,23 @@ async function startPublicMock(script, trackFile, lifetimeSeconds) {
   };
 }
 
+// Variants that share a folder (agent-cli's per-agent runs) install it once, not concurrently.
+const installs = new Map();
+function sharedInstall(job, env) {
+  const key = `${job.dir}::${job.spec.install}`;
+  if (!installs.has(key)) installs.set(key, sh(job.spec.install, job.dir, env, 600_000));
+  return installs.get(key);
+}
+
 async function runJob(job) {
   const id = `${job.section}/${job.name}/${job.lang}`;
   const logDir = join(ROOT, "results", "logs", job.section);
   mkdirSync(logDir, { recursive: true });
   const trackFile = join(TRACK_DIR, `${job.section}-${job.name}-${job.lang}-${process.pid}-${Date.now()}.jsonl`);
   trackFiles.set(trackFile, Date.now());
+  // Which template names exist before the recipe runs: those are never deleted by the cleanup.
+  const names = await templateNames();
+  if (names) appendFileSync(trackFile, `${JSON.stringify({ kind: "pre-templates", id: "pre-templates", names, at: Date.now() })}\n`);
   // No BlinkVM key during installs, and no model keys or model URLs at all: the runner supplies the scripted model.
   const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !STRIPPED_ENV.test(k)));
   const plain = { ...baseEnv, FORCE_COLOR: "0", NO_COLOR: "1", PYTHONUNBUFFERED: "1", ...(job.recipe.env ?? {}), ...(job.spec.env ?? {}) };
@@ -332,7 +380,7 @@ async function runJob(job) {
   }
   const started = Date.now();
   let install = { code: 0, output: "" };
-  if (job.spec.install && !problems.length) install = await sh(job.spec.install, job.dir, plain, 600_000);
+  if (job.spec.install && !problems.length) install = await sharedInstall(job, plain);
   const installSeconds = (Date.now() - started) / 1000;
   const runStarted = Date.now();
   let res = { code: install.code, output: "" };
@@ -342,10 +390,12 @@ async function runJob(job) {
   const ended = Date.now();
   await mock?.close?.();
 
-  const tracked = readTracked(trackFile).filter((t) => t.kind !== "marker");
+  const tracked = readTracked(trackFile);
   const leftovers = await cleanUp(tracked, { since: started });
-  const known = new Set(tracked.map((t) => t.id));
+  const known = new Set(tracked.filter((t) => t.kind !== "marker" && t.kind !== "pre-templates").map((t) => t.id));
   const untracked = [...new Set([...res.output.matchAll(ID_IN_OUTPUT)].map((m) => m[1] ?? m[2]))].filter((x) => x && !known.has(x));
+  res.output = redactOutput(res.output);
+  install.output = redactOutput(install.output);
   const patterns = [...(job.recipe.expect ?? []), ...(job.spec.expect ?? [])];
   const missing = patterns.filter((p) => !new RegExp(p, "m").test(res.output));
   const modelCalls = mock?.requests.length ?? 0;
@@ -452,7 +502,7 @@ async function main() {
       killAll();
       await Promise.race([Promise.allSettled([...inFlight]), new Promise((r) => setTimeout(r, 2000))]);
     }
-    for (const [f, since] of trackFiles) await cleanUp(readTracked(f).filter((t) => t.kind !== "marker"), { since }).catch(() => {});
+    for (const [f, since] of trackFiles) await cleanUp(readTracked(f), { since }).catch(() => {});
     process.exit(130);
   };
   process.once("SIGINT", () => stop("SIGINT"));

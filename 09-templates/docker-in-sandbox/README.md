@@ -28,7 +28,7 @@ Run BusyBox, build a second image from a Dockerfile and check the exit status of
 3. Run any variant:
 
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
 
 ## The code
 

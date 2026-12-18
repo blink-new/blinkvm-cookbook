@@ -29,10 +29,10 @@ Inspect AI, smolagents, the OpenAI Agents SDK and NeMo Gym each ship an E2B sand
 
 3. Run any variant:
 
-   - **Inspect AI** (uv): `cd inspect-ai && uv run main.py`. No uv? `pip install inspect-ai==0.3.298 inspect-sandboxes==0.6.2 e2b==2.68.0 && python main.py`
-   - **smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `pip install 'smolagents[e2b]==1.26.1' e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
-   - **OpenAI Agents** (uv): `cd openai-agents && uv run main.py`. No uv? `pip install 'openai-agents[e2b]==0.27.0' && python main.py`
-   - **NeMo Gym** (uv): `cd nemo-gym && uv run main.py`. No uv? `pip install 'nemo-gym[sandbox]==0.7.0' e2b==2.52.1 && python main.py`
+   - **Inspect AI** (uv): `cd inspect-ai && uv run main.py`. No uv? `cd inspect-ai && pip install inspect-ai==0.3.298 inspect-sandboxes==0.6.2 e2b==2.68.0 && python main.py`
+   - **smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `cd smolagents && pip install 'smolagents[e2b]==1.26.1' e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
+   - **OpenAI Agents** (uv): `cd openai-agents && uv run main.py`. No uv? `cd openai-agents && pip install 'openai-agents[e2b]==0.27.0' && python main.py`
+   - **NeMo Gym** (uv): `cd nemo-gym && uv run main.py`. No uv? `cd nemo-gym && pip install 'nemo-gym[sandbox]==0.7.0' e2b==2.52.1 && python main.py`
 
 ## The code
 

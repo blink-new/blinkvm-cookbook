@@ -27,7 +27,7 @@ Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a Blin
 
 3. Run it:
 
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 'harbor[blinkvm] @ git+https://github.com/blink-new/harbor@dd141fc940bd98e500ceb0739681455dda0d219b' && python main.py`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 'harbor[blinkvm] @ git+https://github.com/blink-new/harbor@dd141fc940bd98e500ceb0739681455dda0d219b' && python main.py`
 
 ## The code
 

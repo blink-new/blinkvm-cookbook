@@ -27,7 +27,7 @@ Install DuckDB in a running sandbox, write a million orders to a Parquet file, q
 
 3. Run any variant:
 
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
 ## The code

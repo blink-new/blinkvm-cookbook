@@ -30,9 +30,9 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
 4. Run any variant:
 
    - **Claude · TypeScript** (Node 22.18 or later): `cd claude/typescript && npm install && node index.ts`
-   - **Claude · Python** (uv): `cd claude/python && uv run main.py`. No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+   - **Claude · Python** (uv): `cd claude/python && uv run main.py`. No uv? `cd claude/python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
    - **GPT · TypeScript** (Node 22.18 or later): `cd openai/typescript && npm install && node index.ts`
-   - **GPT · Python** (uv): `cd openai/python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`
+   - **GPT · Python** (uv): `cd openai/python && uv run main.py`. No uv? `cd openai/python && pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`
 
 ## The code
 

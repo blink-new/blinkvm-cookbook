@@ -28,7 +28,7 @@ Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools 
 3. Run any variant:
 
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv and Node 22.18 or later): `cd python && npm install && uv run main.py`. No uv? `pip install mcp==2.3.0 && python main.py`
+   - **Python** (uv and Node 22.18 or later): `cd python && npm install && uv run main.py`. No uv? `cd python && npm install && pip install mcp==2.3.0 && python main.py`
 
 ## The code
 

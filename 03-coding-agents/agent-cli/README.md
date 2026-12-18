@@ -32,9 +32,9 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
 4. Run any variant:
 
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
    - **TypeScript, Codex** (Node 22.18 or later): `cd typescript && npm install && node index.ts codex`
-   - **Python, OpenCode** (uv): `cd python && uv run main.py opencode`. No uv? `pip install blinkvm==1.0.6 && python main.py opencode`
+   - **Python, OpenCode** (uv): `cd python && uv run main.py opencode`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py opencode`
 
 ## The code
 

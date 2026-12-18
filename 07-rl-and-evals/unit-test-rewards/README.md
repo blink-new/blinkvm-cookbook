@@ -27,7 +27,7 @@ A TRL reward function that grades each completion's code against unit tests in i
 
 3. Run it:
 
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
 
 ## The code
 

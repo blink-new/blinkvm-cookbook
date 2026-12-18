@@ -29,10 +29,10 @@ Choose a Python framework and let its agent count duplicate order IDs in a file 
 
 4. Run any variant:
 
-   - **Python · CrewAI** (uv): `cd crewai && uv run main.py`. No uv? `pip install blinkvm==1.0.6 crewai==1.15.52 && python main.py`
-   - **Python · Agno** (uv): `cd agno && uv run main.py`. No uv? `pip install blinkvm==1.0.6 agno==3.3.4 openai==3.73.0 && python main.py`
-   - **Python · Pydantic AI** (uv): `cd pydantic-ai && uv run main.py`. No uv? `pip install blinkvm==1.0.6 'pydantic-ai-slim[openai]==2.82.0' && python main.py`
-   - **Python · smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `pip install blinkvm==1.0.6 'smolagents[openai]==1.26.1' && python main.py`
+   - **Python · CrewAI** (uv): `cd crewai && uv run main.py`. No uv? `cd crewai && pip install blinkvm==1.0.6 crewai==1.15.52 && python main.py`
+   - **Python · Agno** (uv): `cd agno && uv run main.py`. No uv? `cd agno && pip install blinkvm==1.0.6 agno==3.3.4 openai==3.73.0 && python main.py`
+   - **Python · Pydantic AI** (uv): `cd pydantic-ai && uv run main.py`. No uv? `cd pydantic-ai && pip install blinkvm==1.0.6 'pydantic-ai-slim[openai]==2.82.0' && python main.py`
+   - **Python · smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `cd smolagents && pip install blinkvm==1.0.6 'smolagents[openai]==1.26.1' && python main.py`
 
 ## The code
 

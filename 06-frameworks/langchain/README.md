@@ -29,7 +29,7 @@ Have a LangChain agent read a JSON inventory file and calculate how many noteboo
 
 4. Run any variant:
 
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 langchain==1.7.0 langchain-openai==1.8.11 && python main.py`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 langchain==1.7.0 langchain-openai==1.8.11 && python main.py`
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
 ## The code

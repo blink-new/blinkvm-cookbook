@@ -29,7 +29,7 @@ Ask an agent to calculate net sales from a CSV file that only its Python tool ca
 
 4. Run any variant:
 
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 openai-agents==0.27.0 && python main.py`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 openai-agents==0.27.0 && python main.py`
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
 ## The code

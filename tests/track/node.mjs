@@ -170,7 +170,10 @@ if (file) {
         const [url, opts] = args;
         const method = String(opts?.method ?? (opts?.body !== undefined ? "POST" : "GET")).toUpperCase();
         // json() resolves only on success; a POST create that succeeds made something new.
-        recordAnswer(method, new URL(String(url), `https://${apiHost}`).href, method === "POST" ? 201 : 200, out, lastStarted);
+        // A template build answers 202 for a new template and a rebuild alike, so it stays unproven.
+        const href = new URL(String(url), `https://${apiHost}`).href;
+        const status = /\/templates(\/|$)/.test(new URL(href).pathname) ? 202 : method === "POST" ? 201 : 200;
+        recordAnswer(method, href, status, out, lastStarted);
       });
     } catch {}
   }

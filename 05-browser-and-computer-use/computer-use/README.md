@@ -29,9 +29,9 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
 
 4. Run any variant:
 
-   - **Claude · Python** (uv): `cd claude-python && uv run main.py`. No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+   - **Claude · Python** (uv): `cd claude-python && uv run main.py`. No uv? `cd claude-python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
    - **Claude · TypeScript** (Node 22.18 or later): `cd claude-typescript && npm install && node index.ts`
-   - **OpenAI · Python** (uv): `cd openai-python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`
+   - **OpenAI · Python** (uv): `cd openai-python && uv run main.py`. No uv? `cd openai-python && pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`
    - **OpenAI · TypeScript** (Node 22.18 or later): `cd openai-typescript && npm install && node index.ts`
 
 ## The code
