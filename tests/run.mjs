@@ -361,7 +361,8 @@ async function runJob(job) {
   if (leftovers.length) problems.push(`left behind: ${leftovers.join("; ")}`);
   if (untracked.length) problems.push(`printed sandbox ids the tracker never saw, so cleanup is unproven: ${untracked.join(", ")}`);
   const ownSandboxes = tracked.filter((t) => t.kind === "sandbox" && !t.runner).length;
-  if (res.code === 0 && ownSandboxes === 0 && !(job.recipe.noSandbox || job.spec.noSandbox))
+  // Workflow recipes (10-ci-runners) make no sandbox: their checks run on the CI machine itself.
+  if (res.code === 0 && ownSandboxes === 0 && job.lang !== "yaml" && !(job.recipe.noSandbox || job.spec.noSandbox))
     problems.push("the tracker saw no sandbox created, so cleanup is unproven");
   // The runner's own scripted-model sandbox is cleaned up the same way but is not part of the recipe's count or cost.
   const sandboxes = tracked.filter((t) => t.kind === "sandbox" && !t.runner);
