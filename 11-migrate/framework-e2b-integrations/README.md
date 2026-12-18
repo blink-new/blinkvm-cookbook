@@ -6,7 +6,7 @@ Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on
 
 ![Two settings, E2B_API_KEY=$BLINK_SANDBOX_API_KEY and E2B_DOMAIN=blinkvm.dev, run the E2B integrations of Inspect AI, smolagents and NeMo Gym on BlinkVM; OpenAI Agents also needs E2B_VALIDATE_API_KEY=false. Inspect AI's sandbox printed 42 and its eval reported success, accuracy 1.0](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 15 s | under $0.001 | Python | a BlinkVM key |
 

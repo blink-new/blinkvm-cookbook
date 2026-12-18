@@ -6,7 +6,7 @@ Start a Linux microVM in under a second, run a command, write and read a file, t
 
 ![Started in 0.27 s. Ran a command, wrote and read a file](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

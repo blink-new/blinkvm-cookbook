@@ -6,7 +6,7 @@ Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed l
 
 ![A live page saying “Hello from port 3000” above a sunset over a mountain lake.](assets/result.png)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

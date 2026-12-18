@@ -6,7 +6,7 @@ Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a
 
 ![A template built in 74.54 s; a sandbox from it was created in 7.55 s and answered HTTP 200 with {"status":"ready","tool":"jq"}](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 85 s | under $0.002 | TypeScript, Python | a BlinkVM key |
 

@@ -6,7 +6,7 @@ Install DuckDB in a running sandbox, write a million orders to a Parquet file, q
 
 ![A horizontal bar chart of revenue by region from a million orders queried with DuckDB: north $15.71M, east $15.71M, south $15.71M, west $7.86M](assets/result.png)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 4 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 

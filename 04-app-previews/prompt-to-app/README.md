@@ -6,7 +6,7 @@ Ask Claude to build a React tip calculator, check the bill split in Chromium and
 
 ![The React tip calculator splits a $96 bill with a 20% tip between three people at $38.40 each.](assets/result.png)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
@@ -39,7 +39,7 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
 
    - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
 
-   No model key? From the cookbook root, `npm run recipe -- prompt-to-app:typescript` runs it with the fixed reply CI uses (`npm run recipe -- prompt-to-app` runs every variant).
+   No model key? From the cookbook root, `npm run recipe -- prompt-to-app:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `typescript`, `python`; `npm run recipe -- prompt-to-app` runs them all.
 
    <details><summary>More ways to run it</summary>
 

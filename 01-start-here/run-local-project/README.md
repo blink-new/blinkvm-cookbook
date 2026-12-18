@@ -6,7 +6,7 @@ Upload a small Python package, watch each pytest result arrive and save the JUni
 
 ![pytest in the sandbox: 5 of 5 tests passed (test_empty, test_single_word, test_spaces, test_punctuation, test_mixed_case), and report.xml was saved locally](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

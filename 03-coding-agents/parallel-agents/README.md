@@ -6,7 +6,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
 
 ![Three agents raced in their own sandboxes. Candidate 1: 1 passed, 1 failed, rejected. Candidate 2: 1 passed, 1 failed, rejected. Candidate 3: 2 passed, 0 failed, kept. The patch from candidate 3 was kept](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 6 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
@@ -37,7 +37,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
 
    - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
 
-   No model key? From the cookbook root, `npm run recipe -- parallel-agents:typescript` runs it with the fixed reply CI uses (`npm run recipe -- parallel-agents` runs every variant).
+   No model key? From the cookbook root, `npm run recipe -- parallel-agents:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `typescript`, `python`; `npm run recipe -- parallel-agents` runs them all.
 
    <details><summary>More ways to run it</summary>
 

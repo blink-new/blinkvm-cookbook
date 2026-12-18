@@ -330,7 +330,9 @@ export function runItMarkdown(r) {
   }
   if (providers.length)
     out.push(
-      `   No model key? From the cookbook root, \`npm run recipe -- ${r.slug}${langs.length > 1 ? `:${primaries[0]}` : ""}\` runs it with the fixed reply CI uses (\`npm run recipe -- ${r.slug}\` runs every variant).`,
+      langs.length > 1
+        ? `   No model key? From the cookbook root, \`npm run recipe -- ${r.slug}:<variant>\` runs one variant with the fixed reply CI uses, where \`<variant>\` is ${langs.map((l) => `\`${l}\``).join(", ")}; \`npm run recipe -- ${r.slug}\` runs them all.`
+        : `   No model key? From the cookbook root, \`npm run recipe -- ${r.slug}\` runs it with the fixed reply CI uses.`,
       "",
     );
   // Everything else in one fold: pip instead of uv, and a prompt for a coding agent.
@@ -363,7 +365,7 @@ export function recipeReadme(r) {
   const modelNeed = models.length ? [`${models.map((m) => `an ${m.vendor}`).join(" or ")} key (optional, see below)`] : [];
   const needs = [...(isWorkflow(r) ? [] : ["a BlinkVM key"]), ...modelNeed, ...(r.needs ?? [])];
   out.push(
-    `| ${isWorkflow(r) ? "Job takes" : "Whole run takes"} | ${isWorkflow(r) ? "Runner cost per run" : "Sandbox cost per run"} | Languages | You need |`,
+    `| ${isWorkflow(r) ? "Job takes" : "Runs in (after installing)"} | ${isWorkflow(r) ? "Runner cost per run" : "Sandbox cost per run"} | Languages | You need |`,
     "| --- | --- | --- | --- |",
     `| ${timeLabel(r)} | ${fmtCost(r)} | ${runtimesOf(r).join(", ")} | ${needs.join(", ")} |`,
     "",
@@ -526,7 +528,7 @@ function cookbookJson(sections) {
             files: [
               ...[mainFile(r, lang), ...(r.languages[lang].show ?? [])].map((f) => ({ name: f, code: read(join(langDir(r, lang), f)) })),
               ...[...new Set([...(r.languages[lang].files ?? []).map((f) => recipePath(r, lang, f)), ...(r.files ?? [])])]
-                .filter((f) => /\.(py|ts|tsx|js|mjs|json|ya?ml|toml|sh|html|css|txt|md)$/.test(f) && existsSync(join(r.dir, f)))
+                .filter((f) => /\.(py|ts|tsx|js|mjs|json|ya?ml|toml|sh|html|css|txt|md|csv|tsv|sql)$/.test(f) && existsSync(join(r.dir, f)))
                 .map((f) => ({ name: f, code: read(join(r.dir, f)), helper: true })),
             ],
           })),

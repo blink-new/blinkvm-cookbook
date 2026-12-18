@@ -55,7 +55,7 @@ with Sandbox.create(timeout=300) as sbx:
     files = sorted(p for p in local.iterdir() if p.is_file())
     for f in files:
         sbx.files.write(f"{repo}/{f.name}", f.read_text())
-    run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start")
+    run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start && git tag start")
     print(f"Uploaded {len(files)} files to {repo}")
     # The original tests, their names and the test command, for grading the patch at the end.
     test_files = [f for f in files if f.name.endswith(".test.js")]
@@ -102,7 +102,7 @@ with Sandbox.create(timeout=300) as sbx:
         sbx.files.write(f"{repo}/{f.name}", f.read_text())
     after = run(sbx, test_command)
     print(f"Tests after: {count(after.stdout, 'pass')} passed, {count(after.stdout, 'fail')} failed")
-    diff = run(sbx, "git diff").stdout
+    diff = run(sbx, "git diff start").stdout
     print(diff)
     passed = set(re.findall(r"^ok \d+ - (.*)$", after.stdout, re.M))
     failing = [t for t in test_names if t not in passed]

@@ -6,7 +6,7 @@ Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, a
 
 ![A line chart of 36 months of made-up sales: online in blue rises past in-store in grey in April 2025, marked with a dashed line](assets/result.png)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 2 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 

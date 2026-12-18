@@ -6,7 +6,7 @@ Turn 14 days of bike rental counts into a live bar chart, then open the signed l
 
 ![The Bike rentals dashboard shows 604 rides in the last week and a teal bar chart of daily rentals for June 1–14.](assets/result.png)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 

@@ -6,7 +6,7 @@ Warm one sandbox with your grader's tools, snapshot it, start one sandbox per ro
 
 ![Step chart of rollouts finished over time: 24 rollouts, 8 sandboxes at a time, all finished in about 10 seconds](assets/result.png)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 20 s | under $0.004 | Python, TypeScript | a BlinkVM key |
 

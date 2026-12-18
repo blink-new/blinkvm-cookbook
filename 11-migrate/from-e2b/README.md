@@ -6,7 +6,7 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
 
 ![The same E2B code ran on BlinkVM after two settings, E2B_API_KEY=$BLINK_SANDBOX_API_KEY and E2B_DOMAIN=blinkvm.dev: commands.run printed Hello from Linux, files.read returned “written with files.write”, runCode returned 10100, and kill worked](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

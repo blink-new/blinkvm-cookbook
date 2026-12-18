@@ -6,9 +6,9 @@ Claude reads a repo, writes a fix and runs the tests through three tools you run
 
 ![Your agent's loop made 4 tool calls: read_file slugify.test.js, read_file slugify.js, write_file slugify.js, run_command npm test. Tests went from 1 passed, 1 failed to 2 passed, 0 failed](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 7 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 5 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -37,7 +37,7 @@ Claude reads a repo, writes a fix and runs the tests through three tools you run
 
    - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
 
-   No model key? From the cookbook root, `npm run recipe -- build-a-coding-agent:typescript` runs it with the fixed reply CI uses (`npm run recipe -- build-a-coding-agent` runs every variant).
+   No model key? From the cookbook root, `npm run recipe -- build-a-coding-agent:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `typescript`, `python`; `npm run recipe -- build-a-coding-agent` runs them all.
 
    <details><summary>More ways to run it</summary>
 
@@ -109,7 +109,7 @@ try {
   const local = new URL("../repo/", import.meta.url);
   const files = readdirSync(local);
   for (const name of files) await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"));
-  await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start");
+  await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start && git tag start");
   console.log(`Uploaded ${files.length} files to ${repo}`);
   // The original tests, their names and the test command, for grading the patch at the end.
   const testFiles = files.filter((f) => f.endsWith(".test.js"));
@@ -150,7 +150,7 @@ try {
   for (const f of testFiles) await sbx.files.write(`${repo}/${f}`, readFileSync(new URL(f, local), "utf8"));
   const after = await run(sbx, testCommand);
   console.log(`Tests after: ${count(after.stdout, "pass")} passed, ${count(after.stdout, "fail")} failed`);
-  const diff = (await run(sbx, "git diff")).stdout;
+  const diff = (await run(sbx, "git diff start")).stdout;
   console.log(diff);
   const passed = new Set([...after.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
   const failing = testNames.filter((t) => !passed.has(t));
@@ -170,7 +170,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-065f937bf707-1f1fd75ac5e5ac2a is ready
+Sandbox h-8640472b76d0-bb0e5b37553cd153 is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 > read_file slugify.test.js

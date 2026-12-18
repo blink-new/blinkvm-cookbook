@@ -6,7 +6,7 @@ Save a file in a snapshot, try two different edits in live forks and recover the
 
 ![A source sandbox holding draft was saved as snapshot snap-89a2d957e6d14dc0b5bc and forked twice. Fork A changed it to blue, fork B to green, the source to revised, and a sandbox restored from the snapshot still reads draft](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

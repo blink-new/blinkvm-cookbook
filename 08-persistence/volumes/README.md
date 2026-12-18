@@ -6,7 +6,7 @@ Write a checkpoint to a 1 GiB volume, delete the writer and read the same file f
 
 ![Sandbox sbx_qnfzxi4qog57 wrote epoch=12 to a volume and was deleted; sandbox sbx_4s55bxfwkuhq read epoch=12 from /data/checkpoint.txt on the same volume, vol-82756b9bd279](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 55 s | under $0.002 | TypeScript, Python | a BlinkVM key |
 

@@ -6,7 +6,7 @@ Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools 
 
 ![An MCP client listed the BlinkVM MCP server's tools (run, create, exec and more) and called run; the code ran in a sandbox and printed 12 unique routes, exit code 0](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

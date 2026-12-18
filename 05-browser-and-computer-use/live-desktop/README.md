@@ -6,7 +6,7 @@ Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC 
 
 ![The sandbox's Xfce desktop in a browser tab through noVNC, with a Mousepad window showing a note about the desktop](assets/result.png)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 6 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

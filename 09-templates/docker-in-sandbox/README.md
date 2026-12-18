@@ -6,7 +6,7 @@ Run BusyBox, build a second image from a Dockerfile and check the exit status of
 
 ![Docker ran inside one sandbox: container greeting from demo:v1 printed “Hello from my image” and Exited (0); container base from busybox:1.37.0 printed “Hello from BusyBox” and Exited (0)](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

@@ -6,9 +6,9 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
 
 ![Before: 1 passed, 1 failed. claude -p fixed the code. After: 2 passed, 0 failed. The diff replaced title.toLowerCase().replaceAll(" ", "-"); with title.toLowerCase().replace(/\[^a-z0-9\]+/g, "-").replace(/^-+|-+$/g, "");](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 9 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 10 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -46,7 +46,7 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
    - **OpenCode · TypeScript** (Node 22.18 or later, ANTHROPIC_API_KEY): `cd typescript && npm install && node index.ts opencode`
    - **OpenCode · Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py opencode`
 
-   No model key? From the cookbook root, `npm run recipe -- agent-cli:claude-typescript` runs it with the fixed reply CI uses (`npm run recipe -- agent-cli` runs every variant).
+   No model key? From the cookbook root, `npm run recipe -- agent-cli:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `claude-typescript`, `claude-python`, `codex-typescript`, `codex-python`, `opencode-typescript`, `opencode-python`; `npm run recipe -- agent-cli` runs them all.
 
    <details><summary>More ways to run it</summary>
 
@@ -130,7 +130,7 @@ try {
   for (const name of files) {
     await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"), { user: "user" });
   }
-  await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start");
+  await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start && git tag start");
   console.log(`Uploaded ${files.length} files to ${repo}`);
   // The original tests, their names and the test command, for grading the patch at the end.
   const testFiles = files.filter((f) => f.endsWith(".test.js"));
@@ -157,7 +157,7 @@ try {
   for (const f of testFiles) await sbx.files.write(`${repo}/${f}`, readFileSync(new URL(f, local), "utf8"), { user: "user" });
   const after = await run(sbx, testCommand);
   console.log(`Tests after: ${count(after.stdout, "pass")} passed, ${count(after.stdout, "fail")} failed`);
-  const diff = (await run(sbx, "git diff")).stdout;
+  const diff = (await run(sbx, "git diff start")).stdout;
   console.log(diff);
   const passed = new Set([...after.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
   const failing = testNames.filter((t) => !passed.has(t));
@@ -177,7 +177,7 @@ The other variants:
 ## What you'll see
 
 ```text
-Sandbox h-065f937bf707-0c8aa726fb9875dc is ready
+Sandbox h-0f262e917937-6e23ac69bf7116cb is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 Running claude -p "$TASK" --model claude-opus-5-5 --dangerously-skip-permissions

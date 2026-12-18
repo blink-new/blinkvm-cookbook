@@ -6,7 +6,7 @@ Headless Chromium in a sandbox loads a page that renders with JavaScript, saves 
 
 ![The Field Supply Co. shop page as headless Chromium rendered it in the sandbox: six product cards with names, prices and stock](assets/result.png)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

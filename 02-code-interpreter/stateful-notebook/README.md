@@ -6,7 +6,7 @@ Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash ker
 
 ![One sandbox kept state across cells in six languages: Python total 41.75, JavaScript SANDBOX KERNEL CELL, TypeScript 12.566, R mean 79, Java sum 5050, Bash hello from Linux](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

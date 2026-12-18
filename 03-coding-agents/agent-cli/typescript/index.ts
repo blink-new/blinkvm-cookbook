@@ -53,7 +53,7 @@ try {
   for (const name of files) {
     await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"), { user: "user" });
   }
-  await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start");
+  await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start && git tag start");
   console.log(`Uploaded ${files.length} files to ${repo}`);
   // The original tests, their names and the test command, for grading the patch at the end.
   const testFiles = files.filter((f) => f.endsWith(".test.js"));
@@ -80,7 +80,7 @@ try {
   for (const f of testFiles) await sbx.files.write(`${repo}/${f}`, readFileSync(new URL(f, local), "utf8"), { user: "user" });
   const after = await run(sbx, testCommand);
   console.log(`Tests after: ${count(after.stdout, "pass")} passed, ${count(after.stdout, "fail")} failed`);
-  const diff = (await run(sbx, "git diff")).stdout;
+  const diff = (await run(sbx, "git diff start")).stdout;
   console.log(diff);
   const passed = new Set([...after.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
   const failing = testNames.filter((t) => !passed.has(t));

@@ -6,7 +6,7 @@ Keep a Python counter in memory through a manual pause and a timeout, then recon
 
 ![The counter was 40 before the pause, 41 after resuming and 42 after a timeout pause and a second resume, in the same process, PID 658](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 35 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

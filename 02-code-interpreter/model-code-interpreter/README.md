@@ -6,7 +6,7 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
 
 ![A line chart the model's code drew in the sandbox: $10,000 growing at 7% a year to $76,122.55 after 30 years](assets/result.png)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 15 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
@@ -44,7 +44,7 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
    - **Claude · Python** (uv, ANTHROPIC_API_KEY): `cd claude/python && uv run main.py`
    - **GPT · Python** (uv, OPENAI_API_KEY): `cd openai/python && uv run main.py`
 
-   No model key? From the cookbook root, `npm run recipe -- model-code-interpreter:claude-typescript` runs it with the fixed reply CI uses (`npm run recipe -- model-code-interpreter` runs every variant).
+   No model key? From the cookbook root, `npm run recipe -- model-code-interpreter:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `claude-typescript`, `claude-python`, `openai-typescript`, `openai-python`; `npm run recipe -- model-code-interpreter` runs them all.
 
    <details><summary>More ways to run it</summary>
 

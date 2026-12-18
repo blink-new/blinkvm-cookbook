@@ -6,7 +6,7 @@ Ask Claude a question about a CSV and get a Next.js report with the answer, the 
 
 ![A Next.js sales report shows Search leading five channels with $3,140 and offers the Python source and a chart download.](assets/result.png)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 15 s plus the model's own time | under $0.001 | TypeScript | a BlinkVM key, an Anthropic key (optional, see below) |
 
@@ -35,7 +35,7 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    cd typescript && npm install && node index.ts
    ```
 
-   No model key? From the cookbook root, `npm run recipe -- ai-data-analyst-app` runs it with the fixed reply CI uses (`npm run recipe -- ai-data-analyst-app` runs every variant).
+   No model key? From the cookbook root, `npm run recipe -- ai-data-analyst-app` runs it with the fixed reply CI uses.
 
    <details><summary>More ways to run it</summary>
 

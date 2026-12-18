@@ -6,7 +6,7 @@ Send commands to one shell, stream its replies and check the working directory a
 
 ![A live shell in the sandbox: stty size printed 24 80, cd moved to /home/user/session, and after a resize stty size printed 40 120](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

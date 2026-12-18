@@ -6,7 +6,7 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
 
 ![Screenshots from a real run, in order: the blank sign-up form in Chrome, the name and email typed in, the Team plan picked, and the thank-you page for Ada Lovelace](assets/result.gif)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s plus the model's own time | under $0.001 | Python, TypeScript | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
@@ -44,7 +44,7 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
    - **Claude · TypeScript** (Node 22.18 or later, ANTHROPIC_API_KEY): `cd claude-typescript && npm install && node index.ts`
    - **OpenAI · TypeScript** (Node 22.18 or later, OPENAI_API_KEY): `cd openai-typescript && npm install && node index.ts`
 
-   No model key? From the cookbook root, `npm run recipe -- computer-use:claude-python` runs it with the fixed reply CI uses (`npm run recipe -- computer-use` runs every variant).
+   No model key? From the cookbook root, `npm run recipe -- computer-use:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `claude-python`, `claude-typescript`, `openai-python`, `openai-typescript`; `npm run recipe -- computer-use` runs them all.
 
    <details><summary>More ways to run it</summary>
 

@@ -6,7 +6,7 @@ Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a Blin
 
 ![Harbor ran the Terminal-Bench task fix-git on BlinkVM with reward 1.0: setup 59.0 s, solution 0.6 s, tests 5.5 s](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 2 min | under $0.002 | Python | a BlinkVM key |
 

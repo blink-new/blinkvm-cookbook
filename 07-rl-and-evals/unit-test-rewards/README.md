@@ -6,7 +6,7 @@ A TRL reward function that grades each completion's code against unit tests in i
 
 ![Five completions graded by unit tests in their own sandboxes: rewards 1.0, 0.5, 0.0, 1.0 and 0.0](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 20 s | under $0.002 | Python | a BlinkVM key |
 

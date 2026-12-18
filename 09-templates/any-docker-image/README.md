@@ -6,7 +6,7 @@ Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu
 
 ![The Docker image ubuntu:24.04 booted as a sandbox in 20.80 s, reporting Ubuntu 24.04.5 LTS on amd64](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 25 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 

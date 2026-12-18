@@ -6,7 +6,7 @@ Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, Mastra,
 
 ![The agent's sandbox tool ran Python on sales.csv, which printed 18750 cents, and the agent answered $187.50 in net sales.](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 15 s plus the model's own time | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
 
@@ -45,7 +45,7 @@ Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, Mastra,
    - **Python · smolagents** (uv, OPENAI_API_KEY): `cd smolagents && uv run main.py`
    - **TypeScript · Mastra** (Node 22.18 or later, OPENAI_API_KEY): `cd mastra && npm install && node index.ts`
 
-   No model key? From the cookbook root, `npm run recipe -- agent-frameworks:openai-python` runs it with the fixed reply CI uses (`npm run recipe -- agent-frameworks` runs every variant).
+   No model key? From the cookbook root, `npm run recipe -- agent-frameworks:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `openai-python`, `openai-typescript`, `ai-sdk`, `langchain-python`, `langchain-typescript`, `crewai`, `agno`, `pydantic-ai`, `smolagents`, `mastra`; `npm run recipe -- agent-frameworks` runs them all.
 
    <details><summary>More ways to run it</summary>
 

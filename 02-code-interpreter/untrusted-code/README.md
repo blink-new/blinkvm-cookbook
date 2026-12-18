@@ -6,7 +6,7 @@ Run code you did not write in a sandbox with no network, stop an endless loop at
 
 ![No internet: example.com failed with URLError and 1.1.1.1:443 failed with TimeoutError. An endless loop was stopped after 3 s; the kernel still answered, and the loop had counted to 97,527,738](assets/card.svg)
 
-| Whole run takes | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
