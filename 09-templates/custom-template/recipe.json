@@ -1,0 +1,55 @@
+{
+  "title": "Build a template with your tools and a ready-checked server",
+  "summary": "Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a sandbox starts.",
+  "done": "it prints separate build and create times, then `HTTP 200 — {\"status\":\"ready\",\"tool\":\"jq\"}` on the first request.",
+  "order": 1,
+  "tags": [
+    "templates",
+    "python",
+    "ports",
+    "jq"
+  ],
+  "serial": true,
+  "timeout": 600,
+  "expect": [
+    "^Build sandbox sbx_[a-z0-9]+$",
+    "^Template \\S+ built in \\d+\\.\\d+ s$",
+    "^Sandbox \\S+ created in \\d+\\.\\d+ s$",
+    "^HTTP 200 — \\{\"status\":\"ready\",\"tool\":\"jq\"\\}$"
+  ],
+  "how": [
+    "`Template().fromImage` selects Python. `aptInstall` adds jq and `runCmd` uses it to write a JSON file once at build time.",
+    "`startCommand` launches the server in each sandbox. Its `waitForPort(8000)` check waits for a listener before the first request. Python uses `start_command` and `wait_for_port`.",
+    "`Template.build` waits for the image. The second timer measures only `Sandbox.create`, and `ports.fetch` reads the JSON over the private port.",
+    "To reuse the template, keep its printed name and remove the `Template.delete` line. Pass that name to `Sandbox.create` for later runs."
+  ],
+  "next": [
+    {
+      "title": "Start a sandbox from any public Docker image",
+      "href": "../any-docker-image/"
+    },
+    {
+      "title": "Manage template versions",
+      "href": "https://blinkvm.dev/docs/sandboxes/templates/manage/"
+    }
+  ],
+  "model": null,
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 83.1,
+      "typescript": 77
+    },
+    "costUsdAtMost": 0.001323,
+    "sandboxes": 2,
+    "date": "2026-12-18"
+  }
+}

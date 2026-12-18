@@ -1,0 +1,52 @@
+{
+  "title": "Start a sandbox from any public Docker image",
+  "summary": "Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu which release and architecture it runs.",
+  "done": "it prints the create time, `Ubuntu 24.04` with its release details and the architecture reported by `dpkg`.",
+  "order": 2,
+  "tags": [
+    "docker",
+    "oci",
+    "ubuntu"
+  ],
+  "serial": true,
+  "timeout": 420,
+  "expect": [
+    "^Sandbox \\S+ created from ubuntu:24\\.04 in \\d+\\.\\d+ s$",
+    "^Ubuntu 24\\.04(\\.\\d+)? LTS$",
+    "^Architecture: (amd64|arm64)$"
+  ],
+  "how": [
+    "Pass the public image reference as `image` to `Sandbox.create`. Change `ubuntu:24.04` and the commands together to try another image.",
+    "The timer measures one create call. The first run for an image digest can start on a dedicated machine. Later runs can use a prepared template, so your time may differ.",
+    "`commands.run` reads `/etc/os-release` and calls `dpkg` inside Ubuntu. `kill()` or leaving the Python `with` block deletes the sandbox."
+  ],
+  "next": [
+    {
+      "title": "Build a template with your tools and a ready-checked server",
+      "href": "../custom-template/"
+    },
+    {
+      "title": "Run a local project’s tests in a sandbox",
+      "href": "../../01-start-here/run-local-project/"
+    }
+  ],
+  "model": null,
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 24.2,
+      "typescript": 23.2
+    },
+    "costUsdAtMost": 0.000033,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}
