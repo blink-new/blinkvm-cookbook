@@ -1,6 +1,6 @@
 # BlinkVM Cookbook
 
-Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 40 recipes: 37 TypeScript and 45 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request and push; the workflows are checked on every change and verified on BlinkVM runners.
+Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 40 recipes: 37 TypeScript and 44 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request and push; the workflows are checked on every change and verified on BlinkVM runners.
 
 **Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).**
 
@@ -92,7 +92,7 @@ Give agents built with the OpenAI Agents SDK, LangChain, the AI SDK, Mastra, Cre
 Run rollouts in parallel sandboxes, score them with unit tests, and run benchmark tasks with Harbor.
 
 - [Run RL rollouts in parallel sandboxes from one warm snapshot](07-rl-and-evals/parallel-rollouts/): Warm one sandbox with your grader's tools, snapshot it, start one sandbox per rollout from the snapshot, score each candidate with pytest, and get throughput and cost. <sub>Python, TypeScript</sub>
-- [Score model-written Python with unit tests as a TRL GRPO reward](07-rl-and-evals/unit-test-rewards/): A TRL reward function that runs each completion's code against unit tests in a sandbox and returns the share of tests it passes. <sub>Python</sub>
+- [Score model-written Python with unit tests as a TRL GRPO reward](07-rl-and-evals/unit-test-rewards/): A TRL reward function that grades each completion's code against unit tests in its own offline sandbox and returns the share of tests it passes. <sub>Python</sub>
 - [Run and grade a Terminal-Bench task with Harbor on BlinkVM](07-rl-and-evals/harbor/): Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a BlinkVM sandbox and get its reward, with no model. <sub>Python</sub>
 
 ### [Persistence](08-persistence/)
@@ -123,7 +123,7 @@ Run GitHub Actions jobs on BlinkVM runners by changing one line, and keep Docker
 Bring code written for another sandbox provider to BlinkVM. Step-by-step guides for each provider are at [blinkvm.dev/docs/migrate](https://blinkvm.dev/docs/migrate/).
 
 - [Run your existing E2B code on BlinkVM by changing two settings](11-migrate/from-e2b/): Point unchanged E2B SDK code at BlinkVM with two environment variables: it creates a sandbox, runs a command, writes a file, runs code and kills it. <sub>TypeScript, Python</sub>
-- [Keep your framework's E2B integration and run it on BlinkVM](11-migrate/framework-e2b-integrations/): Inspect AI, smolagents, AG2, the OpenAI Agents SDK and NeMo Gym each ship an E2B sandbox integration; two environment variables point it at BlinkVM with no code change. <sub>Inspect AI, smolagents, AG2, OpenAI Agents, NeMo Gym</sub>
+- [Keep your framework's E2B integration and run it on BlinkVM](11-migrate/framework-e2b-integrations/): Inspect AI, smolagents, the OpenAI Agents SDK and NeMo Gym each ship an E2B sandbox integration; two environment variables point it at BlinkVM with no code change. <sub>Inspect AI, smolagents, OpenAI Agents, NeMo Gym</sub>
 
 ## How every recipe is tested
 

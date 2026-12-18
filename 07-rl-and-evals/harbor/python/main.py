@@ -8,43 +8,54 @@
 # Harbor's BlinkVM environment is in review upstream (harbor-framework/harbor#4890), so this installs Harbor from
 # that pull request's branch, pinned to one commit.
 import json
-import secrets
+import os
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
 
 from blinkvm import Template
 
 TASK = "fix-git"
-# Harbor builds a template from the task's image and names it with this prefix; a fresh one per run lets us delete it.
-prefix = f"cookbook-{secrets.token_hex(3)}"
-harbor = Path(sys.executable).parent / "harbor"
+here = Path(__file__).resolve().parent
 jobs = Path(tempfile.mkdtemp())
+builds = jobs / "builds.jsonl"
+env = {**os.environ, "HARBOR_BUILDS_FILE": str(builds),
+       "PYTHONPATH": os.pathsep.join(filter(None, [str(here), os.environ.get("PYTHONPATH")]))}
+started_ms = time.time() * 1000
 print(f"Running Terminal-Bench 2.0 task {TASK} with Harbor's oracle agent on BlinkVM")
 try:
+    # Harbor builds a template from the task's image the first time and reuses it after that.
     run = subprocess.run(
-        [harbor, "run", "-d", "terminal-bench@2.0", "-i", TASK, "-a", "oracle", "-e", "blinkvm",
-         "--ek", f"template_prefix={prefix}", "-n", "1", "-o", jobs, "--job-name", "fix-git", "-y", "-q"],
-        capture_output=True, text=True,
+        [Path(sys.executable).parent / "harbor", "run", "-d", "terminal-bench@2.0", "-i", TASK, "-a", "oracle",
+         "-e", "blinkvm_builds:RecordingBlinkVMEnvironment", "-n", "1", "-o", jobs, "--job-name", "job", "-y", "-q"],
+        capture_output=True, text=True, env=env,
     )
     if run.returncode != 0:
         sys.exit(f"harbor run failed:\n{run.stdout}\n{run.stderr}")
 finally:
-    # Drop this loop to keep the template: the next run of the same task then starts in about 2 s instead of a minute.
-    for t in Template.list():
-        if t.get("name", "").startswith(f"{prefix}-"):
-            Template.delete(t["name"])
-            print(f"Deleted template {t['name']}")
+    # Delete only a template this run created, and only while it still holds this run's build. A template that existed
+    # before is left alone. Drop this loop to keep the template: the next run then starts in about 2 s.
+    for line in builds.read_text().splitlines() if builds.exists() else []:
+        built = json.loads(line)
+        info = Template.get_info(built["name"])
+        if info.get("buildSandboxId") == built["buildSandboxId"] and float(info.get("createdAt") or 0) >= started_ms - 5000:
+            Template.delete(built["name"])
+            print(f"Deleted template {built['name']}, which this run built")
+        else:
+            print(f"Kept template {built['name']}: it is not a new template holding this run's build")
 
-for trial in (jobs / "fix-git").glob(f"{TASK}__*/result.json"):
+if not builds.exists():
+    print("Reused a template built by an earlier run")
+for trial in (jobs / "job").glob(f"{TASK}__*/result.json"):
     r = json.loads(trial.read_text())
     log = (trial.parent / "trial.log").read_text()
     sandbox = next(line.split()[3] for line in log.splitlines() if line.startswith("Started BlinkVM sandbox"))
     took = {k: datetime.fromisoformat(r[k]["finished_at"]) - datetime.fromisoformat(r[k]["started_at"])
             for k in ("environment_setup", "agent_execution", "verifier")}
     print(f"Task {r['task_name']} ran in BlinkVM sandbox {sandbox}")
-    print(f"Setup {took['environment_setup'].total_seconds():.1f} s (with the template build), "
+    print(f"Setup {took['environment_setup'].total_seconds():.1f} s, "
           f"solution {took['agent_execution'].total_seconds():.1f} s, tests {took['verifier'].total_seconds():.1f} s")
     print(f"Oracle solution reward: {r['verifier_result']['rewards']['reward']}")

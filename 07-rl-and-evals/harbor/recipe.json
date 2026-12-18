@@ -1,7 +1,7 @@
 {
   "title": "Run and grade a Terminal-Bench task with Harbor on BlinkVM",
   "summary": "Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a BlinkVM sandbox and get its reward, with no model.",
-  "done": "it prints `Oracle solution reward: 1.0` for the `fix-git` task and deletes the template Harbor built.",
+  "done": "it prints `Oracle solution reward: 1.0` for the `fix-git` task, after deleting the template this run built (or reusing one an earlier run kept).",
   "order": 3,
   "tags": [
     "harbor",
@@ -12,15 +12,15 @@
   "serial": true,
   "expect": [
     "^Running Terminal-Bench 2\\.0 task fix-git with Harbor's oracle agent on BlinkVM$",
-    "^Deleted template cookbook-[0-9a-f]{6}-fix-git-[0-9a-f]+$",
+    "^(Deleted template harbor-fix-git-[0-9a-f]+, which this run built|Reused a template built by an earlier run)$",
     "^Task fix-git ran in BlinkVM sandbox \\S+$",
-    "^Setup \\d+\\.\\d s \\(with the template build\\), solution \\d+\\.\\d s, tests \\d+\\.\\d s$",
+    "^Setup \\d+\\.\\d s, solution \\d+\\.\\d s, tests \\d+\\.\\d s$",
     "^Oracle solution reward: 1\\.0$"
   ],
   "how": [
     "Harbor's BlinkVM environment is in review upstream ([harbor-framework/harbor#4890](https://github.com/harbor-framework/harbor/pull/4890)). Until it merges, the script header installs Harbor from that pull request's branch, pinned to commit `dd141fc9`.",
-    "`harbor run -d terminal-bench@2.0 -i fix-git -a oracle -e blinkvm` builds a BlinkVM template from the task's image (about a minute the first time), starts a sandbox from it, applies the task's reference solution, and runs the task's tests. The `oracle` agent calls no model.",
-    "The reward comes from the trial's `result.json`. Harbor keeps templates to reuse; this recipe names them with a fresh `template_prefix` and deletes them with `Template.delete` at the end.",
+    "`harbor run -d terminal-bench@2.0 -i fix-git -a oracle` builds a BlinkVM template from the task's image (about a minute the first time), starts a sandbox from it, applies the task's reference solution, and runs the task's tests. The `oracle` agent calls no model.",
+    "`blinkvm_builds.py` is Harbor's BlinkVM environment plus a record of each template build it starts: the name and `buildSandboxId` from the build call's answer. Afterwards `Template.delete` removes only a template created during this run that still holds that build; templates that existed before are left alone. Drop the delete loop to keep the template, and later runs start in about 2 s.",
     "To grade a real agent, swap `-a oracle` for an agent such as `-a claude-code -m <model>`, and raise `-n` to run many trials at once."
   ],
   "next": [
@@ -40,14 +40,17 @@
   "languages": {
     "python": {
       "run": "uv run --quiet main.py",
-      "timeout": 540
+      "timeout": 540,
+      "show": [
+        "blinkvm_builds.py"
+      ]
     }
   },
   "measured": {
     "runSeconds": {
-      "python": 93.2
+      "python": 74.5
     },
-    "costUsdAtMost": 0.001609,
+    "costUsdAtMost": 0.001375,
     "sandboxes": 2,
     "date": "2026-12-18"
   }

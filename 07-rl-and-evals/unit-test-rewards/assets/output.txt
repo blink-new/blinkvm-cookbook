@@ -1,5 +1,6 @@
-Sandbox h-6facc05f3187-05bb1a8cc24a4f4e is ready
-Completion 1: 4 of 4 tests passed, reward 1.0
 Completion 2: 2 of 4 tests passed, reward 0.5
-Completion 3: timed out after 5 s, reward 0.0
-Rewards: [1.0, 0.5, 0.0]
+Completion 4: 4 of 4 tests passed, reward 1.0
+Completion 1: 4 of 4 tests passed, reward 1.0
+Completion 5: 0 of 4 tests passed, reward 0.0
+Completion 3: 0 of 4 tests passed (timeout), reward 0.0
+Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]

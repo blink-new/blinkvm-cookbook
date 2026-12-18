@@ -37,12 +37,7 @@ const rewards: number[] = [];
 const failed: string[] = [];
 const rollout = async (i: number) => {
   const t0 = performance.now();
-  let sbx: Sandbox;
-  try {
-    sbx = await Sandbox.create({ snapshot, timeoutMs: 120_000 });
-  } catch (e) {
-    return void failed.push(`rollout ${i}: ${(e as Error).message}`);
-  }
+  const sbx = await Sandbox.create({ snapshot, timeoutMs: 120_000 });
   startMs.push(performance.now() - t0);
   try {
     await sbx.files.write("/home/user/task/solution.py", CANDIDATES[i % CANDIDATES.length]);
@@ -62,26 +57,41 @@ const rollout = async (i: number) => {
 
 const begin = performance.now();
 let next = 0;
+// After any failure no worker takes a new rollout; the ones running finish and clean up. Workers never throw, so
+// Promise.all waits for every one of them.
+const worker = async () => {
+  while (next < ROLLOUTS && !failed.length) {
+    const i = next++;
+    try {
+      await rollout(i);
+    } catch (e) {
+      failed.push(`rollout ${i}: ${(e as Error).message}`);
+    }
+  }
+};
 try {
-  await Promise.all(
-    Array.from({ length: CONCURRENCY }, async () => {
-      while (next < ROLLOUTS) await rollout(next++);
-    }),
-  );
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 } finally {
+  // Every worker has deleted its sandbox by now, so nothing still starts from the snapshot.
   await Sandbox.deleteSnapshot(snapshot); // drop this line to keep the snapshot for the next run
 }
 const wall = (performance.now() - begin) / 1000;
 
-const sorted = [...startMs].sort((a, b) => a - b);
-const pct = (p: number) => sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
-const mean = rewards.reduce((a, b) => a + b, 0) / rewards.length;
-const counts = ["1.0", "0.5", "0.25", "0.0"].map((r) => `${rewards.filter((x) => x === Number(r)).length} scored ${r}`);
 console.log(
   `Rollouts: ${rewards.length} finished, ${failed.length} failed, in ${wall.toFixed(1)} s ` +
     `(${(rewards.length / wall).toFixed(1)} rollouts/s, ${CONCURRENCY} at a time)`,
 );
+for (const f of failed) console.log(`Stopped after a failure: ${f}`);
+const cost = `Sandbox cost: $${(sandboxSeconds * USD_PER_SECOND).toFixed(4)} for ${sandboxSeconds.toFixed(0)} sandbox-seconds`;
+if (!rewards.length) {
+  console.log(cost);
+  console.error("No rollout finished, so there is nothing to score.");
+  process.exit(1);
+}
+const sorted = [...startMs].sort((a, b) => a - b);
+const pct = (p: number) => sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
+const mean = rewards.reduce((a, b) => a + b, 0) / rewards.length;
+const counts = ["1.0", "0.5", "0.25", "0.0"].map((r) => `${rewards.filter((x) => x === Number(r)).length} scored ${r}`);
 console.log(`Mean reward: ${mean.toFixed(4)} (${counts.join(", ")})`);
 console.log(`Start from snapshot p50: ${pct(50).toFixed(0)} ms, p95: ${pct(95).toFixed(0)} ms`);
-console.log(`Sandbox cost: $${(sandboxSeconds * USD_PER_SECOND).toFixed(4)} for ${sandboxSeconds.toFixed(0)} sandbox-seconds`);
-for (const f of failed.slice(0, 5)) console.log(f);
+console.log(cost);

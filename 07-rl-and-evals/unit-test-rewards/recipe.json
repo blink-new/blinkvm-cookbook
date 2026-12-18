@@ -1,7 +1,7 @@
 {
   "title": "Score model-written Python with unit tests as a TRL GRPO reward",
-  "summary": "A TRL reward function that runs each completion's code against unit tests in a sandbox and returns the share of tests it passes.",
-  "done": "it prints `Rewards: [1.0, 0.5, 0.0]` for a correct, a half-right and a never-ending completion.",
+  "summary": "A TRL reward function that grades each completion's code against unit tests in its own offline sandbox and returns the share of tests it passes.",
+  "done": "it prints `Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]`: a correct, a half-right, a never-ending, a debug-printing and a score-faking completion.",
   "order": 2,
   "tags": [
     "trl",
@@ -11,17 +11,18 @@
   ],
   "model": null,
   "expect": [
-    "^Sandbox \\S+ is ready$",
     "^Completion 1: 4 of 4 tests passed, reward 1\\.0$",
     "^Completion 2: 2 of 4 tests passed, reward 0\\.5$",
-    "^Completion 3: timed out after 5 s, reward 0\\.0$",
-    "^Rewards: \\[1\\.0, 0\\.5, 0\\.0\\]$"
+    "^Completion 3: 0 of 4 tests passed \\(timeout\\), reward 0\\.0$",
+    "^Completion 4: 4 of 4 tests passed, reward 1\\.0$",
+    "^Completion 5: 0 of 4 tests passed, reward 0\\.0$",
+    "^Rewards: \\[1\\.0, 0\\.5, 0\\.0, 1\\.0, 0\\.0\\]$"
   ],
   "how": [
-    "`unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`) as keyword arguments and expects one float per completion.",
-    "For each completion it takes the code out of the ```python block, writes it and its tests with `files.write`, and runs a small grader with `commands.run`. Each test runs on its own, so the reward is the share that pass.",
-    "Model code runs in the sandbox, never in your training process. `timeout 5` stops code that never returns, which then earns 0.0.",
-    "To train with it, pass it to TRL: `GRPOTrainer(model=..., reward_funcs=unit_test_reward, train_dataset=...)`, with a dataset that has `prompt` and `tests` columns. This recipe calls it the way GRPOTrainer does, without installing TRL."
+    "`unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`) as keyword arguments and expects one float per completion. It is `async`, which TRL supports, so the completions are graded at once.",
+    "Each completion gets a fresh sandbox with `allow_internet_access=False`. Its code, taken from the fenced Python block, goes to `/home/user/work`; the grader goes to `/opt/grade` with `files.write(..., user=\"root\")`, a folder the completion cannot read or write.",
+    "The grader calls the function once per test input, each call in its own 5-second process as `user`. Only the return value counts: it comes back on a private pipe and lands in `/opt/grade/result.json`, which the host reads. Printed output is ignored, so debug prints cost nothing and a printed fake score earns nothing.",
+    "The expected outputs never leave the host, which compares them to the returned values. To train with it: `GRPOTrainer(model=..., reward_funcs=unit_test_reward, train_dataset=...)`, with a dataset that has `prompt` and `tests` columns."
   ],
   "next": [
     {
@@ -44,10 +45,10 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 6.8
+      "python": 21.5
     },
-    "costUsdAtMost": 0.000102,
-    "sandboxes": 1,
+    "costUsdAtMost": 0.001701,
+    "sandboxes": 5,
     "date": "2026-12-18"
   }
 }

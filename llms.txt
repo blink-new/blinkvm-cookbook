@@ -50,7 +50,7 @@
 ## RL training and evals
 
 - [Run RL rollouts in parallel sandboxes from one warm snapshot](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/07-rl-and-evals/parallel-rollouts/README.md): Warm one sandbox with your grader's tools, snapshot it, start one sandbox per rollout from the snapshot, score each candidate with pytest, and get throughput and cost. Python, TypeScript. Needs a BlinkVM key.
-- [Score model-written Python with unit tests as a TRL GRPO reward](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/07-rl-and-evals/unit-test-rewards/README.md): A TRL reward function that runs each completion's code against unit tests in a sandbox and returns the share of tests it passes. Python. Needs a BlinkVM key.
+- [Score model-written Python with unit tests as a TRL GRPO reward](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/07-rl-and-evals/unit-test-rewards/README.md): A TRL reward function that grades each completion's code against unit tests in its own offline sandbox and returns the share of tests it passes. Python. Needs a BlinkVM key.
 - [Run and grade a Terminal-Bench task with Harbor on BlinkVM](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/07-rl-and-evals/harbor/README.md): Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a BlinkVM sandbox and get its reward, with no model. Python. Needs a BlinkVM key.
 
 ## Persistence
@@ -73,4 +73,4 @@
 ## Migrate
 
 - [Run your existing E2B code on BlinkVM by changing two settings](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/11-migrate/from-e2b/README.md): Point unchanged E2B SDK code at BlinkVM with two environment variables: it creates a sandbox, runs a command, writes a file, runs code and kills it. TypeScript, Python. Needs a BlinkVM key.
-- [Keep your framework's E2B integration and run it on BlinkVM](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/11-migrate/framework-e2b-integrations/README.md): Inspect AI, smolagents, AG2, the OpenAI Agents SDK and NeMo Gym each ship an E2B sandbox integration; two environment variables point it at BlinkVM with no code change. Python. Needs a BlinkVM key.
+- [Keep your framework's E2B integration and run it on BlinkVM](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/11-migrate/framework-e2b-integrations/README.md): Inspect AI, smolagents, the OpenAI Agents SDK and NeMo Gym each ship an E2B sandbox integration; two environment variables point it at BlinkVM with no code change. Python. Needs a BlinkVM key.
