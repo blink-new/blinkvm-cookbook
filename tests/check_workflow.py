@@ -192,6 +192,9 @@ for name in {vals[0] for flag, vals in checks if flag == "--exec"}:
 
 for context, tag in docker:
     print(f"Build {context.relative_to(root) if context != root else '.'} as {tag}", flush=True)
-    done = subprocess.run(["docker", "build", "-t", tag, str(context)])
+    try:
+        done = subprocess.run(["docker", "build", "-t", tag, str(context)])
+    except FileNotFoundError:
+        sys.exit("docker is not installed here, so the image can't be built")
     if done.returncode != 0:
         sys.exit(f"docker build failed (exit {done.returncode})")
