@@ -7,12 +7,12 @@
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="280" y="24" text-anchor="middle" class="title">stateful-notebook</text>
   <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-1c0bf86ed9b0-e410f754540d0fa4 is ready</text>
-  <text x="24" y="84" xml:space="preserve">[python] print(len(prices), 'prices stored')</text>
-  <text x="24" y="104" xml:space="preserve">  -&gt; 3 prices stored</text>
-  <text x="24" y="124" xml:space="preserve">[python] print('Total:', sum(prices))</text>
-  <text x="24" y="144" xml:space="preserve">  -&gt; Total: 41.75</text>
-  <text x="24" y="164" xml:space="preserve">…</text>
-  <text x="24" y="184" xml:space="preserve">[bash] export GREETING=hello</text>
-  <text x="24" y="204" xml:space="preserve">[bash] echo &quot;$GREETING from $(uname -s), $((2 ** 10)) b…</text>
+  <text x="24" y="84" xml:space="preserve">  -&gt; 3 prices stored</text>
+  <text x="24" y="104" xml:space="preserve">  -&gt; Total: 41.75</text>
+  <text x="24" y="124" xml:space="preserve">  -&gt; 1.2 million</text>
+  <text x="24" y="144" xml:space="preserve">  -&gt; &quot;SANDBOX KERNEL CELL&quot;</text>
+  <text x="24" y="164" xml:space="preserve">  -&gt; 12.566</text>
+  <text x="24" y="184" xml:space="preserve">  -&gt; Mean score: 79</text>
+  <text x="24" y="204" xml:space="preserve">  -&gt; Sum of 1..100: 5050</text>
   <text x="24" y="224" xml:space="preserve">  -&gt; hello from Linux, 1024 bytes in a KiB</text>
 </svg>

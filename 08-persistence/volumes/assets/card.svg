@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="560" height="196" viewBox="0 0 560 196" role="img" aria-label="volumes">
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="136" viewBox="0 0 560 136" role="img" aria-label="volumes">
   <style>
     text { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #d6dde6; }
     .hl { fill: #7ee2a8; } .cmd { fill: #8fc3ff; } .title { font-size: 12px; fill: #8b96a5; }
@@ -7,9 +7,6 @@
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="280" y="24" text-anchor="middle" class="title">volumes</text>
   <text x="24" y="64" xml:space="preserve">Writer sandbox sbx_w3u6llulvhlg</text>
-  <text x="24" y="84" xml:space="preserve">Wrote epoch=12</text>
-  <text x="24" y="104" xml:space="preserve">Writer deleted</text>
-  <text x="24" y="124" xml:space="preserve">Reader sandbox sbx_7c2qcomexvpe</text>
-  <text x="24" y="144" xml:space="preserve">Read /data/checkpoint.txt: epoch=12</text>
-  <text x="24" y="164" xml:space="preserve">Volume vol-938a6ab2b227 deleted</text>
+  <text x="24" y="84" xml:space="preserve">Read /data/checkpoint.txt: epoch=12</text>
+  <text x="24" y="104" xml:space="preserve">Volume vol-938a6ab2b227 deleted</text>
 </svg>

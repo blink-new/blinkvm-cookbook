@@ -419,9 +419,18 @@ export function terminalSvg(text, title, { maxCols = 92, maxLines = 26 } = {}) {
 `;
 }
 
-/** The lines worth showing on a small card: skip blank lines and long framework noise, keep the first and last. */
-function cardLines(text) {
-  const lines = text.split("\n").filter((l) => l.trim() && !/^\s*[{}\[\]],?$/.test(l));
+/**
+ * The lines worth showing on a small card: the ones the recipe's `expect` patterns check (its proof), plus the first
+ * line. Falls back to the first and last lines when the patterns pick out fewer than three.
+ */
+function cardLines(text, r) {
+  const lines = text
+    .split("\n")
+    .filter((l) => l.trim())
+    .map((l) => l.replace(/\s{3,}/g, "  ").replace(/=+/g, (m) => (m.length > 3 ? "==" : m)).trimEnd());
+  const patterns = [...(r.expect ?? []), ...langsOf(r).flatMap((l) => r.languages[l].expect ?? [])].map((p) => new RegExp(p));
+  const proof = lines.filter((l, i) => i === 0 || patterns.some((re) => re.test(l)));
+  if (proof.length >= 3) return proof.slice(0, 9).join("\n");
   if (lines.length <= 9) return lines.join("\n");
   return [...lines.slice(0, 5), "…", ...lines.slice(-3)].join("\n");
 }
@@ -549,7 +558,7 @@ function main() {
       if (o) {
         files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${labelOf(r, langsOf(r)[0])}`));
         // A short, wide-type version for gallery thumbnails: the lines that say what happened, legible at card size.
-        files.set(join(r.dir, "assets", "card.svg"), terminalSvg(cardLines(o), r.slug, { maxCols: 56, maxLines: 9 }));
+        files.set(join(r.dir, "assets", "card.svg"), terminalSvg(cardLines(o, r), r.slug, { maxCols: 56, maxLines: 9 }));
       }
     }
     if (s.recipes.length) files.set(join(ROOT, s.id, "README.md"), sectionReadme(s));
