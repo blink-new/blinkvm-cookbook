@@ -8,5 +8,6 @@ Let a model run the code it writes, keep notebook state between runs, turn data 
 | [Give OpenAI models a Python code interpreter with tool calling](openai-code-interpreter/) | An OpenAI model calls a run_python function through the Responses API, a sandbox runs the code, and the model answers from the real output and chart. | TypeScript, Python | about 3 s |
 | [Run notebook cells that keep their state, in six languages](stateful-notebook/) | Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash kernels in one sandbox; each kernel keeps its variables between cells. | TypeScript, Python | about 10 s |
 | [Turn a CSV into charts with pandas and matplotlib](csv-to-charts/) | Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, and download the PNG. | Python, TypeScript | about 2 s |
+| [Query a million-row Parquet file with DuckDB in a sandbox](duckdb-sql/) | Install DuckDB in a running sandbox, write a million orders to a Parquet file, and get exact revenue by region back from one SQL query. | Python, TypeScript | about 4 s |
 
 [All sections](../README.md)
