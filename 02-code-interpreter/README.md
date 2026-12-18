@@ -4,6 +4,6 @@ Let a model run the code it writes, keep notebook state between runs, turn data 
 
 | Recipe | What you get | Languages | Runs in |
 | --- | --- | --- | --- |
-| [Let Claude run Python to answer questions](claude-code-interpreter/) | Claude writes Python, a sandbox runs it, and Claude answers with the result. | TypeScript, Python | about 4 s |
+| [Let Claude run Python to answer questions and draw charts](claude-code-interpreter/) | Claude writes Python, a sandbox runs it, and you get Claude's answer plus the matplotlib chart the code drew, saved as a PNG. | TypeScript, Python | about 2 s |
 
 [All sections](../README.md)

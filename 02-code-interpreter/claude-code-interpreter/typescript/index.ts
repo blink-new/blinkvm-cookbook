@@ -1,3 +1,4 @@
+import { writeFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { Sandbox } from "@blinkdotnew/blinkvm";
 
@@ -5,7 +6,9 @@ const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
 const tools: Anthropic.Tool[] = [
   {
     name: "run_python",
-    description: "Run Python in a sandbox and return what it prints. Variables persist between calls.",
+    description:
+      "Run Python in a Jupyter kernel and return what it prints. Variables persist between calls. " +
+      "matplotlib is installed: call plt.show() and the user gets the chart.",
     input_schema: {
       type: "object",
       properties: { code: { type: "string", description: "The Python code to run" } },
@@ -13,7 +16,7 @@ const tools: Anthropic.Tool[] = [
     },
   },
 ];
-const question = "What is the 30th Fibonacci number, and how many of the first 30 are even?";
+const question = "What is $10,000 worth after 30 years at 7% a year, compounded yearly? Draw a chart of the growth.";
 
 // A Python kernel in a microVM; it deletes itself after 5 minutes even if this program crashes.
 const sbx = await Sandbox.create("code-interpreter-v1", { timeoutMs: 5 * 60_000 });
@@ -23,7 +26,7 @@ try {
   for (let turn = 0; turn < 10; turn++) {
     const reply = await anthropic.messages.create({
       model: "claude-opus-5-5",
-      max_tokens: 2048,
+      max_tokens: 4096,
       tools,
       messages,
     });
@@ -38,10 +41,18 @@ try {
       const { code } = call.input as { code: string };
       console.log(`Claude runs:\n${code}`);
       const run = await sbx.runCode(code, { timeoutMs: 30_000 });
-      const output = run.error
+      let output = run.error
         ? `${run.error.name}: ${run.error.value}`
         : [...run.logs.stdout, run.text ?? ""].join("").trim();
       console.log(`Sandbox prints: ${output}`);
+      // A chart comes back as a base64 PNG result; save it here and tell Claude it was shown.
+      for (const r of run.results) {
+        if (!r.png) continue;
+        const png = Buffer.from(r.png, "base64");
+        writeFileSync("chart.png", png);
+        console.log(`Saved the chart to chart.png (${png.readUInt32BE(16)}x${png.readUInt32BE(20)} pixels)`);
+        output += "\n[The chart was shown to the user.]";
+      }
       results.push({ type: "tool_result", tool_use_id: call.id, content: output, is_error: Boolean(run.error) });
     }
     messages.push({ role: "user", content: results });

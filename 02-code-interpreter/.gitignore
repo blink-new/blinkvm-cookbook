@@ -1,0 +1,5 @@
+# Files the recipes save when they run; each recipe's committed picture lives in its assets/ folder.
+*/typescript/*.png
+*/python/*.png
+*/typescript/*.csv
+*/python/*.csv

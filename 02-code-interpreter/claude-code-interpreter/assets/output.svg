@@ -1,19 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="695" height="276" viewBox="0 0 695 276" role="img" aria-label="claude-code-interpreter · TypeScript">
+<svg xmlns="http://www.w3.org/2000/svg" width="821" height="476" viewBox="0 0 821 476" role="img" aria-label="claude-code-interpreter · TypeScript">
   <style>
     text { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #d6dde6; }
     .hl { fill: #7ee2a8; } .cmd { fill: #8fc3ff; } .title { font-size: 12px; fill: #8b96a5; }
   </style>
   <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
-  <text x="347" y="24" text-anchor="middle" class="title">claude-code-interpreter · TypeScript</text>
-  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-f1f4f3d671c1-f1be439667c44469 is ready</text>
+  <text x="410" y="24" text-anchor="middle" class="title">claude-code-interpreter · TypeScript</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-a1008e7c91e9-167a29f2c29841db is ready</text>
   <text x="24" y="84" class="hl" xml:space="preserve">Claude runs:</text>
-  <text x="24" y="104" xml:space="preserve">a, b = 0, 1</text>
-  <text x="24" y="124" xml:space="preserve">fibs = []</text>
-  <text x="24" y="144" xml:space="preserve">for _ in range(30):</text>
-  <text x="24" y="164" xml:space="preserve">    fibs.append(a)</text>
-  <text x="24" y="184" xml:space="preserve">    a, b = b, a + b</text>
-  <text x="24" y="204" xml:space="preserve">print(fibs[-1], sum(1 for f in fibs if f % 2 == 0))</text>
-  <text x="24" y="224" class="hl" xml:space="preserve">Sandbox prints: 514229 10</text>
-  <text x="24" y="244" class="hl" xml:space="preserve">Claude: The 30th Fibonacci number is 514229, and 10 of the first 30 are even.</text>
+  <text x="24" y="104" xml:space="preserve">import matplotlib.pyplot as plt</text>
+  <text x="24" y="124" xml:space="preserve"></text>
+  <text x="24" y="144" xml:space="preserve">years = list(range(31))</text>
+  <text x="24" y="164" xml:space="preserve">balance = [10_000 * 1.07**y for y in years]</text>
+  <text x="24" y="184" xml:space="preserve">print(f&quot;After 30 years: ${balance[-1]:,.2f}&quot;)</text>
+  <text x="24" y="204" xml:space="preserve"></text>
+  <text x="24" y="224" xml:space="preserve">fig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)</text>
+  <text x="24" y="244" xml:space="preserve">ax.plot(years, balance, color=&quot;#2563eb&quot;, linewidth=2.5)</text>
+  <text x="24" y="264" xml:space="preserve">ax.fill_between(years, balance, color=&quot;#2563eb&quot;, alpha=0.12)</text>
+  <text x="24" y="284" xml:space="preserve">ax.set_title(&quot;$10,000 growing at 7% a year&quot;)</text>
+  <text x="24" y="304" xml:space="preserve">ax.set_xlabel(&quot;Year&quot;)</text>
+  <text x="24" y="324" xml:space="preserve">ax.yaxis.set_major_formatter(lambda v, _: f&quot;${v:,.0f}&quot;)</text>
+  <text x="24" y="344" xml:space="preserve">ax.grid(alpha=0.3)</text>
+  <text x="24" y="364" xml:space="preserve">ax.spines[[&quot;top&quot;, &quot;right&quot;]].set_visible(False)</text>
+  <text x="24" y="384" xml:space="preserve">plt.show()</text>
+  <text x="24" y="404" class="hl" xml:space="preserve">Sandbox prints: After 30 years: $76,122.55</text>
+  <text x="24" y="424" xml:space="preserve">Saved the chart to chart.png (1059x645 pixels)</text>
+  <text x="24" y="444" class="hl" xml:space="preserve">Claude: After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you …</text>
 </svg>
