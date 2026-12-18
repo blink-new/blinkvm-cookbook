@@ -21,7 +21,7 @@
   ],
   "how": [
     "The model gets one tool, `run_python`: a tool in Claude's Messages API, or a `function` tool in OpenAI's Responses API (`responses.create`). Each call it makes is run with `runCode` (Python: `run_code`) in a `code-interpreter-v1` sandbox, which has pandas, numpy and matplotlib installed.",
-    "A chart the code shows comes back in the run's `results` as a base64 `png`; the recipe writes it to `chart.png` and tells the model it was shown.",
+    "A chart the code draws with `plt.show()` comes back in the run's `results` as a base64 `png`; the recipe saves it to `chart.png` and tells the model the chart was saved there.",
     "What the code printed goes back to the model (Claude: a `tool_result`; OpenAI: a `function_call_output` with the call's `call_id`), and the loop ends when the model answers in text. An exception comes back as data, so the model can fix its code. The kernel keeps variables between calls, like a notebook."
   ],
   "next": [
@@ -74,12 +74,12 @@
   "imageAlt": "A line chart the model's code drew in the sandbox: $10,000 growing at 7% a year to $76,122.55 after 30 years",
   "measured": {
     "runSeconds": {
-      "claude-typescript": 1.1,
-      "claude-python": 3.9,
+      "claude-typescript": 1,
+      "claude-python": 2.1,
       "openai-typescript": 0.9,
-      "openai-python": 2.3
+      "openai-python": 1.8
     },
-    "costUsdAtMost": 0.000017,
+    "costUsdAtMost": 0.00002,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

@@ -150,7 +150,7 @@ Claude: Changing People from 3 to 4 reduced the cost per person from $38.40 to $
 Preview host: 5173-h-8640472b76d0-cacd9bf6a644cf84.blinkvm.dev
 ```
 
-In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ, and its thinking time adds to the run time and sandbox cost shown here.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ. Model calls add to the run time shown here, and to the sandbox cost only while a sandbox is running during the call.
 
 ## How it works
 

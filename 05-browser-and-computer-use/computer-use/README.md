@@ -165,7 +165,7 @@ Saved 4 screenshots in screenshots/2026-12-18T12-47-14-xek1oe1y/
 Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)
 ```
 
-In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ, and its thinking time adds to the run time and sandbox cost shown here.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ. Model calls add to the run time shown here, and to the sandbox cost only while a sandbox is running during the call.
 
 ## How it works
 

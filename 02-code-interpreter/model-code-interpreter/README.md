@@ -8,7 +8,7 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
 
 | Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 1–4 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 1–2 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -41,7 +41,7 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
 
    Other variants, from the same folder:
 
-   - **Claude · Python** (uv, ANTHROPIC_API_KEY, runs in about 4 s): `cd claude/python && uv run main.py`
+   - **Claude · Python** (uv, ANTHROPIC_API_KEY, runs in about 2 s): `cd claude/python && uv run main.py`
    - **GPT · Python** (uv, OPENAI_API_KEY, runs in about 2 s): `cd openai/python && uv run main.py`
 
    No model key? From the cookbook root, `npm run recipe -- model-code-interpreter:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `claude-typescript`, `claude-python`, `openai-typescript`, `openai-python`; `npm run recipe -- model-code-interpreter` runs them all.
@@ -123,7 +123,7 @@ try {
         ? `${run.error.name}: ${run.error.value}`
         : [...run.logs.stdout, run.results.find((r) => r.isMainResult)?.text ?? ""].join("").trim();
       console.log(`Sandbox prints: ${output}`);
-      // A chart comes back as a base64 PNG result; save it here and tell Claude it was shown.
+      // A chart comes back as a base64 PNG result; save it to chart.png and tell Claude it was saved there.
       for (const r of run.results) {
         if (!r.png) continue;
         const png = Buffer.from(r.png, "base64");
@@ -153,7 +153,7 @@ The other variants:
 ## What you'll see
 
 ```text
-Sandbox h-fe73c71d4011-39e72b0a4dd0e3e9 is ready
+Sandbox h-48624497517b-5d3ee3bbd40fa343 is ready
 Claude runs:
 import matplotlib.pyplot as plt
 
@@ -175,12 +175,12 @@ Saved the chart to chart.png (1059x645 pixels)
 Claude: After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you put in. The chart shows the growth speeding up as interest earns interest.
 ```
 
-In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ, and its thinking time adds to the run time and sandbox cost shown here.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ. Model calls add to the run time shown here, and to the sandbox cost only while a sandbox is running during the call.
 
 ## How it works
 
 - The model gets one tool, `run_python`: a tool in Claude's Messages API, or a `function` tool in OpenAI's Responses API (`responses.create`). Each call it makes is run with `runCode` (Python: `run_code`) in a `code-interpreter-v1` sandbox, which has pandas, numpy and matplotlib installed.
-- A chart the code shows comes back in the run's `results` as a base64 `png`; the recipe writes it to `chart.png` and tells the model it was shown.
+- A chart the code draws with `plt.show()` comes back in the run's `results` as a base64 `png`; the recipe saves it to `chart.png` and tells the model the chart was saved there.
 - What the code printed goes back to the model (Claude: a `tool_result`; OpenAI: a `function_call_output` with the call's `call_id`), and the loop ends when the model answers in text. An exception comes back as data, so the model can fix its code. The kernel keeps variables between calls, like a notebook.
 
 ## Next steps

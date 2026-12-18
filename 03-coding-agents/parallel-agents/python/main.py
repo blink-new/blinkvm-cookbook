@@ -56,7 +56,8 @@ def candidate(n, approach):
         print(f"Candidate {n}: sandbox {sbx.sandbox_id} is ready")
         for f in local.iterdir():
             sbx.files.write(f"{repo}/{f.name}", f.read_text(), user="user")
-        run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start && git tag start")
+        # A local git identity lets the agent commit too; the patch below still counts its commits.
+        run(sbx, "git init -q && git config user.name agent && git config user.email agent@example.com && git add -A && git commit -qm start && git tag start")
         prompt = f"{task} Approach: {approach}"
         run(sbx, f"claude -p {shlex.quote(prompt)} --model claude-opus-5-5 --dangerously-skip-permissions", timeout=240)
         # Judge each patch yourself, not by what the agent says. Put the original tests back first, so a candidate
@@ -65,8 +66,10 @@ def candidate(n, approach):
             sbx.files.write(f"{repo}/{f.name}", f.read_text(), user="user")
         tests = run(sbx, test_command)
         passed_names = set(re.findall(r"^ok \d+ - (.*)$", tests.stdout, re.M))
+        # Everything since the starting commit, including commits the agent made and new files it never added.
         diff = run(sbx, "git add -A && git diff --cached start").stdout
-        # Keep a patch only when npm test exits 0, every original test passes, and the patch changes something.
+        # Keep a patch only when the original test command (not the agent's npm test) exits 0, every original test
+        # passes, and the patch changes something.
         good = tests.exit_code == 0 and all(t in passed_names for t in test_names) and diff.strip() != ""
         out = tests.stdout
         return {"n": n, "passed": count(out, "pass"), "failed": count(out, "fail"), "good": good, "diff": diff}

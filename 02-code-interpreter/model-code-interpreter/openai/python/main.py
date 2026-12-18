@@ -50,7 +50,7 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
             else:
                 output = ("".join(run.logs.stdout) + (run.text or "")).strip()
             print(f"Sandbox prints: {output}")
-            # A chart comes back as a base64 PNG result; save it here and tell the model it was shown.
+            # A chart comes back as a base64 PNG result; save it to chart.png and tell the model it was saved there.
             for r in run.results:
                 if not r.png:
                     continue

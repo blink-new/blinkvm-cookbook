@@ -46,7 +46,7 @@ try {
         ? `${run.error.name}: ${run.error.value}`
         : [...run.logs.stdout, run.results.find((r) => r.isMainResult)?.text ?? ""].join("").trim();
       console.log(`Sandbox prints: ${output}`);
-      // A chart comes back as a base64 PNG result; save it here and tell the model it was shown.
+      // A chart comes back as a base64 PNG result; save it to chart.png and tell the model it was saved there.
       for (const r of run.results) {
         if (!r.png) continue;
         const png = Buffer.from(r.png, "base64");
