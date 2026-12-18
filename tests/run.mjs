@@ -165,7 +165,7 @@ export function readTracked(file) {
       try {
         const r = JSON.parse(line);
         const k = `${r.kind}:${r.id}`;
-        if (!seen.has(k)) seen.set(k, { kind: r.kind, id: r.id, at: r.at });
+        if (!seen.has(k)) seen.set(k, { kind: r.kind, id: r.id, at: Math.min(r.started ?? r.at, r.at), runner: r.runner === true });
       } catch {}
     }
   }
@@ -275,7 +275,8 @@ async function runJob(job) {
     problems.push(`the model never received a tool result matching ${missingToolResults.map((p) => JSON.stringify(p)).join(", ")}`);
   if (leftovers.length) problems.push(`left behind: ${leftovers.join("; ")}`);
   if (untracked.length) problems.push(`printed sandbox ids the tracker never saw, so cleanup is unproven: ${untracked.join(", ")}`);
-  const sandboxes = tracked.filter((t) => t.kind === "sandbox");
+  // The runner's own scripted-model sandbox is cleaned up the same way but is not part of the recipe's count or cost.
+  const sandboxes = tracked.filter((t) => t.kind === "sandbox" && !t.runner);
   // An upper bound: each sandbox counted from its create to the end of the recipe, at the 2 vCPU, 2 GiB price.
   const sandboxSeconds = sandboxes.reduce((s, t) => s + Math.max(1, (ended - (t.at ?? runStarted)) / 1000), 0);
   writeFileSync(join(logDir, `${job.name}-${job.lang}.log`), res.output);

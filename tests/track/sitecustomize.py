@@ -9,12 +9,16 @@ import time
 _FILE = os.environ.get("COOKBOOK_TRACK_FILE")
 
 
+_started = [None]  # when the current create call began, so cost counts a slow create's time
+
+
 def _record(kind, ident):
     if not _FILE or not isinstance(ident, str) or not ident:
         return
+    now = int(time.time() * 1000)
     try:
         with open(_FILE, "a", encoding="utf-8") as f:
-            f.write(json.dumps({"kind": kind, "id": ident, "pid": os.getpid(), "at": int(time.time() * 1000)}) + "\n")
+            f.write(json.dumps({"kind": kind, "id": ident, "pid": os.getpid(), "at": now, "started": _started[0] or now}) + "\n")
     except Exception:
         pass
 
@@ -42,7 +46,7 @@ def _record_answer(method, path, body):
         _record("template", pick("templateId", "templateID", "id", "name"))
         _record("sandbox", pick("buildSandboxId"))
     elif re.search(r"/volumes$", path):
-        _record("volume", pick("id", "volumeId", "name"))
+        _record("volume", pick("name", "id", "volumeId"))  # volumes are deleted by name
     elif re.search(r"/secrets(/[^/]+)?$", path):
         _record("secret", pick("name", "id"))
 
@@ -69,13 +73,17 @@ if _FILE:
         _asend = httpx.AsyncClient.send
 
         def send(self, request, *args, **kwargs):
+            started = int(time.time() * 1000)
             response = _send(self, request, *args, **kwargs)
+            _started[0] = started
             if not kwargs.get("stream"):
                 _inspect(request, response)
             return response
 
         async def asend(self, request, *args, **kwargs):
+            started = int(time.time() * 1000)
             response = await _asend(self, request, *args, **kwargs)
+            _started[0] = started
             if not kwargs.get("stream"):
                 _inspect(request, response)
             return response

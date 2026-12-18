@@ -7,16 +7,19 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const file = process.env.COOKBOOK_TRACK_FILE;
+let lastStarted;
 
 function record(kind, id, extra = {}) {
+  // `started` is when the create call began, so cost counts the time a slow create takes.
   if (!file || !id || typeof id !== "string") return;
   try {
-    appendFileSync(file, `${JSON.stringify({ kind, id, pid: process.pid, at: Date.now(), ...extra })}\n`);
+    const started = extra.started ?? lastStarted ?? Date.now();
+    appendFileSync(file, `${JSON.stringify({ kind, id, pid: process.pid, at: Date.now(), ...extra, started })}\n`);
   } catch {}
 }
 
 /** Records what a create answer names, given the request's method and URL. Shared by the fetch wrapper. */
-export function recordAnswer(method, url, body) {
+export function recordAnswer(method, url, body, started) {
   if (method !== "POST" && method !== "PUT") return;
   let path;
   try {
@@ -25,6 +28,7 @@ export function recordAnswer(method, url, body) {
     return;
   }
   if (!body || typeof body !== "object") return;
+  lastStarted = started;
   const pick = (...keys) => keys.map((k) => body[k]).find((v) => typeof v === "string" && v);
   if (/\/sandboxes$/.test(path) || /\/sandboxes\/[^/]+\/(fork|resume-fork|clone)$/.test(path)) {
     record("sandbox", pick("id", "sandboxId", "sandboxID", "sandbox_id"));
@@ -35,7 +39,7 @@ export function recordAnswer(method, url, body) {
     record("template", pick("templateId", "templateID", "id", "name"));
     record("sandbox", pick("buildSandboxId"));
   } else if (/\/volumes$/.test(path)) {
-    record("volume", pick("id", "volumeId", "name"));
+    record("volume", pick("name", "id", "volumeId")); // volumes are deleted by name
   } else if (/\/secrets(\/[^/]+)?$/.test(path)) {
     record("secret", pick("name", "id"));
   }
@@ -45,6 +49,7 @@ export function recordAnswer(method, url, body) {
 if (file && typeof globalThis.fetch === "function") {
   const original = globalThis.fetch;
   globalThis.fetch = async function trackedFetch(input, init) {
+    const started = Date.now();
     const res = await original.call(this, input, init);
     try {
       const method = (init?.method ?? (typeof input === "object" && input?.method) ?? "GET").toUpperCase();
@@ -53,7 +58,7 @@ if (file && typeof globalThis.fetch === "function") {
         res
           .clone()
           .json()
-          .then((b) => recordAnswer(method, url, b))
+          .then((b) => recordAnswer(method, url, b, started))
           .catch(() => {});
       }
     } catch {}
@@ -93,8 +98,10 @@ function wrapStatic(cls, name, onResult) {
   const fn = cls?.[name];
   if (typeof fn !== "function" || fn.__cookbookTracked) return;
   const wrapped = async function (...args) {
+    const started = Date.now();
     const out = await fn.apply(this, args);
     try {
+      lastStarted = started;
       onResult(out, args);
     } catch {}
     return out;
@@ -129,7 +136,7 @@ if (file) {
         record("sandbox", b?.buildSandboxId);
       });
       wrapStatic(sdk.Secret, "create", (s, args) => record("secret", s?.name ?? s?.secretId ?? args?.[0]));
-      wrapStatic(sdk.Volume, "create", (v) => record("volume", v?.volumeId ?? v?.id ?? v?.name));
+      wrapStatic(sdk.Volume, "create", (v) => record("volume", v?.name ?? v?.volumeId ?? v?.id));
     } catch {}
   }
 }

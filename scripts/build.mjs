@@ -204,6 +204,8 @@ export function recipeReadme(r) {
     if (pip) out.push(`   No uv? \`${pip}\``, "");
   }
   out.push("## The code", "", codeBlocks(r));
+  if (r.files?.length)
+    out.push(`Also in this recipe: ${r.files.map((f) => `[\`${f}\`](${f})`).join(", ")}.`, "");
   const o = output(r);
   out.push("## What you'll see", "");
   if (o) out.push("```text", o, "```", "");
