@@ -25,7 +25,7 @@
   "how": [
     "One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.",
     "Each rollout calls `AsyncSandbox.create` (TypeScript: `Sandbox.create`) with `snapshot` set, writes its candidate with `files.write`, runs pytest with `commands.run`, and kills the sandbox. The reward is the share of the 4 tests that pass. Only a real pytest outcome scores: all 4 tests ran (exit 0 or 1), or the candidate's own file failed to import (exit 2). Any other exit, or no pytest summary, is a grader failure, not a zero.",
-    "`ROLLOUTS` and `CONCURRENCY` set the run size: 24 rollouts, 8 at a time, unless you set them. For 1,000 rollouts, 100 at a time: `ROLLOUTS=1000 CONCURRENCY=100 uv run main.py` (your team's sandbox limit must allow 100 running at once).",
+    "`ROLLOUTS` and `CONCURRENCY` set the run size: 24 rollouts, 8 at a time, unless you set them. For 1,000 rollouts, 100 at a time: `ROLLOUTS=1000 CONCURRENCY=100 uv run main.py`. Your team's sandbox limit must allow 100 running at once, and its API request rate (under Limits in the console) sets how fast creates and deletes go. `paced` handles that rate: a `429` answer with the code `rate_limited` means the call did nothing, so it waits for the answer's `Retry-After` and tries again.",
     "The snapshot's delete is armed as soon as it exists, so it runs even if shutting down the warm sandbox fails. After any failure no new rollout starts; the running ones finish and delete their sandboxes first. Any sandbox or snapshot whose delete fails is printed by ID, and the run exits non-zero with how many rollouts failed and never started. Cost counts each sandbox from its create call to its kill, at the 2 vCPU, 2 GiB list price. The Python version also saves `rollouts.png`."
   ],
   "next": [
@@ -55,10 +55,10 @@
   "imageAlt": "Step chart of rollouts finished over time: 24 rollouts, 8 sandboxes at a time, all finished in about 10 seconds",
   "measured": {
     "runSeconds": {
-      "python": 22.5,
-      "typescript": 17.8
+      "python": 20.1,
+      "typescript": 20.5
     },
-    "costUsdAtMost": 0.003451,
+    "costUsdAtMost": 0.003802,
     "sandboxes": 25,
     "date": "2026-12-18"
   }
