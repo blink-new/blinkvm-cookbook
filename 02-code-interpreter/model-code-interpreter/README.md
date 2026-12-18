@@ -6,9 +6,9 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
 
 ![A line chart the model's code drew in the sandbox: $10,000 growing at 7% a year to $76,122.55 after 30 years](assets/result.png)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 5 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 15 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -18,7 +18,7 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- model-code-interpreter` runs every variant with the same fixed model reply CI uses.
+2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No model key? Step 4 has a command that runs it with the fixed reply CI uses.
 
 3. Get the code:
 
@@ -44,10 +44,26 @@ Claude or an OpenAI model writes Python, a sandbox runs it, and you get the mode
    - **Claude · Python** (uv, ANTHROPIC_API_KEY): `cd claude/python && uv run main.py`
    - **GPT · Python** (uv, OPENAI_API_KEY): `cd openai/python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   No model key? From the cookbook root, `npm run recipe -- model-code-interpreter:claude-typescript` runs it with the fixed reply CI uses (`npm run recipe -- model-code-interpreter` runs every variant).
+
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Claude · Python**: `cd claude/python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
    - **GPT · Python**: `cd openai/python && pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Let Claude or GPT run Python to answer questions and draw charts" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter/claude/typescript
+   3. npm install && node index.ts
+      If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- model-code-interpreter:claude-typescript
+   4. Done when: it prints what the sandbox's code printed (`Sandbox prints: ...`), saves the chart as `chart.png`, and prints the model's answer.
+   Then explain how claude/typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -136,7 +152,7 @@ The other variants:
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-5991354c639452d8 is ready
+Sandbox h-065f937bf707-304293a2b0e0e9f6 is ready
 Claude runs:
 import matplotlib.pyplot as plt
 
@@ -171,20 +187,5 @@ In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.jso
 - [Run notebook cells that keep their state, in six languages](../stateful-notebook/)
 - [Run untrusted AI code with no internet and a hard timeout](../untrusted-code/)
 - [Turn a CSV into charts with pandas and matplotlib](../csv-to-charts/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Let Claude or GPT run Python to answer questions and draw charts" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter/claude/typescript
-3. npm install && node index.ts
-   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- model-code-interpreter:claude-typescript
-4. Done when: it prints what the sandbox's code printed (`Sandbox prints: ...`), saves the chart as `chart.png`, and prints the model's answer.
-Then explain how claude/typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

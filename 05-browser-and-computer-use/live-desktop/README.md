@@ -6,7 +6,7 @@ Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC 
 
 ![The sandbox's Xfce desktop in a browser tab through noVNC, with a Mousepad window showing a note about the desktop](assets/result.png)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 6 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -37,9 +37,22 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 httpx==0.29.0 websockets==17.4 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Watch and control a sandbox desktop from your browser" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/typescript
+   3. npm install && node index.ts
+   4. Done when: it prints `VNC handshake: RFB 003.008`, read through the signed preview URL; run in a terminal, it also prints that link, which opens the desktop in your browser.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -133,11 +146,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-68bb38aaee9dd4bf is ready
+Sandbox h-065f937bf707-d31e6523b67921a0 is ready
 Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080
 The preview URL serves noVNC: HTTP 200, page title "noVNC"
 VNC handshake: RFB 003.008
-noVNC is served at https://6080-h-d23eb912a0d2-68bb38aaee9dd4bf.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
+noVNC is served at https://6080-h-065f937bf707-d31e6523b67921a0.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
 Sandbox deleted
 ```
 
@@ -152,19 +165,5 @@ Sandbox deleted
 - [Let Claude or an OpenAI model fill out a form on a Linux desktop](../computer-use/)
 - [Screenshot and scrape a web page with Playwright, get PNG and JSON back](../browser-automation/)
 - [Preview URLs and ports](https://blinkvm.dev/docs/sandboxes/ports/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Watch and control a sandbox desktop from your browser" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/typescript
-3. npm install && node index.ts
-4. Done when: it prints `VNC handshake: RFB 003.008`, read through the signed preview URL; run in a terminal, it also prints that link, which opens the desktop in your browser.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -4,9 +4,9 @@ Keep a Python counter in memory through a manual pause and a timeout, then recon
 
 **Done when:** the same Python process prints `40`, `41` and `42` across two pauses.
 
-![The counter was 40 before the pause, 41 after resuming and 42 after a timeout pause and a second resume, in the same process, PID 656](assets/card.svg)
+![The counter was 40 before the pause, 41 after resuming and 42 after a timeout pause and a second resume, in the same process, PID 658](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 35 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -35,9 +35,22 @@ Keep a Python counter in memory through a manual pause and a timeout, then recon
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Pause a sandbox and resume it later with memory intact" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/typescript
+   3. npm install && node index.ts
+   4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -105,11 +118,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-8a950f80c2500167 is ready
-Before pause (PID 656): counter = 40
-After reconnect (PID 656): counter = 41
+Sandbox h-6d76fd5e24ee-e6e121179fa4b089 is ready
+Before pause (PID 658): counter = 40
+After reconnect (PID 658): counter = 41
 After timeout: paused
-After second reconnect (PID 656): counter = 42
+After second reconnect (PID 658): counter = 42
 ```
 
 ## How it works
@@ -117,25 +130,16 @@ After second reconnect (PID 656): counter = 42
 - `runCode` (Python `run_code`) starts a Python kernel. Each call reads its process ID and updates a variable in memory.
 - `pause()` saves memory and disk. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.
 - `Sandbox.connect(id)` resumes the sandbox. A second pause happens automatically because `lifecycle` sets `onTimeout` (Python `on_timeout`) to `pause` and we shorten the remaining lifetime to 30 seconds.
+
+<details><summary>More details</summary>
+
 - `getInfo()` (Python `get_info()`) checks for `paused` without waking the sandbox. Reconnecting lets the kernel increment the counter again.
+
+</details>
 
 ## Next steps
 
 - [Snapshot a sandbox and fork it into independent copies](../snapshot-and-fork/)
 - [Pause, resume and timeouts](https://blinkvm.dev/docs/sandboxes/pause-resume/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Pause a sandbox and resume it later with memory intact" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/typescript
-3. npm install && node index.ts
-4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

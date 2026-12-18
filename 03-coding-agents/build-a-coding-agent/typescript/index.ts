@@ -45,6 +45,10 @@ try {
   for (const name of files) await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"));
   await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start");
   console.log(`Uploaded ${files.length} files to ${repo}`);
+  // The original tests, their names and the test command, for grading the patch at the end.
+  const testFiles = files.filter((f) => f.endsWith(".test.js"));
+  const testNames = testFiles.flatMap((f) => [...readFileSync(new URL(f, local), "utf8").matchAll(/^test\("([^"]+)"/gm)].map((m) => m[1]));
+  const testCommand: string = JSON.parse(readFileSync(new URL("package.json", local), "utf8")).scripts.test;
   const before = (await run(sbx, "npm test")).stdout;
   console.log(`Tests before: ${count(before, "pass")} passed, ${count(before, "fail")} failed`);
 
@@ -75,12 +79,19 @@ try {
     messages.push({ role: "user", content: results });
   }
 
-  // Check the agent's work yourself instead of trusting its last message.
-  const final = await run(sbx, "npm test");
-  const after = final.stdout;
-  console.log(`Tests after: ${count(after, "pass")} passed, ${count(after, "fail")} failed`);
-  console.log((await run(sbx, "git diff")).stdout);
-  if (final.exitCode !== 0) throw new Error(`npm test still fails after the agent's changes (exit code ${final.exitCode})`);
+  // Grade the patch yourself: put the original tests back, run the original test command, and require a code change
+  // that makes every original test pass.
+  for (const f of testFiles) await sbx.files.write(`${repo}/${f}`, readFileSync(new URL(f, local), "utf8"));
+  const after = await run(sbx, testCommand);
+  console.log(`Tests after: ${count(after.stdout, "pass")} passed, ${count(after.stdout, "fail")} failed`);
+  const diff = (await run(sbx, "git diff")).stdout;
+  console.log(diff);
+  const passed = new Set([...after.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
+  const failing = testNames.filter((t) => !passed.has(t));
+  if (!diff.trim()) throw new Error("The agent left the code unchanged");
+  if (after.exitCode !== 0 || failing.length) {
+    throw new Error(`The original tests fail after the agent's change: ${failing.join("; ") || `exit code ${after.exitCode}`}`);
+  }
 } finally {
   await sbx.kill();
 }

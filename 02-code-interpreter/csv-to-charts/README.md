@@ -6,7 +6,7 @@ Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, a
 
 ![A line chart of 36 months of made-up sales: online in blue rises past in-store in grey in April 2025, marked with a dashed line](assets/result.png)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 2 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 
@@ -35,9 +35,22 @@ Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, a
 
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Turn a CSV into charts with pandas and matplotlib" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/csv-to-charts/python
+   3. uv run main.py
+   4. Done when: it prints sales for each year (`2026: $1,835,910 in sales, 57.0% online`), the best month, and saves `sales.png`.
+   Then explain how python/main.py works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -108,7 +121,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-962faaabee08-d314ee8470b59e44 is ready
+Sandbox h-6d76fd5e24ee-e2eb2e0d1938d14a is ready
 Read 36 months, Jan 2024 to Dec 2026
 2024: $1,308,630 in sales, 45.2% online
 2025: $1,558,810 in sales, 51.1% online
@@ -129,19 +142,5 @@ Saved the chart to sales.png (1269x677 pixels)
 - [Query a million-row Parquet file with DuckDB](../duckdb-sql/)
 - [Let Claude or GPT run Python to answer questions and draw charts](../model-code-interpreter/)
 - [Move files in and out of a sandbox](https://blinkvm.dev/docs/sandboxes/files/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Turn a CSV into charts with pandas and matplotlib" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/csv-to-charts/python
-3. uv run main.py
-4. Done when: it prints sales for each year (`2026: $1,835,910 in sales, 57.0% online`), the best month, and saves `sales.png`.
-Then explain how python/main.py works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

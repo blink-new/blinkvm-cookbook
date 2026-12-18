@@ -23,9 +23,8 @@
   ],
   "how": [
     "`runCode(code, { language })` (Python: `run_code(code, language=...)`) sends one cell to that language's kernel in a `code-interpreter-v1` sandbox: `python`, `javascript`, `typescript`, `r`, `java` or `bash`.",
-    "Each language has its own kernel, which keeps variables, functions and imports until the sandbox is deleted. In every language one cell defines a value and a later cell reads it: `prices`, `words`, `area`, `scores`, `total` and `GREETING`.",
-    "`%pip install` in a Python cell installs a package into the running kernel; the next cell imports it with no restart.",
-    "A cell's printed output is in `logs.stdout`, and the value of its last expression is the result marked `isMainResult` (Python: `run.text`)."
+    "Each language has its own kernel, which keeps variables, functions and imports until the sandbox is deleted. In every language one cell defines a value and a later cell reads it (`prices`, `words`, `area`, `scores`, `total`, `GREETING`), and a `%pip install` cell adds a package the next cell imports with no restart.",
+    "A cell's printed output is in `logs.stdout`, and its last expression's value is the result marked `isMainResult` (Python: `run.text`). A cell that raises comes back in `error`; the recipe stops there and exits 1, naming the language and the cell."
   ],
   "next": [
     {
@@ -52,10 +51,10 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 10.6,
+      "typescript": 11.3,
       "python": 11.8
     },
-    "costUsdAtMost": 0.000182,
+    "costUsdAtMost": 0.000183,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

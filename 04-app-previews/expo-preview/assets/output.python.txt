@@ -1,4 +1,4 @@
-Sandbox h-962faaabee08-933fe02f5a1dec3d is ready
-Browser sandbox h-e0ade5eb6150-e334c39101b2c89a is ready
+Sandbox h-29c989dd0335-6ebff78934f207e3 is ready
+Browser sandbox h-8640472b76d0-74f2dff931dadf98 is ready
 Add a glass: 5 of 8 glasses → 6 of 8 glasses
-Preview host: 8081-h-962faaabee08-933fe02f5a1dec3d.blinkvm.dev
+Preview host: 8081-h-29c989dd0335-6ebff78934f207e3.blinkvm.dev

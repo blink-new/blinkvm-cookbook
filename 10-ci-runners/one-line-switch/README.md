@@ -6,7 +6,7 @@ Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fre
 
 ![The workflow's only change: runs-on: ubuntu-latest became runs-on: blink. On the BlinkVM runner, 3 of 3 tests passed](assets/card.svg)
 
-| Runs in | Runner cost per run | Languages | You need |
+| Job takes | Runner cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 7 s | under $0.001 | GitHub Actions | a private GitHub repository with the BlinkVM GitHub App installed |
 
@@ -16,7 +16,7 @@ Verified on BlinkVM runners in a private repository on 2026-12-18: the job ran o
 
 1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.
 2. Copy [`.github/workflows/ci.yml`](project/.github/workflows/ci.yml) to `.github/workflows/ci.yml` at the root of that repository, or make the same change in your own workflow. To try the whole example, copy everything in [`project/`](project/) to the repository's root.
-3. Push. Done when the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.
+3. Push to `main` or open a pull request: the workflow runs on both. Done when the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.
 
 ## The code
 

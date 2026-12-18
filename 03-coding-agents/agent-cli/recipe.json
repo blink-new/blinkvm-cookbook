@@ -1,7 +1,7 @@
 {
   "title": "Run Claude Code, Codex or OpenCode on a repo in a sandbox",
   "summary": "Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a sandbox made from that agent's template, then check the tests and print the diff.",
-  "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.",
+  "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run, unchanged code or a failing original test makes it exit with an error.",
   "order": 1,
   "tags": [
     "claude code",
@@ -25,7 +25,7 @@
     "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
     "`Sandbox.create(agent, { envs, secrets })` starts the `claude`, `codex` or `opencode` template. Only that agent's key goes in, through `secrets`, so its value is masked as `[REDACTED]` in any output; a gateway's base URL goes in `envs`.",
     "`commands.run` runs the agent's headless command as `user` with the task in `$TASK`. Codex takes its base URL from a `[model_providers]` entry in `~/.codex/config.toml`, so the program writes one.",
-    "CI runs all three agents against a scripted model that makes each one's real tool calls (`mock` in [recipe.json](recipe.json)); the program then reruns `npm test` itself and prints `git diff`."
+    "CI runs all three agents against a scripted model that makes each one's real tool calls (`mock` in [recipe.json](recipe.json)). Then the program puts the original test files back, runs the original test command, and exits with an error unless the code changed and every original test passes. It prints the counts and `git diff`, so the result does not rest on the model saying it worked."
   ],
   "next": [
     {
@@ -247,14 +247,14 @@
   },
   "measured": {
     "runSeconds": {
-      "claude-typescript": 5.4,
-      "claude-python": 6.5,
-      "codex-typescript": 6.6,
-      "codex-python": 7.1,
-      "opencode-typescript": 8.9,
-      "opencode-python": 9.3
+      "claude-typescript": 5.8,
+      "claude-python": 5.9,
+      "codex-typescript": 6.1,
+      "codex-python": 6.2,
+      "opencode-typescript": 9.1,
+      "opencode-python": 9.1
     },
-    "costUsdAtMost": 0.000146,
+    "costUsdAtMost": 0.000143,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

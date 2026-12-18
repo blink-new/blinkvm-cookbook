@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="The counter was 40 before the pause, 41 after resuming and 42 after a timeout pause and a second resume, in the same process, PID 656">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="The counter was 40 before the pause, 41 after resuming and 42 after a timeout pause and a second resume, in the same process, PID 658">
   <style>
     svg{--bg:#ffffff;--panel:#f6f8fa;--line:#d1d9e0;--ink:#1f2328;--ink2:#4b5563;--ink3:#6b7280;--ok:#1a7f37;--okbg:#dafbe1;--no:#cf222e;--nobg:#ffebe9;--warn:#bf8700;--mark:#0ea5e9;--acc:#0b7caf;--accbg:#e2f4fc;--okt:#197934;--not:#cf222e}
     @media (prefers-color-scheme:dark){svg{--bg:#161b22;--panel:#0d1117;--line:#30363d;--ink:#e6edf3;--ink2:#c0c8d2;--ink3:#8b949e;--ok:#3fb950;--okbg:#1b3629;--no:#f85149;--nobg:#3f2529;--warn:#d29922;--mark:#0ea5e9;--acc:#0ea5e9;--accbg:#14374a;--okt:#3fb950;--not:#f96b64}}
@@ -13,30 +13,30 @@
   <rect x="1" y="1" width="638" height="398" rx="18" class="card" stroke-width="2"/>
   <rect x="36" y="37" width="12" height="12" rx="3" class="mk"/>
   <text x="58" y="48" class="ac" font-size="14" font-weight="700" letter-spacing="0.08em" xml:space="preserve">PERSISTENCE</text>
-  <text x="36" y="108" font-size="36" font-weight="700" xml:space="preserve">PID 656, counter 40 → 42</text>
+  <text x="36" y="108" font-size="36" font-weight="700" xml:space="preserve">PID 658, counter 40 → 42</text>
   <path d="M112 222 L304 222" class="ed" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 7"/>
   <rect x="159" y="206" width="98" height="32" rx="16" class="pn"/>
   <rect x="173" y="216" width="3.5" height="12" rx="1" class="i3m"/><rect x="179" y="216" width="3.5" height="12" rx="1" class="i3m"/>
   <text x="191" y="227" class="i2" font-size="15" font-weight="600" xml:space="preserve">paused</text>
   <path d="M336 222 L528 222" class="ed" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 7"/>
-  <rect x="342.5" y="206" width="179" height="32" rx="16" class="pn"/>
-  <rect x="356.5" y="216" width="3.5" height="12" rx="1" class="i3m"/><rect x="362.5" y="216" width="3.5" height="12" rx="1" class="i3m"/>
-  <text x="374.5" y="227" class="i2" font-size="15" font-weight="600" xml:space="preserve">timeout: paused</text>
+  <rect x="360.5" y="206" width="143" height="32" rx="16" class="pn"/>
+  <rect x="374.5" y="216" width="3.5" height="12" rx="1" class="i3m"/><rect x="380.5" y="216" width="3.5" height="12" rx="1" class="i3m"/>
+  <text x="392.5" y="227" class="i2" font-size="15" font-weight="600" xml:space="preserve">auto-paused</text>
   <circle cx="96" cy="222" r="14" class="mk"/>
   <circle cx="96" cy="222" r="5" class="bgf"/>
   <text x="96" y="188" class="i3" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">BEFORE PAUSE</text>
   <text x="96" y="272" class="m" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">counter 40</text>
-  <text x="96" y="300" class="m i3" font-size="17" text-anchor="middle" xml:space="preserve">PID 656</text>
+  <text x="96" y="300" class="m i3" font-size="17" text-anchor="middle" xml:space="preserve">PID 658</text>
   <circle cx="320" cy="222" r="14" class="mk"/>
   <circle cx="320" cy="222" r="5" class="bgf"/>
   <text x="320" y="188" class="i3" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">RESUMED</text>
   <text x="320" y="272" class="m" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">counter 41</text>
-  <text x="320" y="300" class="m i3" font-size="17" text-anchor="middle" xml:space="preserve">PID 656</text>
+  <text x="320" y="300" class="m i3" font-size="17" text-anchor="middle" xml:space="preserve">PID 658</text>
   <circle cx="544" cy="222" r="14" class="mk"/>
   <circle cx="544" cy="222" r="5" class="bgf"/>
   <text x="544" y="188" class="i3" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="0.08em" xml:space="preserve">RESUMED AGAIN</text>
   <text x="544" y="272" class="m" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">counter 42</text>
-  <text x="544" y="300" class="m i3" font-size="17" text-anchor="middle" xml:space="preserve">PID 656</text>
+  <text x="544" y="300" class="m i3" font-size="17" text-anchor="middle" xml:space="preserve">PID 658</text>
   <circle cx="44" cy="368" r="8" class="eda" stroke-width="2"/><path d="M40.5 368 l2.5 2.5 l4.5 -5" class="eda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real run on BlinkVM · 2026-12-18</text>
 </svg>

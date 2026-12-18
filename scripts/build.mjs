@@ -269,7 +269,7 @@ export function runItMarkdown(r) {
     out.push(
       "1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.",
       `2. Copy [\`${wf}\`](${d}/${wf}) to \`${wf}\` at the root of that repository, or make the same change in your own workflow. To try the whole example, copy everything in [\`${d}/\`](${d}/) to the repository's root.`,
-      `3. ${r.pushTwice ? "Push, then push again (an empty commit is enough): the second run starts on a fresh runner and reuses the cache." : "Push."} Done when ${r.done}`,
+      `3. ${r.pushTwice ? "Push to `main` or open a pull request (the workflow runs on both), and wait for that run to finish: it saves the cache. Then push again (an empty commit is enough): the second run starts on a fresh runner and reuses the cache." : "Push to `main` or open a pull request: the workflow runs on both."} Done when ${r.done}`,
     );
     return out.join("\n");
   }
@@ -286,7 +286,7 @@ export function runItMarkdown(r) {
   const models = modelsOf(r);
   if (models.length) {
     const keys = models.map((m) => `your ${m.vendor} key (\`export ${m.key}=...\`)`).join(" or ");
-    out.push(`${n++}. Set ${keys}. No key? From the cookbook root, \`npm run recipe -- ${r.slug}\` runs every variant with the same fixed model reply CI uses.`, "");
+    out.push(`${n++}. Set ${keys}. No model key? Step ${n + (r.noClone ? 2 : 1)} has a command that runs it with the fixed reply CI uses.`, "");
   }
   if (r.noClone) {
     // Tested on every change by CI's quickstart job, from the same file at the commit under test.
@@ -328,12 +328,20 @@ export function runItMarkdown(r) {
     for (const lang of rest) out.push(`   - **${labelOf(r, lang)}** (${needs(lang)}): \`${command(lang)}\``);
     out.push("");
   }
+  if (providers.length)
+    out.push(
+      `   No model key? From the cookbook root, \`npm run recipe -- ${r.slug}${langs.length > 1 ? `:${primaries[0]}` : ""}\` runs it with the fixed reply CI uses (\`npm run recipe -- ${r.slug}\` runs every variant).`,
+      "",
+    );
+  // Everything else in one fold: pip instead of uv, and a prompt for a coding agent.
   const pips = langs.map((lang) => [lang, /\buv run\b/.test(r.languages[lang].run) ? pipLine(r, lang) : null]).filter(([, p]) => p);
+  out.push("   <details><summary>More ways to run it</summary>", "");
   if (pips.length) {
-    out.push("   <details><summary>No uv? The same with pip</summary>", "");
+    out.push("   No uv? The same with pip:", "");
     for (const [lang, pip] of pips) out.push(`   - **${labelOf(r, lang)}**: \`${command(lang, pip)}\``);
-    out.push("", "   </details>", "");
+    out.push("");
   }
+  out.push("   Or paste this prompt into your coding agent:", "", "   ```text", ...agentPrompt(r).split("\n").map((l) => `   ${l}`), "   ```", "", "   </details>", "");
   return out.join("\n").trimEnd();
 }
 
@@ -355,7 +363,7 @@ export function recipeReadme(r) {
   const modelNeed = models.length ? [`${models.map((m) => `an ${m.vendor}`).join(" or ")} key (optional, see below)`] : [];
   const needs = [...(isWorkflow(r) ? [] : ["a BlinkVM key"]), ...modelNeed, ...(r.needs ?? [])];
   out.push(
-    `| Runs in | ${isWorkflow(r) ? "Runner cost per run" : "Sandbox cost per run"} | Languages | You need |`,
+    `| ${isWorkflow(r) ? "Job takes" : "Whole run takes"} | ${isWorkflow(r) ? "Runner cost per run" : "Sandbox cost per run"} | Languages | You need |`,
     "| --- | --- | --- | --- |",
     `| ${timeLabel(r)} | ${fmtCost(r)} | ${runtimesOf(r).join(", ")} | ${needs.join(", ")} |`,
     "",
@@ -365,7 +373,10 @@ export function recipeReadme(r) {
   if (note) out.push(note, "");
   out.push("## Run it", "", runItMarkdown(r), "");
   out.push("## The code", "", codeBlocks(r));
-  if (r.files?.length) out.push(`Also in this recipe: ${r.files.map((f) => `[\`${f}\`](${f})`).join(", ")}.`, "");
+  // Recipe-level files not already linked from a variant's code.
+  const linked = new Set(langsOf(r).flatMap((l) => (r.languages[l].files ?? []).map((f) => recipePath(r, l, f))));
+  const extraFiles = (r.files ?? []).filter((f) => !linked.has(f));
+  if (extraFiles.length) out.push(`Also in this recipe: ${extraFiles.map((f) => `[\`${f}\`](${f})`).join(", ")}.`, "");
   const o = output(r);
   out.push(isWorkflow(r) ? "## What you'll see on a BlinkVM runner" : "## What you'll see", "");
   if (o) out.push("```text", o, "```", "");
@@ -377,18 +388,14 @@ export function recipeReadme(r) {
       `In CI, the model is replaced by a fixed script of replies (\`mock\` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.`,
       "",
     );
-  if (r.how?.length) out.push("## How it works", "", ...r.how.map((h) => `- ${h}`), "");
+  if (r.how?.length) {
+    // Three points in view; the rest one click away.
+    out.push("## How it works", "", ...r.how.slice(0, 3).map((h) => `- ${h}`), "");
+    if (r.how.length > 3) out.push("<details><summary>More details</summary>", "", ...r.how.slice(3).map((h) => `- ${h}`), "", "</details>", "");
+  }
   if (r.next?.length) out.push("## Next steps", "", ...r.next.map((x) => (typeof x === "string" ? `- ${x}` : `- [${x.title}](${x.href})`)), "");
+  if (isWorkflow(r)) out.push("<details>", "<summary>Copy a prompt for your coding agent</summary>", "", "```text", agentPrompt(r), "```", "", "</details>", "");
   out.push(
-    "<details>",
-    "<summary>Copy a prompt for your coding agent</summary>",
-    "",
-    "```text",
-    agentPrompt(r),
-    "```",
-    "",
-    "</details>",
-    "",
     `<sub>${
       isWorkflow(r)
         ? `CI checks this workflow on pull requests from this repository and on every push to main${r.verifiedOn ? `; it last ran on BlinkVM runners on ${r.verifiedOn.date}` : ""}`
@@ -515,10 +522,13 @@ function cookbookJson(sections) {
             run: runSteps(r, lang),
             prompt: agentPrompt(r, lang),
             output: variantOutput(r, lang),
-            files: [mainFile(r, lang), ...(r.languages[lang].show ?? [])].map((f) => ({
-              name: f,
-              code: read(join(langDir(r, lang), f)),
-            })),
+            // The main file, the files the page shows, then helpers it imports, so the gallery can show all the code.
+            files: [
+              ...[mainFile(r, lang), ...(r.languages[lang].show ?? [])].map((f) => ({ name: f, code: read(join(langDir(r, lang), f)) })),
+              ...[...new Set([...(r.languages[lang].files ?? []).map((f) => recipePath(r, lang, f)), ...(r.files ?? [])])]
+                .filter((f) => /\.(py|ts|tsx|js|mjs|json|ya?ml|toml|sh|html|css|txt|md)$/.test(f) && existsSync(join(r.dir, f)))
+                .map((f) => ({ name: f, code: read(join(r.dir, f)), helper: true })),
+            ],
           })),
         })),
       })),
@@ -796,7 +806,10 @@ function main() {
         else stale.push(join(r.dir, "assets", "output.svg"));
         // The result card: the page picture and gallery card for recipes without a real screenshot or chart. Recipes
         // with a real picture use it everywhere, so they get no card.
-        const footer = isWorkflow(r) && r.verifiedOn ? `Verified on BlinkVM runners · ${r.verifiedOn.date}` : `Real run on BlinkVM${r.measured?.date ? ` · ${r.measured.date}` : ""}`;
+        const footer =
+          isWorkflow(r) && r.verifiedOn
+            ? `Verified on BlinkVM runners · ${r.verifiedOn.date}`
+            : `${modelsOf(r).length ? "Real sandbox run, scripted model reply" : "Real run on BlinkVM"}${r.measured?.date ? ` · ${r.measured.date}` : ""}`;
         const ctx = { section: s.title, accent: s.accent ?? "#22c55e", footer };
         if (r.image) stale.push(join(r.dir, "assets", "card.svg"));
         else {

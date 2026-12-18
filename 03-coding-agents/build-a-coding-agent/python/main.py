@@ -2,6 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["anthropic==2.22.0", "blinkvm==1.0.6"]
 # ///
+import json
 import re
 from pathlib import Path
 
@@ -56,6 +57,10 @@ with Sandbox.create(timeout=300) as sbx:
         sbx.files.write(f"{repo}/{f.name}", f.read_text())
     run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start")
     print(f"Uploaded {len(files)} files to {repo}")
+    # The original tests, their names and the test command, for grading the patch at the end.
+    test_files = [f for f in files if f.name.endswith(".test.js")]
+    test_names = [t for f in test_files for t in re.findall(r'^test\("([^"]+)"', f.read_text(), re.M)]
+    test_command = json.loads((local / "package.json").read_text())["scripts"]["test"]
     before = run(sbx, "npm test").stdout
     print(f"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed")
 
@@ -91,10 +96,17 @@ with Sandbox.create(timeout=300) as sbx:
             results.append({"type": "tool_result", "tool_use_id": call.id, "content": output})
         messages.append({"role": "user", "content": results})
 
-    # Check the agent's work yourself instead of trusting its last message.
-    final = run(sbx, "npm test")
-    after = final.stdout
-    print(f"Tests after: {count(after, 'pass')} passed, {count(after, 'fail')} failed")
-    print(run(sbx, "git diff").stdout)
-    if final.exit_code != 0:
-        raise SystemExit(f"npm test still fails after the agent's changes (exit code {final.exit_code})")
+    # Grade the patch yourself: put the original tests back, run the original test command, and require a code change
+    # that makes every original test pass.
+    for f in test_files:
+        sbx.files.write(f"{repo}/{f.name}", f.read_text())
+    after = run(sbx, test_command)
+    print(f"Tests after: {count(after.stdout, 'pass')} passed, {count(after.stdout, 'fail')} failed")
+    diff = run(sbx, "git diff").stdout
+    print(diff)
+    passed = set(re.findall(r"^ok \d+ - (.*)$", after.stdout, re.M))
+    failing = [t for t in test_names if t not in passed]
+    if not diff.strip():
+        raise SystemExit("The agent left the code unchanged")
+    if after.exit_code != 0 or failing:
+        raise SystemExit(f"The original tests fail after the agent's change: {'; '.join(failing) or f'exit code {after.exit_code}'}")

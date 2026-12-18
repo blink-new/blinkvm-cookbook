@@ -6,7 +6,7 @@ Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash ker
 
 ![One sandbox kept state across cells in six languages: Python total 41.75, JavaScript SANDBOX KERNEL CELL, TypeScript 12.566, R mean 79, Java sum 5050, Bash hello from Linux](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -35,9 +35,22 @@ Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash ker
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Run notebook cells that keep their state, in six languages" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/stateful-notebook/typescript
+   3. npm install && node index.ts
+   4. Done when: it prints `Total: 41.75` from a list set in an earlier cell, `1.2 million` from a package installed at run time, and one result from each of the six languages.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -70,12 +83,16 @@ const cells: Array<{ language: string; code: string }> = [
 const sbx = await Sandbox.create("code-interpreter-v1", { timeoutMs: 5 * 60_000 });
 console.log(`Sandbox ${sbx.sandboxId} is ready`);
 try {
-  for (const { language, code } of cells) {
+  for (const [i, { language, code }] of cells.entries()) {
     const run = await sbx.runCode(code, { language, timeoutMs: 120_000 });
-    const output = run.error
-      ? `${run.error.name}: ${run.error.value}`
-      : [...run.logs.stdout, run.results.find((r) => r.isMainResult)?.text ?? ""].join("").trim();
     console.log(`[${language}] ${code.split("\n").at(-1)}`);
+    if (run.error) {
+      // A cell that raises comes back as data, not an exception: stop here and fail the program.
+      console.error(`Cell ${i + 1} (${language}) failed: ${run.error.name}: ${run.error.value}`);
+      process.exitCode = 1;
+      break;
+    }
+    const output = [...run.logs.stdout, run.results.find((r) => r.isMainResult)?.text ?? ""].join("").trim();
     if (output) console.log(`  -> ${output}`);
   }
 } finally {
@@ -90,7 +107,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-fe73c71d4011-8715758344b90145 is ready
+Sandbox h-6d76fd5e24ee-ab12593311e55b2a is ready
 [python] print(len(prices), 'prices stored')
   -> 3 prices stored
 [python] print('Total:', sum(prices))
@@ -118,28 +135,13 @@ Sandbox h-fe73c71d4011-8715758344b90145 is ready
 ## How it works
 
 - `runCode(code, { language })` (Python: `run_code(code, language=...)`) sends one cell to that language's kernel in a `code-interpreter-v1` sandbox: `python`, `javascript`, `typescript`, `r`, `java` or `bash`.
-- Each language has its own kernel, which keeps variables, functions and imports until the sandbox is deleted. In every language one cell defines a value and a later cell reads it: `prices`, `words`, `area`, `scores`, `total` and `GREETING`.
-- `%pip install` in a Python cell installs a package into the running kernel; the next cell imports it with no restart.
-- A cell's printed output is in `logs.stdout`, and the value of its last expression is the result marked `isMainResult` (Python: `run.text`).
+- Each language has its own kernel, which keeps variables, functions and imports until the sandbox is deleted. In every language one cell defines a value and a later cell reads it (`prices`, `words`, `area`, `scores`, `total`, `GREETING`), and a `%pip install` cell adds a package the next cell imports with no restart.
+- A cell's printed output is in `logs.stdout`, and its last expression's value is the result marked `isMainResult` (Python: `run.text`). A cell that raises comes back in `error`; the recipe stops there and exits 1, naming the language and the cell.
 
 ## Next steps
 
 - [Turn a CSV into charts with pandas and matplotlib](../csv-to-charts/)
 - [Let Claude or GPT run Python to answer questions and draw charts](../model-code-interpreter/)
 - [The code interpreter reference: languages, contexts and timeouts](https://blinkvm.dev/docs/sandboxes/templates/code-interpreter/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Run notebook cells that keep their state, in six languages" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/stateful-notebook/typescript
-3. npm install && node index.ts
-4. Done when: it prints `Total: 41.75` from a list set in an earlier cell, `1.2 million` from a package installed at run time, and one result from each of the six languages.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

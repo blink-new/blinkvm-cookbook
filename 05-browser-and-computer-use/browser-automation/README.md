@@ -6,7 +6,7 @@ Headless Chromium in a sandbox loads a page that renders with JavaScript, saves 
 
 ![The Field Supply Co. shop page as headless Chromium rendered it in the sandbox: six product cards with names, prices and stock](assets/result.png)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -35,9 +35,22 @@ Headless Chromium in a sandbox loads a page that renders with JavaScript, saves 
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Screenshot and scrape a web page with Playwright, get PNG and JSON back" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/typescript
+   3. npm install && node index.ts
+   4. Done when: it saves `page.png` and `rows.json` and prints `All 6 rows equal shop/products.json`.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -128,7 +141,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-8640472b76d0-d777e4b1993172a2 is ready
+Sandbox h-6d76fd5e24ee-75ef95992fa351b9 is ready
 Serving the shop page on port 8000
 Chromium loaded "Field Supply Co." and found 6 products
 Saved page.png (88 KB) and rows.json
@@ -152,19 +165,5 @@ All 6 rows equal shop/products.json
 - [Let Claude or an OpenAI model fill out a form on a Linux desktop](../computer-use/)
 - [Watch and control a sandbox desktop from your browser](../live-desktop/)
 - [The template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Screenshot and scrape a web page with Playwright, get PNG and JSON back" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/typescript
-3. npm install && node index.ts
-4. Done when: it saves `page.png` and `rows.json` and prints `All 6 rows equal shop/products.json`.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

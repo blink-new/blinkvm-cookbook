@@ -6,7 +6,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
 
 ![Three agents raced in their own sandboxes. Candidate 1: 1 passed, 1 failed, rejected. Candidate 2: 1 passed, 1 failed, rejected. Candidate 3: 2 passed, 0 failed, kept. The patch from candidate 3 was kept](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 6 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
@@ -18,7 +18,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- parallel-agents` runs every variant with the same fixed model reply CI uses.
+2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No model key? Step 4 has a command that runs it with the fixed reply CI uses.
 
 3. Get the code:
 
@@ -37,9 +37,25 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
 
    - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   No model key? From the cookbook root, `npm run recipe -- parallel-agents:typescript` runs it with the fixed reply CI uses (`npm run recipe -- parallel-agents` runs every variant).
+
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Race coding agents in parallel sandboxes and keep the patch that passes" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/parallel-agents/typescript
+   3. npm install && node index.ts
+      If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- parallel-agents:typescript
+   4. Done when: it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -136,9 +152,9 @@ The other variant:
 Candidate 1 tries: Trim the title, then replace each space with a dash.
 Candidate 2 tries: Remove punctuation, then replace each space with a dash.
 Candidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.
-Candidate 1: sandbox h-5a6e12405df8-5f89d7efb3e99cab is ready
-Candidate 2: sandbox h-5a6e12405df8-5c403ebf5192bb3a is ready
-Candidate 3: sandbox h-5a6e12405df8-76b674bc4beb1015 is ready
+Candidate 1: sandbox h-fe73c71d4011-a765b12190ecd1a1 is ready
+Candidate 2: sandbox h-fe73c71d4011-1ba82a2e207ff95d is ready
+Candidate 3: sandbox h-fe73c71d4011-167fb1bdcb88b00c is ready
 Candidate 1: 1 passed, 1 failed, rejected
 Candidate 2: 1 passed, 1 failed, rejected
 Candidate 3: 2 passed, 0 failed, kept
@@ -162,27 +178,17 @@ In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.jso
 - [`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, its own approach, and your key through `secrets`, masked as `[REDACTED]` in output.
 - `Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.
 - After each agent finishes, the program puts the original test file back and runs `npm test`. It keeps the first patch where `npm test` exits 0, every original test passes and `git diff` is not empty; it rejects the others, and every sandbox is deleted.
+
+<details><summary>More details</summary>
+
 - With your own key, Claude writes each patch, so any candidate may pass, or none may (then the program exits with an error). In CI, a scripted model makes candidates 1 and 2 fail a test and candidate 3 pass both.
+
+</details>
 
 ## Next steps
 
 - [Run Claude Code, Codex or OpenCode on a repo in a sandbox](../agent-cli/)
 - [Build a coding agent that edits, runs and tests code](../build-a-coding-agent/)
 - [Run coding agents](https://blinkvm.dev/docs/sandboxes/coding-agents/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Race coding agents in parallel sandboxes and keep the patch that passes" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/parallel-agents/typescript
-3. npm install && node index.ts
-   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- parallel-agents:typescript
-4. Done when: it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -22,12 +22,16 @@ const cells: Array<{ language: string; code: string }> = [
 const sbx = await Sandbox.create("code-interpreter-v1", { timeoutMs: 5 * 60_000 });
 console.log(`Sandbox ${sbx.sandboxId} is ready`);
 try {
-  for (const { language, code } of cells) {
+  for (const [i, { language, code }] of cells.entries()) {
     const run = await sbx.runCode(code, { language, timeoutMs: 120_000 });
-    const output = run.error
-      ? `${run.error.name}: ${run.error.value}`
-      : [...run.logs.stdout, run.results.find((r) => r.isMainResult)?.text ?? ""].join("").trim();
     console.log(`[${language}] ${code.split("\n").at(-1)}`);
+    if (run.error) {
+      // A cell that raises comes back as data, not an exception: stop here and fail the program.
+      console.error(`Cell ${i + 1} (${language}) failed: ${run.error.name}: ${run.error.value}`);
+      process.exitCode = 1;
+      break;
+    }
+    const output = [...run.logs.stdout, run.results.find((r) => r.isMainResult)?.text ?? ""].join("").trim();
     if (output) console.log(`  -> ${output}`);
   }
 } finally {

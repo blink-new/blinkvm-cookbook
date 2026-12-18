@@ -6,7 +6,7 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
 
 ![The same E2B code ran on BlinkVM after two settings, E2B_API_KEY=$BLINK_SANDBOX_API_KEY and E2B_DOMAIN=blinkvm.dev: commands.run printed Hello from Linux, files.read returned “written with files.write”, runCode returned 10100, and kill worked](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -37,9 +37,24 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Run your existing E2B code on BlinkVM by changing two settings" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+      Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY
+      Then: export E2B_DOMAIN=blinkvm.dev
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/from-e2b/typescript
+   3. npm install && node index.ts
+   4. Done when: it prints `Hello from Linux`, the file it wrote, `runCode result: 10100` and `Sandbox killed`.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -76,7 +91,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox 1ca74av6fl4o329rqpexlw4p is ready
+Sandbox 1c6sacmdfik2oanopgzqhpe4 is ready
 Hello from Linux
 File says: written with files.write
 runCode result: 10100
@@ -88,28 +103,17 @@ Sandbox killed
 - Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. The E2B SDK then sends every call to BlinkVM; the code does not change.
 - `Sandbox.create` starts the `code-interpreter-v1` template; `commands.run`, `files.write`, `files.read`, `runCode` (Python: `run_code`) and `kill` work as they do on E2B, and the kernel keeps `total` between cells.
 - Pinned here: `e2b` 2.68.0 and `@e2b/code-interpreter` 2.9.1 (TypeScript), `e2b` 2.68.0 and `e2b-code-interpreter` 2.11.15 (Python).
+
+<details><summary>More details</summary>
+
 - Older SDKs: `e2b` Python 2.25.0–2.45.x and JavaScript 2.27.0–2.45.x reject a BlinkVM key before sending anything (set `E2B_VALIDATE_API_KEY=false` on Python 2.30–2.45; upgrade otherwise). Python `e2b-code-interpreter` 2.4.0 and older get 403 from `run_code`; use 2.4.1 or later.
+
+</details>
 
 ## Next steps
 
 - [Keep your framework's E2B integration and run it on BlinkVM](../framework-e2b-integrations/)
 - [Migrate from E2B: what is the same and what differs](https://blinkvm.dev/docs/migrate/e2b/)
 - [Run code in a cloud sandbox with the BlinkVM SDK](../../01-start-here/hello-sandbox/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Run your existing E2B code on BlinkVM by changing two settings" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY
-   Then: export E2B_DOMAIN=blinkvm.dev
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/from-e2b/typescript
-3. npm install && node index.ts
-4. Done when: it prints `Hello from Linux`, the file it wrote, `runCode result: 10100` and `Sandbox killed`.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -25,12 +25,12 @@ cells = [
 
 with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
     print(f"Sandbox {sbx.sandbox_id} is ready")
-    for language, code in cells:
+    for i, (language, code) in enumerate(cells, start=1):
         run = sbx.run_code(code, language=language, timeout=120)
-        if run.error:
-            output = f"{run.error.name}: {run.error.value}"
-        else:
-            output = ("".join(run.logs.stdout) + (run.text or "")).strip()
         print(f"[{language}] {code.splitlines()[-1]}")
+        if run.error:
+            # A cell that raises comes back as data, not an exception: stop here and fail the program.
+            raise SystemExit(f"Cell {i} ({language}) failed: {run.error.name}: {run.error.value}")
+        output = ("".join(run.logs.stdout) + (run.text or "")).strip()
         if output:
             print(f"  -> {output}")

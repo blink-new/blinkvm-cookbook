@@ -6,7 +6,7 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
 
 ![Screenshots from a real run, in order: the blank sign-up form in Chrome, the name and email typed in, the Team plan picked, and the thank-you page for Ada Lovelace](assets/result.gif)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s plus the model's own time | under $0.001 | Python, TypeScript | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
@@ -18,7 +18,7 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- computer-use` runs every variant with the same fixed model reply CI uses.
+2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No model key? Step 4 has a command that runs it with the fixed reply CI uses.
 
 3. Get the code:
 
@@ -44,10 +44,26 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
    - **Claude · TypeScript** (Node 22.18 or later, ANTHROPIC_API_KEY): `cd claude-typescript && npm install && node index.ts`
    - **OpenAI · TypeScript** (Node 22.18 or later, OPENAI_API_KEY): `cd openai-typescript && npm install && node index.ts`
 
-   <details><summary>No uv? The same with pip</summary>
+   No model key? From the cookbook root, `npm run recipe -- computer-use:claude-python` runs it with the fixed reply CI uses (`npm run recipe -- computer-use` runs every variant).
+
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Claude · Python**: `cd claude-python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
    - **OpenAI · Python**: `cd openai-python && pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Let Claude or an OpenAI model fill out a form on a Linux desktop" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/computer-use/claude-python
+   3. uv run main.py
+      If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- computer-use:claude-python
+   4. Done when: it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>-<random>/` folder.
+   Then explain how claude-python/main.py works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -133,7 +149,7 @@ Also in this recipe: [`form_app.py`](form_app.py).
 ## What you'll see
 
 ```text
-Sandbox h-b4d442872c61-785c6ef97d593912 is ready
+Sandbox h-f1f4f3d671c1-fbbf76b7fd5ede52 is ready
 Chrome shows a sign-up form on a 1024x768 desktop
 Claude: screenshot {}
 Claude: left_click {"coordinate":[520,201]}
@@ -145,7 +161,7 @@ Claude: screenshot {}
 Claude: left_click {"coordinate":[520,493]}
 Claude: screenshot {}
 Claude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says "Thanks, Ada Lovelace!"
-Saved 4 screenshots in screenshots/2026-12-18T11-35-20-90wmkeky/
+Saved 4 screenshots in screenshots/2026-12-18T12-10-22-obabzuc6/
 Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)
 ```
 
@@ -162,20 +178,5 @@ In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.jso
 - [Watch and control a sandbox desktop from your browser](../live-desktop/)
 - [Claude's computer use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool)
 - [OpenAI's computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Let Claude or an OpenAI model fill out a form on a Linux desktop" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/computer-use/claude-python
-3. uv run main.py
-   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- computer-use:claude-python
-4. Done when: it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>-<random>/` folder.
-Then explain how claude-python/main.py works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

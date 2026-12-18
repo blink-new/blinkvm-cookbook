@@ -4,9 +4,9 @@ Save a file in a snapshot, try two different edits in live forks and recover the
 
 **Done when:** the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.
 
-![A source sandbox holding draft was saved as snapshot snap-fdaa632abe1945fe8df9 and forked twice. Fork A changed it to blue, fork B to green, the source to revised, and a sandbox restored from the snapshot still reads draft](assets/card.svg)
+![A source sandbox holding draft was saved as snapshot snap-89a2d957e6d14dc0b5bc and forked twice. Fork A changed it to blue, fork B to green, the source to revised, and a sandbox restored from the snapshot still reads draft](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -35,9 +35,22 @@ Save a file in a snapshot, try two different edits in live forks and recover the
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Snapshot a sandbox and fork it into independent copies" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/snapshot-and-fork/typescript
+   3. npm install && node index.ts
+   4. Done when: the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -106,15 +119,15 @@ The other variant:
 ## What you'll see
 
 ```text
-Source sandbox h-d23eb912a0d2-01dc9b9cc21c8862
-Snapshot snap-fdaa632abe1945fe8df9 saved
-Fork A sandbox h-d23eb912a0d2-51a4f052731b3777
+Source sandbox h-29c989dd0335-874917a1df3dce23
+Snapshot snap-89a2d957e6d14dc0b5bc saved
+Fork A sandbox h-29c989dd0335-40f94d1f0b244ad2
 Fork A starts with draft
-Fork B sandbox h-d23eb912a0d2-32575a8b2e92dff5
+Fork B sandbox h-29c989dd0335-cf06415f483b3cb5
 Fork B starts with draft
 After edits: A = blue, B = green, source = draft
 Source now reads revised
-Restored sandbox h-d23eb912a0d2-1ad96f1141e19958
+Restored sandbox h-29c989dd0335-6d948b83103ca3c0
 Restored snapshot reads draft
 ```
 
@@ -123,25 +136,16 @@ Restored snapshot reads draft
 - `createSnapshot()` (Python `create_snapshot()`) saves a named copy. Keep the snapshot ID to restore it later.
 - `fork()` makes a running copy of the current sandbox. Each call returns a list, with an error in place of any fork that failed.
 - Both forks write to the same path. Reading all three files after both writes shows that each sandbox has its own copy.
+
+<details><summary>More details</summary>
+
 - `Sandbox.create` with `snapshot` recovers the saved file even after the source changes. The recipe deletes the snapshot after the restore.
+
+</details>
 
 ## Next steps
 
 - [Keep files across sandboxes with a volume](../volumes/)
 - [Pause a sandbox and resume it later with memory intact](../pause-resume/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Snapshot a sandbox and fork it into independent copies" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/snapshot-and-fork/typescript
-3. npm install && node index.ts
-4. Done when: the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

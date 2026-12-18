@@ -1,6 +1,6 @@
 {
   "title": "Run code in a cloud sandbox and delete it automatically",
-  "summary": "Start a Linux microVM, run a command, write and read a file, then delete it, in about a second.",
+  "summary": "Start a Linux microVM in under a second, run a command, write and read a file, then delete it.",
   "done": "it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.",
   "order": 1,
   "tags": [
@@ -44,10 +44,10 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 1,
-      "python": 3.2
+      "typescript": 0.9,
+      "python": 3
     },
-    "costUsdAtMost": 0.000023,
+    "costUsdAtMost": 0.000016,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

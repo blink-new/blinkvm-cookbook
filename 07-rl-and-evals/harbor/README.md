@@ -4,9 +4,9 @@ Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a Blin
 
 **Done when:** it prints `Oracle solution reward: 1.0` for the `fix-git` task, after deleting the template this run built (or reusing one an earlier run kept).
 
-![Harbor ran the Terminal-Bench task fix-git on BlinkVM with reward 1.0: setup 59.2 s, solution 0.7 s, tests 7.9 s](assets/card.svg)
+![Harbor ran the Terminal-Bench task fix-git on BlinkVM with reward 1.0: setup 59.0 s, solution 0.6 s, tests 5.5 s](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 2 min | under $0.002 | Python | a BlinkVM key |
 
@@ -31,9 +31,22 @@ Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a Blin
    cd python && uv run main.py
    ```
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 'harbor[blinkvm] @ git+https://github.com/blink-new/harbor@dd141fc940bd98e500ceb0739681455dda0d219b' && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Run and grade a Terminal-Bench task with Harbor on BlinkVM" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/harbor/python
+   3. uv run main.py
+   4. Done when: it prints `Oracle solution reward: 1.0` for the `fix-git` task, after deleting the template this run built (or reusing one an earlier run kept).
+   Then explain how python/main.py works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -142,8 +155,8 @@ class RecordingBlinkVMEnvironment(BlinkVMEnvironment):
 ```text
 Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM
 Deleted template harbor-fix-git-c953bdd907df, which this run built
-Task fix-git ran in BlinkVM sandbox h-b4d442872c61-e42386399136c4e2
-Setup 59.2 s, solution 0.7 s, tests 7.9 s
+Task fix-git ran in BlinkVM sandbox h-fe73c71d4011-90fb0c4a7445ccc3
+Setup 59.0 s, solution 0.6 s, tests 5.5 s
 Oracle solution reward: 1.0
 ```
 
@@ -152,26 +165,17 @@ Oracle solution reward: 1.0
 - Harbor's BlinkVM environment is in review upstream ([harbor-framework/harbor#4890](https://github.com/harbor-framework/harbor/pull/4890)). Until it merges, the script header installs Harbor from that pull request's branch, pinned to commit `dd141fc9`.
 - `harbor run -d terminal-bench@2.0 -i fix-git -a oracle` builds a BlinkVM template from the task's image (about a minute the first time), starts a sandbox from it, applies the task's reference solution, and runs the task's tests. The `oracle` agent calls no model.
 - `blinkvm_builds.py` is Harbor's BlinkVM environment plus a record of each template build it starts: the name and `buildSandboxId` from the build call's answer. Before the run, a read-only `Template.list()` notes which `harbor-` templates already exist. Afterwards `Template.delete` removes only a template that was absent before and still holds this run's build; one that existed before is never deleted. Drop the delete loop to keep the template, and later runs start in about 2 s.
+
+<details><summary>More details</summary>
+
 - To grade a real agent, swap `-a oracle` for an agent such as `-a claude-code -m <model>`, and raise `-n` to run many trials at once.
+
+</details>
 
 ## Next steps
 
 - [Run RL rollouts in parallel sandboxes from one warm snapshot](../parallel-rollouts/)
 - [Harbor's documentation](https://harborframework.com/docs)
 - [Build a template with your tools](../../09-templates/custom-template/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Run and grade a Terminal-Bench task with Harbor on BlinkVM" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/harbor/python
-3. uv run main.py
-4. Done when: it prints `Oracle solution reward: 1.0` for the `fix-git` task, after deleting the template this run built (or reusing one an earlier run kept).
-Then explain how python/main.py works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

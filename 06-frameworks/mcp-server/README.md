@@ -6,7 +6,7 @@ Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools 
 
 ![An MCP client listed the BlinkVM MCP server's tools (run, create, exec and more) and called run; the code ran in a sandbox and printed 12 unique routes, exit code 0](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -35,9 +35,22 @@ Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools 
 
    - **Python** (uv and Node 22.18 or later): `cd python && npm install && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && npm install && pip install mcp==2.3.0 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Let Claude Desktop, Cursor or any MCP client run code in sandboxes" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/mcp-server/typescript
+   3. npm install && node index.ts
+   4. Done when: the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -104,8 +117,8 @@ exit code 0
 
 --- stderr
 
---- exit 0 · 0.8s (start 0.4s, run 0.2s) · default · $0
-h-d23eb912a0d2-d2bcbca5468dedec deleted
+--- exit 0 · 0.6s (start 0.3s, run 0.1s) · default · $0
+h-29c989dd0335-d36b09435318464f deleted
 ```
 
 ## How it works
@@ -129,19 +142,5 @@ h-d23eb912a0d2-d2bcbca5468dedec deleted
 
 - [Give your agent framework a sandbox tool](../agent-frameworks/)
 - [Read the BlinkVM SDK reference](https://blinkvm.dev/docs/sdks/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Let Claude Desktop, Cursor or any MCP client run code in sandboxes" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/mcp-server/typescript
-3. npm install && node index.ts
-4. Done when: the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

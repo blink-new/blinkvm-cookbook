@@ -4,11 +4,11 @@ Write a checkpoint to a 1 GiB volume, delete the writer and read the same file f
 
 **Done when:** the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.
 
-![Sandbox sbx_ggxa5yngczx4 wrote epoch=12 to a volume and was deleted; sandbox sbx_jl7vgil5bhel read epoch=12 from /data/checkpoint.txt on the same volume, vol-96e09efab85f](assets/card.svg)
+![Sandbox sbx_qnfzxi4qog57 wrote epoch=12 to a volume and was deleted; sandbox sbx_4s55bxfwkuhq read epoch=12 from /data/checkpoint.txt on the same volume, vol-82756b9bd279](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Whole run takes | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 35 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 55 s | under $0.002 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -35,9 +35,22 @@ Write a checkpoint to a 1 GiB volume, delete the writer and read the same file f
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Keep files across sandboxes with a volume" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/volumes/typescript
+   3. npm install && node index.ts
+   4. Done when: the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -104,12 +117,12 @@ The other variant:
 ## What you'll see
 
 ```text
-Writer sandbox sbx_ggxa5yngczx4
+Writer sandbox sbx_qnfzxi4qog57
 Wrote epoch=12
 Writer deleted
-Reader sandbox sbx_jl7vgil5bhel
+Reader sandbox sbx_4s55bxfwkuhq
 Read /data/checkpoint.txt: epoch=12
-Volume vol-96e09efab85f deleted
+Volume vol-82756b9bd279 deleted
 ```
 
 ## How it works
@@ -117,25 +130,16 @@ Volume vol-96e09efab85f deleted
 - `SandboxClient` creates a named volume. `volumeMounts` (Python `volume_mounts`) maps `/data` to that name in each `Sandbox.create` call.
 - `files.write` saves the checkpoint on the volume. After the writer closes, the reader mounts the volume and calls `files.read` on the same path.
 - One sandbox can mount the volume at a time. If it is still detaching, retry `volume_in_use` after five seconds.
+
+<details><summary>More details</summary>
+
 - `volumes.delete` (Python `delete_volume`) removes the volume after the reader closes. Keep it to share the file with a later run.
+
+</details>
 
 ## Next steps
 
 - [Snapshot a sandbox and fork it into independent copies](../snapshot-and-fork/)
 - [Pause a sandbox with memory intact](../pause-resume/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Keep files across sandboxes with a volume" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/volumes/typescript
-3. npm install && node index.ts
-4. Done when: the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

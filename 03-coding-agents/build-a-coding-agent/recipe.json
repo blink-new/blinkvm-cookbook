@@ -1,7 +1,7 @@
 {
   "title": "Build a coding agent that edits, runs and tests code",
   "summary": "Claude reads a repo, writes a fix and runs the tests through three tools you run in a sandbox; then you rerun the tests and print the diff.",
-  "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.",
+  "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix; unchanged code or a failing original test makes it exit with an error.",
   "order": 2,
   "tags": [
     "claude",
@@ -58,7 +58,7 @@
     "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
     "Three tools give Claude a repository: `read_file` and `write_file` map to `files.read` and `files.write`, and `run_command` maps to `commands.run` in the repo folder.",
     "A command that exits non-zero throws `CommandExitError` (Python: `CommandExitException`), which carries the exit code and output, so failing tests go back to Claude as a normal `tool_result`.",
-    "After Claude answers, the program runs `npm test` itself and prints `git diff`, so the result does not rest on the model saying it worked."
+    "After Claude answers, the program puts the original test files back, runs the original test command, and exits with an error unless the code changed and every original test passes. It prints the counts and `git diff`, so the result does not rest on the model saying it worked."
   ],
   "next": [
     {
@@ -85,10 +85,10 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 2.7,
-      "python": 6.8
+      "typescript": 2.8,
+      "python": 7.1
     },
-    "costUsdAtMost": 0.000049,
+    "costUsdAtMost": 0.000048,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

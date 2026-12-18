@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Harbor ran the Terminal-Bench task fix-git on BlinkVM with reward 1.0: setup 59.2 s, solution 0.7 s, tests 7.9 s">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Harbor ran the Terminal-Bench task fix-git on BlinkVM with reward 1.0: setup 59.0 s, solution 0.6 s, tests 5.5 s">
   <style>
     svg{--bg:#ffffff;--panel:#f6f8fa;--line:#d1d9e0;--ink:#1f2328;--ink2:#4b5563;--ink3:#6b7280;--ok:#1a7f37;--okbg:#dafbe1;--no:#cf222e;--nobg:#ffebe9;--warn:#bf8700;--mark:#f43f5e;--acc:#cf3650;--accbg:#fee8ec;--okt:#197934;--not:#cf222e}
     @media (prefers-color-scheme:dark){svg{--bg:#161b22;--panel:#0d1117;--line:#30363d;--ink:#e6edf3;--ink2:#c0c8d2;--ink3:#8b949e;--ok:#3fb950;--okbg:#1b3629;--no:#f85149;--nobg:#3f2529;--warn:#d29922;--mark:#f43f5e;--acc:#f43f5e;--accbg:#42222e;--okt:#3fb950;--not:#f96b64}}
@@ -17,15 +17,15 @@
   <text x="36" y="159" class="i2" font-size="20" font-weight="500" xml:space="preserve">Setup</text>
   <rect x="146.8" y="144" width="370" height="20" rx="6" class="pf"/>
   <rect x="146.8" y="144" width="370" height="20" rx="6" class="mk"/>
-  <text x="604" y="161" class="m" font-size="20" font-weight="600" text-anchor="end" xml:space="preserve">59.2 s</text>
+  <text x="604" y="161" class="m" font-size="20" font-weight="600" text-anchor="end" xml:space="preserve">59.0 s</text>
   <text x="36" y="215" class="i2" font-size="20" font-weight="500" xml:space="preserve">Solution</text>
   <rect x="146.8" y="200" width="370" height="20" rx="6" class="pf"/>
   <rect x="146.8" y="200" width="6" height="20" rx="6" class="mk"/>
-  <text x="604" y="217" class="m" font-size="20" font-weight="600" text-anchor="end" xml:space="preserve">0.7 s</text>
+  <text x="604" y="217" class="m" font-size="20" font-weight="600" text-anchor="end" xml:space="preserve">0.6 s</text>
   <text x="36" y="271" class="i2" font-size="20" font-weight="500" xml:space="preserve">Tests</text>
   <rect x="146.8" y="256" width="370" height="20" rx="6" class="pf"/>
-  <rect x="146.8" y="256" width="49.4" height="20" rx="6" class="mk"/>
-  <text x="604" y="273" class="m" font-size="20" font-weight="600" text-anchor="end" xml:space="preserve">7.9 s</text>
+  <rect x="146.8" y="256" width="34.5" height="20" rx="6" class="mk"/>
+  <text x="604" y="273" class="m" font-size="20" font-weight="600" text-anchor="end" xml:space="preserve">5.5 s</text>
   <circle cx="44" cy="368" r="8" class="eda" stroke-width="2"/><path d="M40.5 368 l2.5 2.5 l4.5 -5" class="eda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real run on BlinkVM · 2026-12-18</text>
 </svg>

@@ -1,4 +1,4 @@
-Sandbox h-fe73c71d4011-8715758344b90145 is ready
+Sandbox h-6d76fd5e24ee-ab12593311e55b2a is ready
 [python] print(len(prices), 'prices stored')
   -> 3 prices stored
 [python] print('Total:', sum(prices))
