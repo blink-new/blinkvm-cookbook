@@ -4,24 +4,43 @@
 # ///
 import os
 import re
+import sys
 from pathlib import Path
 
 from blinkvm import CommandExitException, Sandbox
 
-# Each key is a template with that agent's CLI installed; each command runs one task with no prompts.
+# Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one
+# credential that agent needs, and `base_url` the variable a gateway's URL goes in.
 agents = {
-    "codex": 'codex exec --dangerously-bypass-approvals-and-sandbox "$TASK"',
-    "claude": 'claude -p "$TASK" --dangerously-skip-permissions',
-    "gemini": 'gemini -p "$TASK" --yolo',
-    "opencode": 'opencode run -m anthropic/claude-opus-5-5 --auto "$TASK"',
+    "codex": {
+        "command": 'codex exec --dangerously-bypass-approvals-and-sandbox "$TASK"',
+        "key": "OPENAI_API_KEY",
+        "base_url": "OPENAI_BASE_URL",
+    },
+    "claude": {
+        "command": 'claude -p "$TASK" --dangerously-skip-permissions',
+        "key": "ANTHROPIC_API_KEY",
+        "base_url": "ANTHROPIC_BASE_URL",
+    },
+    "gemini": {"command": 'gemini -p "$TASK" --yolo', "key": "GEMINI_API_KEY"},
+    "opencode": {
+        "command": 'opencode run -m anthropic/claude-opus-5-5 --auto "$TASK"',
+        "key": "ANTHROPIC_API_KEY",
+        "base_url": "ANTHROPIC_BASE_URL",
+    },
 }
-agent = "codex"  # change this one word to run another agent
+agent = sys.argv[1] if len(sys.argv) > 1 else "codex"  # uv run main.py claude, gemini or opencode runs another agent
+if agent not in agents:
+    raise SystemExit(f'Unknown agent "{agent}"; choose one of: {", ".join(agents)}')
+spec = agents[agent]
 
 task = "The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check."
 repo = "/home/user/repo"
-# Pass on whichever model keys you have; a gateway's base URL goes with them.
-keys = ["OPENAI_API_KEY", "OPENAI_BASE_URL", "ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "GEMINI_API_KEY"]
-envs = {k: os.environ[k] for k in keys if os.environ.get(k)}
+# Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.
+secrets = {spec["key"]: os.environ.get(spec["key"], "")}
+envs = {}
+if spec.get("base_url") and os.environ.get(spec["base_url"]):
+    envs[spec["base_url"]] = os.environ[spec["base_url"]]
 
 
 def run(sbx, command, timeout=60):
@@ -37,7 +56,7 @@ def count(out, word):
     return m and m.group(1)
 
 
-with Sandbox.create(agent, envs=envs, timeout=300) as sbx:
+with Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:
     print(f"Sandbox {sbx.sandbox_id} is ready")
     local = Path(__file__).parent.parent / "repo"
     files = sorted(p for p in local.iterdir() if p.is_file())
@@ -56,8 +75,8 @@ with Sandbox.create(agent, envs=envs, timeout=300) as sbx:
             f'base_url = "{base_url}"\nenv_key = "OPENAI_API_KEY"\nwire_api = "responses"\n'
         )
         sbx.files.write("/home/user/.codex/config.toml", config, user="user")
-    print(f"Running {agents[agent]}")
-    result = run(sbx, agents[agent], timeout=240)
+    print(f"Running {spec['command']}")
+    result = run(sbx, spec["command"], timeout=240)
     print(f"{agent} says: {result.stdout.strip()}")
 
     # Check the agent's work yourself instead of trusting its last message.

@@ -115,9 +115,9 @@
     "# pass 2"
   ],
   "how": [
-    "[`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, and the task plus its own approach.",
+    "[`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, its own approach, and your key through `secrets`, masked as `[REDACTED]` in output.",
     "`Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.",
-    "The program runs `npm test` in each sandbox after its agent finishes and keeps the first patch with no failing test; the others are rejected, and every sandbox is deleted."
+    "After each agent finishes, the program puts the original test file back and runs `npm test`. It keeps the first patch where `npm test` exits 0, every original test passes and `git diff` is not empty; it rejects the others, and every sandbox is deleted."
   ],
   "next": [
     {
@@ -144,11 +144,11 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 5.8,
-      "typescript": 5.8
+      "python": 6.1,
+      "typescript": 5.6
     },
-    "costUsdAtMost": 0.000355,
-    "sandboxes": 4,
+    "costUsdAtMost": 0.000283,
+    "sandboxes": 3,
     "date": "2026-12-18"
   }
 }

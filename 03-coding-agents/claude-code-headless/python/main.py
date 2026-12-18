@@ -12,8 +12,10 @@ from blinkvm import CommandExitException, Sandbox
 
 task = "The tests in this Node.js repository fail. Find the bug, fix it, and run npm test to check."
 repo = "/home/user/repo"
-# Claude Code reads its key from the environment, and ANTHROPIC_BASE_URL too when you go through a gateway.
-envs = {"ANTHROPIC_API_KEY": os.environ.get("ANTHROPIC_API_KEY", "")}
+# Claude Code reads its key from the environment. It goes in as a secret, so the sandbox masks its value as [REDACTED]
+# in any output; ANTHROPIC_BASE_URL goes in too when you go through a gateway.
+secrets = {"ANTHROPIC_API_KEY": os.environ.get("ANTHROPIC_API_KEY", "")}
+envs = {}
 if os.environ.get("ANTHROPIC_BASE_URL"):
     envs["ANTHROPIC_BASE_URL"] = os.environ["ANTHROPIC_BASE_URL"]
 
@@ -33,7 +35,7 @@ def count(out, word):
 
 
 # The `claude` template has Claude Code installed.
-with Sandbox.create("claude", envs=envs, timeout=300) as sbx:
+with Sandbox.create("claude", envs=envs, secrets=secrets, timeout=300) as sbx:
     print(f"Sandbox {sbx.sandbox_id} is ready")
     local = Path(__file__).parent.parent / "repo"
     files = sorted(p for p in local.iterdir() if p.is_file())
