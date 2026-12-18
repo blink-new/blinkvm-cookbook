@@ -172,7 +172,371 @@
       "slug": "app-previews",
       "title": "App previews",
       "intro": "Run AI-written apps in a sandbox and share them at a live HTTPS preview URL: React, Next.js, Streamlit and Expo.",
-      "recipes": []
+      "recipes": [
+        {
+          "slug": "live-app-preview",
+          "path": "04-app-previews/live-app-preview",
+          "title": "Edit a running React app and share a live preview URL",
+          "summary": "Replace a React component in a running Vite project and share a signed link to an interactive color palette.",
+          "done": "it prints `Vite served: Coastal dusk` and the preview host. Open the link in your terminal and click **Next palette** to switch to Alpine lake.",
+          "tags": [
+            "react",
+            "vite",
+            "preview"
+          ],
+          "model": null,
+          "image": "04-app-previews/live-app-preview/assets/result.png",
+          "imageAlt": "Coastal dusk shows five swatches from navy to coral, their hex codes and a Next palette button.",
+          "measured": {
+            "runSeconds": {
+              "python": 3.7,
+              "typescript": 3.3
+            },
+            "costUsdAtMost": 0.000016,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-5a6e12405df8-825e669030dde1ac is ready\nVite served: Coastal dusk\nPreview host: 5173-h-5a6e12405df8-825e669030dde1ac.blinkvm.dev",
+          "how": [
+            "`Sandbox.create(\"vite-react\")` starts Vite on port 5173. `files.write` replaces `src/App.tsx` while the server runs.",
+            "`ports.previewUrl` (Python `ports.preview_url`) signs the link. The check fetches `/src/App.tsx` with the same signature because the root HTML only loads the JavaScript.",
+            "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host.",
+            "Swap `vite-react` for `nextjs` or `vue` in `Sandbox.create`. For Next.js edit `src/app/page.tsx` and check `/` on port 3000. For Vue edit `src/App.vue` and check that module on port 5173."
+          ],
+          "next": [
+            {
+              "title": "Generate the component with Claude",
+              "href": "../prompt-to-app/"
+            },
+            {
+              "title": "Share a port with a signed URL",
+              "href": "https://blinkvm.dev/docs/sandboxes/ports/"
+            },
+            {
+              "title": "Explore the template gallery",
+              "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Edit a running React app and share a live preview URL\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/live-app-preview/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Vite served: Coastal dusk` and the preview host. Open the link in your terminal and click **Next palette** to switch to Alpine lake.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/04-app-previews/live-app-preview",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { setTimeout as sleep } from \"node:timers/promises\";\nimport { Sandbox, SandboxError } from \"@blinkdotnew/blinkvm\";\n\n// The first start of a template can return 503 while it warms up.\nasync function start(template: string) {\n  const deadline = Date.now() + 75_000;\n  for (;;) {\n    try {\n      return await Sandbox.create(template, { timeoutMs: 5 * 60_000 });\n    } catch (error) {\n      if (!(error instanceof SandboxError && error.status === 503) || Date.now() >= deadline) throw error;\n      await sleep(3000);\n    }\n  }\n}\n\nconst sbx = await start(\"vite-react\");\ntry {\n  console.log(`Sandbox ${sbx.sandboxId} is ready`);\n  await sbx.files.write(\"/home/user/app/src/App.tsx\", `import { useState } from \"react\";\n\nconst palettes = {\n  \"Coastal dusk\": [\"#152E47\", \"#28797D\", \"#9ED6CB\", \"#FFCD82\", \"#EE735B\"],\n  \"Alpine lake\": [\"#123F3E\", \"#518779\", \"#C9D6AC\", \"#E3EAF0\", \"#87ABCF\"],\n};\n\nexport default function App() {\n  const [dusk, setDusk] = useState(true);\n  const name = dusk ? \"Coastal dusk\" : \"Alpine lake\";\n  return <main style={{position:\"fixed\", inset:0, background:\"#F7F5EF\", display:\"grid\", placeItems:\"center\"}}>\n    <section style={{width:\"min(88vw, 880px)\", textAlign:\"left\", color:\"#152E47\"}}>\n      <strong style={{letterSpacing:3, fontSize:13}}>FIELD NOTES / PALETTES</strong>\n      <h1 style={{font:\"bold clamp(36px, 7vw, 80px) Georgia\", margin:\"14px 0 32px\", color:\"inherit\"}}>{name}</h1>\n      <div style={{display:\"flex\", borderRadius:20, overflow:\"hidden\"}}>\n        {palettes[name].map(hex => <div key={hex} style={{flex:1, background:\"white\", textAlign:\"center\"}}>\n          <div style={{height:\"32vh\", background:hex}} />\n          <code style={{display:\"block\", padding:\"18px 0\", fontSize:\"min(2.5vw, 16px)\"}}>{hex}</code>\n        </div>)}\n      </div>\n      <button style={{marginTop:32, background:\"#152E47\", color:\"white\", padding:\"14px 24px\",\n        fontSize:16, border:0, borderRadius:32, cursor:\"pointer\"}} onClick={() => setDusk(!dusk)}>\n        Next palette →\n      </button>\n    </section>\n  </main>;\n}`);\n\n  const url = new URL(await sbx.ports.previewUrl(5173));\n  // Keep the signature and request the module Vite compiles for the browser.\n  const moduleUrl = new URL(url);\n  moduleUrl.pathname = \"/src/App.tsx\";\n  const deadline = Date.now() + 60_000;\n  let title;\n  while (!title && Date.now() < deadline) {\n    const page = await fetch(moduleUrl, { signal: AbortSignal.timeout(10_000) }).catch(() => null);\n    if (page?.ok) title = (await page.text()).match(/Coastal dusk/)?.[0];\n    if (!title) await sleep(1000);\n  }\n  if (!title) throw new Error(\"Vite did not serve the edited component\");\n  console.log(\"Vite served:\", title);\n  console.log(\"Preview host:\", url.host);\n  if (process.stdout.isTTY) {\n    console.log(\"Open within 60 seconds:\", url.href);\n    await sleep(60_000);\n  }\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport re\nimport sys\nimport time\nfrom urllib.error import URLError\nfrom urllib.request import urlopen\nfrom urllib.parse import urlsplit\n\nfrom blinkvm import Sandbox, SandboxError\n\n\ndef start(template):\n    # The first start of a template can return 503 while it warms up.\n    deadline = time.monotonic() + 75\n    while True:\n        try:\n            return Sandbox.create(template, timeout=300)\n        except SandboxError as error:\n            if error.status != 503 or time.monotonic() >= deadline:\n                raise\n            time.sleep(3)\n\n\nwith start(\"vite-react\") as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    sbx.files.write(\"/home/user/app/src/App.tsx\", '''import { useState } from \"react\";\n\nconst palettes = {\n  \"Coastal dusk\": [\"#152E47\", \"#28797D\", \"#9ED6CB\", \"#FFCD82\", \"#EE735B\"],\n  \"Alpine lake\": [\"#123F3E\", \"#518779\", \"#C9D6AC\", \"#E3EAF0\", \"#87ABCF\"],\n};\n\nexport default function App() {\n  const [dusk, setDusk] = useState(true);\n  const name = dusk ? \"Coastal dusk\" : \"Alpine lake\";\n  return <main style={{position:\"fixed\", inset:0, background:\"#F7F5EF\", display:\"grid\", placeItems:\"center\"}}>\n    <section style={{width:\"min(88vw, 880px)\", textAlign:\"left\", color:\"#152E47\"}}>\n      <strong style={{letterSpacing:3, fontSize:13}}>FIELD NOTES / PALETTES</strong>\n      <h1 style={{font:\"bold clamp(36px, 7vw, 80px) Georgia\", margin:\"14px 0 32px\", color:\"inherit\"}}>{name}</h1>\n      <div style={{display:\"flex\", borderRadius:20, overflow:\"hidden\"}}>\n        {palettes[name].map(hex => <div key={hex} style={{flex:1, background:\"white\", textAlign:\"center\"}}>\n          <div style={{height:\"32vh\", background:hex}} />\n          <code style={{display:\"block\", padding:\"18px 0\", fontSize:\"min(2.5vw, 16px)\"}}>{hex}</code>\n        </div>)}\n      </div>\n      <button style={{marginTop:32, background:\"#152E47\", color:\"white\", padding:\"14px 24px\",\n        fontSize:16, border:0, borderRadius:32, cursor:\"pointer\"}} onClick={() => setDusk(!dusk)}>\n        Next palette →\n      </button>\n    </section>\n  </main>;\n}''')\n\n    url = urlsplit(sbx.ports.preview_url(5173))\n    # Keep the signature and request the module Vite compiles for the browser.\n    module_url = url._replace(path=\"/src/App.tsx\").geturl()\n    deadline = time.monotonic() + 60\n    while time.monotonic() < deadline:\n        try:\n            with urlopen(module_url, timeout=10) as page:\n                title = re.search(\"Coastal dusk\", page.read().decode())\n                if title:\n                    break\n        except (URLError, TimeoutError):\n            pass\n        time.sleep(1)\n    else:\n        raise RuntimeError(\"Vite did not serve the edited component\")\n    print(\"Vite served:\", title.group())\n    print(\"Preview host:\", url.netloc)\n    if sys.stdout.isatty():\n        print(\"Open within 60 seconds:\", url.geturl())\n        time.sleep(60)\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "prompt-to-app",
+          "path": "04-app-previews/prompt-to-app",
+          "title": "Turn a prompt into a running web app with a live preview",
+          "summary": "Ask Claude for a React tip calculator, render it in Chromium and send the heading back to Claude before sharing the preview.",
+          "done": "it prints `Browser read: Tip calculator`, Claude’s reply and the preview host.",
+          "tags": [
+            "claude",
+            "react",
+            "vite",
+            "tool use"
+          ],
+          "model": "anthropic",
+          "image": "04-app-previews/prompt-to-app/assets/result.png",
+          "imageAlt": "The React tip calculator splits a $96 bill with a 20% tip between three people at $38.40 each.",
+          "measured": {
+            "runSeconds": {
+              "python": 9.2,
+              "typescript": 8.1
+            },
+            "costUsdAtMost": 0.000161,
+            "sandboxes": 2,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-0f262e917937-c0322b1cdf431450 is ready\nBrowser sandbox h-d23eb912a0d2-5f655f8eb8ccce9f is ready\nBrowser read: Tip calculator\nClaude: The Tip calculator rendered with the requested heading.\nPreview host: 5173-h-0f262e917937-c0322b1cdf431450.blinkvm.dev",
+          "how": [
+            "Claude calls `preview` with a complete React component. `files.write` replaces `src/App.tsx` in a `vite-react` sandbox.",
+            "`ports.previewUrl` (Python `ports.preview_url`) signs the link. `commands.run` opens it in a separate `playwright` sandbox and reads the page heading.",
+            "The second `messages.create` call gives Claude the heading as a `tool_result`. The signed link stays out of the model conversation.",
+            "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
+          ],
+          "next": [
+            {
+              "title": "Edit the React component yourself",
+              "href": "../live-app-preview/"
+            },
+            {
+              "title": "Give Claude a Python code interpreter",
+              "href": "../../02-code-interpreter/claude-code-interpreter/"
+            },
+            {
+              "title": "Share a port with a signed URL",
+              "href": "https://blinkvm.dev/docs/sandboxes/ports/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Turn a prompt into a running web app with a live preview\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/prompt-to-app/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- prompt-to-app\n4. Done when: it prints `Browser read: Tip calculator`, Claude’s reply and the preview host.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/04-app-previews/prompt-to-app",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import Anthropic from \"@anthropic-ai/sdk\";\nimport { setTimeout as sleep } from \"node:timers/promises\";\nimport { Sandbox, SandboxError } from \"@blinkdotnew/blinkvm\";\n\n// The first start of a template can return 503 while it warms up.\nasync function start(template: string) {\n  const deadline = Date.now() + 75_000;\n  for (;;) {\n    try {\n      return await Sandbox.create(template, { timeoutMs: 5 * 60_000 });\n    } catch (error) {\n      if (!(error instanceof SandboxError && error.status === 503) || Date.now() >= deadline) throw error;\n      await sleep(3000);\n    }\n  }\n}\n\nconst client = new Anthropic();\nconst model = \"claude-opus-5-5\";\nconst tools: Anthropic.Tool[] = [{\n  name: \"preview\",\n  description: \"Preview a complete src/App.tsx with a default export. Use only React and inline styles or CSS in a style tag.\",\n  input_schema: { type: \"object\", properties: { code: { type: \"string\" } }, required: [\"code\"] },\n}];\nconst messages: Anthropic.MessageParam[] = [{\n  role: \"user\",\n  content: \"Build a tip calculator with an h1 of “Tip calculator”. Start at $96, 20% and 3 people. Show the cost per person. After previewing, summarize the result in one sentence.\",\n}];\nconst reply = await client.messages.create({\n  model, tools, messages, max_tokens: 4096,\n  tool_choice: { type: \"tool\", name: \"preview\", disable_parallel_tool_use: true },\n});\nconst call = reply.content.find(b => b.type === \"tool_use\");\nif (!call || call.name !== \"preview\") throw new Error(\"Expected a preview tool call\");\n\nconst sbx = await start(\"vite-react\");\ntry {\n  console.log(`Sandbox ${sbx.sandboxId} is ready`);\n  await sbx.files.write(\"/home/user/app/src/App.tsx\", (call.input as { code: string }).code);\n  const url = new URL(await sbx.ports.previewUrl(5173));\n\n  const browser = await start(\"playwright\");\n  let title: string;\n  try {\n    console.log(`Browser sandbox ${browser.sandboxId} is ready`);\n    await browser.files.write(\"/tmp/check.py\", `import os\nfrom playwright.sync_api import sync_playwright\n\nwith sync_playwright() as p:\n    browser = p.chromium.launch()\n    page = browser.new_page()\n    page.goto(os.environ[\"PREVIEW_URL\"])\n    print(page.get_by_role(\"heading\", name=\"Tip calculator\", exact=True, level=1).inner_text())\n    browser.close()\n`);\n    const result = await browser.commands.run(\"python3 /tmp/check.py\", {\n      envs: { PREVIEW_URL: url.href }, timeoutMs: 60_000,\n    });\n    title = result.stdout.trim();\n    console.log(\"Browser read:\", title);\n  } finally {\n    await browser.kill();\n  }\n\n  messages.push({ role: \"assistant\", content: reply.content });\n  messages.push({ role: \"user\", content: [{ type: \"tool_result\", tool_use_id: call.id, content: title }] });\n  const answer = await client.messages.create({ model, tools, messages, max_tokens: 512, tool_choice: { type: \"none\" } });\n  for (const b of answer.content) if (b.type === \"text\") console.log(\"Claude:\", b.text);\n  console.log(\"Preview host:\", url.host);\n  if (process.stdout.isTTY) {\n    console.log(\"Open within 60 seconds:\", url.href);\n    await sleep(60_000);\n  }\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"anthropic==2.22.0\", \"blinkvm==1.0.6\"]\n# ///\nimport sys\nimport time\nfrom urllib.parse import urlsplit\n\nimport anthropic\nfrom blinkvm import Sandbox, SandboxError\n\n\ndef start(template):\n    # The first start of a template can return 503 while it warms up.\n    deadline = time.monotonic() + 75\n    while True:\n        try:\n            return Sandbox.create(template, timeout=300)\n        except SandboxError as error:\n            if error.status != 503 or time.monotonic() >= deadline:\n                raise\n            time.sleep(3)\n\n\nclient = anthropic.Anthropic()\nmodel = \"claude-opus-5-5\"\ntools = [{\n    \"name\": \"preview\",\n    \"description\": \"Preview a complete src/App.tsx with a default export. Use only React and inline styles or CSS in a style tag.\",\n    \"input_schema\": {\"type\": \"object\", \"properties\": {\"code\": {\"type\": \"string\"}}, \"required\": [\"code\"]},\n}]\nmessages = [{\n    \"role\": \"user\",\n    \"content\": \"Build a tip calculator with an h1 of “Tip calculator”. Start at $96, 20% and 3 people. Show the cost per person. After previewing, summarize the result in one sentence.\",\n}]\nreply = client.messages.create(\n    model=model, tools=tools, messages=messages, max_tokens=4096,\n    tool_choice={\"type\": \"tool\", \"name\": \"preview\", \"disable_parallel_tool_use\": True},\n)\ncall = next((b for b in reply.content if b.type == \"tool_use\" and b.name == \"preview\"), None)\nif not call:\n    raise RuntimeError(\"Expected a preview tool call\")\n\nwith start(\"vite-react\") as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    sbx.files.write(\"/home/user/app/src/App.tsx\", call.input[\"code\"])\n    url = urlsplit(sbx.ports.preview_url(5173))\n\n    with start(\"playwright\") as browser:\n        print(f\"Browser sandbox {browser.sandbox_id} is ready\")\n        browser.files.write(\"/tmp/check.py\", '''import os\nfrom playwright.sync_api import sync_playwright\n\nwith sync_playwright() as p:\n    browser = p.chromium.launch()\n    page = browser.new_page()\n    page.goto(os.environ[\"PREVIEW_URL\"])\n    print(page.get_by_role(\"heading\", name=\"Tip calculator\", exact=True, level=1).inner_text())\n    browser.close()\n''')\n        result = browser.commands.run(\n            \"python3 /tmp/check.py\", envs={\"PREVIEW_URL\": url.geturl()}, timeout=60\n        )\n        title = result.stdout.strip()\n        print(\"Browser read:\", title)\n\n    messages.append({\"role\": \"assistant\", \"content\": reply.content})\n    tool_result = {\"type\": \"tool_result\", \"tool_use_id\": call.id, \"content\": title}\n    messages.append({\"role\": \"user\", \"content\": [tool_result]})\n    answer = client.messages.create(\n        model=model, tools=tools, messages=messages, max_tokens=512, tool_choice={\"type\": \"none\"}\n    )\n    for block in answer.content:\n        if block.type == \"text\":\n            print(\"Claude:\", block.text)\n    print(\"Preview host:\", url.netloc)\n    if sys.stdout.isatty():\n        print(\"Open within 60 seconds:\", url.geturl())\n        time.sleep(60)\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "streamlit-dashboard",
+          "path": "04-app-previews/streamlit-dashboard",
+          "title": "Publish a Streamlit dashboard from a sandbox",
+          "summary": "Turn 14 days of bike rental counts into a live bar chart, then open the signed link in Chromium to verify the dashboard.",
+          "done": "the browser reads `Bike rentals` and `Weekly rides: 604` from the live dashboard.",
+          "tags": [
+            "streamlit",
+            "charts",
+            "playwright"
+          ],
+          "model": null,
+          "image": "04-app-previews/streamlit-dashboard/assets/result.png",
+          "imageAlt": "The Bike rentals dashboard shows 604 rides in the last week and a teal bar chart of daily rentals for June 1–14.",
+          "measured": {
+            "runSeconds": {
+              "python": 10.9,
+              "typescript": 10.3
+            },
+            "costUsdAtMost": 0.000243,
+            "sandboxes": 2,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-ccedbe231a4c-e64908c2875e566a is ready\nBrowser sandbox h-6facc05f3187-1dd14498a87b56cc is ready\nBike rentals\nWeekly rides: 604\nPreview host: 8501-h-ccedbe231a4c-e64908c2875e566a.blinkvm.dev",
+          "how": [
+            "`Sandbox.create(\"streamlit\")` starts Streamlit on port 8501. `files.write` replaces `/home/user/app/app.py` with the dashboard.",
+            "`ports.preview_url` (TypeScript `ports.previewUrl`) signs the URL. Streamlit sends the chart over a WebSocket after the browser connects.",
+            "`commands.run` opens the URL in a second sandbox with Playwright. Chromium reads the heading and weekly total and waits for the chart’s Rides axis.",
+            "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
+          ],
+          "next": [
+            {
+              "title": "Edit a running React app",
+              "href": "../live-app-preview/"
+            },
+            {
+              "title": "Explore the template gallery",
+              "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/"
+            },
+            {
+              "title": "Share a port with a signed URL",
+              "href": "https://blinkvm.dev/docs/sandboxes/ports/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Publish a Streamlit dashboard from a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/streamlit-dashboard/python\n3. uv run main.py\n4. Done when: the browser reads `Bike rentals` and `Weekly rides: 604` from the live dashboard.\nThen explain how python/main.py works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/04-app-previews/streamlit-dashboard",
+          "languages": [
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport sys\nimport time\nfrom urllib.parse import urlsplit\n\nfrom blinkvm import Sandbox, SandboxError\n\n\ndef start(template):\n    # The first start of a template can return 503 while it warms up.\n    deadline = time.monotonic() + 75\n    while True:\n        try:\n            return Sandbox.create(template, timeout=300)\n        except SandboxError as error:\n            if error.status != 503 or time.monotonic() >= deadline:\n                raise\n            time.sleep(3)\n\n\nwith start(\"streamlit\") as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    sbx.files.write(\"/home/user/app/app.py\", '''import streamlit as st\n\nst.set_page_config(page_title=\"Bike rentals\", layout=\"wide\")\nst.title(\"Bike rentals\")\nst.caption(\"North pier station  /  June 1–14  /  Sample data\")\nrides = [48, 56, 43, 68, 72, 105, 94, 62, 54, 73, 82, 89, 126, 118]\nweek = sum(rides[7:])\na, b, c = st.columns(3)\na.metric(\"Last 7 days\", week, f\"{week - sum(rides[:7]):+} vs previous week\", border=True)\nb.metric(\"Daily average\", round(week / 7), border=True)\nc.metric(\"Busiest day\", f\"June {rides.index(max(rides)) + 1}\", border=True)\nst.subheader(\"Rentals by day\")\nst.bar_chart({\"June\": list(range(1, 15)), \"Rides\": rides},\n             x=\"June\", y=\"Rides\", color=\"#087F76\", height=280)\n''')\n    url = urlsplit(sbx.ports.preview_url(8501))\n\n    # Streamlit renders the chart after a browser connects.\n    with start(\"playwright\") as browser:\n        print(f\"Browser sandbox {browser.sandbox_id} is ready\")\n        browser.files.write(\"/tmp/check.py\", '''import os\nfrom playwright.sync_api import sync_playwright\n\nwith sync_playwright() as p:\n    browser = p.chromium.launch()\n    page = browser.new_page()\n    page.goto(os.environ[\"PREVIEW_URL\"])\n    print(page.get_by_role(\"heading\", level=1).inner_text())\n    page.get_by_text(\"Rides\", exact=True).wait_for()\n    print(\"Weekly rides:\", page.get_by_text(\"604\", exact=True).inner_text())\n    browser.close()\n''')\n        check = browser.commands.run(\n            \"python3 /tmp/check.py\", envs={\"PREVIEW_URL\": url.geturl()}, timeout=60\n        )\n        print(check.stdout.strip())\n\n    print(\"Preview host:\", url.netloc)\n    if sys.stdout.isatty():\n        print(\"Open within 60 seconds:\", url.geturl())\n        time.sleep(60)\n"
+                }
+              ]
+            },
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { setTimeout as sleep } from \"node:timers/promises\";\nimport { Sandbox, SandboxError } from \"@blinkdotnew/blinkvm\";\n\n// The first start of a template can return 503 while it warms up.\nasync function start(template: string) {\n  const deadline = Date.now() + 75_000;\n  for (;;) {\n    try {\n      return await Sandbox.create(template, { timeoutMs: 5 * 60_000 });\n    } catch (error) {\n      if (!(error instanceof SandboxError && error.status === 503) || Date.now() >= deadline) throw error;\n      await sleep(3000);\n    }\n  }\n}\n\nconst sbx = await start(\"streamlit\");\ntry {\n  console.log(`Sandbox ${sbx.sandboxId} is ready`);\n  await sbx.files.write(\"/home/user/app/app.py\", `import streamlit as st\n\nst.set_page_config(page_title=\"Bike rentals\", layout=\"wide\")\nst.title(\"Bike rentals\")\nst.caption(\"North pier station  /  June 1–14  /  Sample data\")\nrides = [48, 56, 43, 68, 72, 105, 94, 62, 54, 73, 82, 89, 126, 118]\nweek = sum(rides[7:])\na, b, c = st.columns(3)\na.metric(\"Last 7 days\", week, f\"{week - sum(rides[:7]):+} vs previous week\", border=True)\nb.metric(\"Daily average\", round(week / 7), border=True)\nc.metric(\"Busiest day\", f\"June {rides.index(max(rides)) + 1}\", border=True)\nst.subheader(\"Rentals by day\")\nst.bar_chart({\"June\": list(range(1, 15)), \"Rides\": rides},\n             x=\"June\", y=\"Rides\", color=\"#087F76\", height=280)\n`);\n  const url = new URL(await sbx.ports.previewUrl(8501));\n\n  // Streamlit renders the chart after a browser connects.\n  const browser = await start(\"playwright\");\n  try {\n    console.log(`Browser sandbox ${browser.sandboxId} is ready`);\n    await browser.files.write(\"/tmp/check.py\", `import os\nfrom playwright.sync_api import sync_playwright\n\nwith sync_playwright() as p:\n    browser = p.chromium.launch()\n    page = browser.new_page()\n    page.goto(os.environ[\"PREVIEW_URL\"])\n    print(page.get_by_role(\"heading\", level=1).inner_text())\n    page.get_by_text(\"Rides\", exact=True).wait_for()\n    print(\"Weekly rides:\", page.get_by_text(\"604\", exact=True).inner_text())\n    browser.close()\n`);\n    const check = await browser.commands.run(\"python3 /tmp/check.py\", {\n      envs: { PREVIEW_URL: url.href }, timeoutMs: 60_000,\n    });\n    console.log(check.stdout.trim());\n  } finally {\n    await browser.kill();\n  }\n\n  console.log(\"Preview host:\", url.host);\n  if (process.stdout.isTTY) {\n    console.log(\"Open within 60 seconds:\", url.href);\n    await sleep(60_000);\n  }\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "expo-preview",
+          "path": "04-app-previews/expo-preview",
+          "title": "Preview an Expo app in the browser",
+          "summary": "Edit an Expo Router screen and open a water tracker built with React Native at a signed web URL.",
+          "done": "it prints `Expo served: Water tracker` and the preview host. Open the link and tap **Add a glass** to fill the next bar.",
+          "tags": [
+            "expo",
+            "react native",
+            "metro",
+            "preview"
+          ],
+          "model": null,
+          "image": "04-app-previews/expo-preview/assets/result.png",
+          "imageAlt": "Water tracker shows five filled blue bars out of eight and a green Add a glass button.",
+          "measured": {
+            "runSeconds": {
+              "python": 11.9,
+              "typescript": 12.1
+            },
+            "costUsdAtMost": 0.00004,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-5a6e12405df8-065f6210174a82c4 is ready\nExpo served: Water tracker\nPreview host: 8081-h-5a6e12405df8-065f6210174a82c4.blinkvm.dev",
+          "how": [
+            "`Sandbox.create(\"expo\")` starts Metro on port 8081. We measured 11–15 seconds for the full script, including startup, in automated runs. A team's first start can take a minute, so the script retries HTTP 503 responses.",
+            "`files.write` replaces the sample tabs with an Expo Router `Slot` and writes the home screen in `src/app/index.tsx`.",
+            "`ports.previewUrl` (Python `ports.preview_url`) signs the link. The script gives Metro up to 90 seconds to serve HTML with the new heading and the Expo Router bundle.",
+            "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
+          ],
+          "next": [
+            {
+              "title": "Share a live React preview",
+              "href": "../live-app-preview/"
+            },
+            {
+              "title": "Explore the template gallery",
+              "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/"
+            },
+            {
+              "title": "Share a port with a signed URL",
+              "href": "https://blinkvm.dev/docs/sandboxes/ports/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Preview an Expo app in the browser\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/expo-preview/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Expo served: Water tracker` and the preview host. Open the link and tap **Add a glass** to fill the next bar.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/04-app-previews/expo-preview",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { setTimeout as sleep } from \"node:timers/promises\";\nimport { Sandbox, SandboxError } from \"@blinkdotnew/blinkvm\";\n\n// The first start of a template can return 503 while it warms up.\nasync function start(template: string) {\n  const deadline = Date.now() + 75_000;\n  for (;;) {\n    try {\n      return await Sandbox.create(template, { timeoutMs: 5 * 60_000 });\n    } catch (error) {\n      if (!(error instanceof SandboxError && error.status === 503) || Date.now() >= deadline) throw error;\n      await sleep(3000);\n    }\n  }\n}\n\nconst sbx = await start(\"expo\");\ntry {\n  console.log(`Sandbox ${sbx.sandboxId} is ready`);\n  const app = \"/home/user/app/src/app\";\n  await sbx.files.write(app + \"/_layout.tsx\", 'export { Slot as default } from \"expo-router\";');\n  await sbx.files.write(app + \"/index.tsx\", `import { useState } from \"react\";\nimport { Pressable, Text, View } from \"react-native\";\n\nexport default function Home() {\n  const [glasses, setGlasses] = useState(5);\n  return <View style={{flex:1, backgroundColor:\"#E9F2FE\", alignItems:\"center\", justifyContent:\"center\"}}>\n    <View style={{width:\"90%\", maxWidth:430, backgroundColor:\"#112E52\", borderRadius:32, padding:32, gap:22}}>\n      <Text style={{color:\"#A2C6EF\", fontWeight:\"700\", letterSpacing:3}}>TODAY</Text>\n      <Text style={{color:\"white\", fontWeight:\"700\", fontSize:40}}>Water tracker</Text>\n      <Text style={{color:\"#C7DDF6\", fontSize:22}}>{glasses} of 8 glasses</Text>\n      <View style={{flexDirection:\"row\", gap:8, height:128, marginVertical:10}}>\n        {Array.from({length:8}, (_, i) => <View key={i} style={{\n          flex:1, borderRadius:20, backgroundColor:i < glasses ? \"#6CD9FD\" : \"#2C4A70\"\n        }} />)}\n      </View>\n      <Pressable accessibilityRole=\"button\" onPress={() => setGlasses(glasses === 8 ? 0 : glasses + 1)}\n        style={{backgroundColor:\"#C9F8AC\", padding:18, borderRadius:28}}>\n        <Text style={{textAlign:\"center\", color:\"#112E52\", fontWeight:\"700\", fontSize:18}}>\n          {glasses === 8 ? \"Start over\" : \"Add a glass\"}\n        </Text>\n      </Pressable>\n    </View>\n  </View>;\n}`);\n\n  const url = new URL(await sbx.ports.previewUrl(8081));\n  const deadline = Date.now() + 90_000;\n  let title;\n  while (!title && Date.now() < deadline) {\n    const page = await fetch(url, { signal: AbortSignal.timeout(20_000) }).catch(() => null);\n    const html = page?.ok ? await page.text() : \"\";\n    if (html.includes(\"expo-router/entry.bundle\")) title = html.match(/>(Water tracker)</)?.[1];\n    if (!title) await sleep(2000);\n  }\n  if (!title) throw new Error(\"Metro did not serve the new screen\");\n  console.log(\"Expo served:\", title);\n  console.log(\"Preview host:\", url.host);\n  if (process.stdout.isTTY) {\n    console.log(\"Open within 60 seconds:\", url.href);\n    await sleep(60_000);\n  }\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport re\nimport sys\nimport time\nfrom urllib.error import URLError\nfrom urllib.parse import urlsplit\nfrom urllib.request import urlopen\n\nfrom blinkvm import Sandbox, SandboxError\n\n\ndef start(template):\n    # The first start of a template can return 503 while it warms up.\n    deadline = time.monotonic() + 75\n    while True:\n        try:\n            return Sandbox.create(template, timeout=300)\n        except SandboxError as error:\n            if error.status != 503 or time.monotonic() >= deadline:\n                raise\n            time.sleep(3)\n\n\nwith start(\"expo\") as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    app = \"/home/user/app/src/app\"\n    sbx.files.write(app + \"/_layout.tsx\", 'export { Slot as default } from \"expo-router\";')\n    sbx.files.write(app + \"/index.tsx\", '''import { useState } from \"react\";\nimport { Pressable, Text, View } from \"react-native\";\n\nexport default function Home() {\n  const [glasses, setGlasses] = useState(5);\n  return <View style={{flex:1, backgroundColor:\"#E9F2FE\", alignItems:\"center\", justifyContent:\"center\"}}>\n    <View style={{width:\"90%\", maxWidth:430, backgroundColor:\"#112E52\", borderRadius:32, padding:32, gap:22}}>\n      <Text style={{color:\"#A2C6EF\", fontWeight:\"700\", letterSpacing:3}}>TODAY</Text>\n      <Text style={{color:\"white\", fontWeight:\"700\", fontSize:40}}>Water tracker</Text>\n      <Text style={{color:\"#C7DDF6\", fontSize:22}}>{glasses} of 8 glasses</Text>\n      <View style={{flexDirection:\"row\", gap:8, height:128, marginVertical:10}}>\n        {Array.from({length:8}, (_, i) => <View key={i} style={{\n          flex:1, borderRadius:20, backgroundColor:i < glasses ? \"#6CD9FD\" : \"#2C4A70\"\n        }} />)}\n      </View>\n      <Pressable accessibilityRole=\"button\" onPress={() => setGlasses(glasses === 8 ? 0 : glasses + 1)}\n        style={{backgroundColor:\"#C9F8AC\", padding:18, borderRadius:28}}>\n        <Text style={{textAlign:\"center\", color:\"#112E52\", fontWeight:\"700\", fontSize:18}}>\n          {glasses === 8 ? \"Start over\" : \"Add a glass\"}\n        </Text>\n      </Pressable>\n    </View>\n  </View>;\n}''')\n\n    url = urlsplit(sbx.ports.preview_url(8081))\n    deadline = time.monotonic() + 90\n    while time.monotonic() < deadline:\n        try:\n            with urlopen(url.geturl(), timeout=20) as page:\n                html = page.read().decode()\n                title = re.search(\">(Water tracker)<\", html)\n                if title and \"expo-router/entry.bundle\" in html:\n                    break\n        except (URLError, TimeoutError):\n            pass\n        time.sleep(2)\n    else:\n        raise RuntimeError(\"Metro did not serve the new screen\")\n    print(\"Expo served:\", title.group(1))\n    print(\"Preview host:\", url.netloc)\n    if sys.stdout.isatty():\n        print(\"Open within 60 seconds:\", url.geturl())\n        time.sleep(60)\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "ai-data-analyst-app",
+          "path": "04-app-previews/ai-data-analyst-app",
+          "title": "Build an AI data analyst web app with Next.js",
+          "summary": "Ask Claude a question about a CSV and get a Next.js report with the answer, the Python behind it and a downloadable chart.",
+          "done": "it prints `Search` with `3140` and confirms that `GET /api/chart` returned the original PNG.",
+          "tags": [
+            "next.js",
+            "claude",
+            "pandas",
+            "matplotlib"
+          ],
+          "model": "anthropic",
+          "image": "04-app-previews/ai-data-analyst-app/assets/result.png",
+          "imageAlt": "A Next.js sales report shows Search leading five channels with $3,140 and offers the Python source and a chart download.",
+          "measured": {
+            "runSeconds": {
+              "typescript": 9.6
+            },
+            "costUsdAtMost": 0.000224,
+            "sandboxes": 2,
+            "date": "2026-12-18"
+          },
+          "output": "Analysis sandbox h-d23eb912a0d2-f0e0c06cc1325b50 is ready\nchannel\nDirect       980\nSocial      1240\nEmail       1820\nPartners    2300\nSearch      3140\nClaude: Search led with $3,140 in sales, $840 ahead of Partners.\nNext.js sandbox h-6d76fd5e24ee-738ca02a3744d8f4 is ready\nGET /api/chart returned the original PNG (30063 bytes)\nPreview host: 3000-h-6d76fd5e24ee-738ca02a3744d8f4.blinkvm.dev",
+          "how": [
+            "`files.write` copies the sample CSV into a `code-interpreter-v1` sandbox with internet access disabled. `runCode` runs Claude’s Python there. The model receives the printed totals in a `tool_result`.",
+            "`files.read` retrieves the chart. A separate `nextjs` sandbox serves the report and its `/api/chart` route. The script compares every byte of the downloaded PNG with the original.",
+            "With an Anthropic key, run `node index.ts \"How much did each channel sell on average?\"` to generate another report. Each run answers one question.",
+            "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
+          ],
+          "next": [
+            {
+              "title": "Give Claude a Python code interpreter",
+              "href": "../../02-code-interpreter/claude-code-interpreter/"
+            },
+            {
+              "title": "Publish a Streamlit dashboard",
+              "href": "../streamlit-dashboard/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Build an AI data analyst web app with Next.js\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/ai-data-analyst-app/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- ai-data-analyst-app\n4. Done when: it prints `Search` with `3140` and confirms that `GET /api/chart` returned the original PNG.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/04-app-previews/ai-data-analyst-app",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import Anthropic from \"@anthropic-ai/sdk\";\nimport { readFile } from \"node:fs/promises\";\nimport { setTimeout as sleep } from \"node:timers/promises\";\nimport { Sandbox, SandboxError } from \"@blinkdotnew/blinkvm\";\n\n// The first start of a template can return 503 while it warms up.\nasync function start(template: string) {\n  const deadline = Date.now() + 75_000;\n  for (;;) {\n    try {\n      return await Sandbox.create(template, { timeoutMs: 5 * 60_000, allowInternetAccess: template === \"nextjs\" });\n    } catch (error) {\n      if (!(error instanceof SandboxError && error.status === 503) || Date.now() >= deadline) throw error;\n      await sleep(3000);\n    }\n  }\n}\n\nconst client = new Anthropic();\nconst model = \"claude-opus-5-5\";\nconst question = process.argv[2] || \"Which channel led sales?\";\nconst tools: Anthropic.Tool[] = [{\n  name: \"analyze\",\n  description: \"Run Python on /tmp/sales.csv (channel, sales in USD). Print the computed results and save a matplotlib chart to /tmp/chart.png.\",\n  input_schema: { type: \"object\", properties: { code: { type: \"string\" } }, required: [\"code\"] },\n}];\nconst messages: Anthropic.MessageParam[] = [{\n  role: \"user\", content: question + \" Use analyze, then answer in one plain sentence.\",\n}];\nconst reply = await client.messages.create({\n  model, messages, tools, max_tokens: 2048,\n  tool_choice: { type: \"tool\", name: \"analyze\", disable_parallel_tool_use: true },\n});\nconst call = reply.content.find(b => b.type === \"tool_use\");\nif (!call || call.name !== \"analyze\") throw new Error(\"Expected an analysis tool call\");\nconst { code } = call.input as { code: string };\n\nconst kernel = await start(\"code-interpreter-v1\");\nlet summary: string, chart: Buffer;\ntry {\n  console.log(`Analysis sandbox ${kernel.sandboxId} is ready`);\n  await kernel.files.write(\"/tmp/sales.csv\", await readFile(new URL(\"sales.csv\", import.meta.url)));\n  const run = await kernel.runCode(code, { timeoutMs: 30_000 });\n  if (run.error) throw new Error(run.error.value);\n  summary = run.logs.stdout.join(\"\").trim();\n  console.log(summary);\n  chart = Buffer.from(await kernel.files.read(\"/tmp/chart.png\", { format: \"bytes\" }));\n} finally {\n  await kernel.kill();\n}\n\nmessages.push({ role: \"assistant\", content: reply.content });\nmessages.push({ role: \"user\", content: [{ type: \"tool_result\", tool_use_id: call.id, content: summary }] });\nconst result = await client.messages.create({ model, messages, tools, max_tokens: 512, tool_choice: { type: \"none\" } });\nconst answer = result.content.find(b => b.type === \"text\")?.text;\nif (!answer) throw new Error(\"Expected a written answer\");\nconsole.log(\"Claude:\", answer);\n\nconst sbx = await start(\"nextjs\");\ntry {\n  console.log(`Next.js sandbox ${sbx.sandboxId} is ready`);\n  const app = \"/home/user/app/src/app\";\n  await sbx.files.write(\"/tmp/chart.png\", chart);\n  await sbx.files.write(app + \"/report.json\", JSON.stringify({ question, answer, summary, code }));\n  await sbx.files.write(app + \"/api/chart/route.ts\", await readFile(new URL(\"route.ts\", import.meta.url)));\n  await sbx.files.write(app + \"/page.tsx\", await readFile(new URL(\"page.tsx\", import.meta.url)));\n\n  const url = new URL(await sbx.ports.previewUrl(3000));\n  const api = new URL(url);\n  api.pathname = \"/api/chart\";\n  // Next.js compiles new routes on the first request.\n  const deadline = Date.now() + 60_000;\n  for (;;) {\n    const response = await fetch(api, { signal: AbortSignal.timeout(20_000) }).catch(() => null);\n    if (response?.ok) {\n      const png = Buffer.from(await response.arrayBuffer());\n      if (png.toString(\"hex\", 0, 8) !== \"89504e470d0a1a0a\" || !chart.equals(png)) {\n        throw new Error(\"The chart route did not return the original PNG\");\n      }\n      console.log(`GET /api/chart returned the original PNG (${png.length} bytes)`);\n      break;\n    }\n    if (Date.now() >= deadline) throw new Error(\"Next.js did not serve /api/chart\");\n    await sleep(1000);\n  }\n  console.log(\"Preview host:\", url.host);\n  if (process.stdout.isTTY) {\n    console.log(\"Open within 60 seconds:\", url.href);\n    await sleep(60_000);\n  }\n} finally {\n  await sbx.kill();\n}\n"
+                },
+                {
+                  "name": "sales.csv",
+                  "code": "channel,sales\nSearch,1350\nSocial,720\nPartners,1240\nEmail,895\nDirect,685\nSearch,1790\nPartners,1060\nEmail,925\nSocial,520\nDirect,295\n"
+                },
+                {
+                  "name": "route.ts",
+                  "code": "import { readFile } from \"node:fs/promises\";\n\nexport async function GET() {\n  const chart = await readFile(\"/tmp/chart.png\");\n  return new Response(new Uint8Array(chart), { headers: { \"Content-Type\": \"image/png\" } });\n}\n"
+                },
+                {
+                  "name": "page.tsx",
+                  "code": "import report from \"./report.json\";\n\nexport default function Report() {\n  return <main style={{ minHeight: \"100vh\", padding: \"6vh 5vw\", background: \"#F3F5FA\", color: \"#192143\" }}>\n    <article style={{ maxWidth: 900, margin: \"auto\" }}>\n      <strong style={{ color: \"#414FC6\", letterSpacing: 2, fontSize: 13 }}>SALES ANALYSIS / USD</strong>\n      <h1 style={{ fontSize: \"clamp(30px, 4vw, 44px)\", margin: \"12px 0\" }}>{report.question}</h1>\n      <p style={{ fontSize: 20, lineHeight: 1.5 }}>{report.answer}</p>\n      <img src=\"/api/chart\" alt={report.summary} style={{ width: \"100%\", borderRadius: 18, margin: \"24px 0\" }} />\n      <a href=\"/api/chart\" download=\"chart.png\" style={{ float: \"right\", color: \"#414FC6\" }}>Download chart ↓</a>\n      <details>\n        <summary style={{ cursor: \"pointer\" }}>View Python</summary>\n        <pre style={{ overflow: \"auto\", marginTop: 20 }}>{report.code}</pre>\n      </details>\n    </article>\n  </main>;\n}\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "05-browser-and-computer-use",
