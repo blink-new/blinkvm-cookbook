@@ -33,6 +33,13 @@
 - [Preview an Expo app in the browser](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/04-app-previews/expo-preview/README.md): Edit an Expo Router screen and open a water tracker built with React Native at a signed web URL.
 - [Build an AI data analyst web app with Next.js](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/04-app-previews/ai-data-analyst-app/README.md): Ask Claude a question about a CSV and get a Next.js report with the answer, the Python behind it and a downloadable chart.
 
+## Browser and computer use
+
+- [Screenshot and scrape a web page with Playwright, get PNG and JSON back](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/05-browser-and-computer-use/browser-automation/README.md): Headless Chromium in a sandbox loads a page that renders with JavaScript, saves a screenshot and extracts every product into JSON.
+- [Let Claude fill out a form on a Linux desktop](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/05-browser-and-computer-use/claude-computer-use/README.md): Claude sees a sandbox's desktop in screenshots and clicks and types through its computer use tools until a sign-up form in Chrome is filled in and sent.
+- [Let an OpenAI computer-use model operate a Linux desktop](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/05-browser-and-computer-use/openai-computer-use/README.md): An OpenAI model with the computer tool sees a sandbox's Xfce desktop in screenshots, writes a shopping list in a text editor and saves it.
+- [Watch and control a sandbox desktop from your browser](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/05-browser-and-computer-use/live-desktop/README.md): Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC link, to watch an agent work or take over the mouse and keyboard.
+
 ## Agent frameworks and MCP
 
 - [Give an OpenAI Agents SDK agent a sandbox tool](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/06-frameworks/openai-agents/README.md): Ask an agent to calculate net sales from a CSV file that only its Python tool can read inside a BlinkVM sandbox.

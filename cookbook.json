@@ -1453,7 +1453,315 @@
       "slug": "browser-and-computer-use",
       "title": "Browser and computer use",
       "intro": "Drive a headless browser, or give a model a full Linux desktop to see, click and type on.",
-      "recipes": []
+      "recipes": [
+        {
+          "slug": "browser-automation",
+          "path": "05-browser-and-computer-use/browser-automation",
+          "title": "Screenshot and scrape a web page with Playwright, get PNG and JSON back",
+          "summary": "Headless Chromium in a sandbox loads a page that renders with JavaScript, saves a screenshot and extracts every product into JSON.",
+          "done": "it saves `page.png` and `rows.json` and prints `All 6 rows equal shop/products.json`.",
+          "tags": [
+            "playwright",
+            "chromium",
+            "scraping",
+            "screenshot"
+          ],
+          "model": null,
+          "image": "05-browser-and-computer-use/browser-automation/assets/result.png",
+          "imageAlt": "The Field Supply Co. shop page as headless Chromium rendered it in the sandbox: six product cards with names, prices and stock",
+          "measured": {
+            "runSeconds": {
+              "python": 5.2,
+              "typescript": 4.7
+            },
+            "costUsdAtMost": 0.000066,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-685c32e59929-d9a15a7ae3dff620 is ready\nServing the shop page on port 8000\nChromium loaded \"Field Supply Co.\" and found 6 products\nSaved page.png (88 KB) and rows.json\n  Trail coffee mug     $ 14.00  In stock\n  Canvas tote bag      $ 22.50  In stock\n  Wool beanie          $ 28.00  Only 3 left\n  Steel water bottle   $ 31.99  In stock\n  Notebook, dot grid   $  9.75  Sold out\n  Desk lamp            $ 64.00  In stock\nAll 6 rows equal shop/products.json",
+          "how": [
+            "`Sandbox.create(\"playwright\")` starts a microVM with Playwright for Node and Python and its Chromium, Firefox and WebKit.",
+            "`files.write` uploads the shop page from [`shop/`](shop/), and `commands.run(..., { background: true })` serves it on port 8000 inside the sandbox, so the run depends on no outside website.",
+            "The scraper waits for the products JavaScript renders, saves a screenshot and reads each card; `files.read` with the `bytes` format brings the PNG back, and the JSON is compared with the data the page was built from."
+          ],
+          "next": [
+            {
+              "title": "Let Claude fill out a form on a Linux desktop",
+              "href": "../claude-computer-use/"
+            },
+            {
+              "title": "Watch and control a sandbox desktop from your browser",
+              "href": "../live-desktop/"
+            },
+            {
+              "title": "The template gallery",
+              "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Screenshot and scrape a web page with Playwright, get PNG and JSON back\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/typescript\n3. npm install && node index.ts\n4. Done when: it saves `page.png` and `rows.json` and prints `All 6 rows equal shop/products.json`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "kind": "program",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/05-browser-and-computer-use/browser-automation",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { readFileSync, writeFileSync } from \"node:fs\";\nimport { isDeepStrictEqual } from \"node:util\";\nimport { Sandbox } from \"@blinkdotnew/blinkvm\";\n\n// A small shop page that renders its products with JavaScript, served from the sandbox itself.\nconst shop = new URL(\"../shop/\", import.meta.url);\nconst expected = JSON.parse(readFileSync(new URL(\"products.json\", shop), \"utf8\"));\n\n// Chromium and Playwright come with the template; it deletes itself after 5 minutes even if this program crashes.\nconst sbx = await Sandbox.create(\"playwright\", { timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  for (const file of [\"index.html\", \"products.json\"]) {\n    await sbx.files.write(`/home/user/shop/${file}`, readFileSync(new URL(file, shop)));\n  }\n  await sbx.commands.run(\"python3 -m http.server 8000 --directory /home/user/shop\", { background: true });\n  console.log(\"Serving the shop page on port 8000\");\n\n  await sbx.files.write(\"/home/user/scrape.cjs\", readFileSync(new URL(\"scrape.cjs\", import.meta.url)));\n  const run = await sbx.commands.run(\"node scrape.cjs\", { cwd: \"/home/user\", timeoutMs: 120_000 });\n  console.log(run.stdout.trim());\n\n  const png = await sbx.files.read(\"/home/user/page.png\", { format: \"bytes\" });\n  const rows = JSON.parse(await sbx.files.read(\"/home/user/rows.json\"));\n  writeFileSync(\"page.png\", png);\n  writeFileSync(\"rows.json\", JSON.stringify(rows, null, 2));\n  console.log(`Saved page.png (${Math.round(png.length / 1024)} KB) and rows.json`);\n  for (const r of rows) console.log(`  ${r.name.padEnd(20)} $${r.price.toFixed(2).padStart(6)}  ${r.stock}`);\n\n  if (!isDeepStrictEqual(rows, expected)) throw new Error(\"the scraped rows differ from shop/products.json\");\n  console.log(`All ${rows.length} rows equal shop/products.json`);\n} finally {\n  await sbx.kill();\n}\n"
+                },
+                {
+                  "name": "scrape.cjs",
+                  "code": "// Runs inside the sandbox with the Playwright the template ships.\nconst { chromium } = require(\"playwright\");\nconst { writeFileSync } = require(\"node:fs\");\n\n(async () => {\n  const browser = await chromium.launch();\n  const page = await browser.newPage({ viewport: { width: 1200, height: 640 }, deviceScaleFactor: 2 });\n  // The web server started a moment ago; retry until it answers.\n  for (let i = 0; ; i++) {\n    try {\n      await page.goto(\"http://localhost:8000/\");\n      break;\n    } catch (e) {\n      if (i === 50) throw e;\n      await page.waitForTimeout(200);\n    }\n  }\n  await page.locator(\".product\").first().waitFor();\n  await page.screenshot({ path: \"/home/user/page.png\" });\n  const rows = await page.locator(\".product\").evaluateAll((cards) =>\n    cards.map((card) => ({\n      name: card.querySelector(\".name\").textContent.trim(),\n      price: Number(card.querySelector(\".price\").textContent.replace(\"$\", \"\")),\n      stock: card.querySelector(\".stock\").textContent.trim(),\n    })),\n  );\n  writeFileSync(\"/home/user/rows.json\", JSON.stringify(rows, null, 2));\n  console.log(`Chromium loaded \"${await page.title()}\" and found ${rows.length} products`);\n  await browser.close();\n})();\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport json\nfrom pathlib import Path\n\nfrom blinkvm import Sandbox\n\n# A small shop page that renders its products with JavaScript, served from the sandbox itself.\nhere = Path(__file__).parent\nshop = here.parent / \"shop\"\nexpected = json.loads((shop / \"products.json\").read_text())\n\n# Chromium and Playwright come with the template; it deletes itself after 5 minutes even if this program crashes.\nwith Sandbox.create(\"playwright\", timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    for name in [\"index.html\", \"products.json\"]:\n        sbx.files.write(f\"/home/user/shop/{name}\", (shop / name).read_bytes())\n    sbx.commands.run(\"python3 -m http.server 8000 --directory /home/user/shop\", background=True)\n    print(\"Serving the shop page on port 8000\")\n\n    sbx.files.write(\"/home/user/scrape.py\", (here / \"scrape.py\").read_text())\n    run = sbx.commands.run(\"python3 scrape.py\", cwd=\"/home/user\", timeout=120)\n    print(run.stdout.strip())\n\n    png = sbx.files.read(\"/home/user/page.png\", format=\"bytes\")\n    rows = json.loads(sbx.files.read(\"/home/user/rows.json\"))\n    Path(\"page.png\").write_bytes(png)\n    Path(\"rows.json\").write_text(json.dumps(rows, indent=2))\n    print(f\"Saved page.png ({round(len(png) / 1024)} KB) and rows.json\")\n    for r in rows:\n        print(f\"  {r['name']:<20} ${r['price']:>6.2f}  {r['stock']}\")\n\n    if rows != expected:\n        raise SystemExit(\"the scraped rows differ from shop/products.json\")\n    print(f\"All {len(rows)} rows equal shop/products.json\")\n"
+                },
+                {
+                  "name": "scrape.py",
+                  "code": "# Runs inside the sandbox with the Playwright the template ships.\nimport json\n\nfrom playwright.sync_api import sync_playwright\n\nwith sync_playwright() as p:\n    browser = p.chromium.launch()\n    page = browser.new_page(viewport={\"width\": 1200, \"height\": 640}, device_scale_factor=2)\n    # The web server started a moment ago; retry until it answers.\n    for attempt in range(51):\n        try:\n            page.goto(\"http://localhost:8000/\")\n            break\n        except Exception:\n            if attempt == 50:\n                raise\n            page.wait_for_timeout(200)\n    page.locator(\".product\").first.wait_for()\n    page.screenshot(path=\"/home/user/page.png\")\n    rows = [\n        {\n            \"name\": card.locator(\".name\").inner_text().strip(),\n            \"price\": float(card.locator(\".price\").inner_text().replace(\"$\", \"\")),\n            \"stock\": card.locator(\".stock\").inner_text().strip(),\n        }\n        for card in page.locator(\".product\").all()\n    ]\n    with open(\"/home/user/rows.json\", \"w\") as f:\n        json.dump(rows, f, indent=2)\n    print(f'Chromium loaded \"{page.title()}\" and found {len(rows)} products')\n    browser.close()\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "claude-computer-use",
+          "path": "05-browser-and-computer-use/claude-computer-use",
+          "title": "Let Claude fill out a form on a Linux desktop",
+          "summary": "Claude sees a sandbox's desktop in screenshots and clicks and types through its computer use tools until a sign-up form in Chrome is filled in and sent.",
+          "done": "it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and saves `desktop.png`.",
+          "tags": [
+            "claude",
+            "computer use",
+            "desktop",
+            "xdotool"
+          ],
+          "model": "anthropic",
+          "image": "05-browser-and-computer-use/claude-computer-use/assets/result.png",
+          "imageAlt": "The sandbox desktop after Claude sent the form: Chrome shows \"Thanks, Ada Lovelace!\" and the Team plan",
+          "measured": {
+            "runSeconds": {
+              "python": 10.6,
+              "typescript": 8.8
+            },
+            "costUsdAtMost": 0.000137,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-a89d9e2ff1d1-4e7f461cbb626106 is ready\nChrome shows a sign-up form on a 1024x768 desktop\nClaude: screenshot {}\nClaude: left_click {\"coordinate\":[520,201]}\nClaude: type {\"text\":\"Ada Lovelace\"}\nClaude: left_click {\"coordinate\":[520,303]}\nClaude: type {\"text\":\"ada@example.com\"}\nClaude: left_click {\"coordinate\":[712,407]}\nClaude: left_click {\"coordinate\":[520,493]}\nClaude: screenshot {}\nClaude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says \"Thanks, Ada Lovelace!\"\nsubmission.json: name=Ada Lovelace, email=ada@example.com, plan=Team\nSaved desktop.png",
+          "how": [
+            "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, Chrome and xdotool; `commands.run(..., { background: true })` starts the screen, the session, a small form server ([`form_app.py`](form_app.py)) and Chrome showing the form.",
+            "The `computer_toolset_20260801` tool lets Claude see and use a computer. Each `tool_use` block names one action (`screenshot`, `left_click`, `type`, `key`, ...), and the recipe runs it with `xdotool` through `commands.run`; a screenshot comes back from `scrot` through `files.read` as an image block.",
+            "Every `tool_result` echoes `toolset_name: \"computer\"`. The loop ends when Claude answers in text, and the recipe then reads the `submission.json` the form server wrote, so the check does not rely on Claude's own report."
+          ],
+          "next": [
+            {
+              "title": "Watch and control a sandbox desktop from your browser",
+              "href": "../live-desktop/"
+            },
+            {
+              "title": "Let an OpenAI computer-use model operate a Linux desktop",
+              "href": "../openai-computer-use/"
+            },
+            {
+              "title": "Claude's computer use tool",
+              "href": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Let Claude fill out a form on a Linux desktop\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/claude-computer-use/python\n3. uv run main.py\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- claude-computer-use\n4. Done when: it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and saves `desktop.png`.\nThen explain how python/main.py works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key: `export ANTHROPIC_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- claude-computer-use` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/claude-computer-use/python\n   uv run main.py\n   ```\n\n   No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/claude-computer-use/typescript\n   npm install && node index.ts\n   ```",
+          "kind": "program",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/05-browser-and-computer-use/claude-computer-use",
+          "languages": [
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"anthropic==2.22.0\", \"blinkvm==1.0.6\"]\n# ///\nimport base64\nimport json\nfrom pathlib import Path\n\nimport anthropic\nfrom blinkvm import Sandbox\n\nclient = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY\ntask = \"Sign up for the beta with the form on the screen: name Ada Lovelace, email ada@example.com, Team plan.\"\nCLICKS = {\n    \"left_click\": \"click 1\",\n    \"right_click\": \"click 3\",\n    \"middle_click\": \"click 2\",\n    \"double_click\": \"click --repeat 2 1\",\n    \"triple_click\": \"click --repeat 3 1\",\n}\n\n# An Xfce desktop with Chrome and xdotool; it deletes itself after 5 minutes even if this program crashes.\nwith Sandbox.create(\"desktop\", timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n\n    def sh(cmd, **envs):\n        return sbx.commands.run(cmd, envs={\"DISPLAY\": \":0\", **envs}, timeout=60)\n\n    def start(cmd):\n        sbx.commands.run(cmd, background=True, envs={\"DISPLAY\": \":0\"})\n\n    start(\"Xvfb :0 -screen 0 1024x768x24 -nolisten tcp\")\n    sh(\"until xdpyinfo > /dev/null 2>&1; do sleep 0.2; done\")\n    start(\"startxfce4\")\n    sbx.files.write(\"/home/user/form_app.py\", (Path(__file__).parent.parent / \"form_app.py\").read_text())\n    start(\"python3 /home/user/form_app.py\")\n    sh(\"until pgrep -x xfdesktop > /dev/null && curl -sf localhost:8000 > /dev/null; do sleep 0.2; done\")\n    start(\"google-chrome --kiosk --no-first-run --disable-gpu --password-store=basic http://localhost:8000/\")\n    sh(\"until xdotool search --onlyvisible --name 'Sign up' > /dev/null; do sleep 0.2; done\")\n    print(\"Chrome shows a sign-up form on a 1024x768 desktop\")\n\n    def screenshot():\n        sh(\"scrot -o /tmp/screen.png\")\n        return sbx.files.read(\"/tmp/screen.png\", format=\"bytes\")\n\n    def act(name, inp):\n        \"\"\"Runs one member of Claude's computer toolset with xdotool. Coordinates are screen pixels, as the screenshots are.\"\"\"\n        xy = lambda c: \" \".join(str(round(float(n))) for n in c)  # noqa: E731\n        at = f\"mousemove {xy(inp['coordinate'])} \" if inp.get(\"coordinate\") else \"\"\n        held = lambda cmd: f'keydown \"$TEXT\" {cmd} keyup \"$TEXT\"' if inp.get(\"text\") else cmd  # noqa: E731\n        xdo = lambda args: sh(f\"xdotool {args}\", TEXT=str(inp.get(\"text\", \"\")))  # noqa: E731\n        if name == \"screenshot\":\n            data = base64.b64encode(screenshot()).decode()\n            return [{\"type\": \"image\", \"source\": {\"type\": \"base64\", \"media_type\": \"image/png\", \"data\": data}}]\n        elif name in CLICKS:\n            xdo(at + held(CLICKS[name]))\n        elif name == \"mouse_move\":\n            xdo(at)\n        elif name == \"left_click_drag\":\n            xdo(f\"mousemove {xy(inp['start_coordinate'])} \" + held(f\"mousedown 1 mousemove {xy(inp['coordinate'])} mouseup 1\"))\n        elif name in (\"left_mouse_down\", \"left_mouse_up\"):\n            xdo(\"mousedown 1\" if name == \"left_mouse_down\" else \"mouseup 1\")\n        elif name == \"type\":\n            # xdotool types \"\\n\" as a key most apps ignore, so press Return between lines.\n            for i, line in enumerate(str(inp[\"text\"]).split(\"\\n\")):\n                if i > 0:\n                    sh(\"xdotool key Return\")\n                if line:\n                    sh('xdotool type --delay 20 -- \"$LINE\"', LINE=line)\n        elif name == \"key\":\n            xdo(f'key --repeat {round(inp.get(\"repeat\", 1))} -- \"$TEXT\"')\n        elif name == \"hold_key\":\n            xdo(f'keydown \"$TEXT\" sleep {float(inp[\"duration\"])} keyup \"$TEXT\"')\n        elif name == \"scroll\":\n            button = {\"up\": 4, \"down\": 5, \"left\": 6, \"right\": 7}[inp[\"scroll_direction\"]]\n            xdo(at + held(f\"click --repeat {round(inp.get('scroll_amount', 1))} {button}\"))\n        elif name == \"wait\":\n            sh(f\"sleep {float(inp['duration'])}\")\n        elif name == \"cursor_position\":\n            out = xdo(\"getmouselocation --shell\").stdout\n            return \", \".join(line for line in out.splitlines() if line[:2] in (\"X=\", \"Y=\"))\n        else:\n            raise ValueError(f\"{name} is not available on this desktop\")\n        return \"OK\"\n\n    messages = [{\"role\": \"user\", \"content\": task}]\n    for _ in range(30):\n        reply = client.messages.create(\n            model=\"claude-opus-5-5\",\n            max_tokens=16000,\n            # Zoom needs image cropping this executor does not do, so it is turned off.\n            tools=[{\"type\": \"computer_toolset_20260801\", \"configs\": {\"zoom\": {\"enabled\": False}}}],\n            messages=messages,\n        )\n        messages.append({\"role\": \"assistant\", \"content\": reply.content})\n        calls = [b for b in reply.content if b.type == \"tool_use\"]\n        if not calls:\n            for b in reply.content:\n                if b.type == \"text\":\n                    print(f\"Claude: {b.text}\")\n            break\n        # Several actions can come in one turn: run them in order and stop at the first failure.\n        results, failed = [], False\n        for call in calls:\n            result = {\"type\": \"tool_result\", \"tool_use_id\": call.id, \"toolset_name\": \"computer\"}\n            if failed:\n                results.append({**result, \"content\": \"Not executed: an earlier computer action in this turn failed.\", \"is_error\": True})\n                continue\n            print(f\"Claude: {call.name} {json.dumps(call.input, separators=(',', ':'))}\")\n            try:\n                results.append({**result, \"content\": act(call.name, call.input)})\n            except Exception as e:\n                failed = True\n                results.append({**result, \"content\": f\"Error: {e}\", \"is_error\": True})\n        messages.append({\"role\": \"user\", \"content\": results})\n\n    # The form's server wrote what the browser posted; check it.\n    sh(\"for i in $(seq 50); do test -f /home/user/submission.json && break; sleep 0.2; done\")\n    if not sbx.files.exists(\"/home/user/submission.json\"):\n        raise SystemExit(\"The form was not sent\")\n    saved = json.loads(sbx.files.read(\"/home/user/submission.json\"))\n    print(f\"submission.json: name={saved['name']}, email={saved['email']}, plan={saved['plan']}\")\n    Path(\"desktop.png\").write_bytes(screenshot())\n    print(\"Saved desktop.png\")\n"
+                }
+              ]
+            },
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import Anthropic from \"@anthropic-ai/sdk\";\nimport { readFileSync, writeFileSync } from \"node:fs\";\nimport { Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY\nconst task = \"Sign up for the beta with the form on the screen: name Ada Lovelace, email ada@example.com, Team plan.\";\nconst CLICKS: Record<string, string> = {\n  left_click: \"click 1\",\n  right_click: \"click 3\",\n  middle_click: \"click 2\",\n  double_click: \"click --repeat 2 1\",\n  triple_click: \"click --repeat 3 1\",\n};\n\n// An Xfce desktop with Chrome and xdotool; it deletes itself after 5 minutes even if this program crashes.\nconst sbx = await Sandbox.create(\"desktop\", { timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const sh = (cmd: string, envs: Record<string, string> = {}) =>\n    sbx.commands.run(cmd, { envs: { DISPLAY: \":0\", ...envs }, timeoutMs: 60_000 });\n  const start = (cmd: string) => sbx.commands.run(cmd, { background: true, envs: { DISPLAY: \":0\" } });\n  await start(\"Xvfb :0 -screen 0 1024x768x24 -nolisten tcp\");\n  await sh(\"until xdpyinfo > /dev/null 2>&1; do sleep 0.2; done\");\n  await start(\"startxfce4\");\n  await sbx.files.write(\"/home/user/form_app.py\", readFileSync(new URL(\"../form_app.py\", import.meta.url)));\n  await start(\"python3 /home/user/form_app.py\");\n  await sh(\"until pgrep -x xfdesktop > /dev/null && curl -sf localhost:8000 > /dev/null; do sleep 0.2; done\");\n  await start(\"google-chrome --kiosk --no-first-run --disable-gpu --password-store=basic http://localhost:8000/\");\n  await sh(\"until xdotool search --onlyvisible --name 'Sign up' > /dev/null; do sleep 0.2; done\");\n  console.log(\"Chrome shows a sign-up form on a 1024x768 desktop\");\n\n  const screenshot = async () => {\n    await sh(\"scrot -o /tmp/screen.png\");\n    return Buffer.from(await sbx.files.read(\"/tmp/screen.png\", { format: \"bytes\" }));\n  };\n  // Runs one member of Claude's computer toolset with xdotool. Coordinates are screen pixels, as the screenshots are.\n  const act = async (name: string, input: any): Promise<string | Anthropic.ImageBlockParam[]> => {\n    const xy = (c: number[]) => c.map((n) => Math.round(Number(n))).join(\" \");\n    const at = input.coordinate ? `mousemove ${xy(input.coordinate)} ` : \"\";\n    const held = (cmd: string) => (input.text ? `keydown \"$TEXT\" ${cmd} keyup \"$TEXT\"` : cmd);\n    const xdo = (args: string) => sh(`xdotool ${args}`, { TEXT: String(input.text ?? \"\") });\n    if (name === \"screenshot\") {\n      const data = (await screenshot()).toString(\"base64\");\n      return [{ type: \"image\", source: { type: \"base64\", media_type: \"image/png\", data } }];\n    } else if (CLICKS[name]) await xdo(at + held(CLICKS[name]));\n    else if (name === \"mouse_move\") await xdo(at);\n    else if (name === \"left_click_drag\")\n      await xdo(`mousemove ${xy(input.start_coordinate)} ${held(`mousedown 1 mousemove ${xy(input.coordinate)} mouseup 1`)}`);\n    else if (name === \"left_mouse_down\" || name === \"left_mouse_up\") await xdo(name === \"left_mouse_down\" ? \"mousedown 1\" : \"mouseup 1\");\n    else if (name === \"type\") {\n      // xdotool types \"\\n\" as a key most apps ignore, so press Return between lines.\n      for (const [i, line] of String(input.text).split(\"\\n\").entries()) {\n        if (i > 0) await sh(\"xdotool key Return\");\n        if (line) await sh('xdotool type --delay 20 -- \"$LINE\"', { LINE: line });\n      }\n    }\n    else if (name === \"key\") await xdo(`key --repeat ${Math.round(input.repeat ?? 1)} -- \"$TEXT\"`);\n    else if (name === \"hold_key\") await xdo(`keydown \"$TEXT\" sleep ${Number(input.duration)} keyup \"$TEXT\"`);\n    else if (name === \"scroll\") {\n      const button = { up: 4, down: 5, left: 6, right: 7 }[input.scroll_direction as string];\n      await xdo(at + held(`click --repeat ${Math.round(input.scroll_amount ?? 1)} ${button}`));\n    } else if (name === \"wait\") await sh(`sleep ${Number(input.duration)}`);\n    else if (name === \"cursor_position\") {\n      const { stdout } = await xdo(\"getmouselocation --shell\");\n      return stdout.split(\"\\n\").filter((l) => /^[XY]=/.test(l)).join(\", \");\n    } else throw new Error(`${name} is not available on this desktop`);\n    return \"OK\";\n  };\n\n  const messages: Anthropic.MessageParam[] = [{ role: \"user\", content: task }];\n  for (let turn = 0; turn < 30; turn++) {\n    const reply = await anthropic.messages.create({\n      model: \"claude-opus-5-5\",\n      max_tokens: 16000,\n      // Zoom needs image cropping this executor does not do, so it is turned off.\n      tools: [{ type: \"computer_toolset_20260801\", configs: { zoom: { enabled: false } } }],\n      messages,\n    });\n    messages.push({ role: \"assistant\", content: reply.content });\n    const calls = reply.content.filter((b) => b.type === \"tool_use\");\n    if (calls.length === 0) {\n      for (const b of reply.content) if (b.type === \"text\") console.log(`Claude: ${b.text}`);\n      break;\n    }\n    // Several actions can come in one turn: run them in order and stop at the first failure.\n    const results: Anthropic.ToolResultBlockParam[] = [];\n    let failed = false;\n    for (const call of calls) {\n      const result = { type: \"tool_result\" as const, tool_use_id: call.id, toolset_name: \"computer\" };\n      if (failed) {\n        results.push({ ...result, content: \"Not executed: an earlier computer action in this turn failed.\", is_error: true });\n        continue;\n      }\n      console.log(`Claude: ${call.name} ${JSON.stringify(call.input)}`);\n      try {\n        results.push({ ...result, content: await act(call.name, call.input) });\n      } catch (e) {\n        failed = true;\n        results.push({ ...result, content: `Error: ${(e as Error).message}`, is_error: true });\n      }\n    }\n    messages.push({ role: \"user\", content: results });\n  }\n\n  // The form's server wrote what the browser posted; check it.\n  await sh(\"for i in $(seq 50); do test -f /home/user/submission.json && break; sleep 0.2; done\");\n  if (!(await sbx.files.exists(\"/home/user/submission.json\"))) throw new Error(\"The form was not sent\");\n  const saved = JSON.parse(await sbx.files.read(\"/home/user/submission.json\"));\n  console.log(`submission.json: name=${saved.name}, email=${saved.email}, plan=${saved.plan}`);\n  writeFileSync(\"desktop.png\", await screenshot());\n  console.log(\"Saved desktop.png\");\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "openai-computer-use",
+          "path": "05-browser-and-computer-use/openai-computer-use",
+          "title": "Let an OpenAI computer-use model operate a Linux desktop",
+          "summary": "An OpenAI model with the computer tool sees a sandbox's Xfce desktop in screenshots, writes a shopping list in a text editor and saves it.",
+          "done": "it prints `groceries.txt: milk, eggs, bread`, read from the file the editor saved, and saves `desktop.png`.",
+          "tags": [
+            "openai",
+            "computer use",
+            "desktop",
+            "xdotool"
+          ],
+          "model": "openai",
+          "image": "05-browser-and-computer-use/openai-computer-use/assets/result.png",
+          "imageAlt": "The sandbox's Xfce desktop after the model's actions: Mousepad shows groceries.txt saved with milk, eggs and bread on separate lines",
+          "measured": {
+            "runSeconds": {
+              "python": 9.5,
+              "typescript": 6.1
+            },
+            "costUsdAtMost": 0.000084,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-d23eb912a0d2-b0a6cf84877be539 is ready\nMousepad shows an empty groceries.txt on a 1024x768 desktop\nModel: {\"type\":\"screenshot\"}\nModel: {\"button\":\"left\",\"type\":\"click\",\"x\":320,\"y\":300}\nModel: {\"text\":\"milk\\neggs\\nbread\\n\",\"type\":\"type\"}\nModel: {\"keys\":[\"CTRL\",\"S\"],\"type\":\"keypress\"}\nModel: I wrote milk, eggs and bread on separate lines in groceries.txt and saved it.\ngroceries.txt: milk, eggs, bread\nSaved desktop.png",
+          "how": [
+            "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, xdotool and scrot; `commands.run(..., { background: true })` starts the screen, the session and Mousepad on an empty `groceries.txt`.",
+            "The Responses API's `computer` tool returns `computer_call` items with a batch of `actions` (`click`, `type`, `keypress`, `scroll`, ...). The recipe runs each one with `xdotool` through `commands.run` and answers with a `computer_call_output` holding a fresh `scrot` screenshot, read back with `files.read`.",
+            "The loop ends when the model answers without a `computer_call`. The recipe then reads `groceries.txt` from the sandbox, so the check is the saved file, not the model's report."
+          ],
+          "next": [
+            {
+              "title": "Let Claude fill out a form on a Linux desktop",
+              "href": "../claude-computer-use/"
+            },
+            {
+              "title": "Watch and control a sandbox desktop from your browser",
+              "href": "../live-desktop/"
+            },
+            {
+              "title": "OpenAI's computer use guide",
+              "href": "https://developers.openai.com/api/docs/guides/tools-computer-use"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Let an OpenAI computer-use model operate a Linux desktop\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/openai-computer-use/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- openai-computer-use\n4. Done when: it prints `groceries.txt: milk, eggs, bread`, read from the file the editor saved, and saves `desktop.png`.\nThen explain how python/main.py works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key: `export OPENAI_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- openai-computer-use` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/openai-computer-use/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/openai-computer-use/typescript\n   npm install && node index.ts\n   ```",
+          "kind": "program",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/05-browser-and-computer-use/openai-computer-use",
+          "languages": [
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\", \"openai==3.73.0\"]\n# ///\nimport base64\nimport json\nfrom pathlib import Path\n\nfrom blinkvm import Sandbox\nfrom openai import OpenAI\n\nclient = OpenAI()  # reads OPENAI_API_KEY\ntask = \"In the text editor on the screen, write a shopping list with milk, eggs and bread, one per line, and save it.\"\nBUTTONS = {\"left\": 1, \"wheel\": 2, \"right\": 3, \"back\": 8, \"forward\": 9}\n# The model names keys like a keyboard (CTRL, ENTER); xdotool wants X key names.\nKEYS = {\n    \"ENTER\": \"Return\", \"ESC\": \"Escape\", \"SPACE\": \"space\", \"BACKSPACE\": \"BackSpace\", \"TAB\": \"Tab\", \"DELETE\": \"Delete\",\n    \"CTRL\": \"ctrl\", \"SHIFT\": \"shift\", \"ALT\": \"alt\", \"OPTION\": \"alt\", \"META\": \"super\", \"CMD\": \"super\",\n    \"ARROWUP\": \"Up\", \"ARROWDOWN\": \"Down\", \"ARROWLEFT\": \"Left\", \"ARROWRIGHT\": \"Right\", \"PAGEUP\": \"Page_Up\", \"PAGEDOWN\": \"Page_Down\",\n}  # fmt: skip\n\n\ndef x_key(k):\n    return KEYS.get(k.upper(), k.lower() if len(k) == 1 else k)\n\n\n# An Xfce desktop with xdotool; it deletes itself after 5 minutes even if this program crashes.\nwith Sandbox.create(\"desktop\", timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n\n    def sh(cmd, **envs):\n        return sbx.commands.run(cmd, envs={\"DISPLAY\": \":0\", **envs}, timeout=60)\n\n    def start(cmd):\n        sbx.commands.run(cmd, background=True, envs={\"DISPLAY\": \":0\"})\n\n    start(\"Xvfb :0 -screen 0 1024x768x24 -nolisten tcp\")\n    sh(\"until xdpyinfo > /dev/null 2>&1; do sleep 0.2; done\")\n    start(\"startxfce4\")\n    sh(\"until pgrep -x xfdesktop > /dev/null; do sleep 0.2; done\")\n    sbx.files.write(\"/home/user/Desktop/groceries.txt\", \"\")\n    start(\"mousepad /home/user/Desktop/groceries.txt\")\n    sh(\"until xdotool search --onlyvisible --name 'groceries.txt' > /dev/null; do sleep 0.2; done\")\n    print(\"Mousepad shows an empty groceries.txt on a 1024x768 desktop\")\n\n    def screenshot():\n        sh(\"scrot -o /tmp/screen.png\")\n        return sbx.files.read(\"/tmp/screen.png\", format=\"bytes\")\n\n    def act(a):\n        \"\"\"Runs one computer action with xdotool. Coordinates are screen pixels, as the screenshots are.\"\"\"\n        if a.get(\"keys\") and a[\"type\"] != \"keypress\":\n            raise ValueError(f\"held keys on {a['type']} are not supported\")\n        xy = lambda x, y: f\"{round(x)} {round(y)}\"  # noqa: E731\n        if a[\"type\"] == \"click\":\n            sh(f\"xdotool mousemove {xy(a['x'], a['y'])} click {BUTTONS.get(a.get('button'), 1)}\")\n        elif a[\"type\"] == \"double_click\":\n            sh(f\"xdotool mousemove {xy(a['x'], a['y'])} click --repeat 2 1\")\n        elif a[\"type\"] == \"move\":\n            sh(f\"xdotool mousemove {xy(a['x'], a['y'])}\")\n        elif a[\"type\"] == \"drag\":\n            first, *rest = a[\"path\"]\n            moves = \" \".join(f\"mousemove {xy(p['x'], p['y'])}\" for p in rest)\n            sh(f\"xdotool mousemove {xy(first['x'], first['y'])} mousedown 1 {moves} mouseup 1\")\n        elif a[\"type\"] == \"scroll\":\n            dy, dx = round(a[\"scroll_y\"] / 100), round(a[\"scroll_x\"] / 100)\n            if dy:\n                sh(f\"xdotool mousemove {xy(a['x'], a['y'])} click --repeat {abs(dy)} {5 if dy > 0 else 4}\")\n            if dx:\n                sh(f\"xdotool mousemove {xy(a['x'], a['y'])} click --repeat {abs(dx)} {7 if dx > 0 else 6}\")\n        elif a[\"type\"] == \"keypress\":\n            sh('xdotool key -- \"$KEYS\"', KEYS=\"+\".join(x_key(k) for k in a[\"keys\"]))\n        elif a[\"type\"] == \"type\":\n            # xdotool types \"\\n\" as a key most apps ignore, so press Return between lines.\n            for i, line in enumerate(str(a[\"text\"]).split(\"\\n\")):\n                if i > 0:\n                    sh(\"xdotool key Return\")\n                if line:\n                    sh('xdotool type --delay 20 -- \"$LINE\"', LINE=line)\n        elif a[\"type\"] == \"wait\":\n            sh(\"sleep 2\")\n        elif a[\"type\"] != \"screenshot\":\n            raise ValueError(f\"unknown action {a['type']}\")\n\n    # The whole conversation goes back to the model each turn.\n    conversation = [{\"role\": \"user\", \"content\": task}]\n    for _ in range(30):\n        response = client.responses.create(model=\"gpt-6.2-sol\", tools=[{\"type\": \"computer\"}], input=conversation)\n        output = [item.to_dict() for item in response.output]\n        conversation += output\n        call = next((item for item in output if item[\"type\"] == \"computer_call\"), None)\n        if call is None:\n            print(f\"Model: {response.output_text}\")\n            break\n        if call.get(\"pending_safety_checks\"):\n            raise SystemExit(f\"The model asks for a human check: {call['pending_safety_checks']}\")\n        # A call holds a batch of actions in order; older models send a single `action`.\n        for action in call.get(\"actions\") or [call[\"action\"]]:\n            print(f\"Model: {json.dumps(action, separators=(',', ':'))}\")\n            act(action)\n        image = base64.b64encode(screenshot()).decode()\n        conversation.append({\n            \"type\": \"computer_call_output\",\n            \"call_id\": call[\"call_id\"],\n            \"output\": {\"type\": \"computer_screenshot\", \"image_url\": f\"data:image/png;base64,{image}\", \"detail\": \"original\"},\n        })  # fmt: skip\n\n    # Check the file on disk, not the model's own report.\n    lines = [line for line in sbx.files.read(\"/home/user/Desktop/groceries.txt\").split(\"\\n\") if line]\n    print(f\"groceries.txt: {', '.join(lines)}\")\n    Path(\"desktop.png\").write_bytes(screenshot())\n    print(\"Saved desktop.png\")\n"
+                }
+              ]
+            },
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import OpenAI from \"openai\";\nimport { writeFileSync } from \"node:fs\";\nimport { Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst openai = new OpenAI(); // reads OPENAI_API_KEY\nconst task = \"In the text editor on the screen, write a shopping list with milk, eggs and bread, one per line, and save it.\";\nconst BUTTONS: Record<string, number> = { left: 1, wheel: 2, right: 3, back: 8, forward: 9 };\n// The model names keys like a keyboard (CTRL, ENTER); xdotool wants X key names.\nconst KEYS: Record<string, string> = {\n  ENTER: \"Return\", ESC: \"Escape\", SPACE: \"space\", BACKSPACE: \"BackSpace\", TAB: \"Tab\", DELETE: \"Delete\",\n  CTRL: \"ctrl\", SHIFT: \"shift\", ALT: \"alt\", OPTION: \"alt\", META: \"super\", CMD: \"super\",\n  ARROWUP: \"Up\", ARROWDOWN: \"Down\", ARROWLEFT: \"Left\", ARROWRIGHT: \"Right\", PAGEUP: \"Page_Up\", PAGEDOWN: \"Page_Down\",\n};\nconst xKey = (k: string) => KEYS[k.toUpperCase()] ?? (k.length === 1 ? k.toLowerCase() : k);\n\n// An Xfce desktop with xdotool; it deletes itself after 5 minutes even if this program crashes.\nconst sbx = await Sandbox.create(\"desktop\", { timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const sh = (cmd: string, envs: Record<string, string> = {}) =>\n    sbx.commands.run(cmd, { envs: { DISPLAY: \":0\", ...envs }, timeoutMs: 60_000 });\n  const start = (cmd: string) => sbx.commands.run(cmd, { background: true, envs: { DISPLAY: \":0\" } });\n  await start(\"Xvfb :0 -screen 0 1024x768x24 -nolisten tcp\");\n  await sh(\"until xdpyinfo > /dev/null 2>&1; do sleep 0.2; done\");\n  await start(\"startxfce4\");\n  await sh(\"until pgrep -x xfdesktop > /dev/null; do sleep 0.2; done\");\n  await sbx.files.write(\"/home/user/Desktop/groceries.txt\", \"\");\n  await start(\"mousepad /home/user/Desktop/groceries.txt\");\n  await sh(\"until xdotool search --onlyvisible --name 'groceries.txt' > /dev/null; do sleep 0.2; done\");\n  console.log(\"Mousepad shows an empty groceries.txt on a 1024x768 desktop\");\n\n  const screenshot = async () => {\n    await sh(\"scrot -o /tmp/screen.png\");\n    return Buffer.from(await sbx.files.read(\"/tmp/screen.png\", { format: \"bytes\" }));\n  };\n  // Runs one computer action with xdotool. Coordinates are screen pixels, as the screenshots are.\n  const act = async (a: any) => {\n    if (a.keys?.length && a.type !== \"keypress\") throw new Error(`held keys on ${a.type} are not supported`);\n    const xy = (x: number, y: number) => `${Math.round(x)} ${Math.round(y)}`;\n    if (a.type === \"click\") await sh(`xdotool mousemove ${xy(a.x, a.y)} click ${BUTTONS[a.button] ?? 1}`);\n    else if (a.type === \"double_click\") await sh(`xdotool mousemove ${xy(a.x, a.y)} click --repeat 2 1`);\n    else if (a.type === \"move\") await sh(`xdotool mousemove ${xy(a.x, a.y)}`);\n    else if (a.type === \"drag\") {\n      const [first, ...rest] = a.path as { x: number; y: number }[];\n      await sh(`xdotool mousemove ${xy(first.x, first.y)} mousedown 1 ${rest.map((p) => `mousemove ${xy(p.x, p.y)}`).join(\" \")} mouseup 1`);\n    } else if (a.type === \"scroll\") {\n      const [dy, dx] = [Math.round(a.scroll_y / 100), Math.round(a.scroll_x / 100)];\n      if (dy) await sh(`xdotool mousemove ${xy(a.x, a.y)} click --repeat ${Math.abs(dy)} ${dy > 0 ? 5 : 4}`);\n      if (dx) await sh(`xdotool mousemove ${xy(a.x, a.y)} click --repeat ${Math.abs(dx)} ${dx > 0 ? 7 : 6}`);\n    } else if (a.type === \"keypress\") await sh('xdotool key -- \"$KEYS\"', { KEYS: a.keys.map(xKey).join(\"+\") });\n    else if (a.type === \"type\") {\n      // xdotool types \"\\n\" as a key most apps ignore, so press Return between lines.\n      for (const [i, line] of String(a.text).split(\"\\n\").entries()) {\n        if (i > 0) await sh(\"xdotool key Return\");\n        if (line) await sh('xdotool type --delay 20 -- \"$LINE\"', { LINE: line });\n      }\n    } else if (a.type === \"wait\") await sh(\"sleep 2\");\n    else if (a.type !== \"screenshot\") throw new Error(`unknown action ${a.type}`);\n  };\n\n  // The whole conversation goes back to the model each turn.\n  const input: any[] = [{ role: \"user\", content: task }];\n  for (let turn = 0; turn < 30; turn++) {\n    const response = await openai.responses.create({ model: \"gpt-6.2-sol\", tools: [{ type: \"computer\" }], input });\n    input.push(...response.output);\n    const call: any = response.output.find((item) => item.type === \"computer_call\");\n    if (!call) {\n      console.log(`Model: ${response.output_text}`);\n      break;\n    }\n    if (call.pending_safety_checks?.length) throw new Error(`the model asks for a human check: ${JSON.stringify(call.pending_safety_checks)}`);\n    // A call holds a batch of actions in order; older models send a single `action`.\n    for (const action of call.actions ?? [call.action]) {\n      console.log(`Model: ${JSON.stringify(action)}`);\n      await act(action);\n    }\n    const image = (await screenshot()).toString(\"base64\");\n    input.push({\n      type: \"computer_call_output\",\n      call_id: call.call_id,\n      output: { type: \"computer_screenshot\", image_url: `data:image/png;base64,${image}`, detail: \"original\" },\n    });\n  }\n\n  // Check the file on disk, not the model's own report.\n  const lines = (await sbx.files.read(\"/home/user/Desktop/groceries.txt\")).split(\"\\n\").filter(Boolean);\n  console.log(`groceries.txt: ${lines.join(\", \")}`);\n  writeFileSync(\"desktop.png\", await screenshot());\n  console.log(\"Saved desktop.png\");\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "live-desktop",
+          "path": "05-browser-and-computer-use/live-desktop",
+          "title": "Watch and control a sandbox desktop from your browser",
+          "summary": "Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC link, to watch an agent work or take over the mouse and keyboard.",
+          "done": "it prints `The preview URL serves noVNC: HTTP 200` and a link that opens the desktop in your browser.",
+          "tags": [
+            "desktop",
+            "novnc",
+            "preview url"
+          ],
+          "model": null,
+          "image": "05-browser-and-computer-use/live-desktop/assets/result.png",
+          "imageAlt": "The sandbox's Xfce desktop in a browser tab through noVNC, with a Mousepad window showing a note about the desktop",
+          "measured": {
+            "runSeconds": {
+              "python": 5.3,
+              "typescript": 5.4
+            },
+            "costUsdAtMost": 0.000072,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-a89d9e2ff1d1-265eba90bc231ed6 is ready\nXfce runs on a 1280x800 screen, streamed by noVNC on port 6080\nThe preview URL serves noVNC: HTTP 200, page title \"noVNC\"\nOpen the desktop in your browser:\nhttps://6080-h-a89d9e2ff1d1-265eba90bc231ed6.blinkvm.dev/vnc.html?odr_preview=<token>&autoconnect=true&resize=scale\nSandbox deleted",
+          "how": [
+            "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, xdotool, x11vnc, noVNC, Chrome and Firefox; the recipe starts the virtual screen (`Xvfb`), the session and the stream with `commands.run(..., { background: true })`.",
+            "`ports.previewUrl(6080)` (Python: `ports.preview_url`) signs a URL for that one port. Its `vnc.html` page with `autoconnect=true` opens the live desktop in any browser, with no VNC client to install.",
+            "Run it in a terminal and the sandbox stays up until you press Enter; anywhere else it checks the page and deletes the sandbox at once."
+          ],
+          "next": [
+            {
+              "title": "Let Claude fill out a form on a Linux desktop",
+              "href": "../claude-computer-use/"
+            },
+            {
+              "title": "Let an OpenAI computer-use model operate a Linux desktop",
+              "href": "../openai-computer-use/"
+            },
+            {
+              "title": "Preview URLs and ports",
+              "href": "https://blinkvm.dev/docs/sandboxes/ports/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Watch and control a sandbox desktop from your browser\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/typescript\n3. npm install && node index.ts\n4. Done when: it prints `The preview URL serves noVNC: HTTP 200` and a link that opens the desktop in your browser.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`",
+          "kind": "program",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/05-browser-and-computer-use/live-desktop",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { createInterface } from \"node:readline/promises\";\nimport { Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst note = `This Linux desktop runs in a BlinkVM sandbox.\n\nClick and type here: noVNC sends your mouse and keyboard.\nAn agent driving it with xdotool shows up here live.\n`;\n\n// Xfce, xdotool, x11vnc and noVNC come with the template; it deletes itself after 5 minutes even if this program crashes.\nconst sbx = await Sandbox.create(\"desktop\", { timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const start = (cmd: string) => sbx.commands.run(cmd, { background: true, envs: { DISPLAY: \":0\" } });\n  const waitFor = (check: string) => sbx.commands.run(`until ${check}; do sleep 0.2; done`, { timeoutMs: 60_000 });\n\n  await start(\"Xvfb :0 -screen 0 1280x800x24 -nolisten tcp\");\n  await waitFor(\"xdpyinfo -display :0 > /dev/null 2>&1\");\n  await start(\"startxfce4\");\n  await waitFor(\"pgrep -x xfdesktop > /dev/null\");\n  await sbx.files.write(\"/home/user/Desktop/hello.txt\", note);\n  await start(\"mousepad /home/user/Desktop/hello.txt\");\n\n  // x11vnc shares the screen; noVNC turns it into a web page with a WebSocket on port 6080.\n  await start(\"x11vnc -display :0 -forever -shared -nopw -rfbport 5900\");\n  await start(\"/opt/noVNC/utils/novnc_proxy --vnc localhost:5900 --listen 6080 --web /opt/noVNC\");\n  await waitFor(\"curl -sf http://localhost:6080/vnc.html > /dev/null\");\n  console.log(\"Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080\");\n\n  // A signed URL for port 6080 only; autoconnect opens the desktop as soon as the page loads.\n  const url = new URL(await sbx.ports.previewUrl(6080));\n  url.pathname = \"/vnc.html\";\n  url.searchParams.set(\"autoconnect\", \"true\");\n  url.searchParams.set(\"resize\", \"scale\");\n\n  const res = await fetch(url);\n  const title = (await res.text()).match(/<title>(.*?)<\\/title>/)?.[1];\n  console.log(`The preview URL serves noVNC: HTTP ${res.status}, page title \"${title}\"`);\n  console.log(`Open the desktop in your browser:\\n${url}`);\n\n  if (process.stdin.isTTY) {\n    const rl = createInterface({ input: process.stdin, output: process.stdout });\n    await rl.question(\"Press Enter to delete the sandbox \");\n    rl.close();\n  }\n} finally {\n  await sbx.kill();\n  console.log(\"Sandbox deleted\");\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\", \"httpx==0.29.0\"]\n# ///\nimport re\nimport sys\nfrom urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit\n\nimport httpx\nfrom blinkvm import Sandbox\n\nnote = \"\"\"This Linux desktop runs in a BlinkVM sandbox.\n\nClick and type here: noVNC sends your mouse and keyboard.\nAn agent driving it with xdotool shows up here live.\n\"\"\"\n\n# Xfce, xdotool, x11vnc and noVNC come with the template; it deletes itself after 5 minutes even if this program crashes.\nwith Sandbox.create(\"desktop\", timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n\n    def start(cmd):\n        sbx.commands.run(cmd, background=True, envs={\"DISPLAY\": \":0\"})\n\n    def wait_for(check):\n        sbx.commands.run(f\"until {check}; do sleep 0.2; done\", timeout=60)\n\n    start(\"Xvfb :0 -screen 0 1280x800x24 -nolisten tcp\")\n    wait_for(\"xdpyinfo -display :0 > /dev/null 2>&1\")\n    start(\"startxfce4\")\n    wait_for(\"pgrep -x xfdesktop > /dev/null\")\n    sbx.files.write(\"/home/user/Desktop/hello.txt\", note)\n    start(\"mousepad /home/user/Desktop/hello.txt\")\n\n    # x11vnc shares the screen; noVNC turns it into a web page with a WebSocket on port 6080.\n    start(\"x11vnc -display :0 -forever -shared -nopw -rfbport 5900\")\n    start(\"/opt/noVNC/utils/novnc_proxy --vnc localhost:5900 --listen 6080 --web /opt/noVNC\")\n    wait_for(\"curl -sf http://localhost:6080/vnc.html > /dev/null\")\n    print(\"Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080\")\n\n    # A signed URL for port 6080 only; autoconnect opens the desktop as soon as the page loads.\n    u = urlsplit(sbx.ports.preview_url(6080))\n    query = urlencode([*parse_qsl(u.query), (\"autoconnect\", \"true\"), (\"resize\", \"scale\")])\n    url = urlunsplit((u.scheme, u.netloc, \"/vnc.html\", query, \"\"))\n\n    res = httpx.get(url, timeout=30)\n    title = re.search(r\"<title>(.*?)</title>\", res.text)\n    print(f'The preview URL serves noVNC: HTTP {res.status_code}, page title \"{title and title[1]}\"')\n    print(f\"Open the desktop in your browser:\\n{url}\")\n\n    if sys.stdin.isatty():\n        input(\"Press Enter to delete the sandbox \")\nprint(\"Sandbox deleted\")\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "06-frameworks",

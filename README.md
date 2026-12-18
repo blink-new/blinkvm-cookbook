@@ -1,6 +1,6 @@
 # BlinkVM Cookbook
 
-Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents that start in under a second) and GitHub Actions runners. 32 recipes, 60 programs in TypeScript and Python, every one run against production on every change.
+Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents that start in under a second) and GitHub Actions runners. 36 recipes, 68 programs in TypeScript and Python, every one run against production on every change.
 
 **Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).**
 
@@ -64,6 +64,15 @@ Run AI-written apps in a sandbox and share them at a live HTTPS preview URL: Rea
 - [Publish a Streamlit dashboard from a sandbox](04-app-previews/streamlit-dashboard/): Turn 14 days of bike rental counts into a live bar chart, then open the signed link in Chromium to verify the dashboard. <sub>Python, TypeScript</sub>
 - [Preview an Expo app in the browser](04-app-previews/expo-preview/): Edit an Expo Router screen and open a water tracker built with React Native at a signed web URL. <sub>TypeScript, Python</sub>
 - [Build an AI data analyst web app with Next.js](04-app-previews/ai-data-analyst-app/): Ask Claude a question about a CSV and get a Next.js report with the answer, the Python behind it and a downloadable chart. <sub>TypeScript · Anthropic key optional</sub>
+
+### [Browser and computer use](05-browser-and-computer-use/)
+
+Drive a headless browser, or give a model a full Linux desktop to see, click and type on.
+
+- [Screenshot and scrape a web page with Playwright, get PNG and JSON back](05-browser-and-computer-use/browser-automation/): Headless Chromium in a sandbox loads a page that renders with JavaScript, saves a screenshot and extracts every product into JSON. <sub>TypeScript, Python</sub>
+- [Let Claude fill out a form on a Linux desktop](05-browser-and-computer-use/claude-computer-use/): Claude sees a sandbox's desktop in screenshots and clicks and types through its computer use tools until a sign-up form in Chrome is filled in and sent. <sub>Python, TypeScript · Anthropic key optional</sub>
+- [Let an OpenAI computer-use model operate a Linux desktop](05-browser-and-computer-use/openai-computer-use/): An OpenAI model with the computer tool sees a sandbox's Xfce desktop in screenshots, writes a shopping list in a text editor and saves it. <sub>Python, TypeScript · OpenAI key optional</sub>
+- [Watch and control a sandbox desktop from your browser](05-browser-and-computer-use/live-desktop/): Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC link, to watch an agent work or take over the mouse and keyboard. <sub>TypeScript, Python</sub>
 
 ### [Agent frameworks and MCP](06-frameworks/)
 
