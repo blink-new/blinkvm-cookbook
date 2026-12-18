@@ -8,7 +8,7 @@ Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a Blin
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 85 s | under $0.002 | Python | a BlinkVM key |
+| about 80 s | under $0.002 | Python | a BlinkVM key |
 
 ## Run it
 
@@ -50,7 +50,6 @@ import os
 import subprocess
 import sys
 import tempfile
-import time
 from datetime import datetime
 from pathlib import Path
 
@@ -62,7 +61,8 @@ jobs = Path(tempfile.mkdtemp())
 builds = jobs / "builds.jsonl"
 env = {**os.environ, "HARBOR_BUILDS_FILE": str(builds),
        "PYTHONPATH": os.pathsep.join(filter(None, [str(here), os.environ.get("PYTHONPATH")]))}
-started_ms = time.time() * 1000
+# Harbor rebuilds a failed or stale template under its old name, so remember which of its templates exist already.
+existed = {t["name"] for t in Template.list() if t.get("name", "").startswith("harbor-")}
 print(f"Running Terminal-Bench 2.0 task {TASK} with Harbor's oracle agent on BlinkVM")
 try:
     # Harbor builds a template from the task's image the first time and reuses it after that.
@@ -74,16 +74,17 @@ try:
     if run.returncode != 0:
         sys.exit(f"harbor run failed:\n{run.stdout}\n{run.stderr}")
 finally:
-    # Delete only a template this run created, and only while it still holds this run's build. A template that existed
-    # before is left alone. Drop this loop to keep the template: the next run then starts in about 2 s.
+    # Delete only a template that did not exist before this run and still holds the build this run started. One that
+    # existed before is never deleted. Drop this loop to keep the template: the next run then starts in about 2 s.
     for line in builds.read_text().splitlines() if builds.exists() else []:
         built = json.loads(line)
-        info = Template.get_info(built["name"])
-        if info.get("buildSandboxId") == built["buildSandboxId"] and float(info.get("createdAt") or 0) >= started_ms - 5000:
+        if built["name"] in existed:
+            print(f"Kept template {built['name']}: it existed before this run")
+        elif Template.get_info(built["name"]).get("buildSandboxId") == built["buildSandboxId"]:
             Template.delete(built["name"])
             print(f"Deleted template {built['name']}, which this run built")
         else:
-            print(f"Kept template {built['name']}: it is not a new template holding this run's build")
+            print(f"Kept template {built['name']}: another build replaced this run's")
 
 if not builds.exists():
     print("Reused a template built by an earlier run")
@@ -133,8 +134,8 @@ class RecordingBlinkVMEnvironment(BlinkVMEnvironment):
 ```text
 Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM
 Deleted template harbor-fix-git-c953bdd907df, which this run built
-Task fix-git ran in BlinkVM sandbox h-a89d9e2ff1d1-48fe91e5475a5cd9
-Setup 58.3 s, solution 0.7 s, tests 5.5 s
+Task fix-git ran in BlinkVM sandbox h-b4d442872c61-4ab1fe89946aad70
+Setup 58.7 s, solution 0.6 s, tests 7.6 s
 Oracle solution reward: 1.0
 ```
 
@@ -142,7 +143,7 @@ Oracle solution reward: 1.0
 
 - Harbor's BlinkVM environment is in review upstream ([harbor-framework/harbor#4890](https://github.com/harbor-framework/harbor/pull/4890)). Until it merges, the script header installs Harbor from that pull request's branch, pinned to commit `dd141fc9`.
 - `harbor run -d terminal-bench@2.0 -i fix-git -a oracle` builds a BlinkVM template from the task's image (about a minute the first time), starts a sandbox from it, applies the task's reference solution, and runs the task's tests. The `oracle` agent calls no model.
-- `blinkvm_builds.py` is Harbor's BlinkVM environment plus a record of each template build it starts: the name and `buildSandboxId` from the build call's answer. Afterwards `Template.delete` removes only a template created during this run that still holds that build; templates that existed before are left alone. Drop the delete loop to keep the template, and later runs start in about 2 s.
+- `blinkvm_builds.py` is Harbor's BlinkVM environment plus a record of each template build it starts: the name and `buildSandboxId` from the build call's answer. Before the run, a read-only `Template.list()` notes which `harbor-` templates already exist. Afterwards `Template.delete` removes only a template that was absent before and still holds this run's build; one that existed before is never deleted. Drop the delete loop to keep the template, and later runs start in about 2 s.
 - To grade a real agent, swap `-a oracle` for an agent such as `-a claude-code -m <model>`, and raise `-n` to run many trials at once.
 
 ## Next steps
