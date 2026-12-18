@@ -1,0 +1,5 @@
+Sandbox h-b4d442872c61-be97f83e3e43f026 is ready
+Browser sandbox h-f1f4f3d671c1-c413f285f4f6ddfc is ready
+Bike rentals
+Weekly rides: 604
+Preview host: 8501-h-b4d442872c61-be97f83e3e43f026.blinkvm.dev

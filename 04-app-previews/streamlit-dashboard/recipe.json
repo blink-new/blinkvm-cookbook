@@ -1,0 +1,59 @@
+{
+  "title": "Publish a Streamlit dashboard from a sandbox",
+  "summary": "Turn 14 days of bike rental counts into a live bar chart, then open the signed link in Chromium to verify the dashboard.",
+  "done": "the browser reads `Bike rentals` and `Weekly rides: 604` from the live dashboard.",
+  "order": 3,
+  "tags": [
+    "streamlit",
+    "charts",
+    "playwright"
+  ],
+  "model": null,
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Browser sandbox \\S+ is ready$",
+    "^Bike rentals$",
+    "^Weekly rides: 604$",
+    "^Preview host: 8501-[\\w-]+\\.blinkvm\\.dev$"
+  ],
+  "how": [
+    "`Sandbox.create(\"streamlit\")` starts Streamlit on port 8501. `files.write` replaces `/home/user/app/app.py` with the dashboard.",
+    "`ports.preview_url` (TypeScript `ports.previewUrl`) signs the URL. Streamlit sends the chart over a WebSocket after the browser connects.",
+    "`commands.run` opens the URL in a second sandbox with Playwright. Chromium reads the heading and weekly total and waits for the chart’s Rides axis.",
+    "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
+  ],
+  "next": [
+    {
+      "title": "Edit a running React app",
+      "href": "../live-app-preview/"
+    },
+    {
+      "title": "Explore the template gallery",
+      "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/"
+    },
+    {
+      "title": "Share a port with a signed URL",
+      "href": "https://blinkvm.dev/docs/sandboxes/ports/"
+    }
+  ],
+  "imageAlt": "The Bike rentals dashboard shows 604 rides in the last week and a teal bar chart of daily rentals for June 1–14.",
+  "image": "assets/result.png",
+  "languages": {
+    "python": {
+      "run": "uv run --quiet main.py"
+    },
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 11.2,
+      "typescript": 10.8
+    },
+    "costUsdAtMost": 0.000247,
+    "sandboxes": 2,
+    "date": "2026-12-18"
+  }
+}

@@ -1,0 +1,232 @@
+# Edit a running React app and share a live preview URL
+
+Replace a React component in a running Vite project and share a signed link to an interactive color palette.
+
+**Done when:** it prints `Vite served: Coastal dusk` and the preview host. Open the link in your terminal and click **Next palette** to switch to Alpine lake.
+
+![Coastal dusk shows five swatches from navy to coral, their hex codes and a Next palette button.](assets/result.png)
+
+| Runs in | Sandbox cost per run | Languages | You need |
+| --- | --- | --- | --- |
+| about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+
+## Run it
+
+1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).
+
+   ```sh
+   export BLINK_SANDBOX_API_KEY=odr_sk_...
+   ```
+
+2. Run it:
+
+   **TypeScript** (Node 22.18 or later)
+
+   ```sh
+   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
+   cd blinkvm-cookbook/04-app-previews/live-app-preview/typescript
+   npm install && node index.ts
+   ```
+
+   **Python** (uv)
+
+   ```sh
+   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
+   cd blinkvm-cookbook/04-app-previews/live-app-preview/python
+   uv run main.py
+   ```
+
+   No uv? `pip install blinkvm==1.0.6 && python main.py`
+
+## The code
+
+### TypeScript: `typescript/index.ts`
+
+```ts
+import { setTimeout as sleep } from "node:timers/promises";
+import { Sandbox, SandboxError } from "@blinkdotnew/blinkvm";
+
+// The first start of a template can return 503 while it warms up.
+async function start(template: string) {
+  const deadline = Date.now() + 75_000;
+  for (;;) {
+    try {
+      return await Sandbox.create(template, { timeoutMs: 5 * 60_000 });
+    } catch (error) {
+      if (!(error instanceof SandboxError && error.status === 503) || Date.now() >= deadline) throw error;
+      await sleep(3000);
+    }
+  }
+}
+
+const sbx = await start("vite-react");
+try {
+  console.log(`Sandbox ${sbx.sandboxId} is ready`);
+  await sbx.files.write("/home/user/app/src/App.tsx", `import { useState } from "react";
+
+const palettes = {
+  "Coastal dusk": ["#152E47", "#28797D", "#9ED6CB", "#FFCD82", "#EE735B"],
+  "Alpine lake": ["#123F3E", "#518779", "#C9D6AC", "#E3EAF0", "#87ABCF"],
+};
+
+export default function App() {
+  const [dusk, setDusk] = useState(true);
+  const name = dusk ? "Coastal dusk" : "Alpine lake";
+  return <main style={{position:"fixed", inset:0, background:"#F7F5EF", display:"grid", placeItems:"center"}}>
+    <section style={{width:"min(88vw, 880px)", textAlign:"left", color:"#152E47"}}>
+      <strong style={{letterSpacing:3, fontSize:13}}>FIELD NOTES / PALETTES</strong>
+      <h1 style={{font:"bold clamp(36px, 7vw, 80px) Georgia", margin:"14px 0 32px", color:"inherit"}}>{name}</h1>
+      <div style={{display:"flex", borderRadius:20, overflow:"hidden"}}>
+        {palettes[name].map(hex => <div key={hex} style={{flex:1, background:"white", textAlign:"center"}}>
+          <div style={{height:"32vh", background:hex}} />
+          <code style={{display:"block", padding:"18px 0", fontSize:"min(2.5vw, 16px)"}}>{hex}</code>
+        </div>)}
+      </div>
+      <button style={{marginTop:32, background:"#152E47", color:"white", padding:"14px 24px",
+        fontSize:16, border:0, borderRadius:32, cursor:"pointer"}} onClick={() => setDusk(!dusk)}>
+        Next palette →
+      </button>
+    </section>
+  </main>;
+}`);
+
+  const url = new URL(await sbx.ports.previewUrl(5173));
+  // Keep the signature and request the module Vite compiles for the browser.
+  const moduleUrl = new URL(url);
+  moduleUrl.pathname = "/src/App.tsx";
+  const deadline = Date.now() + 60_000;
+  let title;
+  while (!title && Date.now() < deadline) {
+    const page = await fetch(moduleUrl, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
+    if (page?.ok) title = (await page.text()).match(/Coastal dusk/)?.[0];
+    if (!title) await sleep(1000);
+  }
+  if (!title) throw new Error("Vite did not serve the edited component");
+  console.log("Vite served:", title);
+  console.log("Preview host:", url.host);
+  if (process.stdout.isTTY) {
+    console.log("Open within 60 seconds:", url.href);
+    await sleep(60_000);
+  }
+} finally {
+  await sbx.kill();
+}
+```
+
+### Python: `python/main.py`
+
+```python
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["blinkvm==1.0.6"]
+# ///
+import re
+import sys
+import time
+from urllib.error import URLError
+from urllib.request import urlopen
+from urllib.parse import urlsplit
+
+from blinkvm import Sandbox, SandboxError
+
+
+def start(template):
+    # The first start of a template can return 503 while it warms up.
+    deadline = time.monotonic() + 75
+    while True:
+        try:
+            return Sandbox.create(template, timeout=300)
+        except SandboxError as error:
+            if error.status != 503 or time.monotonic() >= deadline:
+                raise
+            time.sleep(3)
+
+
+with start("vite-react") as sbx:
+    print(f"Sandbox {sbx.sandbox_id} is ready")
+    sbx.files.write("/home/user/app/src/App.tsx", '''import { useState } from "react";
+
+const palettes = {
+  "Coastal dusk": ["#152E47", "#28797D", "#9ED6CB", "#FFCD82", "#EE735B"],
+  "Alpine lake": ["#123F3E", "#518779", "#C9D6AC", "#E3EAF0", "#87ABCF"],
+};
+
+export default function App() {
+  const [dusk, setDusk] = useState(true);
+  const name = dusk ? "Coastal dusk" : "Alpine lake";
+  return <main style={{position:"fixed", inset:0, background:"#F7F5EF", display:"grid", placeItems:"center"}}>
+    <section style={{width:"min(88vw, 880px)", textAlign:"left", color:"#152E47"}}>
+      <strong style={{letterSpacing:3, fontSize:13}}>FIELD NOTES / PALETTES</strong>
+      <h1 style={{font:"bold clamp(36px, 7vw, 80px) Georgia", margin:"14px 0 32px", color:"inherit"}}>{name}</h1>
+      <div style={{display:"flex", borderRadius:20, overflow:"hidden"}}>
+        {palettes[name].map(hex => <div key={hex} style={{flex:1, background:"white", textAlign:"center"}}>
+          <div style={{height:"32vh", background:hex}} />
+          <code style={{display:"block", padding:"18px 0", fontSize:"min(2.5vw, 16px)"}}>{hex}</code>
+        </div>)}
+      </div>
+      <button style={{marginTop:32, background:"#152E47", color:"white", padding:"14px 24px",
+        fontSize:16, border:0, borderRadius:32, cursor:"pointer"}} onClick={() => setDusk(!dusk)}>
+        Next palette →
+      </button>
+    </section>
+  </main>;
+}''')
+
+    url = urlsplit(sbx.ports.preview_url(5173))
+    # Keep the signature and request the module Vite compiles for the browser.
+    module_url = url._replace(path="/src/App.tsx").geturl()
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        try:
+            with urlopen(module_url, timeout=10) as page:
+                title = re.search("Coastal dusk", page.read().decode())
+                if title:
+                    break
+        except (URLError, TimeoutError):
+            pass
+        time.sleep(1)
+    else:
+        raise RuntimeError("Vite did not serve the edited component")
+    print("Vite served:", title.group())
+    print("Preview host:", url.netloc)
+    if sys.stdout.isatty():
+        print("Open within 60 seconds:", url.geturl())
+        time.sleep(60)
+```
+
+## What you'll see
+
+```text
+Sandbox h-b4d442872c61-813057b40af6bfe5 is ready
+Vite served: Coastal dusk
+Preview host: 5173-h-b4d442872c61-813057b40af6bfe5.blinkvm.dev
+```
+
+## How it works
+
+- `Sandbox.create("vite-react")` starts Vite on port 5173. `files.write` replaces `src/App.tsx` while the server runs.
+- `ports.previewUrl` (Python `ports.preview_url`) signs the link. The check fetches `/src/App.tsx` with the same signature because the root HTML only loads the JavaScript.
+- In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host.
+- Swap `vite-react` for `nextjs` or `vue` in `Sandbox.create`. For Next.js edit `src/app/page.tsx` and check `/` on port 3000. For Vue edit `src/App.vue` and check that module on port 5173.
+
+## Next steps
+
+- [Generate the component with Claude](../prompt-to-app/)
+- [Share a port with a signed URL](https://blinkvm.dev/docs/sandboxes/ports/)
+- [Explore the template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/)
+
+<details>
+<summary>Copy a prompt for your coding agent</summary>
+
+```text
+Run the BlinkVM cookbook recipe "Edit a running React app and share a live preview URL" and show me the result.
+1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/live-app-preview/typescript
+3. npm install && node index.ts
+4. Done when: it prints `Vite served: Coastal dusk` and the preview host. Open the link in your terminal and click **Next palette** to switch to Alpine lake.
+Then explain how typescript/index.ts works and how I would use it in my project.
+```
+
+</details>
+
+<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
