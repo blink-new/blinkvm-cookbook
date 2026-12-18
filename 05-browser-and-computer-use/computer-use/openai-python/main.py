@@ -4,6 +4,7 @@
 # ///
 import base64
 import json
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -47,8 +48,10 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     print("Chrome shows a sign-up form on a 1024x768 desktop")
 
     # Every screen the model sees is also kept, with the mouse pointer drawn in, in a new folder for this run.
-    shot_dir = Path("screenshots") / datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
-    shot_dir.mkdir(parents=True, exist_ok=True)
+    # The random suffix keeps two runs that start in the same second apart.
+    Path("screenshots").mkdir(exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
+    shot_dir = Path("screenshots") / Path(tempfile.mkdtemp(prefix=f"{stamp}-", dir="screenshots")).name
     shots = []
 
     def screenshot():

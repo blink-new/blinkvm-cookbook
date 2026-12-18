@@ -2,7 +2,7 @@
 
 A model sees a sandbox's desktop in screenshots, clicks and types until a sign-up form in Chrome is sent, and the recipe checks what the form saved.
 
-**Done when:** it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>/` folder.
+**Done when:** it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>-<random>/` folder.
 
 ![Screenshots from a real run, in order: the blank sign-up form in Chrome, the name and email typed in, the Team plan picked, and the thank-you page for Ada Lovelace](assets/result.gif)
 
@@ -45,6 +45,7 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
 # ///
 import base64
 import json
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -83,8 +84,10 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     print("Chrome shows a sign-up form on a 1024x768 desktop")
 
     # Every screen the model sees is also kept, with the mouse pointer drawn in, in a new folder for this run.
-    shot_dir = Path("screenshots") / datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
-    shot_dir.mkdir(parents=True, exist_ok=True)
+    # The random suffix keeps two runs that start in the same second apart.
+    Path("screenshots").mkdir(exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
+    shot_dir = Path("screenshots") / Path(tempfile.mkdtemp(prefix=f"{stamp}-", dir="screenshots")).name
     shots = []
 
     def screenshot():
@@ -228,7 +231,7 @@ Run the BlinkVM cookbook recipe "Let Claude or an OpenAI model fill out a form o
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/computer-use/claude-python
 3. uv run main.py
    If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- computer-use:claude-python
-4. Done when: it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>/` folder.
+4. Done when: it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>-<random>/` folder.
 Then explain how claude-python/main.py works and how I would use it in my project.
 ```
 

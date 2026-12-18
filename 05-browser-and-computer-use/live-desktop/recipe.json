@@ -1,7 +1,7 @@
 {
   "title": "Watch and control a sandbox desktop from your browser",
   "summary": "Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC link, to watch an agent work or take over the mouse and keyboard.",
-  "done": "it prints `The preview URL serves noVNC: HTTP 200`; run in a terminal, it also prints a signed link that opens the desktop in your browser.",
+  "done": "it prints `VNC handshake: RFB 003.008`, read through the signed preview URL; run in a terminal, it also prints that link, which opens the desktop in your browser.",
   "order": 3,
   "tags": [
     "desktop",
@@ -13,12 +13,13 @@
     "^Sandbox \\S+ is ready$",
     "^Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080$",
     "^The preview URL serves noVNC: HTTP 200, page title \"noVNC\"$",
+    "^VNC handshake: RFB 003\\.\\d{3}$",
     "^noVNC is served at https://6080-\\S+/vnc\\.html; run this in a terminal to get the signed link$",
     "^Sandbox deleted$"
   ],
   "how": [
     "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, xdotool, x11vnc, noVNC, Chrome and Firefox; the recipe starts the virtual screen (`Xvfb`), the session and the stream with `commands.run(..., { background: true })`.",
-    "`ports.previewUrl(6080)` (Python: `ports.preview_url`) signs a URL for that one port. Its `vnc.html` page with `autoconnect=true` opens the live desktop in any browser, with no VNC client to install.",
+    "`ports.previewUrl(6080)` (Python: `ports.preview_url`) signs a URL for that one port. Its `vnc.html` page with `autoconnect=true` opens the live desktop in any browser, with no VNC client to install. The recipe proves the stream works by opening noVNC's WebSocket through that link and reading the VNC server's `RFB 003.008` greeting.",
     "Run it in a terminal and it prints the signed link and keeps the sandbox up until you press Enter, or for 5 minutes, when it deletes itself. Anywhere else (CI, a log file) it prints only the host, because the link opens the desktop for anyone who has it, and deletes the sandbox at once."
   ],
   "next": [
@@ -51,7 +52,7 @@
       "typescript": 5.1,
       "python": 5.1
     },
-    "costUsdAtMost": 0.00008,
+    "costUsdAtMost": 8e-05,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

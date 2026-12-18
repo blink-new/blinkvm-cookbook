@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { Sandbox } from "@blinkdotnew/blinkvm";
 
 const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
@@ -31,8 +31,9 @@ try {
   console.log("Chrome shows a sign-up form on a 1024x768 desktop");
 
   // Every screen the model sees is also kept, with the mouse pointer drawn in, in a new folder for this run.
-  const shotDir = `screenshots/${new Date().toISOString().slice(0, 19).replace(/:/g, "-")}`;
-  mkdirSync(shotDir, { recursive: true });
+  // The random suffix keeps two runs that start in the same second apart.
+  mkdirSync("screenshots", { recursive: true });
+  const shotDir = mkdtempSync(`screenshots/${new Date().toISOString().slice(0, 19).replace(/:/g, "-")}-`);
   let shots = 0;
   const screenshot = async () => {
     await sh("scrot --pointer -o /tmp/screen.png");
