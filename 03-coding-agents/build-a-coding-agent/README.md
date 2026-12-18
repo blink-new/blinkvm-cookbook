@@ -6,9 +6,9 @@ Claude reads a repo, writes a fix and runs the tests through three tools you run
 
 ![Your agent's loop made 4 tool calls: read_file slugify.test.js, read_file slugify.js, write_file slugify.js, run_command npm test. Tests went from 1 passed, 1 failed to 2 passed, 0 failed](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 5 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 3–5 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -27,7 +27,7 @@ Claude reads a repo, writes a fix and runs the tests through three tools you run
    cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent
    ```
 
-4. Run the TypeScript variant (Node 22.18 or later):
+4. Run the TypeScript variant (Node 22.18 or later, runs in about 3 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -35,7 +35,7 @@ Claude reads a repo, writes a fix and runs the tests through three tools you run
 
    Other variants, from the same folder:
 
-   - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
+   - **Python** (uv, ANTHROPIC_API_KEY, runs in about 5 s): `cd python && uv run main.py`
 
    No model key? From the cookbook root, `npm run recipe -- build-a-coding-agent:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `typescript`, `python`; `npm run recipe -- build-a-coding-agent` runs them all.
 
@@ -150,7 +150,7 @@ try {
   for (const f of testFiles) await sbx.files.write(`${repo}/${f}`, readFileSync(new URL(f, local), "utf8"));
   const after = await run(sbx, testCommand);
   console.log(`Tests after: ${count(after.stdout, "pass")} passed, ${count(after.stdout, "fail")} failed`);
-  const diff = (await run(sbx, "git diff start")).stdout;
+  const diff = (await run(sbx, "git add -A && git diff --cached start")).stdout;
   console.log(diff);
   const passed = new Set([...after.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
   const failing = testNames.filter((t) => !passed.has(t));
@@ -170,7 +170,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-8640472b76d0-bb0e5b37553cd153 is ready
+Sandbox h-fe73c71d4011-6abc5f65205035fa is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 > read_file slugify.test.js
@@ -191,7 +191,7 @@ index 4874ae3..b0443f9 100644
  }
 ```
 
-In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ. Model calls add to the run time shown here, and to the sandbox cost only while a sandbox is running during the call.
 
 ## How it works
 

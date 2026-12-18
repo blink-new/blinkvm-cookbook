@@ -35,8 +35,9 @@ try {
     messages.push({ role: "assistant", content: reply.content });
     const calls = reply.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
     if (calls.length === 0) {
-      for (const b of reply.content) if (b.type === "text") console.log(`Claude: ${b.text}`);
-      answered = true;
+      const text = reply.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim();
+      if (text) console.log(`Claude: ${text}`);
+      answered = text !== "";
       break;
     }
     const results: Anthropic.ToolResultBlockParam[] = [];
@@ -48,13 +49,13 @@ try {
         ? `${run.error.name}: ${run.error.value}`
         : [...run.logs.stdout, run.results.find((r) => r.isMainResult)?.text ?? ""].join("").trim();
       console.log(`Sandbox prints: ${output}`);
-      // A chart comes back as a base64 PNG result; save it here and tell Claude it was shown.
+      // A chart comes back as a base64 PNG result; save it to chart.png and tell Claude it was saved there.
       for (const r of run.results) {
         if (!r.png) continue;
         const png = Buffer.from(r.png, "base64");
         writeFileSync("chart.png", png);
         console.log(`Saved the chart to chart.png (${png.readUInt32BE(16)}x${png.readUInt32BE(20)} pixels)`);
-        output += "\n[The chart was shown to the user.]";
+        output += "\n[The chart was saved as chart.png for the user.]";
         charted = true;
       }
       results.push({ type: "tool_result", tool_use_id: call.id, content: output, is_error: Boolean(run.error) });
@@ -62,7 +63,7 @@ try {
     messages.push({ role: "user", content: results });
   }
   // The recipe promises an answer and a chart: fail loudly if either is missing.
-  if (!answered) throw new Error("Claude did not give a final answer within 10 turns");
+  if (!answered) throw new Error("Claude did not give a non-empty final answer within 10 turns");
   if (!charted) throw new Error("no chart came back, so chart.png was not written");
 } finally {
   await sbx.kill();

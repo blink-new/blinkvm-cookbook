@@ -1,6 +1,6 @@
-Sandbox h-065f937bf707-d31e6523b67921a0 is ready
+Sandbox h-6d76fd5e24ee-a64d2e6ba1ffa776 is ready
 Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080
 The preview URL serves noVNC: HTTP 200, page title "noVNC"
 VNC handshake: RFB 003.008
-noVNC is served at https://6080-h-065f937bf707-d31e6523b67921a0.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
+noVNC is served at https://6080-h-6d76fd5e24ee-a64d2e6ba1ffa776.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
 Sandbox deleted

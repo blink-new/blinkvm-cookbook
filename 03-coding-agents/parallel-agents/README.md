@@ -2,11 +2,11 @@
 
 Run three Claude Code agents at once, one sandbox each, with a different approach each; run the tests on every patch and keep the one that passes.
 
-**Done when:** it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.
+**Done when:** it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected, `Candidate 3: 2 passed, 0 failed, kept`, and the kept patch shows both `slugify.js` and the new `dashes.js`.
 
 ![Three agents raced in their own sandboxes. Candidate 1: 1 passed, 1 failed, rejected. Candidate 2: 1 passed, 1 failed, rejected. Candidate 3: 2 passed, 0 failed, kept. The patch from candidate 3 was kept](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
 | about 6 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
@@ -27,7 +27,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
    cd blinkvm-cookbook/03-coding-agents/parallel-agents
    ```
 
-4. Run the TypeScript variant (Node 22.18 or later):
+4. Run the TypeScript variant (Node 22.18 or later, runs in about 6 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -35,7 +35,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
 
    Other variants, from the same folder:
 
-   - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
+   - **Python** (uv, ANTHROPIC_API_KEY, runs in about 6 s): `cd python && uv run main.py`
 
    No model key? From the cookbook root, `npm run recipe -- parallel-agents:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `typescript`, `python`; `npm run recipe -- parallel-agents` runs them all.
 
@@ -53,7 +53,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
    2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/parallel-agents/typescript
    3. npm install && node index.ts
       If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- parallel-agents:typescript
-   4. Done when: it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.
+   4. Done when: it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected, `Candidate 3: 2 passed, 0 failed, kept`, and the kept patch shows both `slugify.js` and the new `dashes.js`.
    Then explain how typescript/index.ts works and how I would use it in my project.
    ```
 
@@ -97,6 +97,8 @@ async function run(sbx: Sandbox, command: string, timeoutMs = 60_000, runEnvs: R
     throw e;
   });
 }
+// The original test command, read here, so an edited package.json in the sandbox can't change what runs.
+const testCommand: string = JSON.parse(readFileSync(new URL("package.json", local), "utf8")).scripts.test;
 const count = (out: string, word: string) => Number(out.match(new RegExp(`^# ${word} (\\d+)$`, "m"))?.[1] ?? 0);
 
 async function candidate(approach: string, n: number) {
@@ -106,7 +108,8 @@ async function candidate(approach: string, n: number) {
     for (const name of readdirSync(local)) {
       await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"), { user: "user" });
     }
-    await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start");
+    // A local git identity lets the agent commit too; the patch below still counts its commits.
+    await run(sbx, "git init -q && git config user.name agent && git config user.email agent@example.com && git add -A && git commit -qm start && git tag start");
     const prompt = `${task} Approach: ${approach}`;
     // The prompt goes in as an environment variable, so nothing in it is ever read as shell syntax.
     await run(sbx, `claude -p "$PROMPT" --model claude-opus-5-5 --dangerously-skip-permissions`, 240_000, { PROMPT: prompt });
@@ -115,10 +118,12 @@ async function candidate(approach: string, n: number) {
     for (const name of testFiles) {
       await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"), { user: "user" });
     }
-    const tests = await run(sbx, "npm test");
+    const tests = await run(sbx, testCommand);
     const passedNames = new Set([...tests.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
-    const diff = (await run(sbx, "git diff")).stdout;
-    // Keep a patch only when npm test exits 0, every original test passes, and the patch changes something.
+    // Everything since the starting commit, including commits the agent made and new files it never added.
+    const diff = (await run(sbx, "git add -A && git diff --cached start")).stdout;
+    // Keep a patch only when the original test command (not the agent's npm test) exits 0, every original test
+    // passes, and the patch changes something.
     const good = tests.exitCode === 0 && testNames.every((t) => passedNames.has(t)) && diff.trim() !== "";
     return { n, passed: count(tests.stdout, "pass"), failed: count(tests.stdout, "fail"), good, diff };
   } finally {
@@ -152,36 +157,47 @@ The other variant:
 Candidate 1 tries: Trim the title, then replace each space with a dash.
 Candidate 2 tries: Remove punctuation, then replace each space with a dash.
 Candidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.
-Candidate 1: sandbox h-fe73c71d4011-a765b12190ecd1a1 is ready
-Candidate 2: sandbox h-fe73c71d4011-1ba82a2e207ff95d is ready
-Candidate 3: sandbox h-fe73c71d4011-167fb1bdcb88b00c is ready
+Candidate 3: sandbox h-8640472b76d0-334c64d43b67ac8a is ready
+Candidate 1: sandbox h-8640472b76d0-dc34267b5a487583 is ready
+Candidate 2: sandbox h-8640472b76d0-0fb472631ddaa364 is ready
 Candidate 1: 1 passed, 1 failed, rejected
 Candidate 2: 1 passed, 1 failed, rejected
 Candidate 3: 2 passed, 0 failed, kept
 Kept the patch from candidate 3:
+diff --git a/dashes.js b/dashes.js
+new file mode 100644
+index 0000000..add0054
+--- /dev/null
++++ b/dashes.js
+@@ -0,0 +1,2 @@
++// Replaces each run of characters that are not letters or digits with one dash, then drops dashes at the ends.
++export const dashes = (text) => text.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 diff --git a/slugify.js b/slugify.js
-index 4874ae3..b0443f9 100644
+index 4874ae3..98ccc03 100644
 --- a/slugify.js
 +++ b/slugify.js
-@@ -1,4 +1,4 @@
+@@ -1,4 +1,6 @@
++import { dashes } from "./dashes.js";
++
  // Turns a title into a URL slug: "Hello, World!" becomes "hello-world".
  export function slugify(title) {
 -  return title.toLowerCase().replaceAll(" ", "-");
-+  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
++  return dashes(title.toLowerCase());
  }
 ```
 
-In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ. Model calls add to the run time shown here, and to the sandbox cost only while a sandbox is running during the call.
 
 ## How it works
 
 - [`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, its own approach, and your key through `secrets`, masked as `[REDACTED]` in output.
 - `Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.
-- After each agent finishes, the program puts the original test file back and runs `npm test`. It keeps the first patch where `npm test` exits 0, every original test passes and `git diff` is not empty; it rejects the others, and every sandbox is deleted.
+- After each agent finishes, the program puts the original test file back and runs the repo's original test command, read from [`repo/package.json`](repo/package.json) on your machine, so a candidate can't change what runs by editing its own `package.json`; the agent's own `npm test` is only its check. The program keeps the first patch where that command exits 0, every original test passes and the patch is not empty; it rejects the others, and every sandbox is deleted.
 
 <details><summary>More details</summary>
 
-- With your own key, Claude writes each patch, so any candidate may pass, or none may (then the program exits with an error). In CI, a scripted model makes candidates 1 and 2 fail a test and candidate 3 pass both.
+- The patch is `git add -A && git diff --cached start`: everything that changed since the starting commit, including commits the agent made and new files it never added.
+- With your own key, Claude writes each patch, so any candidate may pass, or none may (then the program exits with an error). In CI, a scripted model makes candidates 1 and 2 fail a test; candidate 3 passes both, commits its fix to `slugify.js` and leaves its new `dashes.js` helper uncommitted, and the kept patch shows both files.
 
 </details>
 

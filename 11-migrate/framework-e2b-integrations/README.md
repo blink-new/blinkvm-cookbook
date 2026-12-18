@@ -6,9 +6,9 @@ Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on
 
 ![Two settings, E2B_API_KEY=$BLINK_SANDBOX_API_KEY and E2B_DOMAIN=blinkvm.dev, run the E2B integrations of Inspect AI, smolagents and NeMo Gym on BlinkVM; OpenAI Agents also needs E2B_VALIDATE_API_KEY=false. Inspect AI's sandbox printed 42 and its eval reported success, accuracy 1.0](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s | under $0.001 | Python | a BlinkVM key |
+| about 4–10 s | under $0.001 | Python | a BlinkVM key |
 
 ## Run it
 
@@ -27,7 +27,7 @@ Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on
    cd blinkvm-cookbook/11-migrate/framework-e2b-integrations
    ```
 
-3. Run the Inspect AI variant (uv):
+3. Run the Inspect AI variant (uv, runs in about 10 s):
 
    ```sh
    cd inspect-ai && uv run main.py
@@ -35,9 +35,9 @@ Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on
 
    Other variants, from the same folder:
 
-   - **smolagents** (uv): `cd smolagents && uv run main.py`
-   - **OpenAI Agents** (uv): `cd openai-agents && uv run main.py`
-   - **NeMo Gym** (uv): `cd nemo-gym && uv run main.py`
+   - **smolagents** (uv, runs in about 4 s): `cd smolagents && uv run main.py`
+   - **OpenAI Agents** (uv, runs in about 5 s): `cd openai-agents && uv run main.py`
+   - **NeMo Gym** (uv, runs in about 4 s): `cd nemo-gym && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 

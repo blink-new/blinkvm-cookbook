@@ -4,9 +4,9 @@ Save a file in a snapshot, try two different edits in live forks and recover the
 
 **Done when:** the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.
 
-![A source sandbox holding draft was saved as snapshot snap-89a2d957e6d14dc0b5bc and forked twice. Fork A changed it to blue, fork B to green, the source to revised, and a sandbox restored from the snapshot still reads draft](assets/card.svg)
+![A source sandbox holding draft was saved as snapshot snap-d11347e122574573bf12 and forked twice. Fork A changed it to blue, fork B to green, the source to revised, and a sandbox restored from the snapshot still reads draft](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -25,7 +25,7 @@ Save a file in a snapshot, try two different edits in live forks and recover the
    cd blinkvm-cookbook/08-persistence/snapshot-and-fork
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 10 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -33,7 +33,7 @@ Save a file in a snapshot, try two different edits in live forks and recover the
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 10 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -119,15 +119,15 @@ The other variant:
 ## What you'll see
 
 ```text
-Source sandbox h-29c989dd0335-874917a1df3dce23
-Snapshot snap-89a2d957e6d14dc0b5bc saved
-Fork A sandbox h-29c989dd0335-40f94d1f0b244ad2
+Source sandbox h-fe73c71d4011-7355078f936b8c42
+Snapshot snap-d11347e122574573bf12 saved
+Fork A sandbox h-fe73c71d4011-0ca8c3ed27a2c844
 Fork A starts with draft
-Fork B sandbox h-29c989dd0335-cf06415f483b3cb5
+Fork B sandbox h-fe73c71d4011-81416b9519773a7f
 Fork B starts with draft
 After edits: A = blue, B = green, source = draft
 Source now reads revised
-Restored sandbox h-29c989dd0335-6d948b83103ca3c0
+Restored sandbox h-fe73c71d4011-3c7c3a0ee78859be
 Restored snapshot reads draft
 ```
 

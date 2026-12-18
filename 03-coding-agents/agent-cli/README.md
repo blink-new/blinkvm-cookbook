@@ -6,9 +6,9 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
 
 ![Before: 1 passed, 1 failed. claude -p fixed the code. After: 2 passed, 0 failed. The diff replaced title.toLowerCase().replaceAll(" ", "-"); with title.toLowerCase().replace(/\[^a-z0-9\]+/g, "-").replace(/^-+|-+$/g, "");](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 6–9 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -27,13 +27,13 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
    cd blinkvm-cookbook/03-coding-agents/agent-cli
    ```
 
-4. Run the Claude Code · TypeScript variant with your Anthropic key (Node 22.18 or later):
+4. Run the Claude Code · TypeScript variant with your Anthropic key (Node 22.18 or later, runs in about 6 s):
 
    ```sh
    cd typescript && npm install && node index.ts
    ```
 
-   Or run the Codex · TypeScript variant with your OpenAI key (Node 22.18 or later):
+   Or run the Codex · TypeScript variant with your OpenAI key (Node 22.18 or later, runs in about 6 s):
 
    ```sh
    cd typescript && npm install && node index.ts codex
@@ -41,10 +41,10 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
 
    Other variants, from the same folder:
 
-   - **Claude Code · Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
-   - **Codex · Python** (uv, OPENAI_API_KEY): `cd python && uv run main.py codex`
-   - **OpenCode · TypeScript** (Node 22.18 or later, ANTHROPIC_API_KEY): `cd typescript && npm install && node index.ts opencode`
-   - **OpenCode · Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py opencode`
+   - **Claude Code · Python** (uv, ANTHROPIC_API_KEY, runs in about 6 s): `cd python && uv run main.py`
+   - **Codex · Python** (uv, OPENAI_API_KEY, runs in about 6 s): `cd python && uv run main.py codex`
+   - **OpenCode · TypeScript** (Node 22.18 or later, ANTHROPIC_API_KEY, runs in about 9 s): `cd typescript && npm install && node index.ts opencode`
+   - **OpenCode · Python** (uv, ANTHROPIC_API_KEY, runs in about 9 s): `cd python && uv run main.py opencode`
 
    No model key? From the cookbook root, `npm run recipe -- agent-cli:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `claude-typescript`, `claude-python`, `codex-typescript`, `codex-python`, `opencode-typescript`, `opencode-python`; `npm run recipe -- agent-cli` runs them all.
 
@@ -157,7 +157,7 @@ try {
   for (const f of testFiles) await sbx.files.write(`${repo}/${f}`, readFileSync(new URL(f, local), "utf8"), { user: "user" });
   const after = await run(sbx, testCommand);
   console.log(`Tests after: ${count(after.stdout, "pass")} passed, ${count(after.stdout, "fail")} failed`);
-  const diff = (await run(sbx, "git diff start")).stdout;
+  const diff = (await run(sbx, "git add -A && git diff --cached start")).stdout;
   console.log(diff);
   const passed = new Set([...after.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
   const failing = testNames.filter((t) => !passed.has(t));
@@ -177,7 +177,7 @@ The other variants:
 ## What you'll see
 
 ```text
-Sandbox h-0f262e917937-6e23ac69bf7116cb is ready
+Sandbox h-1c0bf86ed9b0-dfd0e6e2d6d78a04 is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 Running claude -p "$TASK" --model claude-opus-5-5 --dangerously-skip-permissions
@@ -195,7 +195,7 @@ index 4874ae3..b0443f9 100644
  }
 ```
 
-In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ. Model calls add to the run time shown here, and to the sandbox cost only while a sandbox is running during the call.
 
 ## How it works
 

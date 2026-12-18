@@ -6,9 +6,9 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
 
 ![The same E2B code ran on BlinkVM after two settings, E2B_API_KEY=$BLINK_SANDBOX_API_KEY and E2B_DOMAIN=blinkvm.dev: commands.run printed Hello from Linux, files.read returned “written with files.write”, runCode returned 10100, and kill worked](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -27,7 +27,7 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
    cd blinkvm-cookbook/11-migrate/from-e2b
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 2 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -35,7 +35,7 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 2 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -91,7 +91,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox 1c6sacmdfik2oanopgzqhpe4 is ready
+Sandbox 1c1reiz0xo892wjscl6kv0d2 is ready
 Hello from Linux
 File says: written with files.write
 runCode result: 10100

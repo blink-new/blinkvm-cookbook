@@ -463,7 +463,15 @@ async function runJob(job) {
   }
   const started = Date.now();
   let install = { code: 0, output: "" };
-  if (job.spec.install && !problems.length) install = await sharedInstall(job, plain);
+  // A uv script installs its dependencies on first run. Do that first, untimed, after any other install step (the
+  // MCP recipe's Python client also installs the Node server), so the measured run time means what the pages say:
+  // how long the program takes once it is installed.
+  const uvSync =
+    /^uv run\b/.test(job.spec.run) && runtimeOf(job.recipe, job.lang) === "python"
+      ? `uv sync --quiet --script ${job.spec.main ?? "main.py"}`
+      : null;
+  const installCmd = [job.spec.install, uvSync].filter(Boolean).join(" && ") || null;
+  if (installCmd && !problems.length) install = await sharedInstall({ ...job, spec: { ...job.spec, install: installCmd } }, plain);
   const installSeconds = (Date.now() - started) / 1000;
   const runStarted = Date.now();
   let res = { code: install.code, output: "" };

@@ -6,7 +6,7 @@ Give a sandbox an API key as a secret rule: requests to the allowed host are aut
 
 ![Inside the sandbox the key is a placeholder, blink_sec_.... The call to the BlinkVM API had the real key added on the way out and read status running; a request carrying the placeholder to example.com was refused by the egress proxy with HTTP 403](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
 | about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -25,7 +25,7 @@ Give a sandbox an API key as a secret rule: requests to the allowed host are aut
    cd blinkvm-cookbook/02-code-interpreter/secret-api-key
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 3 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -33,7 +33,7 @@ Give a sandbox an API key as a secret rule: requests to the allowed host are aut
 
    Other variants, from the same folder:
 
-   - **Python** (uv): `cd python && uv run main.py`
+   - **Python** (uv, runs in about 3 s): `cd python && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -108,7 +108,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-a1008e7c91e9-c16cf4a60b896696 is ready
+Sandbox h-48624497517b-0d4a1dd977cc6e22 is ready
 Inside the sandbox, BLINKVM_KEY is a placeholder: blink_sec_...
 The sandbox called the BlinkVM API with no key and read its own status: running
 Sending the placeholder to example.com: HTTP 403

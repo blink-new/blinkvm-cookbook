@@ -6,7 +6,7 @@ A TRL reward function that grades each completion's code against unit tests in i
 
 ![Five completions graded by unit tests in their own sandboxes: rewards 1.0, 0.5, 0.0, 1.0 and 0.0](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
 | about 20 s | under $0.002 | Python | a BlinkVM key |
 
@@ -208,8 +208,8 @@ if __name__ == "__main__":
 ## What you'll see
 
 ```text
-Completion 4: 4 of 4 tests passed, reward 1.0
 Completion 1: 4 of 4 tests passed, reward 1.0
+Completion 4: 4 of 4 tests passed, reward 1.0
 Completion 2: 2 of 4 tests passed, reward 0.5
 Completion 5: 0 of 4 tests passed, reward 0.0
 Completion 3: 0 of 4 tests passed (timeout), reward 0.0
@@ -220,7 +220,7 @@ Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]
 
 - `unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`, one `{"function": name, "cases": [[args, expected], ...]}` per sample) and expects one float per completion. It is `async`, which TRL supports, so the completions are graded at once. It raises a `ValueError` if completions and test sets don't line up.
 - Each completion gets a fresh sandbox with `allow_internet_access=False`. Its code, taken from the fenced Python block, goes to `/home/user/work`; the grader goes to `/opt/grade` with `files.write(..., user="root")`, a folder the completion cannot read or write.
-- The grader calls the function once per test input, each call in its own 5-second process as `user`. Only the return value counts: it comes back on a private pipe that the grader reads while the call runs, up to 1 MiB of JSON (more is marked `oversized`, not wrong), and lands in `/opt/grade/result.json`, which the host reads. Printed output is ignored, so debug prints cost nothing and a printed fake score earns nothing.
+- The grader calls the function once per test input, each call in its own 5-second process as `user`. Only the return value counts: it comes back on a private pipe that the grader reads while the call runs, up to 1 MiB of JSON (a bigger answer fails that case with the status `oversized`, so you can tell it from a wrong answer), and lands in `/opt/grade/result.json`, which the host reads. Printed output is ignored, so debug prints cost nothing and a printed fake score earns nothing.
 
 <details><summary>More details</summary>
 

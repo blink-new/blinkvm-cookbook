@@ -31,6 +31,8 @@ async function run(sbx: Sandbox, command: string, timeoutMs = 60_000, runEnvs: R
     throw e;
   });
 }
+// The original test command, read here, so an edited package.json in the sandbox can't change what runs.
+const testCommand: string = JSON.parse(readFileSync(new URL("package.json", local), "utf8")).scripts.test;
 const count = (out: string, word: string) => Number(out.match(new RegExp(`^# ${word} (\\d+)$`, "m"))?.[1] ?? 0);
 
 async function candidate(approach: string, n: number) {
@@ -40,7 +42,8 @@ async function candidate(approach: string, n: number) {
     for (const name of readdirSync(local)) {
       await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"), { user: "user" });
     }
-    await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start");
+    // A local git identity lets the agent commit too; the patch below still counts its commits.
+    await run(sbx, "git init -q && git config user.name agent && git config user.email agent@example.com && git add -A && git commit -qm start && git tag start");
     const prompt = `${task} Approach: ${approach}`;
     // The prompt goes in as an environment variable, so nothing in it is ever read as shell syntax.
     await run(sbx, `claude -p "$PROMPT" --model claude-opus-5-5 --dangerously-skip-permissions`, 240_000, { PROMPT: prompt });
@@ -49,10 +52,12 @@ async function candidate(approach: string, n: number) {
     for (const name of testFiles) {
       await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"), { user: "user" });
     }
-    const tests = await run(sbx, "npm test");
+    const tests = await run(sbx, testCommand);
     const passedNames = new Set([...tests.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
-    const diff = (await run(sbx, "git diff")).stdout;
-    // Keep a patch only when npm test exits 0, every original test passes, and the patch changes something.
+    // Everything since the starting commit, including commits the agent made and new files it never added.
+    const diff = (await run(sbx, "git add -A && git diff --cached start")).stdout;
+    // Keep a patch only when the original test command (not the agent's npm test) exits 0, every original test
+    // passes, and the patch changes something.
     const good = tests.exitCode === 0 && testNames.every((t) => passedNames.has(t)) && diff.trim() !== "";
     return { n, passed: count(tests.stdout, "pass"), failed: count(tests.stdout, "fail"), good, diff };
   } finally {

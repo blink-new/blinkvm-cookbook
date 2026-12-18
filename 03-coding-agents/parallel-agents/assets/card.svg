@@ -16,18 +16,18 @@
   <text x="36" y="108" font-size="36" font-weight="700" xml:space="preserve">3 raced, candidate 3 kept</text>
   <rect x="434.4" y="132" width="169.6" height="28" rx="14" class="nob"/><text x="519.2" y="149.5" class="not" font-size="14" font-weight="700" text-anchor="middle" xml:space="preserve">1 of 2 · rejected</text>
   <text x="36" y="153" font-size="19" font-weight="700" xml:space="preserve">Candidate 1</text>
-  <text x="177.6" y="153" class="i2" font-size="17" xml:space="preserve">Trim the title, then rep…</text>
+  <text x="177.6" y="153" class="i2" font-size="17" xml:space="preserve"></text>
   <rect x="36" y="168" width="568" height="12" rx="6" class="pf"/>
   <rect x="36" y="168" width="284" height="12" rx="6" class="nom"/>
   <rect x="434.4" y="200" width="169.6" height="28" rx="14" class="nob"/><text x="519.2" y="217.5" class="not" font-size="14" font-weight="700" text-anchor="middle" xml:space="preserve">1 of 2 · rejected</text>
   <text x="36" y="221" font-size="19" font-weight="700" xml:space="preserve">Candidate 2</text>
-  <text x="177.6" y="221" class="i2" font-size="17" xml:space="preserve">Remove punctuation, then…</text>
+  <text x="177.6" y="221" class="i2" font-size="17" xml:space="preserve"></text>
   <rect x="36" y="236" width="568" height="12" rx="6" class="pf"/>
   <rect x="36" y="236" width="284" height="12" rx="6" class="nom"/>
   <rect x="24" y="262" width="592" height="64" rx="12" class="acbs" stroke-width="1.5"/>
   <rect x="469.2" y="268" width="134.8" height="28" rx="14" class="okb"/><text x="536.6" y="285.5" class="okt" font-size="14" font-weight="700" text-anchor="middle" xml:space="preserve">2 of 2 · kept</text>
   <text x="36" y="289" font-size="19" font-weight="700" xml:space="preserve">Candidate 3</text>
-  <text x="177.6" y="289" class="i2" font-size="17" xml:space="preserve">Replace each run of characte…</text>
+  <text x="177.6" y="289" class="i2" font-size="17" xml:space="preserve"></text>
   <rect x="36" y="304" width="568" height="12" rx="6" class="pf"/>
   <rect x="36" y="304" width="568" height="12" rx="6" class="mk"/>
   <circle cx="44" cy="368" r="8" class="eda" stroke-width="2"/><path d="M40.5 368 l2.5 2.5 l4.5 -5" class="eda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>

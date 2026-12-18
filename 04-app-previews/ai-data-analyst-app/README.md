@@ -6,9 +6,9 @@ Ask Claude a question about a CSV and get a Next.js report with the answer, the 
 
 ![A Next.js sales report shows Search leading five channels with $3,140 and offers the Python source and a chart download.](assets/result.png)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s plus the model's own time | under $0.001 | TypeScript | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 10 s plus the model's own time | under $0.001 | TypeScript | a BlinkVM key, an Anthropic key (optional, see below) |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0010.
 
@@ -36,6 +36,8 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    ```
 
    No model key? From the cookbook root, `npm run recipe -- ai-data-analyst-app` runs it with the fixed reply CI uses.
+
+   That run checks the result automatically and then deletes the sandbox; with your own key, the program keeps the preview open for you.
 
    <details><summary>More ways to run it</summary>
 
@@ -128,7 +130,7 @@ Also used: [`typescript/analyst.ts`](typescript/analyst.ts), [`typescript/sales.
 ## What you'll see
 
 ```text
-Analysis sandbox h-29c989dd0335-f0e0c03ff391e750 is ready
+Analysis sandbox h-6d76fd5e24ee-f0e0c03960aee850 is ready
 channel
 Direct       980
 Social      1240
@@ -136,13 +138,13 @@ Email       1820
 Partners    2300
 Search      3140
 Claude: Search led with $3,140 in sales, $840 ahead of Partners.
-Next.js sandbox h-065f937bf707-d26ec9d3fca2d3fd is ready
+Next.js sandbox h-a249d984c2f5-4c8a3467a41fbe89 is ready
 GET /api/chart returned the original PNG (30063 bytes)
 GET / returned HTTP 200 with the answer, Python source and chart download link
-Preview host: 3000-h-065f937bf707-d26ec9d3fca2d3fd.blinkvm.dev
+Preview host: 3000-h-a249d984c2f5-4c8a3467a41fbe89.blinkvm.dev
 ```
 
-In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ. Model calls add to the run time shown here, and to the sandbox cost only while a sandbox is running during the call.
 
 ## How it works
 

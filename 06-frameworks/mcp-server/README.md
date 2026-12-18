@@ -6,9 +6,9 @@ Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools 
 
 ![An MCP client listed the BlinkVM MCP server's tools (run, create, exec and more) and called run; the code ran in a sandbox and printed 12 unique routes, exit code 0](assets/card.svg)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -25,7 +25,7 @@ Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools 
    cd blinkvm-cookbook/06-frameworks/mcp-server
    ```
 
-3. Run the TypeScript variant (Node 22.18 or later):
+3. Run the TypeScript variant (Node 22.18 or later, runs in about 2 s):
 
    ```sh
    cd typescript && npm install && node index.ts
@@ -33,7 +33,7 @@ Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools 
 
    Other variants, from the same folder:
 
-   - **Python** (uv and Node 22.18 or later): `cd python && npm install && uv run main.py`
+   - **Python** (uv and Node 22.18 or later, runs in about 2 s): `cd python && npm install && uv run main.py`
 
    <details><summary>More ways to run it</summary>
 
@@ -117,8 +117,8 @@ exit code 0
 
 --- stderr
 
---- exit 0 · 0.6s (start 0.3s, run 0.1s) · default · $0
-h-29c989dd0335-d36b09435318464f deleted
+--- exit 0 · 1.1s (start 0.4s, run 0.2s) · default · $0
+h-a89d9e2ff1d1-7a9edbe6fd80e2a4 deleted
 ```
 
 ## How it works

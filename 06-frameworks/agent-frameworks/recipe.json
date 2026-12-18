@@ -157,18 +157,18 @@
   },
   "measured": {
     "runSeconds": {
-      "openai-python": 11.5,
-      "openai-typescript": 1.7,
-      "ai-sdk": 1.4,
-      "langchain-python": 9.7,
-      "langchain-typescript": 2.2,
-      "crewai": 17.3,
-      "agno": 5.3,
-      "pydantic-ai": 6.5,
-      "smolagents": 5,
+      "openai-python": 6.5,
+      "openai-typescript": 1.2,
+      "ai-sdk": 1,
+      "langchain-python": 5.9,
+      "langchain-typescript": 1.9,
+      "crewai": 7.1,
+      "agno": 4.5,
+      "pydantic-ai": 6,
+      "smolagents": 4.6,
       "mastra": 1.7
     },
-    "costUsdAtMost": 0.000054,
+    "costUsdAtMost": 0.000071,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

@@ -1,7 +1,7 @@
 {
   "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
   "summary": "Run three Claude Code agents at once, one sandbox each, with a different approach each; run the tests on every patch and keep the one that passes.",
-  "done": "it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.",
+  "done": "it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected, `Candidate 3: 2 passed, 0 failed, kept`, and the kept patch shows both `slugify.js` and the new `dashes.js`.",
   "order": 3,
   "tags": [
     "claude code",
@@ -80,11 +80,26 @@
           }
         },
         {
+          "tool": "Write",
+          "input": {
+            "file_path": "/home/user/repo/dashes.js",
+            "content": "// Replaces each run of characters that are not letters or digits with one dash, then drops dashes at the ends.\nexport const dashes = (text) => text.replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "/home/user/repo/slugify.js",
+            "old_string": "// Turns a title into a URL slug",
+            "new_string": "import { dashes } from \"./dashes.js\";\n\n// Turns a title into a URL slug"
+          }
+        },
+        {
           "tool": "Edit",
           "input": {
             "file_path": "/home/user/repo/slugify.js",
             "old_string": "return title.toLowerCase().replaceAll(\" \", \"-\");",
-            "new_string": "return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");"
+            "new_string": "return dashes(title.toLowerCase());"
           }
         },
         {
@@ -95,7 +110,14 @@
           }
         },
         {
-          "text": "Replaced each run of other characters with one dash. Both tests pass."
+          "tool": "Bash",
+          "input": {
+            "command": "git commit -am \"Slugify with a dashes helper\" && git status --short",
+            "description": "Commit the fix"
+          }
+        },
+        {
+          "text": "Moved the dash rule into a new dashes.js helper and committed the fix to slugify.js. Both tests pass."
         }
       ]
     }
@@ -108,17 +130,23 @@
     "^Candidate 2: 1 passed, 1 failed, rejected$",
     "^Candidate 3: 2 passed, 0 failed, kept$",
     "^Kept the patch from candidate 3:$",
-    "^\\+  return title\\.toLowerCase\\(\\)\\.replace\\(/\\[\\^a-z0-9\\]\\+/g"
+    "^diff --git a/dashes\\.js b/dashes\\.js$",
+    "^\\+export const dashes = \\(text\\) => ",
+    "^diff --git a/slugify\\.js b/slugify\\.js$",
+    "^\\+  return dashes\\(title\\.toLowerCase\\(\\)\\);$"
   ],
   "expectToolResult": [
     "# fail 1",
-    "# pass 2"
+    "# pass 2",
+    "^\\[\\S+ [0-9a-f]{7,}\\] Slugify with a dashes helper$",
+    "^\\?\\? dashes\\.js$"
   ],
   "how": [
     "[`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, its own approach, and your key through `secrets`, masked as `[REDACTED]` in output.",
     "`Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.",
-    "After each agent finishes, the program puts the original test file back and runs `npm test`. It keeps the first patch where `npm test` exits 0, every original test passes and `git diff` is not empty; it rejects the others, and every sandbox is deleted.",
-    "With your own key, Claude writes each patch, so any candidate may pass, or none may (then the program exits with an error). In CI, a scripted model makes candidates 1 and 2 fail a test and candidate 3 pass both."
+    "After each agent finishes, the program puts the original test file back and runs the repo's original test command, read from [`repo/package.json`](repo/package.json) on your machine, so a candidate can't change what runs by editing its own `package.json`; the agent's own `npm test` is only its check. The program keeps the first patch where that command exits 0, every original test passes and the patch is not empty; it rejects the others, and every sandbox is deleted.",
+    "The patch is `git add -A && git diff --cached start`: everything that changed since the starting commit, including commits the agent made and new files it never added.",
+    "With your own key, Claude writes each patch, so any candidate may pass, or none may (then the program exits with an error). In CI, a scripted model makes candidates 1 and 2 fail a test; candidate 3 passes both, commits its fix to `slugify.js` and leaves its new `dashes.js` helper uncommitted, and the kept patch shows both files."
   ],
   "next": [
     {
@@ -145,10 +173,10 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 5.8,
-      "python": 6
+      "typescript": 6.3,
+      "python": 6.3
     },
-    "costUsdAtMost": 0.000274,
+    "costUsdAtMost": 0.000297,
     "sandboxes": 3,
     "date": "2026-12-18"
   },
@@ -168,21 +196,21 @@
     "lanes": [
       {
         "label": "Candidate 1",
-        "note": "$1",
+        "note": "",
         "passed": "$4",
         "failed": "$5",
         "kept": "$6"
       },
       {
         "label": "Candidate 2",
-        "note": "$2",
+        "note": "",
         "passed": "$7",
         "failed": "$8",
         "kept": "$9"
       },
       {
         "label": "Candidate 3",
-        "note": "$3",
+        "note": "",
         "passed": "${10}",
         "failed": "${11}",
         "kept": "${12}"

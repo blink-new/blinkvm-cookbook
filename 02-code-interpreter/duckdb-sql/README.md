@@ -6,9 +6,9 @@ Install DuckDB in a running sandbox, write a million orders to a Parquet file, q
 
 ![A horizontal bar chart of revenue by region from a million orders queried with DuckDB: north $15.71M, east $15.71M, south $15.71M, west $7.86M](assets/result.png)
 
-| Runs in (after installing) | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | Python, TypeScript | a BlinkVM key |
+| about 4–6 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 
 ## Run it
 
@@ -25,7 +25,7 @@ Install DuckDB in a running sandbox, write a million orders to a Parquet file, q
    cd blinkvm-cookbook/02-code-interpreter/duckdb-sql
    ```
 
-3. Run the Python variant (uv):
+3. Run the Python variant (uv, runs in about 4 s):
 
    ```sh
    cd python && uv run main.py
@@ -33,7 +33,7 @@ Install DuckDB in a running sandbox, write a million orders to a Parquet file, q
 
    Other variants, from the same folder:
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **TypeScript** (Node 22.18 or later, runs in about 6 s): `cd typescript && npm install && node index.ts`
 
    <details><summary>More ways to run it</summary>
 
@@ -140,14 +140,14 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-8640472b76d0-587395f8a2d5e294 is ready
+Sandbox h-6d76fd5e24ee-c32d840f3adab979 is ready
 Wrote orders.parquet: 6.5 MB
 north   285,715 orders  $ 15,712,920.83  average $55.00
 east    285,714 orders  $ 15,712,786.68  average $54.99
 south   285,714 orders  $ 15,712,761.66  average $54.99
 west    142,857 orders  $  7,856,530.83  average $55.00
 Total  1,000,000 orders  $ 54,995,000.00
-Query took 9 ms
+Query took 10 ms
 Saved the chart to revenue.png (1032x542 pixels)
 ```
 
