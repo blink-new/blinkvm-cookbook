@@ -182,7 +182,9 @@ async function startPublicMock(script, trackFile) {
     headers: { "x-api-key": KEY, authorization: "" },
   });
   const id = made.body?.sandboxID;
-  if (!id) throw new Error(`could not start the scripted model sandbox: HTTP ${made.status} ${made.text.slice(0, 200)}`);
+  // A create answer carries access tokens, so name only its status and error fields, never the body.
+  const why = [made.body?.code, made.body?.message ?? made.body?.error].filter((x) => typeof x === "string").join(": ");
+  if (!id) throw new Error(`could not start the scripted model sandbox: HTTP ${made.status}${why ? ` (${why.slice(0, 200)})` : ""}`);
   appendFileSync(trackFile, `${JSON.stringify({ kind: "sandbox", id, at: Date.now(), runner: true })}\n`);
   const put = (path, content) => api("PUT", `/v1/sandboxes/${id}/files?path=${encodeURIComponent(path)}`, { body: content });
   await put("/tmp/model/mock-llm.mjs", readFileSync(join(ROOT, "tests", "mock-llm.mjs"), "utf8"));

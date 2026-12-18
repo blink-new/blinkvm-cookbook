@@ -27,10 +27,19 @@ export function toolResultsSoFar(api, body) {
     }
     return n;
   }
-  if (api === "chat") return (body.messages ?? []).filter((m) => m.role === "tool").length;
+  if (api === "chat") return (body.messages ?? []).filter((m, i, all) => m.role === "tool" || isTextObservation(m, all[i - 1])).length;
   // Responses: the input is a string or a list of items; tool results are function_call_output items.
   const input = Array.isArray(body.input) ? body.input : [];
   return input.filter((i) => i?.type === "function_call_output" || i?.type === "computer_call_output").length;
+}
+
+/**
+ * Some agent frameworks (smolagents' OpenAIModel) send a tool call as assistant text "Calling tools: [...]" and its
+ * result as the next user message, "Observation: <result>", instead of tool messages. Those count as tool results.
+ */
+function isTextObservation(m, prev) {
+  const text = (c) => (typeof c === "string" ? c : Array.isArray(c) ? c.map((x) => (typeof x === "string" ? x : (x?.text ?? ""))).join("") : "");
+  return m?.role === "user" && /^\s*Observation:/.test(text(m.content)) && prev?.role === "assistant" && /Calling tools:/.test(text(prev.content));
 }
 
 /** The text of every tool result in a request, so a test can check the sandbox's real output reached the model. */
@@ -41,7 +50,8 @@ export function toolResultTexts(api, body) {
     return (body.messages ?? []).flatMap((m) =>
       Array.isArray(m.content) ? m.content.filter((c) => c?.type === "tool_result").map((c) => flat(c.content)) : [],
     );
-  if (api === "chat") return (body.messages ?? []).filter((m) => m.role === "tool").map((m) => flat(m.content));
+  if (api === "chat")
+    return (body.messages ?? []).filter((m, i, all) => m.role === "tool" || isTextObservation(m, all[i - 1])).map((m) => flat(m.content));
   const input = Array.isArray(body.input) ? body.input : [];
   return input.filter((i) => i?.type === "function_call_output").map((i) => flat(i.output));
 }

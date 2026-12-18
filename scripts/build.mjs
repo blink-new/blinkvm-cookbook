@@ -112,14 +112,24 @@ export function agentPrompt(r) {
 }
 
 /** The pip equivalent of `uv run main.py`, from the script header's dependencies. */
+/** The dependencies in a Python file's PEP 723 script header, one or many lines; null without a header. */
+export function scriptDeps(src) {
+  const block = src.match(/^# \/\/\/ script\s*$([\s\S]*?)^# \/\/\/\s*$/m)?.[1];
+  if (block == null) return null;
+  const toml = block.split("\n").map((l) => l.replace(/^#\s?/, "")).join("\n");
+  const list = toml.match(/^dependencies\s*=\s*\[([\s\S]*?)\]/m)?.[1] ?? "";
+  return [...list.matchAll(/"([^"]+)"|'([^']+)'/g)].map((m) => (m[1] ?? m[2]).trim()).filter(Boolean);
+}
+
+/** The pip equivalent of `uv run main.py`, from the script header's dependencies. */
 function pipLine(r, lang = "python") {
   const spec = r.languages[lang];
-  const p = join(langDir(r, lang), spec.main ?? "main.py");
+  const file = mainFile(r, lang);
+  const p = join(langDir(r, lang), file);
   if (!existsSync(p) || !/^uv run/.test(spec.run)) return null;
-  const deps = read(p).match(/^# dependencies = \[(.*)\]$/m)?.[1];
-  if (!deps) return null;
-  const list = deps.split(",").map((d) => d.trim().replace(/"/g, "")).filter(Boolean);
-  return `pip install ${list.map((d) => (/[\[<>]/.test(d) ? `'${d}'` : d)).join(" ")} && python ${mainFile(r, "python")}`;
+  const list = scriptDeps(read(p));
+  if (!list?.length) return null;
+  return `pip install ${list.map((d) => (/[\[<>; ]/.test(d) ? `'${d}'` : d)).join(" ")} && python ${file}`;
 }
 
 function codeBlocks(r) {
@@ -388,13 +398,13 @@ function lint(sections) {
         }
         if (mainFile(r, lang).endsWith(".py") && existsSync(join(d, mainFile(r, lang)))) {
           const src = read(join(d, mainFile(r, lang)));
-          const m = src.match(/"blinkvm(?:\[[^\]]*\])?==([^"]+)"/);
-          if (/^# \/\/\/ script/m.test(src) && src.includes('"blinkvm') && (!m || m[1] !== SDK_VERSION))
-            problems.push(`${at}: pin blinkvm==${SDK_VERSION} in ${lang}'s script header`);
-          if (!/^# \/\/\/ script/m.test(src)) problems.push(`${at}: ${lang}/${mainFile(r, lang)} needs a PEP 723 script header with exact pins`);
-          const deps = src.match(/^# dependencies = \[(.*)\]$/m)?.[1] ?? "";
-          for (const dep of deps.split(",").map((x) => x.trim().replace(/"/g, "")).filter(Boolean))
-            if (!/==/.test(dep)) problems.push(`${at}: pin ${dep} with == in main.py's script header`);
+          const deps = scriptDeps(src);
+          if (!deps) problems.push(`${at}: ${lang}/${mainFile(r, lang)} needs a PEP 723 script header with exact pins`);
+          for (const dep of deps ?? []) {
+            if (!/==/.test(dep)) problems.push(`${at}: pin ${dep} with == in ${lang}/${mainFile(r, lang)}'s script header`);
+            const m = dep.match(/^blinkvm(?:\[[^\]]*\])?==(.+)$/);
+            if (m && m[1] !== SDK_VERSION) problems.push(`${at}: pin blinkvm==${SDK_VERSION} in ${lang}'s script header`);
+          }
         }
       }
       if (!s.id.endsWith("-migrate")) {
