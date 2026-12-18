@@ -1,0 +1,54 @@
+{
+  "title": "Snapshot a sandbox and fork it into independent copies",
+  "summary": "Save a file in a snapshot, try two different edits in live forks and recover the original file after the source changes.",
+  "done": "the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.",
+  "order": 2,
+  "tags": [
+    "snapshot",
+    "fork",
+    "files"
+  ],
+  "expect": [
+    "^Snapshot snap-\\S+ saved$",
+    "^Fork A starts with draft$",
+    "^Fork B starts with draft$",
+    "^After edits: A = blue, B = green, source = draft$",
+    "^Source now reads revised$",
+    "^Restored snapshot reads draft$"
+  ],
+  "how": [
+    "`createSnapshot()` (Python `create_snapshot()`) saves a named copy. Keep the snapshot ID to restore it later.",
+    "`fork()` makes a running copy of the current sandbox. Each call returns a list, with an error in place of any fork that failed.",
+    "Both forks write to the same path. Reading all three files after both writes shows that each sandbox has its own copy.",
+    "`Sandbox.create` with `snapshot` recovers the saved file even after the source changes. The recipe deletes the snapshot after the restore."
+  ],
+  "next": [
+    {
+      "title": "Keep files across sandboxes with a volume",
+      "href": "../volumes/"
+    },
+    {
+      "title": "Pause a sandbox and resume it later with memory intact",
+      "href": "../pause-resume/"
+    }
+  ],
+  "model": null,
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 10.5,
+      "typescript": 10.9
+    },
+    "costUsdAtMost": 0.000345,
+    "sandboxes": 4,
+    "date": "2026-12-18"
+  }
+}

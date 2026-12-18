@@ -151,11 +151,11 @@ with Sandbox.create("code-interpreter-v1", timeout=300, lifecycle={"on_timeout":
 ## What you'll see
 
 ```text
-Sandbox h-fe73c71d4011-d8645d15049c08d9 is ready
-Before pause (PID 658): counter = 40
-After reconnect (PID 658): counter = 41
+Sandbox h-a89d9e2ff1d1-185cc57d85f0f701 is ready
+Before pause (PID 657): counter = 40
+After reconnect (PID 657): counter = 41
 After timeout: paused
-After second reconnect (PID 658): counter = 42
+After second reconnect (PID 657): counter = 42
 ```
 
 ## How it works

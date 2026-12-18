@@ -6,7 +6,7 @@
   <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="385" y="24" text-anchor="middle" class="title">run-local-project · TypeScript</text>
-  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-6facc05f3187-8ff290e494f4a2a9 is ready</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-f1f4f3d671c1-e5f770d04454a84b is ready</text>
   <text x="24" y="84" xml:space="preserve">============================= test session starts ==============================</text>
   <text x="24" y="104" xml:space="preserve">platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3</text>
   <text x="24" y="124" xml:space="preserve">cachedir: .pytest_cache</text>
@@ -20,6 +20,6 @@
   <text x="24" y="284" xml:space="preserve">test_slug.py::test_mixed_case PASSED                                     [100%]</text>
   <text x="24" y="304" xml:space="preserve"></text>
   <text x="24" y="324" xml:space="preserve">--------------------- generated xml file: /work/report.xml ---------------------</text>
-  <text x="24" y="344" xml:space="preserve">============================== 5 passed in 0.02s ===============================</text>
+  <text x="24" y="344" xml:space="preserve">============================== 5 passed in 0.01s ===============================</text>
   <text x="24" y="364" xml:space="preserve">Saved report.xml locally (5 tests)</text>
 </svg>

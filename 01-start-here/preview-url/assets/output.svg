@@ -6,8 +6,8 @@
   <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="284" y="24" text-anchor="middle" class="title">preview-url · TypeScript</text>
-  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-d23eb912a0d2-d2409a1c13416e61 is ready</text>
-  <text x="24" y="84" xml:space="preserve">Preview host: 3000-h-d23eb912a0d2-d2409a1c13416e61.blinkvm.dev</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-ccedbe231a4c-cfa95c3f2b8ef648 is ready</text>
+  <text x="24" y="84" xml:space="preserve">Preview host: 3000-h-ccedbe231a4c-cfa95c3f2b8ef648.blinkvm.dev</text>
   <text x="24" y="104" xml:space="preserve">HTTP 200 — Hello from port 3000</text>
-  <text x="24" y="124" xml:space="preserve">Link expires: 2026-12-18T07:58:17.000Z</text>
+  <text x="24" y="124" xml:space="preserve">Link expires: 2026-12-18T08:06:10.000Z</text>
 </svg>
