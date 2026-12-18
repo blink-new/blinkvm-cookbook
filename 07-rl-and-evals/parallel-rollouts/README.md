@@ -69,6 +69,7 @@ import random
 import re
 import statistics
 import time
+import uuid
 
 import matplotlib.pyplot as plt
 from blinkvm import AsyncSandbox, CommandExitException, RateLimitException
@@ -142,13 +143,18 @@ async def main():
 
     async def rollout(i):
         nonlocal sandbox_seconds
+        # One key for every try of this create: if a try's answer was lost after the sandbox was made, the next try
+        # gets that same sandbox back instead of making a second one.
+        key = str(uuid.uuid4())
 
         async def create():
-            t = time.perf_counter()  # the start time counts from the attempt that worked, not from any wait before it
-            return await AsyncSandbox.create(snapshot=snapshot, timeout=120), t
+            t = time.perf_counter()  # this call only: earlier rate-limited tries are waits, not start time
+            sbx = await AsyncSandbox.create(snapshot=snapshot, timeout=120, idempotency_key=key)
+            start_ms.append((time.perf_counter() - t) * 1000)
+            return sbx
 
-        sbx, t0 = await paced(create)
-        start_ms.append((time.perf_counter() - t0) * 1000)
+        sbx = await paced(create)
+        t0 = time.perf_counter()  # sandbox time runs from the create's answer to the delete's answer
         try:
             await sbx.files.write("/home/user/task/solution.py", CANDIDATES[i % len(CANDIDATES)])
             try:
@@ -236,11 +242,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Warm sandbox h-48624497517b-17d659e2dfc86c9a saved as a snapshot in 7.7 s
-Rollouts: 24 finished, 0 failed, in 11.0 s (2.2 rollouts/s, 8 at a time)
+Warm sandbox h-685c32e59929-de6fce177aa64294 saved as a snapshot in 7.2 s
+Rollouts: 24 finished, 0 failed, in 12.2 s (2.0 rollouts/s, 8 at a time)
 Mean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)
-Start from snapshot p50: 1396 ms, p95: 1609 ms
-Sandbox cost: $0.0015 for 91 sandbox-seconds
+Start from snapshot p50: 1457 ms, p95: 2329 ms
+Sandbox cost: $0.0009 for 59 sandbox-seconds
 Saved rollouts.png
 ```
 
@@ -248,11 +254,11 @@ Saved rollouts.png
 
 - One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.
 - Each rollout calls `AsyncSandbox.create` (TypeScript: `Sandbox.create`) with `snapshot` set, writes its candidate with `files.write`, runs pytest with `commands.run`, and kills the sandbox. The reward is the share of the 4 tests that pass. Only a real pytest outcome scores: all 4 tests ran (exit 0 or 1), or the candidate's own file failed to import (exit 2). Any other exit, or no pytest summary, is a grader failure, not a zero.
-- `ROLLOUTS` and `CONCURRENCY` set the run size: 24 rollouts, 8 at a time, unless you set them. For 1,000 rollouts, 100 at a time: `ROLLOUTS=1000 CONCURRENCY=100 uv run main.py`. Your team's sandbox limit must allow 100 running at once, and its API request rate (under Limits in the console) sets how fast creates and deletes go. `paced` handles that rate: a `429` answer with the code `rate_limited` means the call did nothing, so it waits for the answer's `Retry-After` and tries again.
+- `ROLLOUTS` and `CONCURRENCY` set the run size: 24 rollouts, 8 at a time, unless you set them. For 1,000 rollouts, 100 at a time: `ROLLOUTS=1000 CONCURRENCY=100 uv run main.py`. Your team's sandbox limit must allow 100 running at once, and its API request rate (under Limits in the console) sets how fast creates and deletes go. `paced` handles that rate: a `429` answer with the code `rate_limited` means the call did nothing, so it waits for the answer's `Retry-After` and tries again. Each rollout's create keeps one idempotency key across its tries, so a try whose answer was lost gets its sandbox back instead of making a second one.
 
 <details><summary>More details</summary>
 
-- The snapshot's delete is armed as soon as it exists, so it runs even if shutting down the warm sandbox fails. After any failure no new rollout starts; the running ones finish and delete their sandboxes first. Any sandbox or snapshot whose delete fails is printed by ID, and the run exits non-zero with how many rollouts failed and never started. Cost counts each sandbox from its create call to its kill, at the 2 vCPU, 2 GiB list price. The Python version also saves `rollouts.png`.
+- The snapshot's delete is armed as soon as it exists, so it runs even if shutting down the warm sandbox fails. After any failure no new rollout starts; the running ones finish and delete their sandboxes first. Any sandbox or snapshot whose delete fails is printed by ID, and the run exits non-zero with how many rollouts failed and never started. Cost counts each sandbox from its create's answer to its delete's answer, at the 2 vCPU, 2 GiB list price, so waiting for a create to be accepted never counts as sandbox time. The start time is the create call that got the sandbox, the SDK's automatic retries of that call included. The Python version also saves `rollouts.png`.
 
 </details>
 
