@@ -79,12 +79,16 @@ try {
   }
 
   const rollout = async (i: number) => {
-    // The start time counts from the attempt that worked, not from any wait before it.
-    const [sbx, t0] = await paced(async () => {
-      const t = performance.now();
-      return [await Sandbox.create({ snapshot, timeoutMs: 120_000 }), t] as const;
+    // One key for every try of this create: if a try's answer was lost after the sandbox was made, the next try gets
+    // that same sandbox back instead of making a second one.
+    const idempotencyKey = crypto.randomUUID();
+    const sbx = await paced(async () => {
+      const t = performance.now(); // this call only: earlier rate-limited tries are waits, not start time
+      const created = await Sandbox.create({ snapshot, timeoutMs: 120_000, idempotencyKey });
+      startMs.push(performance.now() - t);
+      return created;
     });
-    startMs.push(performance.now() - t0);
+    const t0 = performance.now(); // sandbox time runs from the create's answer to the delete's answer
     try {
       await sbx.files.write("/home/user/task/solution.py", CANDIDATES[i % CANDIDATES.length]);
       let exitCode = 0;

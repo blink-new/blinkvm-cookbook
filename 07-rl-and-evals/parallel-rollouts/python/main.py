@@ -8,6 +8,7 @@ import random
 import re
 import statistics
 import time
+import uuid
 
 import matplotlib.pyplot as plt
 from blinkvm import AsyncSandbox, CommandExitException, RateLimitException
@@ -81,13 +82,18 @@ async def main():
 
     async def rollout(i):
         nonlocal sandbox_seconds
+        # One key for every try of this create: if a try's answer was lost after the sandbox was made, the next try
+        # gets that same sandbox back instead of making a second one.
+        key = str(uuid.uuid4())
 
         async def create():
-            t = time.perf_counter()  # the start time counts from the attempt that worked, not from any wait before it
-            return await AsyncSandbox.create(snapshot=snapshot, timeout=120), t
+            t = time.perf_counter()  # this call only: earlier rate-limited tries are waits, not start time
+            sbx = await AsyncSandbox.create(snapshot=snapshot, timeout=120, idempotency_key=key)
+            start_ms.append((time.perf_counter() - t) * 1000)
+            return sbx
 
-        sbx, t0 = await paced(create)
-        start_ms.append((time.perf_counter() - t0) * 1000)
+        sbx = await paced(create)
+        t0 = time.perf_counter()  # sandbox time runs from the create's answer to the delete's answer
         try:
             await sbx.files.write("/home/user/task/solution.py", CANDIDATES[i % len(CANDIDATES)])
             try:
