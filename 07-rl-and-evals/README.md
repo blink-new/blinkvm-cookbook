@@ -1,0 +1,10 @@
+# RL training and evals
+
+Run rollouts in parallel sandboxes, score them with unit tests, and run benchmark tasks with Harbor.
+
+| Recipe | What you get | Languages | Runs in |
+| --- | --- | --- | --- |
+| [Run RL rollouts in parallel sandboxes from one warm snapshot](parallel-rollouts/) | Warm one sandbox with your grader's tools, snapshot it, start one sandbox per rollout from the snapshot, score each candidate with pytest, and get throughput and cost. | Python, TypeScript | about 20 s |
+| [Score model-written Python with unit tests as a TRL GRPO reward](unit-test-rewards/) | A TRL reward function that runs each completion's code against unit tests in a sandbox and returns the share of tests it passes. | Python | about 6 s |
+
+[All sections](../README.md)

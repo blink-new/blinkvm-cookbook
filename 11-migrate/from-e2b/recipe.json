@@ -1,0 +1,63 @@
+{
+  "title": "Run your existing E2B code on BlinkVM by changing two settings",
+  "summary": "Point unchanged E2B SDK code at BlinkVM with two environment variables: it creates a sandbox, runs a command, writes a file, runs code and kills it.",
+  "done": "it prints `Hello from Linux`, the file it wrote, `runCode result: 10100` and `Sandbox killed`.",
+  "order": 1,
+  "tags": [
+    "e2b",
+    "migrate",
+    "code interpreter"
+  ],
+  "model": null,
+  "envFromKey": [
+    "E2B_API_KEY"
+  ],
+  "env": {
+    "E2B_DOMAIN": "blinkvm.dev"
+  },
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Hello from Linux$",
+    "^File says: written with files\\.write$",
+    "^runCode result: 10100$",
+    "^Sandbox killed$"
+  ],
+  "how": [
+    "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. The E2B SDK then sends every call to BlinkVM; the code does not change.",
+    "`Sandbox.create` starts the `code-interpreter-v1` template; `commands.run`, `files.write`, `files.read`, `runCode` (Python: `run_code`) and `kill` work as they do on E2B, and the kernel keeps `total` between cells.",
+    "Pinned here: `e2b` 2.68.0 and `@e2b/code-interpreter` 2.9.1 (TypeScript), `e2b` 2.68.0 and `e2b-code-interpreter` 2.11.15 (Python).",
+    "Older SDKs: `e2b` Python 2.25.0–2.45.x and JavaScript 2.27.0–2.45.x reject a BlinkVM key before sending anything (set `E2B_VALIDATE_API_KEY=false` on Python 2.30–2.45; upgrade otherwise). Python `e2b-code-interpreter` 2.4.0 and older get 403 from `run_code`; use 2.4.1 or later."
+  ],
+  "next": [
+    {
+      "title": "Keep your framework's E2B integration and run it on BlinkVM",
+      "href": "../framework-e2b-integrations/"
+    },
+    {
+      "title": "Migrate from E2B: what is the same and what differs",
+      "href": "https://blinkvm.dev/docs/migrate/e2b/"
+    },
+    {
+      "title": "Run code in a cloud sandbox with the BlinkVM SDK",
+      "href": "../../01-start-here/hello-sandbox/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 2,
+      "typescript": 1.7
+    },
+    "costUsdAtMost": 0.000016,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}
