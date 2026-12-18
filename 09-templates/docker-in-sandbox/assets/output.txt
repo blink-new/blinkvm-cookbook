@@ -1,0 +1,5 @@
+Sandbox h-065f937bf707-1d42c32e9585f427 is ready
+Hello from BusyBox
+Hello from my image
+greeting demo:v1 Exited (0) Less than a second ago
+base busybox:1.37.0 Exited (0) 1 second ago
