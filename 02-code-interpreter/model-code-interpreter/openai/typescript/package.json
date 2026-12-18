@@ -1,5 +1,5 @@
 {
-  "name": "blinkvm-cookbook-openai-code-interpreter",
+  "name": "blinkvm-cookbook-model-code-interpreter-openai",
   "private": true,
   "type": "module",
   "scripts": {

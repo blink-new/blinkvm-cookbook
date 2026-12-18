@@ -103,7 +103,7 @@ Sandbox deleted
 ## Next steps
 
 - [Run a local project's tests in a sandbox](../run-local-project/)
-- [Let Claude run Python to answer questions](../../02-code-interpreter/claude-code-interpreter/)
+- [Let Claude or GPT run Python to answer questions and draw charts](../../02-code-interpreter/model-code-interpreter/)
 - [The SDK reference](https://blinkvm.dev/docs/sdks/)
 
 <details>

@@ -25,8 +25,8 @@
       "href": "../run-local-project/"
     },
     {
-      "title": "Let Claude run Python to answer questions",
-      "href": "../../02-code-interpreter/claude-code-interpreter/"
+      "title": "Let Claude or GPT run Python to answer questions and draw charts",
+      "href": "../../02-code-interpreter/model-code-interpreter/"
     },
     {
       "title": "The SDK reference",
@@ -47,7 +47,7 @@
       "python": 1.1,
       "typescript": 0.8
     },
-    "costUsdAtMost": 0.000016,
+    "costUsdAtMost": 1.6e-05,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

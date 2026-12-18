@@ -8,7 +8,7 @@ Give a sandbox an API key as a secret rule: requests to the allowed host are aut
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -137,7 +137,7 @@ with Sandbox.create(timeout=120, secret_rules=rules) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-1c0bf86ed9b0-a087163f26abedb7 is ready
+Sandbox h-a89d9e2ff1d1-c766080bbde28780 is ready
 Inside the sandbox, BLINKVM_KEY is a placeholder: blink_sec_...
 The sandbox called the BlinkVM API with no key and read its own status: running
 Sending the placeholder to example.com: HTTP 403
@@ -153,7 +153,7 @@ Searched 50 environment variables of every process, the placeholder among them: 
 ## Next steps
 
 - [Run untrusted AI code with no internet and a hard timeout](../untrusted-code/)
-- [Give OpenAI models a Python code interpreter with tool calling](../openai-code-interpreter/)
+- [Let Claude or GPT run Python to answer questions and draw charts](../model-code-interpreter/)
 - [API keys and their scopes](https://blinkvm.dev/docs/api-keys/)
 
 <details>

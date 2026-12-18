@@ -221,7 +221,7 @@ In CI, Claude is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)
 
 ## Next steps
 
-- [Give Claude a Python code interpreter](../../02-code-interpreter/claude-code-interpreter/)
+- [Let Claude or GPT run Python to answer questions and draw charts](../../02-code-interpreter/model-code-interpreter/)
 - [Publish a Streamlit dashboard](../streamlit-dashboard/)
 
 <details>

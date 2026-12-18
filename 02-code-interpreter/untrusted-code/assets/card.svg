@@ -6,9 +6,9 @@
   <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="280" y="24" text-anchor="middle" class="title">untrusted-code</text>
-  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-d23eb912a0d2-f0e0c08f4b5147b0 is ready, with …</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-d23eb912a0d2-f0e0c0ad2bffd170 is ready, with …</text>
   <text x="24" y="84" xml:space="preserve">Request to example.com failed: URLError: &lt;urlopen error…</text>
   <text x="24" y="104" xml:space="preserve">Connection to 1.1.1.1:443 failed: TimeoutError: timed o…</text>
   <text x="24" y="124" xml:space="preserve">Endless loop stopped after 3 s: TimeoutError</text>
-  <text x="24" y="144" xml:space="preserve">The kernel still answers; the loop counted to 97,321,998</text>
+  <text x="24" y="144" xml:space="preserve">The kernel still answers; the loop counted to 102,487,3…</text>
 </svg>

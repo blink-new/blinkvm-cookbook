@@ -1,4 +1,4 @@
-Sandbox h-1c0bf86ed9b0-e410f754540d0fa4 is ready
+Sandbox h-b4d442872c61-a63fc6866678a5bb is ready
 [python] print(len(prices), 'prices stored')
   -> 3 prices stored
 [python] print('Total:', sum(prices))
@@ -9,6 +9,7 @@ Sandbox h-1c0bf86ed9b0-e410f754540d0fa4 is ready
 [javascript] const words = ['sandbox', 'kernel', 'cell'];
 [javascript] words.map((w) => w.toUpperCase()).join(' ')
   -> "SANDBOX KERNEL CELL"
+[typescript] const area = (r: number): number => Math.PI * r ** 2;
 [typescript] Math.round(area(2) * 1000) / 1000
   -> 12.566
 [r] scores <- c(71, 88, 93, 64)

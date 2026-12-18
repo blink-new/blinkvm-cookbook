@@ -1,4 +1,4 @@
-Sandbox h-1c0bf86ed9b0-a087163f26abedb7 is ready
+Sandbox h-a89d9e2ff1d1-c766080bbde28780 is ready
 Inside the sandbox, BLINKVM_KEY is a placeholder: blink_sec_...
 The sandbox called the BlinkVM API with no key and read its own status: running
 Sending the placeholder to example.com: HTTP 403

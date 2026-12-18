@@ -8,7 +8,7 @@ Run code you did not write in a sandbox with no network, stop an endless loop at
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -109,11 +109,11 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-f0e0c08f4b5147b0 is ready, with no internet access
+Sandbox h-d23eb912a0d2-f0e0c0ad2bffd170 is ready, with no internet access
 Request to example.com failed: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
 Connection to 1.1.1.1:443 failed: TimeoutError: timed out
 Endless loop stopped after 3 s: TimeoutError
-The kernel still answers; the loop counted to 97,321,998
+The kernel still answers; the loop counted to 102,487,382
 ```
 
 ## How it works
@@ -125,7 +125,7 @@ The kernel still answers; the loop counted to 97,321,998
 ## Next steps
 
 - [Let an agent call an API with a key it can never read](../secret-api-key/)
-- [Let Claude run Python to answer questions and draw charts](../claude-code-interpreter/)
+- [Let Claude or GPT run Python to answer questions and draw charts](../model-code-interpreter/)
 - [The code interpreter reference: languages, contexts and timeouts](https://blinkvm.dev/docs/sandboxes/templates/code-interpreter/)
 
 <details>
