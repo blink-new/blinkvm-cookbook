@@ -55,7 +55,9 @@ export function loadSections() {
 
 const rel = (r) => relative(ROOT, r.dir);
 const langsOf = (r) => Object.keys(r.languages ?? {});
-const mainFile = (r, lang) => r.languages[lang].main ?? LANGS[lang]?.main;
+const labelOf = (r, lang) => r.languages[lang]?.label ?? LANGS[lang]?.label ?? lang;
+const mainFile = (r, lang) =>
+  r.languages[lang].main ?? LANGS[lang]?.main ?? (/^uv run|python/.test(r.languages[lang].run) ? "main.py" : "index.ts");
 const langDir = (r, lang) => join(r.dir, r.languages[lang].dir ?? lang);
 
 function heroImage(r) {
@@ -110,9 +112,9 @@ export function agentPrompt(r) {
 }
 
 /** The pip equivalent of `uv run main.py`, from the script header's dependencies. */
-function pipLine(r) {
-  const spec = r.languages.python;
-  const p = join(langDir(r, "python"), mainFile(r, "python"));
+function pipLine(r, lang = "python") {
+  const spec = r.languages[lang];
+  const p = join(langDir(r, lang), spec.main ?? "main.py");
   if (!existsSync(p) || !/^uv run/.test(spec.run)) return null;
   const deps = read(p).match(/^# dependencies = \[(.*)\]$/m)?.[1];
   if (!deps) return null;
@@ -123,13 +125,13 @@ function pipLine(r) {
 function codeBlocks(r) {
   const out = [];
   for (const lang of langsOf(r)) {
-    const L = LANGS[lang];
+    const L = LANGS[lang] ?? { label: labelOf(r, lang) };
     const files = [mainFile(r, lang), ...(r.languages[lang].show ?? [])];
     for (const f of files) {
       const p = join(langDir(r, lang), f);
       if (!existsSync(p)) throw new Error(`${rel(r)}: ${lang} file ${f} is missing`);
       const fence = f.endsWith(".py") ? "python" : f.endsWith(".ts") ? "ts" : f.endsWith(".yml") || f.endsWith(".yaml") ? "yaml" : f.endsWith(".sh") ? "sh" : f.endsWith(".json") ? "json" : (L?.fence ?? "text");
-      out.push(`### ${L?.label ?? lang}: \`${r.languages[lang].dir ?? lang}/${f}\``, "", "```" + fence, read(p).trimEnd(), "```", "");
+      out.push(`### ${labelOf(r, lang)}: \`${r.languages[lang].dir ?? lang}/${f}\``, "", "```" + fence, read(p).trimEnd(), "```", "");
     }
     const extra = r.languages[lang].files ?? [];
     if (extra.length)
@@ -156,7 +158,7 @@ export function recipeReadme(r) {
   out.push(
     "| Runs in | Sandbox cost per run | Languages | You need |",
     "| --- | --- | --- | --- |",
-    `| ${fmtSeconds(seconds(r))} | ${fmtCost(r)} | ${langs.map((l) => LANGS[l]?.label ?? l).join(", ")} | ${needs.join(", ")} |`,
+    `| ${fmtSeconds(seconds(r))} | ${fmtCost(r)} | ${langs.map((l) => labelOf(r, l)).join(", ")} | ${needs.join(", ")} |`,
     "",
   );
   out.push("## Run it", "");
@@ -179,7 +181,7 @@ export function recipeReadme(r) {
   for (const lang of langs) {
     const d = r.languages[lang].dir ?? lang;
     out.push(
-      `   **${LANGS[lang]?.label ?? lang}** (${r.languages[lang].needs ?? LANGS[lang]?.needs})`,
+      `   **${labelOf(r, lang)}** (${r.languages[lang].needs ?? LANGS[lang]?.needs ?? (/^uv run/.test(r.languages[lang].run) ? "uv" : "see the code")})`,
       "",
       "   ```sh",
       `   git clone --depth 1 ${GITHUB}.git`,
@@ -188,7 +190,7 @@ export function recipeReadme(r) {
       "   ```",
       "",
     );
-    const pip = lang === "python" ? pipLine(r) : null;
+    const pip = /^uv run/.test(r.languages[lang].run) ? pipLine(r, lang) : null;
     if (pip) out.push(`   No uv? \`${pip}\``, "");
   }
   out.push("## The code", "", codeBlocks(r));
@@ -228,7 +230,7 @@ function sectionReadme(s) {
   out.push("| Recipe | What you get | Languages | Runs in |", "| --- | --- | --- | --- |");
   for (const r of s.recipes)
     out.push(
-      `| [${r.title}](${r.slug}/) | ${r.summary} | ${langsOf(r).map((l) => LANGS[l]?.label ?? l).join(", ")} | ${fmtSeconds(seconds(r))} |`,
+      `| [${r.title}](${r.slug}/) | ${r.summary} | ${langsOf(r).map((l) => labelOf(r, l)).join(", ")} | ${fmtSeconds(seconds(r))} |`,
     );
   out.push("", `[All sections](../README.md)`, "");
   return out.join("\n");
@@ -244,7 +246,7 @@ function rootReadme(sections) {
     if (!s.recipes.length) continue;
     out.push(`### [${s.title}](${s.id}/)`, "", s.intro, "");
     for (const r of s.recipes) {
-      const tags = [langsOf(r).map((l) => LANGS[l]?.label ?? l).join(", "), MODELS[r.model] ? `${MODELS[r.model].vendor} key optional` : null]
+      const tags = [langsOf(r).map((l) => labelOf(r, l)).join(", "), MODELS[r.model] ? `${MODELS[r.model].vendor} key optional` : null]
         .filter(Boolean)
         .join(" · ");
       out.push(`- [${r.title}](${rel(r)}/): ${r.summary} <sub>${tags}</sub>`);
@@ -299,7 +301,7 @@ function cookbookJson(sections) {
           github: `${GITHUB}/tree/main/${rel(r)}`,
           languages: langsOf(r).map((lang) => ({
             id: lang,
-            label: LANGS[lang]?.label ?? lang,
+            label: labelOf(r, lang),
             dir: r.languages[lang].dir ?? lang,
             run: runSteps(r, lang),
             files: [mainFile(r, lang), ...(r.languages[lang].show ?? [])].map((f) => ({
@@ -376,19 +378,20 @@ function lint(sections) {
         if (!spec.run) problems.push(`${at}: ${lang} needs a "run" command`);
         const d = langDir(r, lang);
         if (!existsSync(join(d, mainFile(r, lang)))) problems.push(`${at}: ${lang} main file ${mainFile(r, lang)} is missing`);
-        if (lang === "typescript") {
+        if (mainFile(r, lang).endsWith(".ts")) {
           const pkg = existsSync(join(d, "package.json")) ? json(join(d, "package.json")) : null;
-          if (!pkg) problems.push(`${at}: typescript/package.json is missing`);
+          if (!pkg) problems.push(`${at}: ${lang}/package.json is missing`);
           const v = pkg?.dependencies?.["@blinkdotnew/blinkvm"];
           if (v && v !== SDK_VERSION) problems.push(`${at}: pin @blinkdotnew/blinkvm to ${SDK_VERSION} (found ${v})`);
           for (const [name, ver] of Object.entries({ ...pkg?.dependencies, ...pkg?.devDependencies }))
             if (/^[\^~]|latest|\*/.test(String(ver))) problems.push(`${at}: pin ${name} to an exact version (found ${ver})`);
         }
-        if (lang === "python" && existsSync(join(d, "main.py"))) {
-          const src = read(join(d, "main.py"));
+        if (mainFile(r, lang).endsWith(".py") && existsSync(join(d, mainFile(r, lang)))) {
+          const src = read(join(d, mainFile(r, lang)));
           const m = src.match(/"blinkvm(?:\[[^\]]*\])?==([^"]+)"/);
           if (/^# \/\/\/ script/m.test(src) && src.includes('"blinkvm') && (!m || m[1] !== SDK_VERSION))
-            problems.push(`${at}: pin blinkvm==${SDK_VERSION} in main.py's script header`);
+            problems.push(`${at}: pin blinkvm==${SDK_VERSION} in ${lang}'s script header`);
+          if (!/^# \/\/\/ script/m.test(src)) problems.push(`${at}: ${lang}/${mainFile(r, lang)} needs a PEP 723 script header with exact pins`);
           const deps = src.match(/^# dependencies = \[(.*)\]$/m)?.[1] ?? "";
           for (const dep of deps.split(",").map((x) => x.trim().replace(/"/g, "")).filter(Boolean))
             if (!/==/.test(dep)) problems.push(`${at}: pin ${dep} with == in main.py's script header`);

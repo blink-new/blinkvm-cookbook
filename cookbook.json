@@ -220,7 +220,7 @@
       "id": "11-migrate",
       "slug": "migrate",
       "title": "Migrate",
-      "intro": "Bring code written for another sandbox provider to BlinkVM.",
+      "intro": "Bring code written for another sandbox provider to BlinkVM. Step-by-step guides for each provider are at [blinkvm.dev/docs/migrate](https://blinkvm.dev/docs/migrate/).",
       "recipes": []
     }
   ]

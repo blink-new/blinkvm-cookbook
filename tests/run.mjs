@@ -220,6 +220,8 @@ async function runJob(job) {
   const plain = { ...baseEnv, FORCE_COLOR: "0", NO_COLOR: "1", PYTHONUNBUFFERED: "1", ...(job.recipe.env ?? {}), ...(job.spec.env ?? {}) };
   const env = {
     ...plain,
+    // `envFromKey` names variables that should hold the BlinkVM key, for code written against another SDK's variable.
+    ...Object.fromEntries((job.recipe.envFromKey ?? []).map((k) => [k, KEY])),
     BLINK_SANDBOX_API_KEY: KEY,
     COOKBOOK_TRACK_FILE: trackFile,
     NODE_OPTIONS: [process.env.NODE_OPTIONS, `--import=${join(ROOT, "tests", "track", "node.mjs")}`].filter(Boolean).join(" "),
