@@ -18,27 +18,19 @@ Claude writes Python, a sandbox runs it, and you get Claude's answer plus the ma
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your Anthropic key: `export ANTHROPIC_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- claude-code-interpreter` runs this recipe with the same fixed model reply CI uses.
+2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- claude-code-interpreter` runs every variant with the same fixed model reply CI uses.
 
-3. Run it:
-
-   **TypeScript** (Node 22.18 or later)
+3. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/02-code-interpreter/claude-code-interpreter/typescript
-   npm install && node index.ts
+   cd blinkvm-cookbook/02-code-interpreter/claude-code-interpreter
    ```
 
-   **Python** (uv)
+4. Run any variant:
 
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/02-code-interpreter/claude-code-interpreter/python
-   uv run main.py
-   ```
-
-   No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
 
 ## The code
 
@@ -109,7 +101,8 @@ try {
 }
 ```
 
-### Python: `python/main.py`
+<details>
+<summary><b>Python</b>: <code>python/main.py</code></summary>
 
 ```python
 # /// script
@@ -176,6 +169,8 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
         messages.append({"role": "user", "content": results})
 ```
 
+</details>
+
 ## What you'll see
 
 ```text
@@ -201,7 +196,7 @@ Saved the chart to chart.png (1059x645 pixels)
 Claude: After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you put in. The chart shows the growth speeding up as interest earns interest.
 ```
 
-In CI, Claude is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key. Everything that happens in the sandbox runs for real. With your own key, Claude writes the code, so its words and code will differ.
+In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.
 
 ## How it works
 
@@ -230,4 +225,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

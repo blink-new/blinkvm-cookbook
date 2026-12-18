@@ -18,27 +18,19 @@ Claude sees a sandbox's desktop in screenshots and clicks and types through its 
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your Anthropic key: `export ANTHROPIC_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- claude-computer-use` runs this recipe with the same fixed model reply CI uses.
+2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- claude-computer-use` runs every variant with the same fixed model reply CI uses.
 
-3. Run it:
-
-   **Python** (uv)
+3. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/05-browser-and-computer-use/claude-computer-use/python
-   uv run main.py
+   cd blinkvm-cookbook/05-browser-and-computer-use/claude-computer-use
    ```
 
-   No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+4. Run any variant:
 
-   **TypeScript** (Node 22.18 or later)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/05-browser-and-computer-use/claude-computer-use/typescript
-   npm install && node index.ts
-   ```
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
 ## The code
 
@@ -171,9 +163,10 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     print("Saved desktop.png")
 ```
 
-Also in `python/`: [`../form_app.py`](python/../form_app.py).
+Also used: [`form_app.py`](form_app.py).
 
-### TypeScript: `typescript/index.ts`
+<details>
+<summary><b>TypeScript</b>: <code>typescript/index.ts</code></summary>
 
 ```ts
 import Anthropic from "@anthropic-ai/sdk";
@@ -292,7 +285,9 @@ try {
 }
 ```
 
-Also in `typescript/`: [`../form_app.py`](typescript/../form_app.py).
+Also used: [`form_app.py`](form_app.py).
+
+</details>
 
 ## What you'll see
 
@@ -312,7 +307,7 @@ submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team
 Saved desktop.png
 ```
 
-In CI, Claude is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key. Everything that happens in the sandbox runs for real. With your own key, Claude writes the code, so its words and code will differ.
+In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.
 
 ## How it works
 
@@ -341,4 +336,4 @@ Then explain how python/main.py works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -22,6 +22,8 @@ Verified on BlinkVM runners in a private repository on 2026-12-18: the first bui
 
 ### GitHub Actions: `project/.github/workflows/build.yml`
 
+`project/.github/workflows/build.yml`
+
 ```yaml
 name: Build image
 
@@ -46,9 +48,9 @@ jobs:
           cache-to: type=gha,mode=max
 ```
 
-### GitHub Actions: `project/Dockerfile`
+`project/Dockerfile`
 
-```yaml
+```dockerfile
 FROM node:24-slim
 WORKDIR /app
 # Dependencies first: this layer is reused from the cache until package-lock.json changes.
@@ -58,7 +60,7 @@ COPY src ./src
 CMD ["node", "src/server.js"]
 ```
 
-## What you'll see
+## What you'll see on a BlinkVM runner
 
 ```text
 Runner name: 'odr-154998509783-68ag5j'    (second run, a fresh microVM)
@@ -75,6 +77,8 @@ Runner name: 'odr-154998509783-68ag5j'    (second run, a fresh microVM)
 #11 exporting to GitHub Actions Cache
 Job build succeeded in 15 s on runs-on: blink-4vcpu (first run: 24 s)
 ```
+
+This is the log of the verified run on 2026-12-18. On every change, CI checks the workflow's runner label and steps and runs the example project's own commands.
 
 ## How it works
 
@@ -95,9 +99,9 @@ Move this repository's GitHub Actions jobs to BlinkVM runners, following the Bli
 1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.
 2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml as the reference.
 3. In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source. Push twice and show me the second run's log with the dependency layer `CACHED`.
-4. Push a branch and open a pull request. Done when: the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.
+4. Push a branch and open a pull request. Done when: the jobs you changed pass on a BlinkVM runner (their logs show a runner name starting with `odr-`).
 ```
 
 </details>
 
-<sub>This workflow is checked on every pull request and push, and runs on BlinkVM runners ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI checks this workflow on every pull request and push; it last ran on BlinkVM runners on 2026-12-18 ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -10,7 +10,7 @@ Turn 14 days of bike rental counts into a live bar chart, then open the signed l
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 
-Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0019.
+Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.
 
 ## Run it
 
@@ -20,25 +20,17 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Run it:
-
-   **Python** (uv)
+2. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/04-app-previews/streamlit-dashboard/python
-   uv run main.py
+   cd blinkvm-cookbook/04-app-previews/streamlit-dashboard
    ```
 
-   No uv? `pip install blinkvm==1.0.6 && python main.py`
+3. Run any variant:
 
-   **TypeScript** (Node 22.18 or later)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/04-app-previews/streamlit-dashboard/typescript
-   npm install && node index.ts
-   ```
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
 ## The code
 
@@ -113,7 +105,8 @@ with sync_playwright() as p:
         time.sleep(60)
 ```
 
-### TypeScript: `typescript/index.ts`
+<details>
+<summary><b>TypeScript</b>: <code>typescript/index.ts</code></summary>
 
 ```ts
 import { setTimeout as sleep } from "node:timers/promises";
@@ -186,6 +179,8 @@ with sync_playwright() as p:
 }
 ```
 
+</details>
+
 ## What you'll see
 
 ```text
@@ -223,4 +218,4 @@ Then explain how python/main.py works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

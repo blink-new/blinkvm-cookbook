@@ -18,25 +18,17 @@ Warm one sandbox with your grader's tools, snapshot it, start one sandbox per ro
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Run it:
-
-   **Python** (uv)
+2. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts/python
-   uv run main.py
+   cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts
    ```
 
-   No uv? `pip install blinkvm==1.0.6 matplotlib==3.11.2 && python main.py`
+3. Run any variant:
 
-   **TypeScript** (Node 22.18 or later)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts/typescript
-   npm install && node index.ts
-   ```
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 matplotlib==3.11.2 && python main.py`
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
 ## The code
 
@@ -142,7 +134,8 @@ async def main():
 asyncio.run(main())
 ```
 
-### TypeScript: `typescript/index.ts`
+<details>
+<summary><b>TypeScript</b>: <code>typescript/index.ts</code></summary>
 
 ```ts
 import { CommandExitError, Sandbox } from "@blinkdotnew/blinkvm";
@@ -234,6 +227,8 @@ console.log(`Sandbox cost: $${(sandboxSeconds * USD_PER_SECOND).toFixed(4)} for 
 for (const f of failed.slice(0, 5)) console.log(f);
 ```
 
+</details>
+
 ## What you'll see
 
 ```text
@@ -272,4 +267,4 @@ Then explain how python/main.py works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -18,29 +18,23 @@ Headless Chromium in a sandbox loads a page that renders with JavaScript, saves 
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Run it:
-
-   **TypeScript** (Node 22.18 or later)
+2. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/typescript
-   npm install && node index.ts
+   cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation
    ```
 
-   **Python** (uv)
+3. Run any variant:
 
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/python
-   uv run main.py
-   ```
-
-   No uv? `pip install blinkvm==1.0.6 && python main.py`
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`
 
 ## The code
 
 ### TypeScript: `typescript/index.ts`
+
+`typescript/index.ts`
 
 ```ts
 import { readFileSync, writeFileSync } from "node:fs";
@@ -79,9 +73,9 @@ try {
 }
 ```
 
-### TypeScript: `typescript/scrape.cjs`
+`typescript/scrape.cjs`
 
-```ts
+```js
 // Runs inside the sandbox with the Playwright the template ships.
 const { chromium } = require("playwright");
 const { writeFileSync } = require("node:fs");
@@ -114,9 +108,12 @@ const { writeFileSync } = require("node:fs");
 })();
 ```
 
-Also in `typescript/`: [`../shop/index.html`](typescript/../shop/index.html), [`../shop/products.json`](typescript/../shop/products.json).
+Also used: [`shop/index.html`](shop/index.html), [`shop/products.json`](shop/products.json).
 
-### Python: `python/main.py`
+<details>
+<summary><b>Python</b>: <code>python/main.py</code></summary>
+
+`python/main.py`
 
 ```python
 # /// script
@@ -158,7 +155,7 @@ with Sandbox.create("playwright", timeout=300) as sbx:
     print(f"All {len(rows)} rows equal shop/products.json")
 ```
 
-### Python: `python/scrape.py`
+`python/scrape.py`
 
 ```python
 # Runs inside the sandbox with the Playwright the template ships.
@@ -194,7 +191,9 @@ with sync_playwright() as p:
     browser.close()
 ```
 
-Also in `python/`: [`../shop/index.html`](python/../shop/index.html), [`../shop/products.json`](python/../shop/products.json).
+Also used: [`shop/index.html`](shop/index.html), [`shop/products.json`](shop/products.json).
+
+</details>
 
 ## What you'll see
 
@@ -238,4 +237,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

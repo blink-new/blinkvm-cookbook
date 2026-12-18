@@ -18,15 +18,16 @@ Connect a TypeScript MCP client to the BlinkVM server over stdio, list the tools
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Run it:
-
-   **TypeScript** (Node 22.18 or later)
+2. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/06-frameworks/mcp-server/typescript
-   npm install && node index.ts
+   cd blinkvm-cookbook/06-frameworks/mcp-server
    ```
+
+3. Run it:
+
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
 ## The code
 
@@ -127,4 +128,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

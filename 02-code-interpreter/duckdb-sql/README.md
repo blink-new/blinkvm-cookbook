@@ -18,25 +18,17 @@ Install DuckDB in a running sandbox, write a million orders to a Parquet file, a
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Run it:
-
-   **Python** (uv)
+2. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/02-code-interpreter/duckdb-sql/python
-   uv run main.py
+   cd blinkvm-cookbook/02-code-interpreter/duckdb-sql
    ```
 
-   No uv? `pip install blinkvm==1.0.6 && python main.py`
+3. Run any variant:
 
-   **TypeScript** (Node 22.18 or later)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/02-code-interpreter/duckdb-sql/typescript
-   npm install && node index.ts
-   ```
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
 ## The code
 
@@ -94,7 +86,8 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
             print("".join(run.logs.stdout).rstrip())
 ```
 
-### TypeScript: `typescript/index.ts`
+<details>
+<summary><b>TypeScript</b>: <code>typescript/index.ts</code></summary>
 
 ```ts
 import { Sandbox } from "@blinkdotnew/blinkvm";
@@ -147,6 +140,8 @@ try {
 }
 ```
 
+</details>
+
 ## What you'll see
 
 ```text
@@ -186,4 +181,4 @@ Then explain how python/main.py works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -16,66 +16,24 @@ Inspect AI, smolagents, AG2, the OpenAI Agents SDK and NeMo Gym each ship an E2B
 
    ```sh
    export BLINK_SANDBOX_API_KEY=odr_sk_...
-   ```
-
-2. Also set:
-
-   ```sh
    export E2B_API_KEY=$BLINK_SANDBOX_API_KEY
    export E2B_DOMAIN=blinkvm.dev
    ```
 
-3. Run it:
-
-   **Inspect AI** (uv)
+2. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/inspect-ai
-   uv run main.py
+   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations
    ```
 
-   No uv? `pip install inspect-ai==0.3.298 inspect-sandboxes==0.6.2 e2b==2.68.0 && python main.py`
+3. Run any variant:
 
-   **smolagents** (uv)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/smolagents
-   uv run main.py
-   ```
-
-   No uv? `pip install 'smolagents[e2b]==1.26.1' e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
-
-   **AG2** (uv)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/ag2
-   uv run main.py
-   ```
-
-   No uv? `pip install ag2==1.4.3 e2b==2.68.0 && python main.py`
-
-   **OpenAI Agents** (uv)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/openai-agents
-   uv run main.py
-   ```
-
-   No uv? `pip install 'openai-agents[e2b]==0.27.0' && python main.py`
-
-   **NeMo Gym** (uv)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/nemo-gym
-   uv run main.py
-   ```
-
-   No uv? `pip install 'nemo-gym[sandbox]==0.7.0' e2b==2.52.1 && python main.py`
+   - **Inspect AI** (uv): `cd inspect-ai && uv run main.py`. No uv? `pip install inspect-ai==0.3.298 inspect-sandboxes==0.6.2 e2b==2.68.0 && python main.py`
+   - **smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `pip install 'smolagents[e2b]==1.26.1' e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
+   - **AG2** (uv): `cd ag2 && uv run main.py`. No uv? `pip install ag2==1.4.3 e2b==2.68.0 && python main.py`
+   - **OpenAI Agents** (uv): `cd openai-agents && uv run main.py`. No uv? `pip install 'openai-agents[e2b]==0.27.0' && python main.py`
+   - **NeMo Gym** (uv): `cd nemo-gym && uv run main.py`. No uv? `pip install 'nemo-gym[sandbox]==0.7.0' e2b==2.52.1 && python main.py`
 
 ## The code
 
@@ -114,7 +72,8 @@ print(f"Sandbox printed: {log.samples[0].output.completion.strip()}")
 print(f"Eval status: {log.status}, accuracy {log.results.scores[0].metrics['accuracy'].value}")
 ```
 
-### smolagents: `smolagents/main.py`
+<details>
+<summary><b>smolagents</b>: <code>smolagents/main.py</code></summary>
 
 ```python
 # /// script
@@ -151,7 +110,10 @@ finally:
     print("Sandbox killed")
 ```
 
-### AG2: `ag2/main.py`
+</details>
+
+<details>
+<summary><b>AG2</b>: <code>ag2/main.py</code></summary>
 
 ```python
 # /// script
@@ -186,7 +148,10 @@ async def main():
 asyncio.run(main())
 ```
 
-### OpenAI Agents: `openai-agents/main.py`
+</details>
+
+<details>
+<summary><b>OpenAI Agents</b>: <code>openai-agents/main.py</code></summary>
 
 ```python
 # /// script
@@ -222,7 +187,10 @@ async def main():
 asyncio.run(main())
 ```
 
-### NeMo Gym: `nemo-gym/main.py`
+</details>
+
+<details>
+<summary><b>NeMo Gym</b>: <code>nemo-gym/main.py</code></summary>
 
 ```python
 # /// script
@@ -259,6 +227,8 @@ async def main():
 asyncio.run(main())
 ```
 
+</details>
+
 ## What you'll see
 
 ```text
@@ -285,6 +255,8 @@ Eval status: success, accuracy 1.0
 ```text
 Run the BlinkVM cookbook recipe "Keep your framework's E2B integration and run it on BlinkVM" and show me the result.
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY
+   Then: export E2B_DOMAIN=blinkvm.dev
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/inspect-ai
 3. uv run main.py
 4. Done when: each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.
@@ -293,4 +265,4 @@ Then explain how inspect-ai/main.py works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

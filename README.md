@@ -12,13 +12,17 @@ Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs f
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Run [hello-sandbox](01-start-here/hello-sandbox/) in TypeScript (Node 22.18+) or Python ([uv](https://docs.astral.sh/uv/)):
+2. Get the code:
 
    ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/hello-sandbox
-   (cd typescript && npm install && node index.ts)
-   (cd python && uv run main.py)
+   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
+   cd blinkvm-cookbook/01-start-here/hello-sandbox
    ```
+
+3. Run [hello-sandbox](01-start-here/hello-sandbox/) in either language:
+
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **Python** ([uv](https://docs.astral.sh/uv/)): `cd python && uv run main.py`
 
    You'll see the sandbox start, run a command, write and read a file, and delete itself.
 
@@ -124,10 +128,10 @@ Bring code written for another sandbox provider to BlinkVM. Step-by-step guides 
 
 ## How every recipe is tested
 
-- [`tests/run.mjs`](tests/run.mjs) runs every TypeScript and Python program against production BlinkVM on every pull request and every push to `main`. The GitHub Actions workflows in [10-ci-runners](10-ci-runners/) are checked on every change; each page says where and when they last ran on BlinkVM runners.
-- A run passes only when the program exits cleanly, its output matches the patterns in its `recipe.json`, and it left nothing behind. The runner records every sandbox, template, volume and secret the recipe's own create calls returned, checks each by id afterwards, and deletes and fails anything left over.
-- CI has no model keys. A recipe that calls Claude or an OpenAI model runs against a stand-in that gives the same fixed reply every time ([`tests/mock-llm.mjs`](tests/mock-llm.mjs)), and the runner checks that the sandbox's real output reached the model. Everything that happens in the sandbox runs for real.
-- No model key yourself? `npm run recipe -- <name>` in the repo root runs any recipe with that same fixed reply, so every recipe runs with only a BlinkVM key.
+- [`tests/run.mjs`](tests/run.mjs) runs every TypeScript and Python program against production BlinkVM on every pull request from this repository and every push to `main`. Pull requests from forks get no key from GitHub, so a maintainer runs them after review.
+- A run passes only when the program exits cleanly, its output matches the patterns in its `recipe.json`, and it left nothing behind. The runner records every sandbox, template, volume and secret that the BlinkVM API reports the recipe created, checks each by id afterwards, and deletes and fails anything left over. A recipe that should create a sandbox but was seen creating none fails too.
+- CI has no model keys. A recipe that calls Claude or an OpenAI model runs against a stand-in that gives the same fixed reply every time ([`tests/mock-llm.mjs`](tests/mock-llm.mjs)), and the runner checks that the sandbox's real output reached it; for computer use, that every screenshot the model asked for was a real image. Everything that happens in the sandbox runs for real.
+- No model key yourself? `npm run recipe -- <name>` in the repo root runs any recipe with that same fixed reply, so every program runs with only a BlinkVM key. The GitHub Actions workflows in [10-ci-runners](10-ci-runners/) need the BlinkVM GitHub App instead; CI checks them on every change, and each page says where and when they last ran on BlinkVM runners.
 - Each page is generated from the tested code by [`scripts/build.mjs`](scripts/build.mjs), and CI fails if a page no longer matches its code.
 
 ## Add a recipe

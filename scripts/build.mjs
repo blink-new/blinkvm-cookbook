@@ -94,6 +94,24 @@ function runSteps(r, lang) {
 }
 
 const isWorkflow = (r) => langsOf(r).length > 0 && langsOf(r).every((l) => l === "yaml");
+/** The language a variant is written in, whatever its tab is called (a "CrewAI" tab is Python). */
+export const runtimeOf = (r, lang) => {
+  if (lang === "yaml") return "yaml";
+  const f = mainFile(r, lang);
+  return f.endsWith(".py") ? "python" : f.endsWith(".ts") || f.endsWith(".js") || f.endsWith(".mjs") ? "typescript" : lang;
+};
+const modelOf = (r, lang) => MODELS[r.languages[lang].model ?? r.model] ?? null;
+const modelsOf = (r) => [...new Map(langsOf(r).map((l) => modelOf(r, l)).filter(Boolean).map((m) => [m.key, m])).values()];
+const exportsOf = (r, lang) => [...(r.exports ?? []), ...(lang ? (r.languages[lang].exports ?? []) : [])];
+const dirOf = (r, lang) => r.languages[lang].dir ?? lang;
+
+/** A code fence's language from a file name. */
+function fenceFor(file) {
+  const base = file.split("/").pop();
+  if (/^Dockerfile/.test(base)) return "dockerfile";
+  const ext = base.includes(".") ? base.split(".").pop() : "";
+  return { py: "python", ts: "ts", tsx: "tsx", js: "js", mjs: "js", cjs: "js", json: "json", yml: "yaml", yaml: "yaml", sh: "sh", toml: "toml", csv: "csv", html: "html", css: "css", md: "markdown", txt: "text" }[ext] ?? "text";
+}
 
 export function agentPrompt(r) {
   if (isWorkflow(r)) {
@@ -102,29 +120,27 @@ export function agentPrompt(r) {
     return [
       `Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe "${r.title}".`,
       "1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.",
-      `2. Use ${GITHUB}/blob/main/${rel(r)}/${r.languages[lang].dir ?? lang}/${wf} as the reference.`,
+      `2. Use ${GITHUB}/blob/main/${rel(r)}/${dirOf(r, lang)}/${wf} as the reference.`,
       `3. ${r.agentTask ?? "In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else."}`,
-      `4. Push a branch and open a pull request. Done when: ${r.done}`,
+      `4. Push a branch and open a pull request. Done when: ${r.agentDone ?? "the jobs you changed pass on a BlinkVM runner (their logs show a runner name starting with `odr-`)."}`,
     ].join("\n");
   }
   const lang = langsOf(r)[0];
-  const model = MODELS[r.model];
+  const model = modelOf(r, lang);
   const lines = [
     `Run the BlinkVM cookbook recipe "${r.title}" and show me the result.`,
     "1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.",
-    `2. git clone --depth 1 ${GITHUB}.git && cd blinkvm-cookbook/${rel(r)}/${r.languages[lang].dir ?? lang}`,
+    ...exportsOf(r, lang).map((e) => `   Then: export ${e}`),
+    `2. git clone --depth 1 ${GITHUB}.git && cd blinkvm-cookbook/${rel(r)}/${dirOf(r, lang)}`,
     `3. ${runSteps(r, lang)}`,
   ];
   if (model)
-    lines.push(
-      `   If ${model.key} is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- ${r.slug}`,
-    );
+    lines.push(`   If ${model.key} is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- ${r.slug}`);
   lines.push(`4. Done when: ${r.done}`);
-  lines.push(`Then explain how ${r.languages[lang].dir ?? lang}/${mainFile(r, lang)} works and how I would use it in my project.`);
+  lines.push(`Then explain how ${dirOf(r, lang)}/${mainFile(r, lang)} works and how I would use it in my project.`);
   return lines.join("\n");
 }
 
-/** The pip equivalent of `uv run main.py`, from the script header's dependencies. */
 /** The dependencies in a Python file's PEP 723 script header, one or many lines; null without a header. */
 export function scriptDeps(src) {
   const block = src.match(/^# \/\/\/ script\s*$([\s\S]*?)^# \/\/\/\s*$/m)?.[1];
@@ -145,24 +161,26 @@ function pipLine(r, lang = "python") {
   return `pip install ${list.map((d) => (/[\[<>; ]/.test(d) ? `'${d}'` : d)).join(" ")} && python ${file}`;
 }
 
+/** A path relative to the recipe folder, for links: `python/../form_app.py` becomes `form_app.py`. */
+const recipePath = (r, lang, f) => relative(r.dir, join(langDir(r, lang), f)).split("\\").join("/");
+
 function codeBlocks(r) {
   const out = [];
-  for (const lang of langsOf(r)) {
-    const L = LANGS[lang] ?? { label: labelOf(r, lang) };
+  langsOf(r).forEach((lang, i) => {
     const files = [mainFile(r, lang), ...(r.languages[lang].show ?? [])];
+    const block = [];
     for (const f of files) {
       const p = join(langDir(r, lang), f);
       if (!existsSync(p)) throw new Error(`${rel(r)}: ${lang} file ${f} is missing`);
-      const fence = f.endsWith(".py") ? "python" : f.endsWith(".ts") ? "ts" : f.endsWith(".yml") || f.endsWith(".yaml") ? "yaml" : f.endsWith(".sh") ? "sh" : f.endsWith(".json") ? "json" : (L?.fence ?? "text");
-      out.push(`### ${labelOf(r, lang)}: \`${r.languages[lang].dir ?? lang}/${f}\``, "", "```" + fence, read(p).trimEnd(), "```", "");
+      if (files.length > 1) block.push(`\`${recipePath(r, lang, f)}\``, "");
+      block.push("```" + fenceFor(f), read(p).trimEnd(), "```", "");
     }
     const extra = r.languages[lang].files ?? [];
-    if (extra.length)
-      out.push(
-        `Also in \`${r.languages[lang].dir ?? lang}/\`: ${extra.map((f) => `[\`${f}\`](${r.languages[lang].dir ?? lang}/${f})`).join(", ")}.`,
-        "",
-      );
-  }
+    if (extra.length) block.push(`Also used: ${extra.map((f) => `[\`${recipePath(r, lang, f)}\`](${recipePath(r, lang, f)})`).join(", ")}.`, "");
+    // The first variant is shown in full; the others fold away so the page stays short.
+    if (i === 0) out.push(`### ${labelOf(r, lang)}: \`${recipePath(r, lang, mainFile(r, lang))}\``, "", ...block);
+    else out.push("<details>", `<summary><b>${labelOf(r, lang)}</b>: <code>${recipePath(r, lang, mainFile(r, lang))}</code></summary>`, "", ...block, "</details>", "");
+  });
   return out.join("\n");
 }
 
@@ -178,94 +196,96 @@ function output(r) {
   return existsSync(p) ? redact(read(p)).trimEnd() : null;
 }
 
+const needsOf = (r, lang) =>
+  r.languages[lang].needs ?? LANGS[lang]?.needs ?? (runtimeOf(r, lang) === "python" ? "uv" : runtimeOf(r, lang) === "typescript" ? "Node 22.18 or later" : "see the code");
+
 /** The "Run it" steps as Markdown, shared by the README and the gallery (cookbook.json `runMarkdown`). */
 export function runItMarkdown(r) {
-  const model = MODELS[r.model];
   const langs = langsOf(r);
   const out = [];
   if (isWorkflow(r)) {
-    const lang = langsOf(r)[0];
-    const d = r.languages[lang].dir ?? lang;
+    const lang = langs[0];
+    const d = dirOf(r, lang);
     const wf = mainFile(r, lang);
     out.push(
       "1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.",
       `2. Copy [\`${wf}\`](${d}/${wf}) to \`${wf}\` at the root of that repository, or make the same change in your own workflow. To try the whole example, copy everything in [\`${d}/\`](${d}/) to the repository's root.`,
       `3. ${r.pushTwice ? "Push, then push again (an empty commit is enough): the second run starts on a fresh runner and reuses the cache." : "Push."} Done when ${r.done}`,
-      "",
     );
-  } else {
+    return out.join("\n");
+  }
   out.push(
     "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).",
     "",
     "   ```sh",
     "   export BLINK_SANDBOX_API_KEY=odr_sk_...",
+    ...exportsOf(r).map((e) => `   export ${e}`),
     "   ```",
     "",
   );
   let n = 2;
-  if (r.exports?.length) {
-    out.push(`${n++}. Also set:`, "", "   ```sh", ...r.exports.map((e) => `   export ${e}`), "   ```", "");
+  const models = modelsOf(r);
+  if (models.length) {
+    const keys = models.map((m) => `your ${m.vendor} key (\`export ${m.key}=...\`)`).join(" or ");
+    out.push(`${n++}. Set ${keys}. No key? From the cookbook root, \`npm run recipe -- ${r.slug}\` runs every variant with the same fixed model reply CI uses.`, "");
   }
-  if (model) {
-    out.push(
-      `${n++}. Set your ${model.vendor} key: \`export ${model.key}=...\`. No key? From the cookbook root, \`npm run recipe -- ${r.slug}\` runs this recipe with the same fixed model reply CI uses.`,
-      "",
-    );
-  }
-  out.push(`${n}. Run it:`, "");
+  out.push(
+    `${n++}. Get the code:`,
+    "",
+    "   ```sh",
+    `   git clone --depth 1 ${GITHUB}.git`,
+    `   cd blinkvm-cookbook/${rel(r)}`,
+    "   ```",
+    "",
+    `${n}. Run ${langs.length > 1 ? "any variant" : "it"}:`,
+    "",
+  );
   for (const lang of langs) {
-    const d = r.languages[lang].dir ?? lang;
-    out.push(
-      `   **${labelOf(r, lang)}** (${r.languages[lang].needs ?? LANGS[lang]?.needs ?? (/^uv run/.test(r.languages[lang].run) ? "uv" : "see the code")})`,
-      "",
-      "   ```sh",
-      `   git clone --depth 1 ${GITHUB}.git`,
-      `   cd blinkvm-cookbook/${rel(r)}/${d}`,
-      `   ${runSteps(r, lang)}`,
-      "   ```",
-      "",
-    );
+    const ex = (r.languages[lang].exports ?? []).map((e) => `export ${e} && `).join("");
     const pip = /^uv run/.test(r.languages[lang].run) ? pipLine(r, lang) : null;
-    if (pip) out.push(`   No uv? \`${pip}\``, "");
-  }
+    out.push(`   - **${labelOf(r, lang)}** (${needsOf(r, lang)}): \`cd ${dirOf(r, lang)} && ${ex}${runSteps(r, lang)}\`${pip ? `. No uv? \`${pip}\`` : ""}`);
   }
   return out.join("\n").trimEnd();
 }
 
+function interactiveNote(r) {
+  if (!r.interactive) return null;
+  if (!r.interactive.holdSeconds)
+    return `Time and cost are measured in CI, where nothing waits. In a terminal, the recipe ${r.interactive.what}; that sandbox costs $0.0576 an hour while it waits.`;
+  const live = r.interactive.sandboxes ?? 1; // only the sandboxes still running during the wait
+  const extra = r.interactive.holdSeconds * live * ((r.sandboxShape?.vcpus ?? 2) * 0.000006 + (r.sandboxShape?.memoryGiB ?? 2) * 0.000002);
+  return `Time and cost are measured in CI, where nothing waits. In a terminal, the recipe ${r.interactive.what ?? "waits for you"} for ${r.interactive.holdSeconds} s, which adds ${r.interactive.holdSeconds} s and about $${extra.toFixed(4)}.`;
+}
+
 export function recipeReadme(r) {
-  const model = MODELS[r.model];
   const langs = langsOf(r);
+  const models = modelsOf(r);
   const out = [];
   out.push(`# ${r.title}`, "", r.summary, "", `**Done when:** ${r.done}`, "");
   out.push(`![${r.imageAlt ?? "What the recipe prints"}](${heroImage(r)})`, "");
-  const needs = [...(isWorkflow(r) ? [] : ["a BlinkVM key"]), ...(model ? [`an ${model.vendor} key (optional, see below)`] : []), ...(r.needs ?? [])];
+  const modelNeed = models.length ? [`${models.map((m) => `an ${m.vendor}`).join(" or ")} key (optional, see below)`] : [];
+  const needs = [...(isWorkflow(r) ? [] : ["a BlinkVM key"]), ...modelNeed, ...(r.needs ?? [])];
   out.push(
-    `| Runs in | ${langs.every((l) => l === "yaml") ? "Runner cost per run" : "Sandbox cost per run"} | Languages | You need |`,
+    `| Runs in | ${isWorkflow(r) ? "Runner cost per run" : "Sandbox cost per run"} | Languages | You need |`,
     "| --- | --- | --- | --- |",
     `| ${fmtSeconds(seconds(r))} | ${fmtCost(r)} | ${langs.map((l) => labelOf(r, l)).join(", ")} | ${needs.join(", ")} |`,
     "",
   );
   if (r.verifiedOn) out.push(`Verified on ${r.verifiedOn.where} on ${r.verifiedOn.date}: ${r.verifiedOn.what}.`, "");
-  if (r.interactive && !r.interactive.holdSeconds)
-    out.push(`Time and cost are measured in CI, where nothing waits. In a terminal, the recipe ${r.interactive.what}; the sandbox costs $0.0576 an hour while it waits.`, "");
-  if (r.interactive?.holdSeconds) {
-    const extra = r.interactive.holdSeconds * (r.measured?.sandboxes ?? 1) * ((r.sandboxShape?.vcpus ?? 2) * 0.000006 + (r.sandboxShape?.memoryGiB ?? 2) * 0.000002);
-    out.push(
-      `Time and cost are measured in CI, where nothing waits. In a terminal, the recipe ${r.interactive.what ?? "waits for you"} for ${r.interactive.holdSeconds} s, which adds ${r.interactive.holdSeconds} s and about $${extra.toFixed(4)}.`,
-      "",
-    );
-  }
+  const note = interactiveNote(r);
+  if (note) out.push(note, "");
   out.push("## Run it", "", runItMarkdown(r), "");
   out.push("## The code", "", codeBlocks(r));
-  if (r.files?.length)
-    out.push(`Also in this recipe: ${r.files.map((f) => `[\`${f}\`](${f})`).join(", ")}.`, "");
+  if (r.files?.length) out.push(`Also in this recipe: ${r.files.map((f) => `[\`${f}\`](${f})`).join(", ")}.`, "");
   const o = output(r);
-  out.push("## What you'll see", "");
+  out.push(isWorkflow(r) ? "## What you'll see on a BlinkVM runner" : "## What you'll see", "");
   if (o) out.push("```text", o, "```", "");
   else out.push("Not recorded yet: run `npm run recipe -- " + r.slug + "` from the cookbook root.", "");
-  if (model)
+  if (isWorkflow(r) && r.verifiedOn)
+    out.push(`This is the log of the verified run on ${r.verifiedOn.date}. On every change, CI checks the workflow's runner label and steps and runs the example project's own commands.`, "");
+  if (models.length)
     out.push(
-      `In CI, ${model.name} is replaced by a fixed reply (\`mock\` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key. Everything that happens in the sandbox runs for real. With your own key, ${model.name} writes the code, so its words and code will differ.`,
+      `In CI, the model is replaced by a fixed reply (\`mock\` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.`,
       "",
     );
   if (r.how?.length) out.push("## How it works", "", ...r.how.map((h) => `- ${h}`), "");
@@ -280,7 +300,11 @@ export function recipeReadme(r) {
     "",
     "</details>",
     "",
-    `<sub>${isWorkflow(r) ? "This workflow is checked on every pull request and push, and runs on BlinkVM runners" : "This recipe runs against production BlinkVM on every pull request and push"} ([how we test](../../README.md#how-every-recipe-is-tested))${r.measured?.date ? `. Last measured ${r.measured.date}` : ""}.</sub>`,
+    `<sub>${
+      isWorkflow(r)
+        ? `CI checks this workflow on every pull request and push${r.verifiedOn ? `; it last ran on BlinkVM runners on ${r.verifiedOn.date}` : ""}`
+        : "CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main"
+    } ([how we test](../../README.md#how-every-recipe-is-tested))${r.measured?.date ? `. Last measured ${r.measured.date}` : ""}.</sub>`,
     "",
   );
   return out.join("\n");
@@ -340,7 +364,11 @@ function llmsTxt(sections) {
   for (const s of sections) {
     if (!s.recipes.length) continue;
     out.push(`## ${s.title}`, "");
-    for (const r of s.recipes) out.push(`- [${r.title}](${RAW}/${rel(r)}/README.md): ${r.summary}`);
+    for (const r of s.recipes) {
+      const langs = [...new Set(langsOf(r).map((l) => ({ typescript: "TypeScript", python: "Python", yaml: "GitHub Actions" })[runtimeOf(r, l)] ?? labelOf(r, l)))].join(", ");
+      const keys = isWorkflow(r) ? "the BlinkVM GitHub App" : `a BlinkVM key${modelsOf(r).length ? ` (${modelsOf(r).map((m) => m.vendor).join(" or ")} key optional: CI uses a fixed reply)` : ""}`;
+      out.push(`- [${r.title}](${RAW}/${rel(r)}/README.md): ${r.summary} ${langs}. Needs ${keys}.`);
+    }
     out.push("");
   }
   return out.join("\n");
@@ -363,12 +391,17 @@ function cookbookJson(sections) {
           summary: r.summary,
           done: r.done,
           tags: r.tags ?? [],
-          model: r.model ?? null,
+          model: r.model ?? (modelsOf(r).length ? r.languages[langsOf(r)[0]].model ?? null : null),
           image: `${rel(r)}/${heroImage(r)}`,
           // The gallery card: the real picture when there is one, else the short output card.
           cardImage: `${rel(r)}/${heroImage(r) === "assets/output.svg" && output(r) ? "assets/card.svg" : heroImage(r)}`,
           imageAlt: r.imageAlt ?? null,
           measured: r.measured ?? null,
+          timeLabel: fmtSeconds(seconds(r)),
+          costLabel: fmtCost(r),
+          interactiveNote: interactiveNote(r),
+          models: modelsOf(r).map((m) => m.vendor),
+          verifiedOn: r.verifiedOn ?? null,
           output: output(r),
           how: r.how ?? [],
           next: r.next ?? [],
@@ -379,6 +412,8 @@ function cookbookJson(sections) {
           languages: langsOf(r).map((lang) => ({
             id: lang,
             label: labelOf(r, lang),
+            runtime: runtimeOf(r, lang),
+            model: r.languages[lang].model ?? r.model ?? null,
             dir: r.languages[lang].dir ?? lang,
             run: runSteps(r, lang),
             files: [mainFile(r, lang), ...(r.languages[lang].show ?? [])].map((f) => ({
@@ -426,6 +461,34 @@ export function terminalSvg(text, title, { maxCols = 92, maxLines = 26 } = {}) {
 `;
 }
 
+/** A 16:10 card with a few large lines, legible at gallery-thumbnail size. */
+export function cardSvg(text, title) {
+  const W = 640;
+  const H = 400;
+  const maxCols = 40;
+  let lines = text.split("\n").slice(0, 7);
+  lines = lines.map((l) => (l.length > maxCols ? `${l.slice(0, maxCols - 1)}…` : l));
+  const lh = 34;
+  const top = 76 + Math.max(0, (H - 76 - 24 - lines.length * lh) / 2);
+  const body = lines
+    .map((l, i) => {
+      const cls = /^(Sandbox|Claude|GPT|Agent|PASS|Done|Saved|Kept|✓|✔)|pass(ed)?\b|CACHED/.test(l) ? ' class="hl"' : "";
+      return `<text x="32" y="${Math.round(top + i * lh)}"${cls} xml:space="preserve">${esc(l)}</text>`;
+    })
+    .join("\n  ");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">
+  <style>
+    text { font: 22px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #d6dde6; }
+    .hl { fill: #7ee2a8; } .title { font-size: 15px; fill: #8b96a5; }
+  </style>
+  <rect width="100%" height="100%" rx="16" fill="#0e1116"/>
+  <circle cx="28" cy="28" r="7" fill="#ff5f57"/><circle cx="52" cy="28" r="7" fill="#febc2e"/><circle cx="76" cy="28" r="7" fill="#28c840"/>
+  <text x="${W / 2}" y="33" text-anchor="middle" class="title">${esc(title)}</text>
+  ${body}
+</svg>
+`;
+}
+
 /**
  * The lines worth showing on a small card: the ones the recipe's `expect` patterns check (its proof), plus the first
  * line. Falls back to the first and last lines when the patterns pick out fewer than three.
@@ -437,9 +500,10 @@ function cardLines(text, r) {
     .map((l) => l.replace(/\s{3,}/g, "  ").replace(/=+/g, (m) => (m.length > 3 ? "==" : m)).trimEnd());
   const patterns = [...(r.expect ?? []), ...langsOf(r).flatMap((l) => r.languages[l].expect ?? [])].map((p) => new RegExp(p));
   const proof = lines.filter((l, i) => i === 0 || patterns.some((re) => re.test(l)));
-  if (proof.length >= 3) return proof.slice(0, 9).join("\n");
-  if (lines.length <= 9) return lines.join("\n");
-  return [...lines.slice(0, 5), "…", ...lines.slice(-3)].join("\n");
+  const short = (l) => l.replace(/\b(h-[0-9a-f]{12})-[0-9a-f]{16}\b/g, "$1…").replace(/\b(sbx_[0-9a-z]{4})[0-9a-z]+/g, "$1…");
+  if (proof.length >= 3) return proof.slice(0, 6).map(short).join("\n");
+  if (lines.length <= 6) return lines.map(short).join("\n");
+  return [...lines.slice(0, 3), "…", ...lines.slice(-2)].map(short).join("\n");
 }
 
 // --- Rules ------------------------------------------------------------------------------------------------------
@@ -568,7 +632,7 @@ function main() {
       if (o) {
         files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${labelOf(r, langsOf(r)[0])}`));
         // A short, wide-type version for gallery thumbnails: the lines that say what happened, legible at card size.
-        files.set(join(r.dir, "assets", "card.svg"), terminalSvg(cardLines(o, r), r.slug, { maxCols: 56, maxLines: 9 }));
+        files.set(join(r.dir, "assets", "card.svg"), cardSvg(cardLines(o, r), r.slug));
       }
     }
     if (s.recipes.length) files.set(join(ROOT, s.id, "README.md"), sectionReadme(s));

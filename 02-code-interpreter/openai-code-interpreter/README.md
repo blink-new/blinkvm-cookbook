@@ -18,27 +18,19 @@ An OpenAI model calls a run_python function through the Responses API, a sandbox
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your OpenAI key: `export OPENAI_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- openai-code-interpreter` runs this recipe with the same fixed model reply CI uses.
+2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- openai-code-interpreter` runs every variant with the same fixed model reply CI uses.
 
-3. Run it:
-
-   **TypeScript** (Node 22.18 or later)
+3. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/02-code-interpreter/openai-code-interpreter/typescript
-   npm install && node index.ts
+   cd blinkvm-cookbook/02-code-interpreter/openai-code-interpreter
    ```
 
-   **Python** (uv)
+4. Run any variant:
 
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/02-code-interpreter/openai-code-interpreter/python
-   uv run main.py
-   ```
-
-   No uv? `pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`
 
 ## The code
 
@@ -106,7 +98,8 @@ try {
 }
 ```
 
-### Python: `python/main.py`
+<details>
+<summary><b>Python</b>: <code>python/main.py</code></summary>
 
 ```python
 # /// script
@@ -171,6 +164,8 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
             items.append({"type": "function_call_output", "call_id": call.call_id, "output": output})
 ```
 
+</details>
+
 ## What you'll see
 
 ```text
@@ -205,7 +200,7 @@ Saved the chart to chart.png (1039x646 pixels)
 Model: There are 78,498 primes below 1,000,000. They thin out slowly: 9,592 fall below 100,000 and 7,224 between 900,000 and 1,000,000, as the chart shows.
 ```
 
-In CI, an OpenAI model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key. Everything that happens in the sandbox runs for real. With your own key, an OpenAI model writes the code, so its words and code will differ.
+In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.
 
 ## How it works
 
@@ -234,4 +229,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

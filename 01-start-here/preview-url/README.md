@@ -18,25 +18,17 @@ Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed l
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Run it:
-
-   **TypeScript** (Node 22.18 or later)
+2. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/01-start-here/preview-url/typescript
-   npm install && node index.ts
+   cd blinkvm-cookbook/01-start-here/preview-url
    ```
 
-   **Python** (uv)
+3. Run any variant:
 
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/01-start-here/preview-url/python
-   uv run main.py
-   ```
-
-   No uv? `pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`
 
 ## The code
 
@@ -74,7 +66,8 @@ try {
 }
 ```
 
-### Python: `python/main.py`
+<details>
+<summary><b>Python</b>: <code>python/main.py</code></summary>
 
 ```python
 # /// script
@@ -118,6 +111,8 @@ with Sandbox.create(timeout=300) as sbx:
         time.sleep(60)
 ```
 
+</details>
+
 ## What you'll see
 
 ```text
@@ -153,4 +148,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

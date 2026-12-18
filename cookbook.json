@@ -30,6 +30,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 1 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-b4d442872c61-b130b0b9c69f3d7c started in 0.26 s\nLinux 6.18.67 x86_64\nPython 3.12.16\nHello from BlinkVM\nSandbox deleted",
           "how": [
             "`Sandbox.create()` starts a microVM from the default template (Debian with Python, Node and git) and answers once it is ready.",
@@ -51,13 +56,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Run code in a cloud sandbox and delete it automatically\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/hello-sandbox/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/01-start-here/hello-sandbox/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/01-start-here/hello-sandbox/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/01-start-here/hello-sandbox\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/01-start-here/hello-sandbox",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -70,6 +77,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -106,6 +115,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 4 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-d23eb912a0d2-377b002d3168ac65 is ready\n============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3\ncachedir: .pytest_cache\nrootdir: /work\ncollecting ... collected 5 items\n\ntest_slug.py::test_empty PASSED                                          [ 20%]\ntest_slug.py::test_single_word PASSED                                    [ 40%]\ntest_slug.py::test_spaces PASSED                                         [ 60%]\ntest_slug.py::test_punctuation PASSED                                    [ 80%]\ntest_slug.py::test_mixed_case PASSED                                     [100%]\n\n--------------------- generated xml file: /work/report.xml ---------------------\n============================== 5 passed in 0.02s ===============================\nSaved report.xml locally (5 tests)",
           "how": [
             "`SandboxClient.create` starts a sandbox with a five-minute lifetime. `push` uploads the [sample project](project/) to `/work` in one archive.",
@@ -123,13 +137,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Run a local project's tests in a sandbox and stream the output\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/run-local-project/typescript\n3. npm install && node index.ts\n4. Done when: pytest prints `5 passed` and the program saves `report.xml` with five test cases in the folder you ran it from.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/01-start-here/run-local-project/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/01-start-here/run-local-project/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/01-start-here/run-local-project\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/01-start-here/run-local-project",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -142,6 +158,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -177,6 +195,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 2 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-a1008e7c91e9-1bbf0ef3e130f760 is ready\nPreview host: 3000-h-a1008e7c91e9-1bbf0ef3e130f760.blinkvm.dev\nHTTP 200 — Hello from port 3000\nLink expires: 2026-12-18T08:37:35.000Z",
           "how": [
             "`files.write` copies [the page](index.html) into a directory of its own. `commands.run` starts Python’s HTTP server in the background, then curl checks that it answers.",
@@ -195,13 +218,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Share a web server from a sandbox with an expiring HTTPS link\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/preview-url/typescript\n3. npm install && node index.ts\n4. Done when: it prints `HTTP 200 — Hello from port 3000` and the link’s expiry time.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/01-start-here/preview-url/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/01-start-here/preview-url/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/01-start-here/preview-url\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/01-start-here/preview-url",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -214,6 +239,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -258,6 +285,13 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 2 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "Anthropic"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-d23eb912a0d2-a3ba442b7e9c94dd is ready\nClaude runs:\nimport matplotlib.pyplot as plt\n\nyears = list(range(31))\nbalance = [10_000 * 1.07**y for y in years]\nprint(f\"After 30 years: ${balance[-1]:,.2f}\")\n\nfig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)\nax.plot(years, balance, color=\"#2563eb\", linewidth=2.5)\nax.fill_between(years, balance, color=\"#2563eb\", alpha=0.12)\nax.set_title(\"$10,000 growing at 7% a year\")\nax.set_xlabel(\"Year\")\nax.yaxis.set_major_formatter(lambda v, _: f\"${v:,.0f}\")\nax.grid(alpha=0.3)\nax.spines[[\"top\", \"right\"]].set_visible(False)\nplt.show()\nSandbox prints: After 30 years: $76,122.55\nSaved the chart to chart.png (1059x645 pixels)\nClaude: After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you put in. The chart shows the growth speeding up as interest earns interest.",
           "how": [
             "The `run_python` tool tells Claude it can run Python; each `tool_use` block Claude returns is run with `runCode` (Python: `run_code`) in a `code-interpreter-v1` sandbox, which has pandas, numpy and matplotlib installed.",
@@ -279,13 +313,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Let Claude run Python to answer questions and draw charts\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/claude-code-interpreter/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- claude-code-interpreter\n4. Done when: it prints `Sandbox prints: After 30 years: $76,122.55`, saves `chart.png`, and prints Claude's answer.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key: `export ANTHROPIC_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- claude-code-interpreter` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/claude-code-interpreter/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/claude-code-interpreter/python\n   uv run main.py\n   ```\n\n   No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- claude-code-interpreter` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/claude-code-interpreter\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/02-code-interpreter/claude-code-interpreter",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -298,6 +334,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": "anthropic",
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -334,6 +372,13 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 3 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "OpenAI"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-a249d984c2f5-7611733e42c2122a is ready\nModel runs:\nimport matplotlib.pyplot as plt\nimport numpy as np\n\nn = 1_000_000\nis_prime = np.ones(n, dtype=bool)\nis_prime[:2] = False\nfor i in range(2, int(n**0.5) + 1):\n    if is_prime[i]:\n        is_prime[i * i :: i] = False\nprimes = np.flatnonzero(is_prime)\nper_block = np.bincount(primes // 100_000)\nprint(f\"{len(primes):,} primes below 1,000,000\")\nprint(\"Per block of 100,000:\", \", \".join(f\"{c:,}\" for c in per_block))\n\nfig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)\nlabels = [f\"{i * 100}k\" for i in range(10)]\nax.bar(labels, per_block, color=\"#10a37f\")\nax.bar_label(ax.containers[0], fmt=\"{:,.0f}\", fontsize=8, padding=2)\nax.set_title(\"Primes in each block of 100,000 numbers\")\nax.set_xlabel(\"Block starting at\")\nax.set_ylim(0, per_block.max() * 1.12)\nax.spines[[\"top\", \"right\"]].set_visible(False)\nplt.show()\nSandbox prints: 78,498 primes below 1,000,000\nPer block of 100,000: 9,592, 8,392, 8,013, 7,863, 7,678, 7,560, 7,445, 7,408, 7,323, 7,224\nSaved the chart to chart.png (1039x646 pixels)\nModel: There are 78,498 primes below 1,000,000. They thin out slowly: 9,592 fall below 100,000 and 7,224 between 900,000 and 1,000,000, as the chart shows.",
           "how": [
             "`run_python` is a `function` tool in the Responses API (`responses.create`). Each `function_call` item the model returns is run with `runCode` (Python: `run_code`) in a `code-interpreter-v1` sandbox.",
@@ -355,13 +400,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Give OpenAI models a Python code interpreter with tool calling\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/openai-code-interpreter/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- openai-code-interpreter\n4. Done when: it prints `Sandbox prints: 78,498 primes below 1,000,000`, saves `chart.png`, and prints the model's answer.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key: `export OPENAI_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- openai-code-interpreter` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/openai-code-interpreter/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/openai-code-interpreter/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- openai-code-interpreter` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/openai-code-interpreter\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/02-code-interpreter/openai-code-interpreter",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "openai",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -374,6 +421,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": "openai",
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -410,6 +459,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 10 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-1c0bf86ed9b0-e410f754540d0fa4 is ready\n[python] print(len(prices), 'prices stored')\n  -> 3 prices stored\n[python] print('Total:', sum(prices))\n  -> Total: 41.75\n[python] %pip install humanize==4.17.0\n[python] print(humanize.intword(1_234_567))\n  -> 1.2 million\n[javascript] const words = ['sandbox', 'kernel', 'cell'];\n[javascript] words.map((w) => w.toUpperCase()).join(' ')\n  -> \"SANDBOX KERNEL CELL\"\n[typescript] Math.round(area(2) * 1000) / 1000\n  -> 12.566\n[r] scores <- c(71, 88, 93, 64)\n[r] cat('Mean score:', mean(scores), '\\n')\n  -> Mean score: 79\n[java] for (int i = 1; i <= 100; i++) total += i;\n[java] System.out.println(\"Sum of 1..100: \" + total);\n  -> Sum of 1..100: 5050\n[bash] export GREETING=hello\n[bash] echo \"$GREETING from $(uname -s), $((2 ** 10)) bytes in a KiB\"\n  -> hello from Linux, 1024 bytes in a KiB",
           "how": [
             "`runCode(code, { language })` (Python: `run_code(code, language=...)`) sends one cell to that language's kernel in a `code-interpreter-v1` sandbox: `python`, `javascript`, `typescript`, `r`, `java` or `bash`.",
@@ -432,13 +486,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Run notebook cells that keep their state, in six languages\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/stateful-notebook/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Total: 41.75` from a list set in an earlier cell, `1.2 million` from a package installed at run time, and one result from each of the six languages.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/stateful-notebook/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/stateful-notebook/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/stateful-notebook\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/02-code-interpreter/stateful-notebook",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -451,6 +507,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -487,6 +545,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 2 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-6d76fd5e24ee-be7c49a22ad187c6 is ready\nRead 36 months, Jan 2024 to Dec 2026\n2024: $1,308,630 in sales, 45.2% online\n2025: $1,558,810 in sales, 51.1% online\n2026: $1,835,910 in sales, 57.0% online\nBest month: December 2026, $227,800\nOnline first beat stores in April 2025\nSaved the chart to sales.png (1269x677 pixels)",
           "how": [
             "`files.write` uploads `sales.csv` (made-up sample data in the recipe folder) to the sandbox; swap in your own file.",
@@ -508,13 +571,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Turn a CSV into charts with pandas and matplotlib\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/csv-to-charts/python\n3. uv run main.py\n4. Done when: it prints sales for each year (`2026: $1,835,910 in sales, 57.0% online`), the best month, and saves `sales.png`.\nThen explain how python/main.py works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/csv-to-charts/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/csv-to-charts/typescript\n   npm install && node index.ts\n   ```",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/csv-to-charts\n   ```\n\n3. Run any variant:\n\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/02-code-interpreter/csv-to-charts",
           "languages": [
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -527,6 +592,8 @@
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -562,6 +629,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 4 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-8640472b76d0-99a01aba0eff0cb2 is ready\nWrote orders.parquet: 6.5 MB\nnorth   285,715 orders  $ 15,712,920.83  average $55.00\neast    285,714 orders  $ 15,712,786.68  average $54.99\nsouth   285,714 orders  $ 15,712,761.66  average $54.99\nwest    142,857 orders  $  7,856,530.83  average $55.00\nTotal  1,000,000 orders  $ 54,995,000.00\nQuery took 10 ms",
           "how": [
             "`runCode` (Python: `run_code`) sends three cells to the Python kernel of a `code-interpreter-v1` sandbox: `%pip install duckdb`, then one that writes the Parquet file, then the query. The kernel keeps the DuckDB connection between cells.",
@@ -583,13 +655,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Query a million-row Parquet file with DuckDB in a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/duckdb-sql/python\n3. uv run main.py\n4. Done when: it prints revenue for each region, `Total  1,000,000 orders  $ 54,995,000.00`, and how long the query took.\nThen explain how python/main.py works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/duckdb-sql/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/duckdb-sql/typescript\n   npm install && node index.ts\n   ```",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/duckdb-sql\n   ```\n\n3. Run any variant:\n\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/02-code-interpreter/duckdb-sql",
           "languages": [
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -602,6 +676,8 @@
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -637,6 +713,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 15 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-d23eb912a0d2-f0e0c08f4b5147b0 is ready, with no internet access\nRequest to example.com failed: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>\nConnection to 1.1.1.1:443 failed: TimeoutError: timed out\nEndless loop stopped after 3 s: TimeoutError\nThe kernel still answers; the loop counted to 97,321,998",
           "how": [
             "`allowInternetAccess: false` (Python: `allow_internet_access=False`) gives the sandbox no network at all, so code inside cannot send data out or download anything. Your program still reaches the sandbox through the API.",
@@ -658,13 +739,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Run untrusted AI code with no internet and a hard timeout\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/untrusted-code/typescript\n3. npm install && node index.ts\n4. Done when: it prints that a request by name and a connection by IP address both failed, `Endless loop stopped after 3 s: TimeoutError`, and that the kernel still answers.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/untrusted-code/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/untrusted-code/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/untrusted-code\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/02-code-interpreter/untrusted-code",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -677,6 +760,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -713,6 +798,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 3 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-1c0bf86ed9b0-a087163f26abedb7 is ready\nInside the sandbox, BLINKVM_KEY is a placeholder: blink_sec_...\nThe sandbox called the BlinkVM API with no key and read its own status: running\nSending the placeholder to example.com: HTTP 403\nSearched 50 environment variables of every process, the placeholder among them: the real key is not there",
           "how": [
             "`secretRules` (Python: `secret_rules`) on `Sandbox.create` names each credential, its `value`, the `hosts` it may go to, and the `header` and `prefix` to send it in. The value stays in the host's memory and never enters the sandbox.",
@@ -734,13 +824,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Let an agent call an API with a key it can never read\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/secret-api-key/typescript\n3. npm install && node index.ts\n4. Done when: it prints that the sandbox read its own status (`running`) with no key, that sending the placeholder elsewhere got `HTTP 403`, and `the real key is not there`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/secret-api-key/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/secret-api-key/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/secret-api-key\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/02-code-interpreter/secret-api-key",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -753,6 +845,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -797,6 +891,13 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 5 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "Anthropic"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-b4d442872c61-1dc5e416fcd76ce4 is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\n> Read /home/user/repo/slugify.js\n> Edit /home/user/repo/slugify.js\n> Bash npm test\nClaude Code: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
           "how": [
             "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
@@ -819,13 +920,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Run Claude Code on a repo in a sandbox and get the diff back\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/claude-code-headless/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- claude-code-headless\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, each tool Claude Code used, `Tests after: 2 passed, 0 failed` and the diff.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key: `export ANTHROPIC_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- claude-code-headless` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/claude-code-headless/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/claude-code-headless/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- claude-code-headless` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/claude-code-headless\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/claude-code-headless",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -838,6 +941,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": "anthropic",
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -874,6 +979,13 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 7 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "OpenAI"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-e0ade5eb6150-33b350006fbf6376 is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\nRunning codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"\ncodex says: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
           "how": [
             "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
@@ -896,13 +1008,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Run Codex, Claude Code, Gemini CLI or OpenCode on a repo in a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key: `export OPENAI_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- agent-cli` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/agent-cli/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- agent-cli` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/agent-cli\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/agent-cli",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "openai",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -915,6 +1029,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": "openai",
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -951,6 +1067,13 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 4 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "Anthropic"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-fe73c71d4011-d7d72e0446742bf9 is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\n> read_file slugify.test.js\n> read_file slugify.js\n> write_file slugify.js\n> run_command npm test\nClaude: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
           "how": [
             "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
@@ -973,13 +1096,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Build a coding agent that edits, runs and tests code\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- build-a-coding-agent\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key: `export ANTHROPIC_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- build-a-coding-agent` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent/python\n   uv run main.py\n   ```\n\n   No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- build-a-coding-agent` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/build-a-coding-agent",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -992,6 +1117,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": "anthropic",
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -1028,6 +1155,13 @@
             "sandboxes": 3,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 6 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "Anthropic"
+          ],
+          "verifiedOn": null,
           "output": "Candidate 1 tries: Trim the title, then replace each space with a dash.\nCandidate 2 tries: Remove punctuation, then replace each space with a dash.\nCandidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.\nCandidate 2: sandbox h-6d76fd5e24ee-aa9dd06d99436dcc is ready\nCandidate 1: sandbox h-6d76fd5e24ee-8aab446d1eb21af0 is ready\nCandidate 3: sandbox h-6d76fd5e24ee-64c9d897a6e4d094 is ready\nCandidate 1: 1 passed, 1 failed, rejected\nCandidate 2: 1 passed, 1 failed, rejected\nCandidate 3: 2 passed, 0 failed, kept\nKept the patch from candidate 3:\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
           "how": [
             "[`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, its own approach, and your key through `secrets`, masked as `[REDACTED]` in output.",
@@ -1049,13 +1183,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Race coding agents in parallel sandboxes and keep the patch that passes\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/parallel-agents/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- parallel-agents\n4. Done when: it prints `Candidate 1: 1 passed, 1 failed, rejected`, the same for candidate 2, `Candidate 3: 2 passed, 0 failed, kept` and the kept diff.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key: `export ANTHROPIC_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- parallel-agents` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/parallel-agents/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/parallel-agents/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- parallel-agents` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/parallel-agents\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/parallel-agents",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -1068,6 +1204,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": "anthropic",
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -1111,6 +1249,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 3 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.",
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-5a6e12405df8-550584be7ac6b4ad is ready\nVite served: Coastal dusk\nPreview host: 5173-h-5a6e12405df8-550584be7ac6b4ad.blinkvm.dev",
           "how": [
             "`Sandbox.create(\"vite-react\")` starts Vite on port 5173. `files.write` replaces `src/App.tsx` while the server runs.",
@@ -1133,13 +1276,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Edit a running React app and share a live preview URL\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/live-app-preview/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Vite served: Coastal dusk` and the preview host. Open the link in your terminal and click **Next palette** to switch to Alpine lake.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/live-app-preview/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/live-app-preview/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/live-app-preview\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/04-app-previews/live-app-preview",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -1152,6 +1297,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -1188,6 +1335,13 @@
             "sandboxes": 2,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 10 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.",
+          "models": [
+            "Anthropic"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-fe73c71d4011-42e0bb0cc19cc3af is ready\nBrowser sandbox h-6d76fd5e24ee-901b9164b2e8cbfb is ready\nBrowser read: Tip calculator\nClaude: The Tip calculator rendered with the requested heading.\nPreview host: 5173-h-fe73c71d4011-42e0bb0cc19cc3af.blinkvm.dev",
           "how": [
             "Claude calls `preview` with a complete React component. `files.write` replaces `src/App.tsx` in a `vite-react` sandbox.",
@@ -1210,13 +1364,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Turn a prompt into a running web app with a live preview\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/prompt-to-app/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- prompt-to-app\n4. Done when: it prints `Browser read: Tip calculator`, Claude’s reply and the preview host.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key: `export ANTHROPIC_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- prompt-to-app` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/prompt-to-app/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/prompt-to-app/python\n   uv run main.py\n   ```\n\n   No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- prompt-to-app` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/prompt-to-app\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/04-app-previews/prompt-to-app",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -1229,6 +1385,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": "anthropic",
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -1264,6 +1422,11 @@
             "sandboxes": 2,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 10 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.",
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-6d76fd5e24ee-c7f04c4ba48844ab is ready\nBrowser sandbox h-fe73c71d4011-6321d209160b7ff4 is ready\nBike rentals\nWeekly rides: 604\nPreview host: 8501-h-6d76fd5e24ee-c7f04c4ba48844ab.blinkvm.dev",
           "how": [
             "`Sandbox.create(\"streamlit\")` starts Streamlit on port 8501. `files.write` replaces `/home/user/app/app.py` with the dashboard.",
@@ -1286,13 +1449,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Publish a Streamlit dashboard from a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/streamlit-dashboard/python\n3. uv run main.py\n4. Done when: the browser reads `Bike rentals` and `Weekly rides: 604` from the live dashboard.\nThen explain how python/main.py works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/streamlit-dashboard/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/streamlit-dashboard/typescript\n   npm install && node index.ts\n   ```",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/streamlit-dashboard\n   ```\n\n3. Run any variant:\n\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/04-app-previews/streamlit-dashboard",
           "languages": [
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -1305,6 +1470,8 @@
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -1341,6 +1508,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 10 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.",
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-b4d442872c61-8f3e481de9ff1849 is ready\nExpo served: Water tracker\nPreview host: 8081-h-b4d442872c61-8f3e481de9ff1849.blinkvm.dev",
           "how": [
             "`Sandbox.create(\"expo\")` starts Metro on port 8081. We measured 11–15 seconds for the full script, including startup, in automated runs. A team's first start can take a minute, so the script retries HTTP 503 responses.",
@@ -1363,13 +1535,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Preview an Expo app in the browser\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/expo-preview/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Expo served: Water tracker` and the preview host. Open the link and tap **Add a glass** to fill the next bar.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/expo-preview/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/expo-preview/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/expo-preview\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/04-app-previews/expo-preview",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -1382,6 +1556,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -1417,6 +1593,13 @@
             "sandboxes": 2,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 10 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.",
+          "models": [
+            "Anthropic"
+          ],
+          "verifiedOn": null,
           "output": "Analysis sandbox h-5a6e12405df8-f0e0c07ab4d8ec00 is ready\nchannel\nDirect       980\nSocial      1240\nEmail       1820\nPartners    2300\nSearch      3140\nClaude: Search led with $3,140 in sales, $840 ahead of Partners.\nNext.js sandbox h-fe73c71d4011-c701bdb29bfa43fc is ready\nGET /api/chart returned the original PNG (30063 bytes)\nGET / returned HTTP 200 with the answer, Python source and chart download link\nPreview host: 3000-h-fe73c71d4011-c701bdb29bfa43fc.blinkvm.dev",
           "how": [
             "`files.write` copies the sample CSV into a `code-interpreter-v1` sandbox with internet access disabled. `runCode` runs Claude’s Python there. The model receives the printed totals in a `tool_result`.",
@@ -1435,13 +1618,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Build an AI data analyst web app with Next.js\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/ai-data-analyst-app/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- ai-data-analyst-app\n4. Done when: it prints `Search` with `3140` and verifies the answer, Python source, download link and original chart on the live report.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key: `export ANTHROPIC_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- ai-data-analyst-app` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/ai-data-analyst-app/typescript\n   npm install && node index.ts\n   ```",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- ai-data-analyst-app` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/ai-data-analyst-app\n   ```\n\n4. Run it:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/04-app-previews/ai-data-analyst-app",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -1498,6 +1683,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 5 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-6facc05f3187-6eb16d7396596ae0 is ready\nServing the shop page on port 8000\nChromium loaded \"Field Supply Co.\" and found 6 products\nSaved page.png (88 KB) and rows.json\n  Trail coffee mug     $ 14.00  In stock\n  Canvas tote bag      $ 22.50  In stock\n  Wool beanie          $ 28.00  Only 3 left\n  Steel water bottle   $ 31.99  In stock\n  Notebook, dot grid   $  9.75  Sold out\n  Desk lamp            $ 64.00  In stock\nAll 6 rows equal shop/products.json",
           "how": [
             "`Sandbox.create(\"playwright\")` starts a microVM with Playwright for Node and Python and its Chromium, Firefox and WebKit.",
@@ -1519,13 +1709,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Screenshot and scrape a web page with Playwright, get PNG and JSON back\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/typescript\n3. npm install && node index.ts\n4. Done when: it saves `page.png` and `rows.json` and prints `All 6 rows equal shop/products.json`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/05-browser-and-computer-use/browser-automation",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -1542,6 +1734,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -1582,6 +1776,13 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 10 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "Anthropic"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-6facc05f3187-0fef509d1205f288 is ready\nChrome shows a sign-up form on a 1024x768 desktop\nClaude: screenshot {}\nClaude: left_click {\"coordinate\":[520,201]}\nClaude: type {\"text\":\"Ada Lovelace\"}\nClaude: left_click {\"coordinate\":[520,303]}\nClaude: type {\"text\":\"ada@example.com\"}\nClaude: left_click {\"coordinate\":[712,407]}\nClaude: left_click {\"coordinate\":[520,493]}\nClaude: screenshot {}\nClaude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says \"Thanks, Ada Lovelace!\"\nsubmission.json: name=Ada Lovelace, email=ada@example.com, plan=Team\nSaved desktop.png",
           "how": [
             "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, Chrome and xdotool; `commands.run(..., { background: true })` starts the screen, the session, a small form server ([`form_app.py`](form_app.py)) and Chrome showing the form.",
@@ -1603,13 +1804,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Let Claude fill out a form on a Linux desktop\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/claude-computer-use/python\n3. uv run main.py\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- claude-computer-use\n4. Done when: it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and saves `desktop.png`.\nThen explain how python/main.py works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key: `export ANTHROPIC_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- claude-computer-use` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/claude-computer-use/python\n   uv run main.py\n   ```\n\n   No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/claude-computer-use/typescript\n   npm install && node index.ts\n   ```",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- claude-computer-use` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/claude-computer-use\n   ```\n\n4. Run any variant:\n\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/05-browser-and-computer-use/claude-computer-use",
           "languages": [
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": "anthropic",
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -1622,6 +1825,8 @@
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -1658,6 +1863,13 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 6 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "OpenAI"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-8640472b76d0-e5b291b3511b9389 is ready\nMousepad shows an empty groceries.txt on a 1024x768 desktop\nModel: {\"type\":\"screenshot\"}\nModel: {\"button\":\"left\",\"type\":\"click\",\"x\":320,\"y\":300}\nModel: {\"text\":\"milk\\neggs\\nbread\\n\",\"type\":\"type\"}\nModel: {\"keys\":[\"CTRL\",\"S\"],\"type\":\"keypress\"}\nModel: I wrote milk, eggs and bread on separate lines in groceries.txt and saved it.\ngroceries.txt: milk, eggs, bread\nSaved desktop.png",
           "how": [
             "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, xdotool and scrot; `commands.run(..., { background: true })` starts the screen, the session and Mousepad on an empty `groceries.txt`.",
@@ -1679,13 +1891,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Let an OpenAI computer-use model operate a Linux desktop\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/openai-computer-use/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- openai-computer-use\n4. Done when: it prints `groceries.txt: milk, eggs, bread`, read from the file the editor saved, and saves `desktop.png`.\nThen explain how python/main.py works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key: `export OPENAI_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- openai-computer-use` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/openai-computer-use/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/openai-computer-use/typescript\n   npm install && node index.ts\n   ```",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- openai-computer-use` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/openai-computer-use\n   ```\n\n4. Run any variant:\n\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/05-browser-and-computer-use/openai-computer-use",
           "languages": [
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": "openai",
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -1698,6 +1912,8 @@
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "openai",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -1733,6 +1949,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 5 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe waits for you to press Enter before it deletes the sandbox, so you can watch and use the desktop; that sandbox costs $0.0576 an hour while it waits.",
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-962faaabee08-d1314ec576cbfbdb is ready\nXfce runs on a 1280x800 screen, streamed by noVNC on port 6080\nThe preview URL serves noVNC: HTTP 200, page title \"noVNC\"\nOpen the desktop in your browser:\nhttps://6080-h-962faaabee08-d1314ec576cbfbdb.blinkvm.dev/vnc.html?odr_preview=<token>&autoconnect=true&resize=scale\nSandbox deleted",
           "how": [
             "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, xdotool, x11vnc, noVNC, Chrome and Firefox; the recipe starts the virtual screen (`Xvfb`), the session and the stream with `commands.run(..., { background: true })`.",
@@ -1754,13 +1975,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Watch and control a sandbox desktop from your browser\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/typescript\n3. npm install && node index.ts\n4. Done when: it prints `The preview URL serves noVNC: HTTP 200` and a link that opens the desktop in your browser.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/05-browser-and-computer-use/live-desktop",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -1773,6 +1996,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -1817,6 +2042,13 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 2 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "OpenAI"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-1c0bf86ed9b0-f0e0c054653837c0 is ready\nSandbox prints: 18750\nAgent: Net sales were $187.50.",
           "how": [
             "`files.write()` puts three payments and a refund in `/tmp/sales.csv`. The agent gets the path and the column name.",
@@ -1834,13 +2066,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Give an OpenAI Agents SDK agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/openai-agents/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- openai-agents\n4. Done when: the sandbox prints `18750` and the agent reports `$187.50` in net sales.\nThen explain how python/main.py works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key: `export OPENAI_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- openai-agents` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/openai-agents/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 openai-agents==0.27.0 && python main.py`\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/openai-agents/typescript\n   npm install && node index.ts\n   ```",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- openai-agents` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/openai-agents\n   ```\n\n4. Run any variant:\n\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 openai-agents==0.27.0 && python main.py`\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/openai-agents",
           "languages": [
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": "openai",
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -1853,6 +2087,8 @@
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "openai",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -1888,6 +2124,13 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 1 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "OpenAI"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-6d76fd5e24ee-f0e0c0236a8e9ed0 is ready\nSandbox prints: 300\nSandbox prints: 125\nAgent: The average fell from 300 ms to 125 ms, a drop of 175 ms.",
           "how": [
             "`tool()` defines a Python cell with one string input. Its `execute` function sends the code to `runCode()` and returns the output to the model.",
@@ -1905,13 +2148,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Give an AI SDK agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/vercel-ai-sdk/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- vercel-ai-sdk\n4. Done when: the sandbox prints `300` and `125` and the agent reports a drop of `175 ms`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key: `export OPENAI_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- vercel-ai-sdk` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/vercel-ai-sdk/typescript\n   npm install && node index.ts\n   ```",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- vercel-ai-sdk` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/vercel-ai-sdk\n   ```\n\n4. Run it:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/vercel-ai-sdk",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "openai",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -1948,6 +2193,13 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 6 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "OpenAI"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-a1008e7c91e9-f0e0c03428ad2260 is ready\nSandbox prints: 13\nAgent: Order 13 more notebooks to reach 40.",
           "how": [
             "The recipe puts `stock.json` in the sandbox. The model receives the target quantity and the file path.",
@@ -1965,13 +2217,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Give a LangChain agent a Python sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/langchain/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- langchain\n4. Done when: the sandbox prints `13` and the agent recommends ordering 13 notebooks.\nThen explain how python/main.py works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key: `export OPENAI_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- langchain` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/langchain/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 langchain==1.7.0 langchain-openai==1.8.11 && python main.py`\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/langchain/typescript\n   npm install && node index.ts\n   ```",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- langchain` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/langchain\n   ```\n\n4. Run any variant:\n\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 langchain==1.7.0 langchain-openai==1.8.11 && python main.py`\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/langchain",
           "languages": [
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": "openai",
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -1984,6 +2238,8 @@
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "openai",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -2018,6 +2274,13 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 2 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "OpenAI"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-e67a09daf5ce-f0e0c0bb0ffa41e0 is ready\nSaved report:\n200 4\n404 2\n503 1\nAgent: Three requests failed. Two returned 404 and one returned 503.",
           "how": [
             "`BlinkVMSandbox.start()` boots the workspace. `sandbox.blinkvm.files.write()` puts a seven-line log in the sandbox.",
@@ -2035,13 +2298,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Give a Mastra agent a BlinkVM workspace\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/mastra/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- mastra\n4. Done when: the saved report shows `200 4`, `404 2` and `503 1` and the agent reports three failed requests.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key: `export OPENAI_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- mastra` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/mastra/typescript\n   npm install && node index.ts\n   ```",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- mastra` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/mastra\n   ```\n\n4. Run it:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/mastra",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": "openai",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -2077,6 +2342,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 2 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Available tools:\nrun, create, exec, push, pull\nread_file, write_file, list_files, process_output, list_processes\nkill_process, preview, list, get, logs\npause, resume, ai_usage, delete\nexit code 0\n--- stdout\n12 unique routes\n\n--- stderr\n\n--- exit 0 · 0.7s (start 0.3s, run 0.1s) · default · $0\nh-8640472b76d0-0b62a72b52a3b4a7 deleted",
           "how": [
             "`StdioClientTransport` launches the local `blinkvm-mcp` executable installed by `npm install`. `listTools()` shows the tools available to your key.",
@@ -2094,13 +2364,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Let Claude Desktop, Cursor or any MCP client run code in sandboxes\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/mcp-server/typescript\n3. npm install && node index.ts\n4. Done when: the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/mcp-server/typescript\n   npm install && node index.ts\n   ```",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/mcp-server\n   ```\n\n3. Run it:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/mcp-server",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -2139,6 +2411,13 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 4 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [
+            "OpenAI"
+          ],
+          "verifiedOn": null,
           "output": "Sandbox h-6d76fd5e24ee-f0e0c0847bd55f80 is ready\nSandbox prints: 2 A17 B04\nAgent: Two order IDs repeat: A17 and B04.",
           "how": [
             "Each script writes six order IDs to `/tmp/orders.txt` in a new sandbox. One ID occurs twice and another occurs three times.",
@@ -2156,13 +2435,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/crewai\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- python-agent-frameworks\n4. Done when: the sandbox prints `2 A17 B04` and the agent identifies both repeated order IDs.\nThen explain how crewai/main.py works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key: `export OPENAI_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- python-agent-frameworks` runs this recipe with the same fixed model reply CI uses.\n\n3. Run it:\n\n   **CrewAI** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/crewai\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 crewai==1.15.52 && python main.py`\n\n   **Agno** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/agno\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 agno==3.3.4 openai==3.73.0 && python main.py`\n\n   **Pydantic AI** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/pydantic-ai\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 'pydantic-ai-slim[openai]==2.82.0' && python main.py`\n\n   **smolagents** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/smolagents\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 'smolagents[openai]==1.26.1' && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- python-agent-frameworks` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/python-agent-frameworks\n   ```\n\n4. Run any variant:\n\n   - **CrewAI** (uv): `cd crewai && uv run main.py`. No uv? `pip install blinkvm==1.0.6 crewai==1.15.52 && python main.py`\n   - **Agno** (uv): `cd agno && uv run main.py`. No uv? `pip install blinkvm==1.0.6 agno==3.3.4 openai==3.73.0 && python main.py`\n   - **Pydantic AI** (uv): `cd pydantic-ai && uv run main.py`. No uv? `pip install blinkvm==1.0.6 'pydantic-ai-slim[openai]==2.82.0' && python main.py`\n   - **smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `pip install blinkvm==1.0.6 'smolagents[openai]==1.26.1' && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/python-agent-frameworks",
           "languages": [
             {
               "id": "crewai",
               "label": "CrewAI",
+              "runtime": "python",
+              "model": "openai",
               "dir": "crewai",
               "run": "uv run main.py",
               "files": [
@@ -2175,6 +2456,8 @@
             {
               "id": "agno",
               "label": "Agno",
+              "runtime": "python",
+              "model": "openai",
               "dir": "agno",
               "run": "uv run main.py",
               "files": [
@@ -2187,6 +2470,8 @@
             {
               "id": "pydantic-ai",
               "label": "Pydantic AI",
+              "runtime": "python",
+              "model": "openai",
               "dir": "pydantic-ai",
               "run": "uv run main.py",
               "files": [
@@ -2199,6 +2484,8 @@
             {
               "id": "smolagents",
               "label": "smolagents",
+              "runtime": "python",
+              "model": "openai",
               "dir": "smolagents",
               "run": "uv run main.py",
               "files": [
@@ -2243,6 +2530,11 @@
             "sandboxes": 25,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 25 s",
+          "costLabel": "under $0.004",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Warm sandbox h-962faaabee08-76c4a3fc377bed87 saved as a snapshot in 6.9 s\nRollouts: 24 finished, 0 failed, in 10.4 s (2.3 rollouts/s, 8 at a time)\nMean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)\nStart from snapshot p50: 1290 ms, p95: 1630 ms\nSandbox cost: $0.0013 for 80 sandbox-seconds\nSaved rollouts.png",
           "how": [
             "One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.",
@@ -2265,13 +2557,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Run RL rollouts in parallel sandboxes from one warm snapshot\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts/python\n3. uv run main.py\n4. Done when: it prints `Rollouts: 24 finished, 0 failed` and `Mean reward: 0.4375`, then the throughput, start p50 and sandbox cost.\nThen explain how python/main.py works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 matplotlib==3.11.2 && python main.py`\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts/typescript\n   npm install && node index.ts\n   ```",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts\n   ```\n\n3. Run any variant:\n\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 matplotlib==3.11.2 && python main.py`\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/07-rl-and-evals/parallel-rollouts",
           "languages": [
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -2284,6 +2578,8 @@
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -2319,6 +2615,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 7 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-6facc05f3187-05bb1a8cc24a4f4e is ready\nCompletion 1: 4 of 4 tests passed, reward 1.0\nCompletion 2: 2 of 4 tests passed, reward 0.5\nCompletion 3: timed out after 5 s, reward 0.0\nRewards: [1.0, 0.5, 0.0]",
           "how": [
             "`unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`) as keyword arguments and expects one float per completion.",
@@ -2341,13 +2642,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Score model-written Python with unit tests as a TRL GRPO reward\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/unit-test-rewards/python\n3. uv run main.py\n4. Done when: it prints `Rewards: [1.0, 0.5, 0.0]` for a correct, a half-right and a never-ending completion.\nThen explain how python/main.py works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/07-rl-and-evals/unit-test-rewards/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/07-rl-and-evals/unit-test-rewards\n   ```\n\n3. Run it:\n\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/07-rl-and-evals/unit-test-rewards",
           "languages": [
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -2382,6 +2685,11 @@
             "sandboxes": 2,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 2 min",
+          "costLabel": "under $0.002",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM\nDeleted template cookbook-c7bb1e-fix-git-c953bdd907df\nTask fix-git ran in BlinkVM sandbox h-962faaabee08-71e281004dc8da1f\nSetup 64.1 s (with the template build), solution 0.6 s, tests 5.4 s\nOracle solution reward: 1.0",
           "how": [
             "Harbor's BlinkVM environment is in review upstream ([harbor-framework/harbor#4890](https://github.com/harbor-framework/harbor/pull/4890)). Until it merges, the script header installs Harbor from that pull request's branch, pinned to commit `dd141fc9`.",
@@ -2404,13 +2712,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Run and grade a Terminal-Bench task with Harbor on BlinkVM\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/harbor/python\n3. uv run main.py\n4. Done when: it prints `Oracle solution reward: 1.0` for the `fix-git` task and deletes the template Harbor built.\nThen explain how python/main.py works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/07-rl-and-evals/harbor/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 'harbor[blinkvm] @ git+https://github.com/blink-new/harbor@dd141fc940bd98e500ceb0739681455dda0d219b' && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/07-rl-and-evals/harbor\n   ```\n\n3. Run it:\n\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 'harbor[blinkvm] @ git+https://github.com/blink-new/harbor@dd141fc940bd98e500ceb0739681455dda0d219b' && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/07-rl-and-evals/harbor",
           "languages": [
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -2455,6 +2765,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 35 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox h-e67a09daf5ce-201814179e9b66fd is ready\nBefore pause (PID 657): counter = 40\nAfter reconnect (PID 657): counter = 41\nAfter timeout: paused\nAfter second reconnect (PID 657): counter = 42",
           "how": [
             "`runCode` (Python `run_code`) starts a Python kernel. Each call reads its process ID and updates a variable in memory.",
@@ -2473,13 +2788,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Pause a sandbox and resume it later with memory intact\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/typescript\n3. npm install && node index.ts\n4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/08-persistence/pause-resume/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/08-persistence/pause-resume/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/08-persistence/pause-resume\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/08-persistence/pause-resume",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -2492,6 +2809,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -2527,6 +2846,11 @@
             "sandboxes": 4,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 10 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Source sandbox h-fe73c71d4011-254f61d2167dc2f4\nSnapshot snap-5f6cb888f8ce4f96bd5a saved\nFork A sandbox h-fe73c71d4011-76e2948fff20c079\nFork A starts with draft\nFork B sandbox h-fe73c71d4011-c524fd116113d12a\nFork B starts with draft\nAfter edits: A = blue, B = green, source = draft\nSource now reads revised\nRestored sandbox h-fe73c71d4011-64f3d3db9e20105d\nRestored snapshot reads draft",
           "how": [
             "`createSnapshot()` (Python `create_snapshot()`) saves a named copy. Keep the snapshot ID to restore it later.",
@@ -2545,13 +2869,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Snapshot a sandbox and fork it into independent copies\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/snapshot-and-fork/typescript\n3. npm install && node index.ts\n4. Done when: the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/08-persistence/snapshot-and-fork/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/08-persistence/snapshot-and-fork/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/08-persistence/snapshot-and-fork\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/08-persistence/snapshot-and-fork",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -2564,6 +2890,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -2599,6 +2927,11 @@
             "sandboxes": 2,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 40 s",
+          "costLabel": "under $0.002",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Writer sandbox sbx_w3u6llulvhlg\nWrote epoch=12\nWriter deleted\nReader sandbox sbx_7c2qcomexvpe\nRead /data/checkpoint.txt: epoch=12\nVolume vol-938a6ab2b227 deleted",
           "how": [
             "`SandboxClient` creates a named volume. `volumeMounts` (Python `volume_mounts`) maps `/data` to that name in each `Sandbox.create` call.",
@@ -2617,13 +2950,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Keep files across sandboxes with a volume\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/volumes/typescript\n3. npm install && node index.ts\n4. Done when: the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/08-persistence/volumes/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/08-persistence/volumes/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/08-persistence/volumes\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/08-persistence/volumes",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -2636,6 +2971,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -2680,6 +3017,11 @@
             "sandboxes": 2,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 85 s",
+          "costLabel": "under $0.002",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Build sandbox sbx_lbl3hzzz6fco\nTemplate status-fd436acf-7300-4b33-892d-f5e15e0a1173 built in 68.25 s\nSandbox h-685c32e59929-100fbd9cefd9a49e created in 7.93 s\nHTTP 200 — {\"status\":\"ready\",\"tool\":\"jq\"}",
           "how": [
             "`Template().fromImage` selects Python. `aptInstall` adds jq and `runCmd` uses it to write a JSON file once at build time.",
@@ -2698,13 +3040,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Build a template with your tools and a ready-checked server\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/custom-template/typescript\n3. npm install && node index.ts\n4. Done when: it prints separate build and create times, then `HTTP 200 — {\"status\":\"ready\",\"tool\":\"jq\"}` on the first request.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/09-templates/custom-template/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/09-templates/custom-template/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/09-templates/custom-template\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/09-templates/custom-template",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -2717,6 +3061,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -2752,6 +3098,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 25 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox sbx_ay7fhho5tswa created from ubuntu:24.04 in 22.30 s\nUbuntu 24.04.5 LTS\nArchitecture: amd64",
           "how": [
             "Pass the public image reference as `image` to `Sandbox.create`. Change `ubuntu:24.04` and the commands together to try another image.",
@@ -2769,13 +3120,15 @@
             }
           ],
           "prompt": "Run the BlinkVM cookbook recipe \"Start a sandbox from any public Docker image\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/any-docker-image/typescript\n3. npm install && node index.ts\n4. Done when: it prints the create time, `Ubuntu 24.04` with its release details and the architecture reported by `dpkg`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/09-templates/any-docker-image/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/09-templates/any-docker-image/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/09-templates/any-docker-image\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/09-templates/any-docker-image",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -2788,6 +3141,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -2828,6 +3183,15 @@
             "costUsdAtMost": 0.0003,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 7 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": {
+            "where": "BlinkVM runners in a private repository",
+            "date": "2026-12-18",
+            "what": "the job ran on runner `odr-154996002053-5ncjgu` and took 7 s, 21 s from push to green"
+          },
           "output": "Runner name: 'odr-154996002053-5ncjgu'\nRun actions/checkout@v7\nRun actions/setup-node@v7\nRun npm ci\nRun npm test\n✔ lower-cases and joins words with dashes (1.8ms)\n✔ drops accents (0.2ms)\n✔ trims leading and trailing dashes (0.1ms)\nℹ tests 3\nℹ pass 3\nJob test succeeded in 7 s on runs-on: blink",
           "how": [
             "Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository, then change one line: `runs-on: blink`. Nothing else in the workflow changes.",
@@ -2848,7 +3212,7 @@
               "href": "https://blinkvm.dev/docs/runners/quickstart/"
             }
           ],
-          "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Move a GitHub Actions job to a BlinkVM runner in one line\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/one-line-switch/project/.github/workflows/ci.yml as the reference.\n3. In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.\n4. Push a branch and open a pull request. Done when: the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.",
+          "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Move a GitHub Actions job to a BlinkVM runner in one line\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/one-line-switch/project/.github/workflows/ci.yml as the reference.\n3. In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.\n4. Push a branch and open a pull request. Done when: the jobs you changed pass on a BlinkVM runner (their logs show a runner name starting with `odr-`).",
           "runMarkdown": "1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.\n2. Copy [`.github/workflows/ci.yml`](project/.github/workflows/ci.yml) to `.github/workflows/ci.yml` at the root of that repository, or make the same change in your own workflow. To try the whole example, copy everything in [`project/`](project/) to the repository's root.\n3. Push. Done when the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.",
           "kind": "workflow",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/10-ci-runners/one-line-switch",
@@ -2856,6 +3220,8 @@
             {
               "id": "yaml",
               "label": "GitHub Actions",
+              "runtime": "yaml",
+              "model": null,
               "dir": "project",
               "run": "uv run ../../../tests/check_workflow.py .github/workflows/ci.yml --runs-on blink --run \"npm ci\" --run \"npm test\" && npm ci --no-audit --no-fund && npm test",
               "files": [
@@ -2893,6 +3259,15 @@
             "costUsdAtMost": 0.0011,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 15 s",
+          "costLabel": "under $0.002",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": {
+            "where": "BlinkVM runners in a private repository",
+            "date": "2026-12-18",
+            "what": "the first build took 24 s; the second, on a fresh runner, took 15 s with every layer `CACHED`"
+          },
           "output": "Runner name: 'odr-154998509783-68ag5j'    (second run, a fresh microVM)\n#6 importing cache manifest from gha:5001303260856988252\n#6 DONE 0.7s\n#7 [2/5] WORKDIR /app\n#7 CACHED\n#8 [3/5] COPY package.json package-lock.json ./\n#8 CACHED\n#9 [4/5] RUN npm ci --omit=dev\n#9 CACHED\n#10 [5/5] COPY src ./src\n#10 CACHED\n#11 exporting to GitHub Actions Cache\nJob build succeeded in 15 s on runs-on: blink-4vcpu (first run: 24 s)",
           "how": [
             "`docker/build-push-action` with `cache-to: type=gha,mode=max` saves every layer to the GitHub Actions cache, and `cache-from: type=gha` restores them on the next run, even though each BlinkVM runner is a fresh microVM.",
@@ -2909,7 +3284,7 @@
               "href": "https://blinkvm.dev/docs/runners/guides/docker-buildx-layer-cache/"
             }
           ],
-          "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Cache Docker layers between CI runs\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml as the reference.\n3. In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source. Push twice and show me the second run's log with the dependency layer `CACHED`.\n4. Push a branch and open a pull request. Done when: the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.",
+          "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Cache Docker layers between CI runs\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml as the reference.\n3. In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source. Push twice and show me the second run's log with the dependency layer `CACHED`.\n4. Push a branch and open a pull request. Done when: the jobs you changed pass on a BlinkVM runner (their logs show a runner name starting with `odr-`).",
           "runMarkdown": "1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.\n2. Copy [`.github/workflows/build.yml`](project/.github/workflows/build.yml) to `.github/workflows/build.yml` at the root of that repository, or make the same change in your own workflow. To try the whole example, copy everything in [`project/`](project/) to the repository's root.\n3. Push, then push again (an empty commit is enough): the second run starts on a fresh runner and reuses the cache. Done when the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.",
           "kind": "workflow",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/10-ci-runners/docker-layer-cache",
@@ -2917,6 +3292,8 @@
             {
               "id": "yaml",
               "label": "GitHub Actions",
+              "runtime": "yaml",
+              "model": null,
               "dir": "project",
               "run": "uv run ../../../tests/check_workflow.py .github/workflows/build.yml --runs-on blink-4vcpu --uses docker/setup-buildx-action --uses docker/build-push-action --with docker/build-push-action cache-from type=gha --with docker/build-push-action cache-to type=gha,mode=max && docker build -t cookbook-cache-demo . 2>&1 | tail -3",
               "files": [
@@ -2964,6 +3341,11 @@
             "sandboxes": 0,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 3 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox 1c4ecf2ahprbhkrh4w242yqa is ready\nHello from Linux\nFile says: written with files.write\nrunCode result: 10100\nSandbox killed",
           "how": [
             "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. The E2B SDK then sends every call to BlinkVM; the code does not change.",
@@ -2985,14 +3367,16 @@
               "href": "../../01-start-here/hello-sandbox/"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Run your existing E2B code on BlinkVM by changing two settings\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/from-e2b/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Hello from Linux`, the file it wrote, `runCode result: 10100` and `Sandbox killed`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Also set:\n\n   ```sh\n   export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   export E2B_DOMAIN=blinkvm.dev\n   ```\n\n3. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/from-e2b/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/from-e2b/python\n   uv run main.py\n   ```\n\n   No uv? `pip install e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`",
+          "prompt": "Run the BlinkVM cookbook recipe \"Run your existing E2B code on BlinkVM by changing two settings\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   Then: export E2B_DOMAIN=blinkvm.dev\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/from-e2b/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Hello from Linux`, the file it wrote, `runCode result: 10100` and `Sandbox killed`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   export E2B_DOMAIN=blinkvm.dev\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/from-e2b\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/11-migrate/from-e2b",
           "languages": [
             {
               "id": "typescript",
               "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
@@ -3005,6 +3389,8 @@
             {
               "id": "python",
               "label": "Python",
+              "runtime": "python",
+              "model": null,
               "dir": "python",
               "run": "uv run main.py",
               "files": [
@@ -3044,6 +3430,11 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
+          "timeLabel": "about 15 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
           "output": "Sandbox printed: 42\nEval status: success, accuracy 1.0",
           "how": [
             "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. Each framework's E2B integration then creates its sandboxes on BlinkVM, with the framework code unchanged.",
@@ -3065,14 +3456,16 @@
               "href": "https://blinkvm.dev/docs/migrate/e2b/"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Keep your framework's E2B integration and run it on BlinkVM\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/inspect-ai\n3. uv run main.py\n4. Done when: each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.\nThen explain how inspect-ai/main.py works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Also set:\n\n   ```sh\n   export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   export E2B_DOMAIN=blinkvm.dev\n   ```\n\n3. Run it:\n\n   **Inspect AI** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/inspect-ai\n   uv run main.py\n   ```\n\n   No uv? `pip install inspect-ai==0.3.298 inspect-sandboxes==0.6.2 e2b==2.68.0 && python main.py`\n\n   **smolagents** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/smolagents\n   uv run main.py\n   ```\n\n   No uv? `pip install 'smolagents[e2b]==1.26.1' e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`\n\n   **AG2** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/ag2\n   uv run main.py\n   ```\n\n   No uv? `pip install ag2==1.4.3 e2b==2.68.0 && python main.py`\n\n   **OpenAI Agents** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/openai-agents\n   uv run main.py\n   ```\n\n   No uv? `pip install 'openai-agents[e2b]==0.27.0' && python main.py`\n\n   **NeMo Gym** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/nemo-gym\n   uv run main.py\n   ```\n\n   No uv? `pip install 'nemo-gym[sandbox]==0.7.0' e2b==2.52.1 && python main.py`",
+          "prompt": "Run the BlinkVM cookbook recipe \"Keep your framework's E2B integration and run it on BlinkVM\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   Then: export E2B_DOMAIN=blinkvm.dev\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/inspect-ai\n3. uv run main.py\n4. Done when: each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.\nThen explain how inspect-ai/main.py works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   export E2B_DOMAIN=blinkvm.dev\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations\n   ```\n\n3. Run any variant:\n\n   - **Inspect AI** (uv): `cd inspect-ai && uv run main.py`. No uv? `pip install inspect-ai==0.3.298 inspect-sandboxes==0.6.2 e2b==2.68.0 && python main.py`\n   - **smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `pip install 'smolagents[e2b]==1.26.1' e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`\n   - **AG2** (uv): `cd ag2 && uv run main.py`. No uv? `pip install ag2==1.4.3 e2b==2.68.0 && python main.py`\n   - **OpenAI Agents** (uv): `cd openai-agents && uv run main.py`. No uv? `pip install 'openai-agents[e2b]==0.27.0' && python main.py`\n   - **NeMo Gym** (uv): `cd nemo-gym && uv run main.py`. No uv? `pip install 'nemo-gym[sandbox]==0.7.0' e2b==2.52.1 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/11-migrate/framework-e2b-integrations",
           "languages": [
             {
               "id": "inspect-ai",
               "label": "Inspect AI",
+              "runtime": "python",
+              "model": null,
               "dir": "inspect-ai",
               "run": "uv run main.py",
               "files": [
@@ -3085,6 +3478,8 @@
             {
               "id": "smolagents",
               "label": "smolagents",
+              "runtime": "python",
+              "model": null,
               "dir": "smolagents",
               "run": "uv run main.py",
               "files": [
@@ -3097,6 +3492,8 @@
             {
               "id": "ag2",
               "label": "AG2",
+              "runtime": "python",
+              "model": null,
               "dir": "ag2",
               "run": "uv run main.py",
               "files": [
@@ -3109,6 +3506,8 @@
             {
               "id": "openai-agents",
               "label": "OpenAI Agents",
+              "runtime": "python",
+              "model": null,
               "dir": "openai-agents",
               "run": "uv run main.py",
               "files": [
@@ -3121,6 +3520,8 @@
             {
               "id": "nemo-gym",
               "label": "NeMo Gym",
+              "runtime": "python",
+              "model": null,
               "dir": "nemo-gym",
               "run": "uv run main.py",
               "files": [

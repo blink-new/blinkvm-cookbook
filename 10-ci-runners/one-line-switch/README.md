@@ -22,6 +22,8 @@ Verified on BlinkVM runners in a private repository on 2026-12-18: the job ran o
 
 ### GitHub Actions: `project/.github/workflows/ci.yml`
 
+`project/.github/workflows/ci.yml`
+
 ```yaml
 name: CI
 
@@ -42,9 +44,9 @@ jobs:
       - run: npm test
 ```
 
-### GitHub Actions: `project/test/slugify.test.js`
+`project/test/slugify.test.js`
 
-```yaml
+```js
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { slugify } from "../src/slugify.js";
@@ -54,7 +56,7 @@ test("drops accents", () => assert.equal(slugify("Crème brûlée"), "creme-brul
 test("trims leading and trailing dashes", () => assert.equal(slugify("  --Ship it--  "), "ship-it"));
 ```
 
-## What you'll see
+## What you'll see on a BlinkVM runner
 
 ```text
 Runner name: 'odr-154996002053-5ncjgu'
@@ -69,6 +71,8 @@ Run npm test
 ℹ pass 3
 Job test succeeded in 7 s on runs-on: blink
 ```
+
+This is the log of the verified run on 2026-12-18. On every change, CI checks the workflow's runner label and steps and runs the example project's own commands.
 
 ## How it works
 
@@ -90,9 +94,9 @@ Move this repository's GitHub Actions jobs to BlinkVM runners, following the Bli
 1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.
 2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/one-line-switch/project/.github/workflows/ci.yml as the reference.
 3. In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.
-4. Push a branch and open a pull request. Done when: the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.
+4. Push a branch and open a pull request. Done when: the jobs you changed pass on a BlinkVM runner (their logs show a runner name starting with `odr-`).
 ```
 
 </details>
 
-<sub>This workflow is checked on every pull request and push, and runs on BlinkVM runners ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI checks this workflow on every pull request and push; it last ran on BlinkVM runners on 2026-12-18 ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

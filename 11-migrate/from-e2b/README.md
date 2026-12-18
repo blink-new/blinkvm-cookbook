@@ -16,34 +16,21 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
 
    ```sh
    export BLINK_SANDBOX_API_KEY=odr_sk_...
-   ```
-
-2. Also set:
-
-   ```sh
    export E2B_API_KEY=$BLINK_SANDBOX_API_KEY
    export E2B_DOMAIN=blinkvm.dev
    ```
 
-3. Run it:
-
-   **TypeScript** (Node 22.18 or later)
+2. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/11-migrate/from-e2b/typescript
-   npm install && node index.ts
+   cd blinkvm-cookbook/11-migrate/from-e2b
    ```
 
-   **Python** (uv)
+3. Run any variant:
 
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/11-migrate/from-e2b/python
-   uv run main.py
-   ```
-
-   No uv? `pip install e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
 
 ## The code
 
@@ -71,7 +58,8 @@ try {
 }
 ```
 
-### Python: `python/main.py`
+<details>
+<summary><b>Python</b>: <code>python/main.py</code></summary>
 
 ```python
 # /// script
@@ -94,6 +82,8 @@ with Sandbox.create(timeout=300) as sbx:
     print(f"runCode result: {execution.text}")
 print("Sandbox killed")
 ```
+
+</details>
 
 ## What you'll see
 
@@ -124,6 +114,8 @@ Sandbox killed
 ```text
 Run the BlinkVM cookbook recipe "Run your existing E2B code on BlinkVM by changing two settings" and show me the result.
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY
+   Then: export E2B_DOMAIN=blinkvm.dev
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/from-e2b/typescript
 3. npm install && node index.ts
 4. Done when: it prints `Hello from Linux`, the file it wrote, `runCode result: 10100` and `Sandbox killed`.
@@ -132,4 +124,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

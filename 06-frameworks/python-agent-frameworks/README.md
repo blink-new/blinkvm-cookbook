@@ -18,49 +18,21 @@ Choose a Python framework and let its agent count duplicate order IDs in a file 
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your OpenAI key: `export OPENAI_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- python-agent-frameworks` runs this recipe with the same fixed model reply CI uses.
+2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- python-agent-frameworks` runs every variant with the same fixed model reply CI uses.
 
-3. Run it:
-
-   **CrewAI** (uv)
+3. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/crewai
-   uv run main.py
+   cd blinkvm-cookbook/06-frameworks/python-agent-frameworks
    ```
 
-   No uv? `pip install blinkvm==1.0.6 crewai==1.15.52 && python main.py`
+4. Run any variant:
 
-   **Agno** (uv)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/agno
-   uv run main.py
-   ```
-
-   No uv? `pip install blinkvm==1.0.6 agno==3.3.4 openai==3.73.0 && python main.py`
-
-   **Pydantic AI** (uv)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/pydantic-ai
-   uv run main.py
-   ```
-
-   No uv? `pip install blinkvm==1.0.6 'pydantic-ai-slim[openai]==2.82.0' && python main.py`
-
-   **smolagents** (uv)
-
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/smolagents
-   uv run main.py
-   ```
-
-   No uv? `pip install blinkvm==1.0.6 'smolagents[openai]==1.26.1' && python main.py`
+   - **CrewAI** (uv): `cd crewai && uv run main.py`. No uv? `pip install blinkvm==1.0.6 crewai==1.15.52 && python main.py`
+   - **Agno** (uv): `cd agno && uv run main.py`. No uv? `pip install blinkvm==1.0.6 agno==3.3.4 openai==3.73.0 && python main.py`
+   - **Pydantic AI** (uv): `cd pydantic-ai && uv run main.py`. No uv? `pip install blinkvm==1.0.6 'pydantic-ai-slim[openai]==2.82.0' && python main.py`
+   - **smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `pip install blinkvm==1.0.6 'smolagents[openai]==1.26.1' && python main.py`
 
 ## The code
 
@@ -112,7 +84,8 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
     print(f"Agent: {agent.kickoff(question).raw}")
 ```
 
-### Agno: `agno/main.py`
+<details>
+<summary><b>Agno</b>: <code>agno/main.py</code></summary>
 
 ```python
 # /// script
@@ -146,7 +119,10 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
     print(f"Agent: {agent.run(question).content}")
 ```
 
-### Pydantic AI: `pydantic-ai/main.py`
+</details>
+
+<details>
+<summary><b>Pydantic AI</b>: <code>pydantic-ai/main.py</code></summary>
 
 ```python
 # /// script
@@ -181,7 +157,10 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
     print(f"Agent: {agent.run_sync(question).output}")
 ```
 
-### smolagents: `smolagents/main.py`
+</details>
+
+<details>
+<summary><b>smolagents</b>: <code>smolagents/main.py</code></summary>
 
 ```python
 # /// script
@@ -218,6 +197,8 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
     print(f"Agent: {agent.run(question)}")
 ```
 
+</details>
+
 ## What you'll see
 
 ```text
@@ -226,7 +207,7 @@ Sandbox prints: 2 A17 B04
 Agent: Two order IDs repeat: A17 and B04.
 ```
 
-In CI, an OpenAI model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key. Everything that happens in the sandbox runs for real. With your own key, an OpenAI model writes the code, so its words and code will differ.
+In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.
 
 ## How it works
 
@@ -254,4 +235,4 @@ Then explain how crewai/main.py works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

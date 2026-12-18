@@ -12,13 +12,17 @@ Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs f
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Run [hello-sandbox](01-start-here/hello-sandbox/) in TypeScript (Node 22.18+) or Python ([uv](https://docs.astral.sh/uv/)):
+2. Get the code:
 
    ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/hello-sandbox
-   (cd typescript && npm install && node index.ts)
-   (cd python && uv run main.py)
+   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
+   cd blinkvm-cookbook/01-start-here/hello-sandbox
    ```
+
+3. Run [hello-sandbox](01-start-here/hello-sandbox/) in either language:
+
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **Python** ([uv](https://docs.astral.sh/uv/)): `cd python && uv run main.py`
 
    You'll see the sandbox start, run a command, write and read a file, and delete itself.
 

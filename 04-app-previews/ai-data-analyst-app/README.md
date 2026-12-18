@@ -10,7 +10,7 @@ Ask Claude a question about a CSV and get a Next.js report with the answer, the 
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | TypeScript | a BlinkVM key, an Anthropic key (optional, see below) |
 
-Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0019.
+Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.
 
 ## Run it
 
@@ -20,21 +20,24 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your Anthropic key: `export ANTHROPIC_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- ai-data-analyst-app` runs this recipe with the same fixed model reply CI uses.
+2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- ai-data-analyst-app` runs every variant with the same fixed model reply CI uses.
 
-3. Run it:
-
-   **TypeScript** (Node 22.18 or later)
+3. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/04-app-previews/ai-data-analyst-app/typescript
-   npm install && node index.ts
+   cd blinkvm-cookbook/04-app-previews/ai-data-analyst-app
    ```
+
+4. Run it:
+
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
 ## The code
 
 ### TypeScript: `typescript/index.ts`
+
+`typescript/index.ts`
 
 ```ts
 import Anthropic from "@anthropic-ai/sdk";
@@ -144,9 +147,9 @@ try {
 }
 ```
 
-### TypeScript: `typescript/sales.csv`
+`typescript/sales.csv`
 
-```ts
+```csv
 channel,sales
 Search,1350
 Social,720
@@ -160,7 +163,7 @@ Social,520
 Direct,295
 ```
 
-### TypeScript: `typescript/route.ts`
+`typescript/route.ts`
 
 ```ts
 import { readFile } from "node:fs/promises";
@@ -171,9 +174,9 @@ export async function GET() {
 }
 ```
 
-### TypeScript: `typescript/page.tsx`
+`typescript/page.tsx`
 
-```ts
+```tsx
 import report from "./report.json";
 
 export default function Report() {
@@ -210,7 +213,7 @@ GET / returned HTTP 200 with the answer, Python source and chart download link
 Preview host: 3000-h-fe73c71d4011-c701bdb29bfa43fc.blinkvm.dev
 ```
 
-In CI, Claude is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key. Everything that happens in the sandbox runs for real. With your own key, Claude writes the code, so its words and code will differ.
+In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.
 
 ## How it works
 
@@ -239,4 +242,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

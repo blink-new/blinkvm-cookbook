@@ -18,25 +18,17 @@ Run code you did not write in a sandbox with no network, stop an endless loop at
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Run it:
-
-   **TypeScript** (Node 22.18 or later)
+2. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/02-code-interpreter/untrusted-code/typescript
-   npm install && node index.ts
+   cd blinkvm-cookbook/02-code-interpreter/untrusted-code
    ```
 
-   **Python** (uv)
+3. Run any variant:
 
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/02-code-interpreter/untrusted-code/python
-   uv run main.py
-   ```
-
-   No uv? `pip install blinkvm==1.0.6 && python main.py`
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`
 
 ## The code
 
@@ -72,7 +64,8 @@ try {
 }
 ```
 
-### Python: `python/main.py`
+<details>
+<summary><b>Python</b>: <code>python/main.py</code></summary>
 
 ```python
 # /// script
@@ -105,6 +98,8 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
     run = sbx.run_code("print(f'The kernel still answers; the loop counted to {n:,}')", timeout=10)
     print("".join(run.logs.stdout).strip())
 ```
+
+</details>
 
 ## What you'll see
 
@@ -142,4 +137,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

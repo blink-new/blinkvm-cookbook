@@ -18,27 +18,19 @@ Run Codex, Claude Code, Gemini CLI or OpenCode headless on a repo with a failing
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your OpenAI key: `export OPENAI_API_KEY=...`. No key? From the cookbook root, `npm run recipe -- agent-cli` runs this recipe with the same fixed model reply CI uses.
+2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- agent-cli` runs every variant with the same fixed model reply CI uses.
 
-3. Run it:
-
-   **TypeScript** (Node 22.18 or later)
+3. Get the code:
 
    ```sh
    git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript
-   npm install && node index.ts
+   cd blinkvm-cookbook/03-coding-agents/agent-cli
    ```
 
-   **Python** (uv)
+4. Run any variant:
 
-   ```sh
-   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
-   cd blinkvm-cookbook/03-coding-agents/agent-cli/python
-   uv run main.py
-   ```
-
-   No uv? `pip install blinkvm==1.0.6 && python main.py`
+   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`
 
 ## The code
 
@@ -120,7 +112,8 @@ try {
 }
 ```
 
-### Python: `python/main.py`
+<details>
+<summary><b>Python</b>: <code>python/main.py</code></summary>
 
 ```python
 # /// script
@@ -210,6 +203,8 @@ with Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:
     print(run(sbx, "git diff").stdout)
 ```
 
+</details>
+
 ## What you'll see
 
 ```text
@@ -231,7 +226,7 @@ index 4874ae3..b0443f9 100644
  }
 ```
 
-In CI, an OpenAI model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key. Everything that happens in the sandbox runs for real. With your own key, an OpenAI model writes the code, so its words and code will differ.
+In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.
 
 ## How it works
 
@@ -261,4 +256,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
