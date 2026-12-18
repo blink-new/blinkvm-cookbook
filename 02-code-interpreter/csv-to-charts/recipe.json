@@ -1,0 +1,62 @@
+{
+  "title": "Turn a CSV into charts with pandas and matplotlib",
+  "summary": "Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, and download the PNG.",
+  "done": "it prints sales for each year (`2026: $1,835,910 in sales, 57.0% online`), the best month, and saves `sales.png`.",
+  "order": 4,
+  "tags": [
+    "pandas",
+    "matplotlib",
+    "csv",
+    "data analysis"
+  ],
+  "model": null,
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Read 36 months, Jan 2024 to Dec 2026$",
+    "^2024: \\$1,308,630 in sales, 45\\.2% online$",
+    "^2025: \\$1,558,810 in sales, 51\\.1% online$",
+    "^2026: \\$1,835,910 in sales, 57\\.0% online$",
+    "^Best month: December 2026, \\$227,800$",
+    "^Online first beat stores in April 2025$",
+    "^Saved the chart to sales\\.png \\(\\d{3,4}x\\d{3,4} pixels\\)$"
+  ],
+  "how": [
+    "`files.write` uploads `sales.csv` (made-up sample data in the recipe folder) to the sandbox; swap in your own file.",
+    "`runCode` (Python: `run_code`) runs the pandas and matplotlib code in a `code-interpreter-v1` sandbox, which has both installed, and returns what it printed. An exception comes back as data in `error`, with its traceback.",
+    "The code saves the chart with `savefig`, and `files.read(path, { format: \"bytes\" })` (Python: `format=\"bytes\"`) downloads it."
+  ],
+  "next": [
+    {
+      "title": "Query a million-row Parquet file with DuckDB",
+      "href": "../duckdb-sql/"
+    },
+    {
+      "title": "Let Claude run Python to answer questions and draw charts",
+      "href": "../claude-code-interpreter/"
+    },
+    {
+      "title": "Move files in and out of a sandbox",
+      "href": "https://blinkvm.dev/docs/sandboxes/files/"
+    }
+  ],
+  "languages": {
+    "python": {
+      "run": "uv run --quiet main.py"
+    },
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    }
+  },
+  "image": "assets/result.png",
+  "imageAlt": "A line chart of 36 months of made-up sales: online in blue rises past in-store in grey in April 2025, marked with a dashed line",
+  "measured": {
+    "runSeconds": {
+      "python": 1.5,
+      "typescript": 1.2
+    },
+    "costUsdAtMost": 0.000017,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}
