@@ -78,7 +78,7 @@ Runner name: 'odr-154998509783-68ag5j'    (second run, a fresh microVM)
 Job build succeeded in 15 s on runs-on: blink-4vcpu (first run: 24 s)
 ```
 
-This is the log of the verified run on 2026-12-18. On every change, CI checks the workflow's runner label and steps and runs the example project's own commands.
+This is the log of the verified run on 2026-12-18. On every pull request from this repository and every push to main, CI checks the workflow's runner label and steps and runs the example project's own commands.
 
 ## How it works
 
@@ -105,4 +105,4 @@ Move this repository's GitHub Actions jobs to BlinkVM runners, following the Bli
 
 </details>
 
-<sub>CI checks this workflow on every pull request and push; it last ran on BlinkVM runners on 2026-12-18 ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI checks this workflow on pull requests from this repository and on every push to main; it last ran on BlinkVM runners on 2026-12-18 ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

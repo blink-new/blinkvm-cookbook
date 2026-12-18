@@ -28,6 +28,18 @@ jobs:
           node-version: 24
       - run: node scripts/build.mjs --check
 
+  harness:
+    name: Harness tests (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v7
+      - run: node --test tests/harness.test.mjs
+
   plan:
     name: List sections
     runs-on: ubuntu-latest
@@ -119,10 +131,10 @@ jobs:
   all:
     name: All recipes pass
     if: always()
-    needs: [pages, recipes, first-success]
+    needs: [pages, harness, recipes, first-success]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - run: |
-          echo "pages: ${{ needs.pages.result }}, recipes: ${{ needs.recipes.result }}, quickstart: ${{ needs.first-success.result }}"
-          [ "${{ needs.pages.result }}" = success ] && [ "${{ needs.recipes.result }}" = success ] && [ "${{ needs.first-success.result }}" = success ]
+          echo "pages: ${{ needs.pages.result }}, harness: ${{ needs.harness.result }}, recipes: ${{ needs.recipes.result }}, quickstart: ${{ needs.first-success.result }}"
+          [ "${{ needs.pages.result }}" = success ] && [ "${{ needs.harness.result }}" = success ] && [ "${{ needs.recipes.result }}" = success ] && [ "${{ needs.first-success.result }}" = success ]

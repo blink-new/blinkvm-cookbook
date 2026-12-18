@@ -100,10 +100,10 @@
     "E2B_DOMAIN=blinkvm.dev"
   ],
   "card": {
-    "big": "4 frameworks' E2B code, unchanged",
+    "big": "4 frameworks’ E2B code on BlinkVM",
     "lines": [
       "Inspect AI · smolagents · OpenAI Agents · NeMo Gym",
-      "Pointed at BlinkVM with two settings"
+      "2 settings each; OpenAI Agents needs a 3rd"
     ]
   }
 }

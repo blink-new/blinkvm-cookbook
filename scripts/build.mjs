@@ -318,7 +318,7 @@ export function recipeReadme(r) {
   if (o) out.push("```text", o, "```", "");
   else out.push("Not recorded yet: run `npm run recipe -- " + r.slug + "` from the cookbook root.", "");
   if (isWorkflow(r) && r.verifiedOn)
-    out.push(`This is the log of the verified run on ${r.verifiedOn.date}. On every change, CI checks the workflow's runner label and steps and runs the example project's own commands.`, "");
+    out.push(`This is the log of the verified run on ${r.verifiedOn.date}. On every pull request from this repository and every push to main, CI checks the workflow's runner label and steps and runs the example project's own commands.`, "");
   if (models.length)
     out.push(
       `In CI, the model is replaced by a fixed reply (\`mock\` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.`,
@@ -338,7 +338,7 @@ export function recipeReadme(r) {
     "",
     `<sub>${
       isWorkflow(r)
-        ? `CI checks this workflow on every pull request and push${r.verifiedOn ? `; it last ran on BlinkVM runners on ${r.verifiedOn.date}` : ""}`
+        ? `CI checks this workflow on pull requests from this repository and on every push to main${r.verifiedOn ? `; it last ran on BlinkVM runners on ${r.verifiedOn.date}` : ""}`
         : "CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main"
     } ([how we test](../../README.md#how-every-recipe-is-tested))${r.measured?.date ? `. Last measured ${r.measured.date}` : ""}.</sub>`,
     "",
@@ -698,43 +698,71 @@ function cleanOutput(text) {
     .trim();
 }
 
-function measure(files, sections) {
-  // The last result for each variant wins, so later files override earlier ones.
-  const byId = new Map();
-  for (const f of files)
-    for (const x of json(f)) byId.set(`${x.section}/${x.recipe}`, { ...byId.get(`${x.section}/${x.recipe}`), [x.lang]: x });
-  const date = new Date().toISOString().slice(0, 10);
-  let n = 0;
-  const partial = [];
+/**
+ * Records run times, cost and output from result files (tests/run.mjs). A recipe is updated only from one run that
+ * covers every current variant and passed: the newest such run wins, rows from different runs are never combined, and
+ * the output comes from that run's own rows (never from a log file another run may have written). Anything else leaves
+ * the recipe's last measurement as it is.
+ */
+export function measureChoices(files, sections) {
+  const byRecipe = new Map(); // "section/recipe" -> Map(run -> { order, fileIndex, rows: Map(lang -> row) })
+  files.forEach((f, fileIndex) => {
+    for (const x of json(f)) {
+      const key = `${x.section}/${x.recipe}`;
+      const runKey = x.run ?? `file:${f}`; // older files without run ids: one run per file
+      if (!byRecipe.has(key)) byRecipe.set(key, new Map());
+      const runs = byRecipe.get(key);
+      if (!runs.has(runKey)) runs.set(runKey, { order: x.run ?? "", fileIndex, rows: new Map() });
+      runs.get(runKey).rows.set(x.lang, x);
+    }
+  });
+  const choices = [];
   for (const s of sections)
     for (const r of s.recipes) {
-      const found = byId.get(rel(r));
-      if (!found || r.verifiedOn) continue; // verifiedOn: measured on real runners, not here
-      // Only a run of every current variant replaces a recipe's numbers; results for variants it no longer has are ignored.
-      const runs = langsOf(r).map((l) => found[l]).filter(Boolean);
-      if (runs.length < langsOf(r).length) {
-        partial.push(rel(r));
-        continue;
-      }
-      if (runs.some((x) => !x.ok)) continue;
-      const manifest = join(r.dir, "recipe.json");
-      const data = json(manifest);
-      data.measured = {
-        runSeconds: Object.fromEntries(runs.map((x) => [x.lang, x.runSeconds])),
-        costUsdAtMost: Math.max(...runs.map((x) => x.costUsdAtMost)),
-        sandboxes: Math.max(...runs.map((x) => x.sandboxes)),
-        date,
-      };
-      writeFileSync(manifest, `${JSON.stringify(data, null, 2)}\n`);
-      const first = runs.find((x) => x.lang === langsOf(r)[0]) ?? runs[0];
-      const log = join(ROOT, "results", "logs", r.section.id, `${r.slug}-${first.lang}.log`);
-      const text = cleanOutput(existsSync(log) ? read(log) : first.output);
-      mkdirSync(join(r.dir, "assets"), { recursive: true });
-      if (text) writeFileSync(join(r.dir, "assets", "output.txt"), `${text}\n`);
-      n++;
+      const runs = byRecipe.get(rel(r));
+      if (!runs || r.verifiedOn) continue; // verifiedOn: measured on real runners, not here
+      const complete = [...runs.values()]
+        .filter((g) => langsOf(r).every((l) => g.rows.has(l)))
+        .sort((a, b) => (a.order === b.order ? a.fileIndex - b.fileIndex : a.order < b.order ? -1 : 1));
+      const run = complete.at(-1);
+      const rows = run ? langsOf(r).map((l) => run.rows.get(l)) : [];
+      const why = !run
+        ? "no single run covers every variant"
+        : rows.some((x) => !x.ok)
+          ? "its newest complete run failed"
+          : typeof rows[0].output !== "string" || rows[0].outputComplete === false
+            ? "that run kept no complete output"
+            : null;
+      choices.push(why ? { r, why } : { r, rows });
     }
+  return choices;
+}
+
+function measure(files, sections) {
+  const date = new Date().toISOString().slice(0, 10);
+  let n = 0;
+  const skipped = [];
+  for (const { r, rows, why } of measureChoices(files, sections)) {
+    if (why) {
+      skipped.push(`${rel(r)} (${why})`);
+      continue;
+    }
+    const manifest = join(r.dir, "recipe.json");
+    const data = json(manifest);
+    data.measured = {
+      runSeconds: Object.fromEntries(rows.map((x) => [x.lang, x.runSeconds])),
+      costUsdAtMost: Math.max(...rows.map((x) => x.costUsdAtMost)),
+      sandboxes: Math.max(...rows.map((x) => x.sandboxes)),
+      date,
+    };
+    writeFileSync(manifest, `${JSON.stringify(data, null, 2)}\n`);
+    const text = cleanOutput(rows[0].output);
+    mkdirSync(join(r.dir, "assets"), { recursive: true });
+    if (text) writeFileSync(join(r.dir, "assets", "output.txt"), `${text}\n`);
+    n++;
+  }
   console.log(`Recorded ${n} recipes from ${files.length} result file(s).`);
-  if (partial.length) console.log(`Left unchanged, because the results don't cover every variant: ${partial.join(", ")}`);
+  if (skipped.length) console.log(`Left unchanged: ${skipped.join(", ")}`);
 }
 
 // --- Main -------------------------------------------------------------------------------------------------------

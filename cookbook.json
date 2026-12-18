@@ -3228,7 +3228,7 @@
               "runtime": "yaml",
               "model": null,
               "dir": "project",
-              "run": "uv run ../../../tests/check_workflow.py .github/workflows/ci.yml --runs-on blink --run \"npm ci\" --run \"npm test\" && npm ci --no-audit --no-fund && npm test",
+              "run": "uv run ../../../tests/check_workflow.py .github/workflows/ci.yml --on push --on pull_request --runs-on blink --uses actions/checkout --run \"npm ci\" --run \"npm test\" --exec test",
               "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Move a GitHub Actions job to a BlinkVM runner in one line\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/one-line-switch/project/.github/workflows/ci.yml as the reference.\n3. In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.\n4. Push a branch and open a pull request. Done when: the jobs you changed pass on a BlinkVM runner (their logs show a runner name starting with `odr-`).",
               "files": [
                 {
@@ -3301,7 +3301,7 @@
               "runtime": "yaml",
               "model": null,
               "dir": "project",
-              "run": "uv run ../../../tests/check_workflow.py .github/workflows/build.yml --runs-on blink-4vcpu --uses docker/setup-buildx-action --uses docker/build-push-action --with docker/build-push-action cache-from type=gha --with docker/build-push-action cache-to type=gha,mode=max && docker build -t cookbook-cache-demo . 2>&1 | tail -3",
+              "run": "uv run ../../../tests/check_workflow.py .github/workflows/build.yml --on push --on pull_request --runs-on blink-4vcpu --uses actions/checkout --uses docker/setup-buildx-action --uses docker/build-push-action --with docker/build-push-action context . --with docker/build-push-action cache-from type=gha --with docker/build-push-action cache-to type=gha,mode=max && docker build -t cookbook-cache-demo . 2>&1 | tail -3",
               "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Cache Docker layers between CI runs\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml as the reference.\n3. In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source.\n4. Push a branch and open a pull request. Wait for the first run to finish: it builds every layer and saves them to the cache.\n5. Push a second commit to the branch (an empty commit is enough) and wait for that run. Done when: the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.",
               "files": [
                 {
@@ -3426,7 +3426,7 @@
           "model": null,
           "image": "11-migrate/framework-e2b-integrations/assets/card.svg",
           "cardImage": "11-migrate/framework-e2b-integrations/assets/card.svg",
-          "imageAlt": "4 frameworks' E2B code, unchanged. Inspect AI · smolagents · OpenAI Agents · NeMo Gym. Pointed at BlinkVM with two settings",
+          "imageAlt": "4 frameworks’ E2B code on BlinkVM. Inspect AI · smolagents · OpenAI Agents · NeMo Gym. 2 settings each; OpenAI Agents needs a 3rd",
           "measured": {
             "runSeconds": {
               "inspect-ai": 6.2,

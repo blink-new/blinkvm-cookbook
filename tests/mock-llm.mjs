@@ -13,6 +13,7 @@
 //   const mock = await startMockModel([{ tool: "run_python", input: { code: "print(6 * 7)" } }, { text: "42" }]);
 //   // ANTHROPIC_BASE_URL=mock.url  OPENAI_BASE_URL=`${mock.url}/v1`
 import { createServer } from "node:http";
+import { inflateSync } from "node:zlib";
 
 let seq = 0;
 const nextId = (prefix) => `${prefix}_mock${String(++seq).padStart(4, "0")}`;
@@ -56,20 +57,70 @@ export function toolResultTexts(api, body) {
   return input.filter((i) => i?.type === "function_call_output" || i?.type === "custom_tool_call_output").map((i) => flat(i.output));
 }
 
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+const crc32 = (buf) => {
+  let c = 0xffffffff;
+  for (const b of buf) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+};
+
 /**
- * How many tool results in a request carry no real screenshot, for computer-use recipes: a computer action's result
- * must include an image (Claude: an image block; OpenAI: a computer_screenshot), or the scripted clicks would run
- * blind. "Real" means a base64 image of at least 1,000 characters.
+ * True when `bytes` is a whole PNG a model could look at: every chunk's CRC checks out, it has an IHDR, IDAT data and
+ * an IEND, and the image data inflates to exactly the size the header describes, with a valid filter on every row.
+ * A PNG signature followed by zeros, a truncated file or random bytes all fail.
+ */
+export function isDecodablePng(bytes) {
+  const SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (!Buffer.isBuffer(bytes) || bytes.length < 8 || SIG.some((b, i) => bytes[i] !== b)) return false;
+  let off = 8;
+  let ihdr = null;
+  let ended = false;
+  const idat = [];
+  while (off + 12 <= bytes.length) {
+    const len = bytes.readUInt32BE(off);
+    if (off + 12 + len > bytes.length) return false;
+    const type = bytes.toString("latin1", off + 4, off + 8);
+    if (crc32(bytes.subarray(off + 4, off + 8 + len)) !== bytes.readUInt32BE(off + 8 + len)) return false;
+    const data = bytes.subarray(off + 8, off + 8 + len);
+    if (type === "IHDR") ihdr = data;
+    else if (type === "IDAT") idat.push(data);
+    else if (type === "IEND") {
+      ended = true;
+      break;
+    }
+    off += 12 + len;
+  }
+  if (!ihdr || ihdr.length !== 13 || !idat.length || !ended) return false;
+  const width = ihdr.readUInt32BE(0);
+  const height = ihdr.readUInt32BE(4);
+  const depth = ihdr[8];
+  const channels = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[ihdr[9]];
+  if (!width || !height || width > 16384 || height > 16384 || !channels || ![1, 2, 4, 8, 16].includes(depth)) return false;
+  let raw;
+  try {
+    raw = inflateSync(Buffer.concat(idat));
+  } catch {
+    return false;
+  }
+  if (ihdr[12] !== 0) return raw.length > height; // interlaced: inflating cleanly is the check
+  const stride = Math.ceil((width * channels * depth) / 8) + 1;
+  if (raw.length !== height * stride) return false;
+  for (let y = 0; y < height; y++) if (raw[y * stride] > 4) return false;
+  return true;
+}
+
+/**
+ * How many screenshot results in a request carry no real screenshot, for computer-use recipes: the result of a
+ * screenshot must be the provider's image wrapper around a PNG that decodes (Claude: an `image` block with a base64
+ * `image/png` source; OpenAI: a `computer_screenshot` with a `data:image/png;base64,` URL), or the scripted clicks
+ * would run blind.
  */
 export function resultsWithoutImages(api, body) {
-  // A real screenshot decodes to a PNG or JPEG of at least 1,000 bytes; zero bytes or text don't count.
-  const big = (d) => {
-    if (typeof d !== "string") return false;
-    const bytes = Buffer.from(d.replace(/^data:image\/[a-z]+;base64,/, ""), "base64");
-    const png = bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
-    const jpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-    return bytes.length >= 1000 && (png || jpeg);
-  };
+  const png = (b64) => typeof b64 === "string" && /^[A-Za-z0-9+/=\s]+$/.test(b64) && isDecodablePng(Buffer.from(b64, "base64"));
   if (api === "anthropic") {
     // Only results of a screenshot action must hold an image (other actions may answer in text).
     const screenshotIds = new Set(
@@ -80,13 +131,14 @@ export function resultsWithoutImages(api, body) {
       ),
     );
     const results = (body.messages ?? []).flatMap((m) => (Array.isArray(m.content) ? m.content.filter((c) => c?.type === "tool_result") : []));
-    return results.filter(
-      (r) => screenshotIds.has(r.tool_use_id) && !(Array.isArray(r.content) && r.content.some((c) => c?.type === "image" && big(c.source?.data))),
-    ).length;
+    const isImage = (c) => c?.type === "image" && c.source?.type === "base64" && c.source?.media_type === "image/png" && png(c.source?.data);
+    return results.filter((r) => screenshotIds.has(r.tool_use_id) && !(Array.isArray(r.content) && r.content.some(isImage))).length;
   }
   if (api === "responses") {
     const input = Array.isArray(body.input) ? body.input : [];
-    return input.filter((i) => i?.type === "computer_call_output" && !big(i.output?.image_url)).length;
+    const prefix = "data:image/png;base64,";
+    const isShot = (o) => o?.type === "computer_screenshot" && typeof o.image_url === "string" && o.image_url.startsWith(prefix) && png(o.image_url.slice(prefix.length));
+    return input.filter((i) => i?.type === "computer_call_output" && !isShot(i.output)).length;
   }
   return 0;
 }
