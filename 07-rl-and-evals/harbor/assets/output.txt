@@ -1,0 +1,5 @@
+Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM
+Deleted template cookbook-89132f-fix-git-c953bdd907df
+Task fix-git ran in BlinkVM sandbox h-48624497517b-cdff68f4692d1fa8
+Setup 61.1 s (with the template build), solution 0.7 s, tests 5.6 s
+Oracle solution reward: 1.0

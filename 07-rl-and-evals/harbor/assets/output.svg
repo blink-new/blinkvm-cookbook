@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="695" height="176" viewBox="0 0 695 176" role="img" aria-label="harbor · Python">
+  <style>
+    text { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #d6dde6; }
+    .hl { fill: #7ee2a8; } .cmd { fill: #8fc3ff; } .title { font-size: 12px; fill: #8b96a5; }
+  </style>
+  <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
+  <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
+  <text x="347" y="24" text-anchor="middle" class="title">harbor · Python</text>
+  <text x="24" y="64" xml:space="preserve">Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM</text>
+  <text x="24" y="84" xml:space="preserve">Deleted template cookbook-89132f-fix-git-c953bdd907df</text>
+  <text x="24" y="104" xml:space="preserve">Task fix-git ran in BlinkVM sandbox h-48624497517b-cdff68f4692d1fa8</text>
+  <text x="24" y="124" xml:space="preserve">Setup 61.1 s (with the template build), solution 0.7 s, tests 5.6 s</text>
+  <text x="24" y="144" xml:space="preserve">Oracle solution reward: 1.0</text>
+</svg>
