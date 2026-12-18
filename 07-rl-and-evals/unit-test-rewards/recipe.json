@@ -44,9 +44,9 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 6.2
+      "python": 6.8
     },
-    "costUsdAtMost": 0.000094,
+    "costUsdAtMost": 0.000102,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

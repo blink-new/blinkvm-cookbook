@@ -8,7 +8,7 @@ An OpenAI model with the computer tool sees a sandbox's Xfce desktop in screensh
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 6 s | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -259,7 +259,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-b0a6cf84877be539 is ready
+Sandbox h-8640472b76d0-e5b291b3511b9389 is ready
 Mousepad shows an empty groceries.txt on a 1024x768 desktop
 Model: {"type":"screenshot"}
 Model: {"button":"left","type":"click","x":320,"y":300}

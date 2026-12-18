@@ -4,8 +4,8 @@ Run rollouts in parallel sandboxes, score them with unit tests, and run benchmar
 
 | Recipe | What you get | Languages | Runs in |
 | --- | --- | --- | --- |
-| [Run RL rollouts in parallel sandboxes from one warm snapshot](parallel-rollouts/) | Warm one sandbox with your grader's tools, snapshot it, start one sandbox per rollout from the snapshot, score each candidate with pytest, and get throughput and cost. | Python, TypeScript | about 20 s |
-| [Score model-written Python with unit tests as a TRL GRPO reward](unit-test-rewards/) | A TRL reward function that runs each completion's code against unit tests in a sandbox and returns the share of tests it passes. | Python | about 6 s |
-| [Run and grade a Terminal-Bench task with Harbor on BlinkVM](harbor/) | Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a BlinkVM sandbox and get its reward, with no model. | Python | about 75 s |
+| [Run RL rollouts in parallel sandboxes from one warm snapshot](parallel-rollouts/) | Warm one sandbox with your grader's tools, snapshot it, start one sandbox per rollout from the snapshot, score each candidate with pytest, and get throughput and cost. | Python, TypeScript | about 25 s |
+| [Score model-written Python with unit tests as a TRL GRPO reward](unit-test-rewards/) | A TRL reward function that runs each completion's code against unit tests in a sandbox and returns the share of tests it passes. | Python | about 7 s |
+| [Run and grade a Terminal-Bench task with Harbor on BlinkVM](harbor/) | Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a BlinkVM sandbox and get its reward, with no model. | Python | about 2 min |
 
 [All sections](../README.md)

@@ -8,7 +8,7 @@ Warm one sandbox with your grader's tools, snapshot it, start one sandbox per ro
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 20 s | under $0.003 | Python, TypeScript | a BlinkVM key |
+| about 25 s | under $0.004 | Python, TypeScript | a BlinkVM key |
 
 ## Run it
 
@@ -237,11 +237,11 @@ for (const f of failed.slice(0, 5)) console.log(f);
 ## What you'll see
 
 ```text
-Warm sandbox h-a89d9e2ff1d1-c7669af89b95dec7 saved as a snapshot in 7.5 s
-Rollouts: 24 finished, 0 failed, in 11.3 s (2.1 rollouts/s, 8 at a time)
+Warm sandbox h-962faaabee08-76c4a3fc377bed87 saved as a snapshot in 6.9 s
+Rollouts: 24 finished, 0 failed, in 10.4 s (2.3 rollouts/s, 8 at a time)
 Mean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)
-Start from snapshot p50: 1413 ms, p95: 1763 ms
-Sandbox cost: $0.0014 for 87 sandbox-seconds
+Start from snapshot p50: 1290 ms, p95: 1630 ms
+Sandbox cost: $0.0013 for 80 sandbox-seconds
 Saved rollouts.png
 ```
 

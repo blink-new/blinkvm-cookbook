@@ -297,7 +297,7 @@ Also in `typescript/`: [`../form_app.py`](typescript/../form_app.py).
 ## What you'll see
 
 ```text
-Sandbox h-a89d9e2ff1d1-4e7f461cbb626106 is ready
+Sandbox h-6facc05f3187-0fef509d1205f288 is ready
 Chrome shows a sign-up form on a 1024x768 desktop
 Claude: screenshot {}
 Claude: left_click {"coordinate":[520,201]}

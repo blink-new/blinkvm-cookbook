@@ -157,11 +157,11 @@ print("Sandbox deleted")
 ## What you'll see
 
 ```text
-Sandbox h-a89d9e2ff1d1-265eba90bc231ed6 is ready
+Sandbox h-962faaabee08-d1314ec576cbfbdb is ready
 Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080
 The preview URL serves noVNC: HTTP 200, page title "noVNC"
 Open the desktop in your browser:
-https://6080-h-a89d9e2ff1d1-265eba90bc231ed6.blinkvm.dev/vnc.html?odr_preview=<token>&autoconnect=true&resize=scale
+https://6080-h-962faaabee08-d1314ec576cbfbdb.blinkvm.dev/vnc.html?odr_preview=h-962faaabee08-d1314ec576cbfbdb.6080.1797587192.1797583592.kzlwdp.9nqfEJ7-97wKSEQyDOS8VwRL9FxmMIw8Spc2lbilwHg&autoconnect=true&resize=scale
 Sandbox deleted
 ```
 

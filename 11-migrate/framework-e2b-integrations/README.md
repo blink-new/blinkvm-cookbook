@@ -8,7 +8,7 @@ Inspect AI, smolagents, AG2, the OpenAI Agents SDK and NeMo Gym each ship an E2B
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 7 s | under $0.001 | Inspect AI, smolagents, AG2, OpenAI Agents, NeMo Gym | a BlinkVM key |
+| about 15 s | under $0.001 | Inspect AI, smolagents, AG2, OpenAI Agents, NeMo Gym | a BlinkVM key |
 
 ## Run it
 

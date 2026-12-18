@@ -1471,14 +1471,14 @@
           "imageAlt": "The Field Supply Co. shop page as headless Chromium rendered it in the sandbox: six product cards with names, prices and stock",
           "measured": {
             "runSeconds": {
-              "python": 5.2,
-              "typescript": 4.7
+              "python": 5.1,
+              "typescript": 4
             },
-            "costUsdAtMost": 0.000066,
+            "costUsdAtMost": 0.000078,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "output": "Sandbox h-685c32e59929-d9a15a7ae3dff620 is ready\nServing the shop page on port 8000\nChromium loaded \"Field Supply Co.\" and found 6 products\nSaved page.png (88 KB) and rows.json\n  Trail coffee mug     $ 14.00  In stock\n  Canvas tote bag      $ 22.50  In stock\n  Wool beanie          $ 28.00  Only 3 left\n  Steel water bottle   $ 31.99  In stock\n  Notebook, dot grid   $  9.75  Sold out\n  Desk lamp            $ 64.00  In stock\nAll 6 rows equal shop/products.json",
+          "output": "Sandbox h-6facc05f3187-6eb16d7396596ae0 is ready\nServing the shop page on port 8000\nChromium loaded \"Field Supply Co.\" and found 6 products\nSaved page.png (88 KB) and rows.json\n  Trail coffee mug     $ 14.00  In stock\n  Canvas tote bag      $ 22.50  In stock\n  Wool beanie          $ 28.00  Only 3 left\n  Steel water bottle   $ 31.99  In stock\n  Notebook, dot grid   $  9.75  Sold out\n  Desk lamp            $ 64.00  In stock\nAll 6 rows equal shop/products.json",
           "how": [
             "`Sandbox.create(\"playwright\")` starts a microVM with Playwright for Node and Python and its Chromium, Firefox and WebKit.",
             "`files.write` uploads the shop page from [`shop/`](shop/), and `commands.run(..., { background: true })` serves it on port 8000 inside the sandbox, so the run depends on no outside website.",
@@ -1554,14 +1554,14 @@
           "imageAlt": "The sandbox desktop after Claude sent the form: Chrome shows \"Thanks, Ada Lovelace!\" and the Team plan",
           "measured": {
             "runSeconds": {
-              "python": 10.6,
-              "typescript": 8.8
+              "python": 9.7,
+              "typescript": 8.2
             },
-            "costUsdAtMost": 0.000137,
+            "costUsdAtMost": 0.000134,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "output": "Sandbox h-a89d9e2ff1d1-4e7f461cbb626106 is ready\nChrome shows a sign-up form on a 1024x768 desktop\nClaude: screenshot {}\nClaude: left_click {\"coordinate\":[520,201]}\nClaude: type {\"text\":\"Ada Lovelace\"}\nClaude: left_click {\"coordinate\":[520,303]}\nClaude: type {\"text\":\"ada@example.com\"}\nClaude: left_click {\"coordinate\":[712,407]}\nClaude: left_click {\"coordinate\":[520,493]}\nClaude: screenshot {}\nClaude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says \"Thanks, Ada Lovelace!\"\nsubmission.json: name=Ada Lovelace, email=ada@example.com, plan=Team\nSaved desktop.png",
+          "output": "Sandbox h-6facc05f3187-0fef509d1205f288 is ready\nChrome shows a sign-up form on a 1024x768 desktop\nClaude: screenshot {}\nClaude: left_click {\"coordinate\":[520,201]}\nClaude: type {\"text\":\"Ada Lovelace\"}\nClaude: left_click {\"coordinate\":[520,303]}\nClaude: type {\"text\":\"ada@example.com\"}\nClaude: left_click {\"coordinate\":[712,407]}\nClaude: left_click {\"coordinate\":[520,493]}\nClaude: screenshot {}\nClaude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says \"Thanks, Ada Lovelace!\"\nsubmission.json: name=Ada Lovelace, email=ada@example.com, plan=Team\nSaved desktop.png",
           "how": [
             "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, Chrome and xdotool; `commands.run(..., { background: true })` starts the screen, the session, a small form server ([`form_app.py`](form_app.py)) and Chrome showing the form.",
             "The `computer_toolset_20260801` tool lets Claude see and use a computer. Each `tool_use` block names one action (`screenshot`, `left_click`, `type`, `key`, ...), and the recipe runs it with `xdotool` through `commands.run`; a screenshot comes back from `scrot` through `files.read` as an image block.",
@@ -1629,14 +1629,14 @@
           "imageAlt": "The sandbox's Xfce desktop after the model's actions: Mousepad shows groceries.txt saved with milk, eggs and bread on separate lines",
           "measured": {
             "runSeconds": {
-              "python": 9.5,
-              "typescript": 6.1
+              "python": 6.4,
+              "typescript": 5.1
             },
-            "costUsdAtMost": 0.000084,
+            "costUsdAtMost": 0.000092,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "output": "Sandbox h-d23eb912a0d2-b0a6cf84877be539 is ready\nMousepad shows an empty groceries.txt on a 1024x768 desktop\nModel: {\"type\":\"screenshot\"}\nModel: {\"button\":\"left\",\"type\":\"click\",\"x\":320,\"y\":300}\nModel: {\"text\":\"milk\\neggs\\nbread\\n\",\"type\":\"type\"}\nModel: {\"keys\":[\"CTRL\",\"S\"],\"type\":\"keypress\"}\nModel: I wrote milk, eggs and bread on separate lines in groceries.txt and saved it.\ngroceries.txt: milk, eggs, bread\nSaved desktop.png",
+          "output": "Sandbox h-8640472b76d0-e5b291b3511b9389 is ready\nMousepad shows an empty groceries.txt on a 1024x768 desktop\nModel: {\"type\":\"screenshot\"}\nModel: {\"button\":\"left\",\"type\":\"click\",\"x\":320,\"y\":300}\nModel: {\"text\":\"milk\\neggs\\nbread\\n\",\"type\":\"type\"}\nModel: {\"keys\":[\"CTRL\",\"S\"],\"type\":\"keypress\"}\nModel: I wrote milk, eggs and bread on separate lines in groceries.txt and saved it.\ngroceries.txt: milk, eggs, bread\nSaved desktop.png",
           "how": [
             "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, xdotool and scrot; `commands.run(..., { background: true })` starts the screen, the session and Mousepad on an empty `groceries.txt`.",
             "The Responses API's `computer` tool returns `computer_call` items with a batch of `actions` (`click`, `type`, `keypress`, `scroll`, ...). The recipe runs each one with `xdotool` through `commands.run` and answers with a `computer_call_output` holding a fresh `scrot` screenshot, read back with `files.read`.",
@@ -1703,14 +1703,14 @@
           "imageAlt": "The sandbox's Xfce desktop in a browser tab through noVNC, with a Mousepad window showing a note about the desktop",
           "measured": {
             "runSeconds": {
-              "python": 5.3,
-              "typescript": 5.4
+              "python": 5.2,
+              "typescript": 5.3
             },
-            "costUsdAtMost": 0.000072,
+            "costUsdAtMost": 0.000084,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "output": "Sandbox h-a89d9e2ff1d1-265eba90bc231ed6 is ready\nXfce runs on a 1280x800 screen, streamed by noVNC on port 6080\nThe preview URL serves noVNC: HTTP 200, page title \"noVNC\"\nOpen the desktop in your browser:\nhttps://6080-h-a89d9e2ff1d1-265eba90bc231ed6.blinkvm.dev/vnc.html?odr_preview=<token>&autoconnect=true&resize=scale\nSandbox deleted",
+          "output": "Sandbox h-962faaabee08-d1314ec576cbfbdb is ready\nXfce runs on a 1280x800 screen, streamed by noVNC on port 6080\nThe preview URL serves noVNC: HTTP 200, page title \"noVNC\"\nOpen the desktop in your browser:\nhttps://6080-h-962faaabee08-d1314ec576cbfbdb.blinkvm.dev/vnc.html?odr_preview=h-962faaabee08-d1314ec576cbfbdb.6080.1797587192.1797583592.kzlwdp.9nqfEJ7-97wKSEQyDOS8VwRL9FxmMIw8Spc2lbilwHg&autoconnect=true&resize=scale\nSandbox deleted",
           "how": [
             "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, xdotool, x11vnc, noVNC, Chrome and Firefox; the recipe starts the virtual screen (`Xvfb`), the session and the stream with `commands.run(..., { background: true })`.",
             "`ports.previewUrl(6080)` (Python: `ports.preview_url`) signs a URL for that one port. Its `vnc.html` page with `autoconnect=true` opens the live desktop in any browser, with no VNC client to install.",
@@ -2206,14 +2206,14 @@
           "imageAlt": "Step chart of rollouts finished over time: 24 rollouts, 8 sandboxes at a time, all finished in about 10 seconds",
           "measured": {
             "runSeconds": {
-              "python": 19.9,
-              "typescript": 17.5
+              "python": 22.6,
+              "typescript": 16.6
             },
-            "costUsdAtMost": 0.002941,
+            "costUsdAtMost": 0.003135,
             "sandboxes": 25,
             "date": "2026-12-18"
           },
-          "output": "Warm sandbox h-a89d9e2ff1d1-c7669af89b95dec7 saved as a snapshot in 7.5 s\nRollouts: 24 finished, 0 failed, in 11.3 s (2.1 rollouts/s, 8 at a time)\nMean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)\nStart from snapshot p50: 1413 ms, p95: 1763 ms\nSandbox cost: $0.0014 for 87 sandbox-seconds\nSaved rollouts.png",
+          "output": "Warm sandbox h-962faaabee08-76c4a3fc377bed87 saved as a snapshot in 6.9 s\nRollouts: 24 finished, 0 failed, in 10.4 s (2.3 rollouts/s, 8 at a time)\nMean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)\nStart from snapshot p50: 1290 ms, p95: 1630 ms\nSandbox cost: $0.0013 for 80 sandbox-seconds\nSaved rollouts.png",
           "how": [
             "One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.",
             "Each rollout calls `AsyncSandbox.create` (TypeScript: `Sandbox.create`) with `snapshot` set, writes its candidate with `files.write`, runs pytest with `commands.run`, and kills the sandbox. The reward is the share of the 4 tests that pass. The snapshot is deleted at the end.",
@@ -2282,13 +2282,13 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 6.2
+              "python": 6.8
             },
-            "costUsdAtMost": 0.000094,
+            "costUsdAtMost": 0.000102,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "output": "Sandbox h-a1008e7c91e9-f998c54cf0408f8b is ready\nCompletion 1: 4 of 4 tests passed, reward 1.0\nCompletion 2: 2 of 4 tests passed, reward 0.5\nCompletion 3: timed out after 5 s, reward 0.0\nRewards: [1.0, 0.5, 0.0]",
+          "output": "Sandbox h-6facc05f3187-05bb1a8cc24a4f4e is ready\nCompletion 1: 4 of 4 tests passed, reward 1.0\nCompletion 2: 2 of 4 tests passed, reward 0.5\nCompletion 3: timed out after 5 s, reward 0.0\nRewards: [1.0, 0.5, 0.0]",
           "how": [
             "`unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`) as keyword arguments and expects one float per completion.",
             "For each completion it takes the code out of the ```python block, writes it and its tests with `files.write`, and runs a small grader with `commands.run`. Each test runs on its own, so the reward is the share that pass.",
@@ -2344,13 +2344,13 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 74.8
+              "python": 93.2
             },
-            "costUsdAtMost": 0.001316,
+            "costUsdAtMost": 0.001609,
             "sandboxes": 2,
             "date": "2026-12-18"
           },
-          "output": "Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM\nDeleted template cookbook-13cd3f-fix-git-c953bdd907df\nTask fix-git ran in BlinkVM sandbox h-962faaabee08-b19ab9ebf64a652e\nSetup 58.3 s (with the template build), solution 0.6 s, tests 5.5 s\nOracle solution reward: 1.0",
+          "output": "Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM\nDeleted template cookbook-c7bb1e-fix-git-c953bdd907df\nTask fix-git ran in BlinkVM sandbox h-962faaabee08-71e281004dc8da1f\nSetup 64.1 s (with the template build), solution 0.6 s, tests 5.4 s\nOracle solution reward: 1.0",
           "how": [
             "Harbor's BlinkVM environment is in review upstream ([harbor-framework/harbor#4890](https://github.com/harbor-framework/harbor/pull/4890)). Until it merges, the script header installs Harbor from that pull request's branch, pinned to commit `dd141fc9`.",
             "`harbor run -d terminal-bench@2.0 -i fix-git -a oracle -e blinkvm` builds a BlinkVM template from the task's image (about a minute the first time), starts a sandbox from it, applies the task's reference solution, and runs the task's tests. The `oracle` agent calls no model.",
@@ -2917,14 +2917,14 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 1.7,
-              "typescript": 1.7
+              "python": 2.6,
+              "typescript": 1.9
             },
-            "costUsdAtMost": 0.000017,
-            "sandboxes": 1,
+            "costUsdAtMost": 0,
+            "sandboxes": 0,
             "date": "2026-12-18"
           },
-          "output": "Sandbox 1c4m38wv7kqjd46aoh5ou28f is ready\nHello from Linux\nFile says: written with files.write\nrunCode result: 10100\nSandbox killed",
+          "output": "Sandbox 1c4ecf2ahprbhkrh4w242yqa is ready\nHello from Linux\nFile says: written with files.write\nrunCode result: 10100\nSandbox killed",
           "how": [
             "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. The E2B SDK then sends every call to BlinkVM; the code does not change.",
             "`Sandbox.create` starts the `code-interpreter-v1` template; `commands.run`, `files.write`, `files.read`, `runCode` (Python: `run_code`) and `kill` work as they do on E2B, and the kernel keeps `total` between cells.",
@@ -2993,11 +2993,11 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "ag2": 2.4,
-              "nemo-gym": 2.9,
-              "openai-agents": 3.3,
-              "python": 6.6,
-              "smolagents": 2.9
+              "ag2": 3.3,
+              "inspect-ai": 12.7,
+              "nemo-gym": 10.8,
+              "openai-agents": 5.7,
+              "smolagents": 8.1
             },
             "costUsdAtMost": 0.000036,
             "sandboxes": 1,
