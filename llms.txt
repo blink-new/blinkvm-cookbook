@@ -5,10 +5,19 @@
 ## Start here
 
 - [Run code in a cloud sandbox and delete it automatically](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/01-start-here/hello-sandbox/README.md): Start a Linux microVM, run a command, write and read a file, then delete it, in about a second.
+- [Run a local project's tests in a sandbox and stream the output](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/01-start-here/run-local-project/README.md): Upload a small Python package, watch each pytest result arrive and save the JUnit XML report on your computer.
+- [Share a web server from a sandbox with an expiring HTTPS link](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/01-start-here/preview-url/README.md): Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed link expires.
 
 ## AI code interpreter and data
 
 - [Let Claude run Python to answer questions](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/02-code-interpreter/claude-code-interpreter/README.md): Claude writes Python, a sandbox runs it, and Claude answers with the result.
+
+## Coding agents
+
+- [Run Claude Code on a repo in a sandbox and get the diff back](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/03-coding-agents/claude-code-headless/README.md): Upload a repo with a failing test, run Claude Code headless in a `claude` sandbox, then rerun the tests and print the diff it made.
+- [Run Codex, Gemini CLI, OpenCode or any of 20 agent CLIs on a repo](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/03-coding-agents/agent-cli/README.md): Run an agent CLI headless on a repo with a failing test, in a sandbox made from that agent's template; swap agents by changing one word.
+- [Build a coding agent that edits, runs and tests code](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/03-coding-agents/build-a-coding-agent/README.md): Claude reads a repo, writes a fix and runs the tests through three tools you run in a sandbox; then you rerun the tests and print the diff.
+- [Race coding agents in parallel sandboxes and keep the patch that passes](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/03-coding-agents/parallel-agents/README.md): Run three Claude Code agents at once, one sandbox each, with a different approach each; run the tests on every patch and keep the one that passes.
 
 ## App previews
 
@@ -26,3 +35,14 @@
 - [Give a Mastra agent a BlinkVM workspace](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/06-frameworks/mastra/README.md): Have a Mastra agent count HTTP responses by status code in a sandbox, then read the report it saved before deleting the workspace.
 - [Let Claude Desktop, Cursor or any MCP client run code in sandboxes](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/06-frameworks/mcp-server/README.md): Connect a TypeScript MCP client to the BlinkVM server over stdio, list the tools and run Python in a fresh sandbox.
 - [Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/06-frameworks/python-agent-frameworks/README.md): Choose a Python framework and let its agent count duplicate order IDs in a file inside a BlinkVM sandbox.
+
+## Persistence
+
+- [Pause a sandbox and resume it later with memory intact](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/08-persistence/pause-resume/README.md): Keep a Python counter in memory through a manual pause and a timeout, then reconnect to the same process each time.
+- [Snapshot a sandbox and fork it into independent copies](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/08-persistence/snapshot-and-fork/README.md): Save a file in a snapshot, try two different edits in live forks and recover the original file after the source changes.
+- [Keep files across sandboxes with a volume](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/08-persistence/volumes/README.md): Write a checkpoint to a 1 GiB volume, delete the writer and read the same file from a fresh sandbox.
+
+## Custom templates
+
+- [Build a template with your tools and a ready-checked server](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/09-templates/custom-template/README.md): Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a sandbox starts.
+- [Start a sandbox from any public Docker image](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/09-templates/any-docker-image/README.md): Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu which release and architecture it runs.

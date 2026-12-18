@@ -77,6 +77,144 @@
               ]
             }
           ]
+        },
+        {
+          "slug": "run-local-project",
+          "path": "01-start-here/run-local-project",
+          "title": "Run a local project's tests in a sandbox and stream the output",
+          "summary": "Upload a small Python package, watch each pytest result arrive and save the JUnit XML report on your computer.",
+          "done": "pytest prints `5 passed` and the program saves `report.xml` with five test cases in the folder you ran it from.",
+          "tags": [
+            "pytest",
+            "files",
+            "streaming",
+            "junit"
+          ],
+          "model": null,
+          "image": "01-start-here/run-local-project/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 3.7,
+              "typescript": 3.6
+            },
+            "costUsdAtMost": 0.000048,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-f1f4f3d671c1-e5f770d04454a84b is ready\n============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3\ncachedir: .pytest_cache\nrootdir: /work\ncollecting ... collected 5 items\n\ntest_slug.py::test_empty PASSED                                          [ 20%]\ntest_slug.py::test_single_word PASSED                                    [ 40%]\ntest_slug.py::test_spaces PASSED                                         [ 60%]\ntest_slug.py::test_punctuation PASSED                                    [ 80%]\ntest_slug.py::test_mixed_case PASSED                                     [100%]\n\n--------------------- generated xml file: /work/report.xml ---------------------\n============================== 5 passed in 0.01s ===============================\nSaved report.xml locally (5 tests)",
+          "how": [
+            "`SandboxClient.create` starts a sandbox with a five-minute lifetime. `push` uploads the [sample project](project/) to `/work` in one archive.",
+            "`exec` runs pytest with verbose output. `onStdout` (Python `on_stdout`) forwards each chunk as it arrives.",
+            "`files.read` downloads the JUnit report before cleanup, even when a test fails. The program counts the test cases in the local copy."
+          ],
+          "next": [
+            {
+              "title": "Share a web server with an expiring link",
+              "href": "../preview-url/"
+            },
+            {
+              "title": "Upload and download files",
+              "href": "https://blinkvm.dev/docs/sandboxes/files/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Run a local project's tests in a sandbox and stream the output\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/run-local-project/typescript\n3. npm install && node index.ts\n4. Done when: pytest prints `5 passed` and the program saves `report.xml` with five test cases in the folder you ran it from.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/01-start-here/run-local-project",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { readFile, writeFile } from \"node:fs/promises\";\nimport { SandboxClient } from \"@blinkdotnew/blinkvm\";\n\nconst client = new SandboxClient();\nconst sbx = await client.create({ ttlSeconds: 300 });\nconsole.log(`Sandbox ${sbx.id} is ready`);\ntry {\n  await sbx.push(\"../project\");\n  const install = await sbx.exec(\"python3 -m pip install -q pytest==9.2.0\");\n  if (install.exitCode !== 0) throw new Error(install.stderr);\n\n  const tests = await sbx.exec(\"python3 -u -m pytest -v --junitxml=report.xml\", {\n    cwd: \"/work\",\n    onStdout: (chunk) => process.stdout.write(chunk),\n    onStderr: (chunk) => process.stderr.write(chunk),\n  });\n\n  // Keep the report even if a test failed.\n  await writeFile(\"report.xml\", await sbx.files.read(\"/work/report.xml\"));\n  const xml = await readFile(\"report.xml\", \"utf8\");\n  const count = xml.match(/<testcase\\b/g)?.length ?? 0;\n  console.log(`Saved report.xml locally (${count} tests)`);\n  process.exitCode = tests.exitCode;\n} finally {\n  await sbx.delete();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport sys\nfrom pathlib import Path\nfrom xml.etree import ElementTree\n\nfrom blinkvm import SandboxClient\n\nclient = SandboxClient()\nwith client.create(ttl_seconds=300) as sbx:\n    print(f\"Sandbox {sbx.id} is ready\")\n    sbx.push(\"../project\")\n    install = sbx.exec(\"python3 -m pip install -q pytest==9.2.0\")\n    if install.exit_code:\n        raise RuntimeError(install.stderr)\n\n    tests = sbx.exec(\n        \"python3 -u -m pytest -v --junitxml=report.xml\",\n        cwd=\"/work\",\n        on_stdout=lambda chunk: print(chunk, end=\"\", flush=True),\n        on_stderr=lambda chunk: print(chunk, end=\"\", file=sys.stderr, flush=True),\n    )\n\n    # Keep the report even if a test failed.\n    report = Path(\"report.xml\")\n    report.write_bytes(sbx.files.read(\"/work/report.xml\"))\n    count = len(ElementTree.parse(report).findall(\".//testcase\"))\n    print(f\"Saved report.xml locally ({count} tests)\")\n    sys.exit(tests.exit_code)\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "preview-url",
+          "path": "01-start-here/preview-url",
+          "title": "Share a web server from a sandbox with an expiring HTTPS link",
+          "summary": "Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed link expires.",
+          "done": "it prints `HTTP 200 — Hello from port 3000` and the link’s expiry time.",
+          "tags": [
+            "ports",
+            "preview",
+            "https"
+          ],
+          "model": null,
+          "image": "01-start-here/preview-url/assets/result.png",
+          "imageAlt": "A live page saying “Hello from port 3000” above a sunset over a mountain lake.",
+          "measured": {
+            "runSeconds": {
+              "python": 2.4,
+              "typescript": 2.2
+            },
+            "costUsdAtMost": 0.000031,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-ccedbe231a4c-cfa95c3f2b8ef648 is ready\nPreview host: 3000-h-ccedbe231a4c-cfa95c3f2b8ef648.blinkvm.dev\nHTTP 200 — Hello from port 3000\nLink expires: 2026-12-18T08:06:10.000Z",
+          "how": [
+            "`files.write` copies [the page](index.html) into a directory of its own. `commands.run` starts Python’s HTTP server in the background, then curl checks that it answers.",
+            "`native.ports.token` in TypeScript and `POST /preview-urls` in Python return both the signed URL and `expiresAt`. For the URL alone, use `ports.previewUrl(3000)` or `ports.preview_url(3000)`.",
+            "The program fetches the signed URL, prints the heading and closes the sandbox. It keeps the signature out of logs by default.",
+            "Run `node index.ts --share` or `uv run main.py --share` to print the full link and keep the server running for a minute. Anyone with the link can open it until it expires or you stop the sandbox."
+          ],
+          "next": [
+            {
+              "title": "Build a template with a ready-checked server",
+              "href": "../../09-templates/custom-template/"
+            },
+            {
+              "title": "Ports and preview URLs",
+              "href": "https://blinkvm.dev/docs/sandboxes/ports/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Share a web server from a sandbox with an expiring HTTPS link\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/preview-url/typescript\n3. npm install && node index.ts\n4. Done when: it prints `HTTP 200 — Hello from port 3000` and the link’s expiry time.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/01-start-here/preview-url",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { readFile } from \"node:fs/promises\";\nimport { setTimeout as sleep } from \"node:timers/promises\";\nimport { Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst sbx = await Sandbox.create({ timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  await sbx.files.write(\"/home/user/site/index.html\", await readFile(\"../index.html\"));\n  await sbx.commands.run(\"python3 -m http.server 3000 --directory /home/user/site\", {\n    background: true,\n  });\n  await sbx.commands.run(\"curl -fsS --retry 10 --retry-connrefused --retry-delay 1 localhost:3000 -o /dev/null\");\n\n  // Request the URL and its exact expiry together.\n  const { host, url, expiresAt } = await sbx.native.ports.token(3000, { ttlSeconds: 60 });\n  const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });\n  const heading = (await response.text()).match(/<h1>(.*?)<\\/h1>/)?.[1];\n  if (!response.ok || !heading) throw new Error(`Unexpected preview (HTTP ${response.status})`);\n  console.log(`Preview host: ${host}`);\n  console.log(`HTTP ${response.status} — ${heading}`);\n  console.log(`Link expires: ${expiresAt}`);\n\n  if (process.argv.includes(\"--share\")) {\n    console.log(`Open this link within a minute: ${url}`);\n    await sleep(60_000);\n  }\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\", \"httpx==0.29.0\"]\n# ///\nimport os\nimport re\nimport sys\nimport time\nfrom pathlib import Path\nfrom urllib.parse import urlsplit\n\nimport httpx\nfrom blinkvm import Sandbox\n\nwith Sandbox.create(timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    sbx.files.write(\"/home/user/site/index.html\", Path(\"../index.html\").read_bytes())\n    sbx.commands.run(\"python3 -m http.server 3000 --directory /home/user/site\", background=True)\n    sbx.commands.run(\"curl -fsS --retry 10 --retry-connrefused --retry-delay 1 localhost:3000 -o /dev/null\")\n\n    # Request the URL and its exact expiry together.\n    link = httpx.post(\n        f\"https://api.blinkvm.dev/v1/sandboxes/{sbx.sandbox_id}/preview-urls\",\n        headers={\"Authorization\": f\"Bearer {os.environ['BLINK_SANDBOX_API_KEY']}\"},\n        json={\"port\": 3000, \"ttlSeconds\": 60},\n        timeout=15,\n    ).raise_for_status().json()\n    url = link[\"url\"]\n    response = httpx.get(url, timeout=15, follow_redirects=True)\n    heading = re.search(r\"<h1>(.*?)</h1>\", response.text)\n    if not response.is_success or not heading:\n        raise RuntimeError(f\"Unexpected preview (HTTP {response.status_code})\")\n    print(f\"Preview host: {urlsplit(url).hostname}\")\n    print(f\"HTTP {response.status_code} — {heading[1]}\")\n    print(f\"Link expires: {link['expiresAt']}\")\n\n    if \"--share\" in sys.argv:\n        print(f\"Open this link within a minute: {url}\", flush=True)\n        time.sleep(60)\n"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -165,7 +303,303 @@
       "slug": "coding-agents",
       "title": "Coding agents",
       "intro": "Run Claude Code, Codex and other agent CLIs on a repo in a sandbox, or build your own agent that edits, runs and tests code.",
-      "recipes": []
+      "recipes": [
+        {
+          "slug": "claude-code-headless",
+          "path": "03-coding-agents/claude-code-headless",
+          "title": "Run Claude Code on a repo in a sandbox and get the diff back",
+          "summary": "Upload a repo with a failing test, run Claude Code headless in a `claude` sandbox, then rerun the tests and print the diff it made.",
+          "done": "it prints `Tests before: 1 passed, 1 failed`, each tool Claude Code used, `Tests after: 2 passed, 0 failed` and the diff.",
+          "tags": [
+            "claude code",
+            "coding agent",
+            "headless",
+            "git diff"
+          ],
+          "model": "anthropic",
+          "image": "03-coding-agents/claude-code-headless/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 6,
+              "typescript": 5.7
+            },
+            "costUsdAtMost": 0.000198,
+            "sandboxes": 2,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-d23eb912a0d2-be4936e3452152ff is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\n> Read /home/user/repo/slugify.js\n> Edit /home/user/repo/slugify.js\n> Bash npm test\nClaude Code: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
+          "how": [
+            "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
+            "`Sandbox.create(\"claude\", { envs })` starts a microVM with Claude Code installed and your `ANTHROPIC_API_KEY` (and `ANTHROPIC_BASE_URL`, for a gateway) in its environment.",
+            "`commands.run` runs `claude -p` with `--dangerously-skip-permissions` as `user`: the sandbox is the boundary, so Claude Code needs no prompts.",
+            "`--output-format stream-json` prints each step as JSON, so the program can show every tool call; then it reruns `npm test` itself and prints `git diff`."
+          ],
+          "next": [
+            {
+              "title": "Run Codex, Gemini CLI, OpenCode or any of 20 agent CLIs on a repo",
+              "href": "../agent-cli/"
+            },
+            {
+              "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
+              "href": "../parallel-agents/"
+            },
+            {
+              "title": "Run coding agents",
+              "href": "https://blinkvm.dev/docs/sandboxes/coding-agents/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Run Claude Code on a repo in a sandbox and get the diff back\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/claude-code-headless/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- claude-code-headless\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, each tool Claude Code used, `Tests after: 2 passed, 0 failed` and the diff.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/claude-code-headless",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { readdirSync, readFileSync } from \"node:fs\";\nimport { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst task = \"The tests in this Node.js repository fail. Find the bug, fix it, and run npm test to check.\";\nconst repo = \"/home/user/repo\";\n// Claude Code reads its key from the environment, and ANTHROPIC_BASE_URL too when you go through a gateway.\nconst envs: Record<string, string> = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? \"\" };\nif (process.env.ANTHROPIC_BASE_URL) envs.ANTHROPIC_BASE_URL = process.env.ANTHROPIC_BASE_URL;\n\n// Runs a command as `user`, since Claude Code refuses to skip permission prompts as root, and returns its result\n// even when it exits non-zero, since failing tests are useful output.\nasync function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {\n  return sbx.commands.run(command, { cwd: repo, user: \"user\", timeoutMs }).catch((e) => {\n    if (e instanceof CommandExitError) return e;\n    throw e;\n  });\n}\nconst count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\\\d+)$`, \"m\"))?.[1];\n\n// The `claude` template has Claude Code installed.\nconst sbx = await Sandbox.create(\"claude\", { envs, timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const local = new URL(\"../repo/\", import.meta.url);\n  const files = readdirSync(local);\n  for (const name of files) {\n    await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), \"utf8\"), { user: \"user\" });\n  }\n  await run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\");\n  console.log(`Uploaded ${files.length} files to ${repo}`);\n  const before = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests before: ${count(before, \"pass\")} passed, ${count(before, \"fail\")} failed`);\n\n  // -p runs one task with no prompts; stream-json prints each step as a line of JSON.\n  const agent = await run(\n    sbx,\n    `claude -p ${JSON.stringify(task)} --model claude-opus-5-5 --dangerously-skip-permissions --output-format stream-json --verbose`,\n    240_000,\n  );\n  for (const line of agent.stdout.split(\"\\n\")) {\n    if (!line.startsWith(\"{\")) continue;\n    const event = JSON.parse(line);\n    for (const block of event.type === \"assistant\" ? event.message.content : []) {\n      if (block.type === \"tool_use\") console.log(`> ${block.name} ${block.input.file_path ?? block.input.command ?? \"\"}`);\n    }\n    if (event.type === \"result\") console.log(`Claude Code: ${event.result}`);\n  }\n\n  // Check the agent's work yourself instead of trusting its last message.\n  const after = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests after: ${count(after, \"pass\")} passed, ${count(after, \"fail\")} failed`);\n  console.log((await run(sbx, \"git diff\")).stdout);\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport json\nimport os\nimport re\nimport shlex\nfrom pathlib import Path\n\nfrom blinkvm import CommandExitException, Sandbox\n\ntask = \"The tests in this Node.js repository fail. Find the bug, fix it, and run npm test to check.\"\nrepo = \"/home/user/repo\"\n# Claude Code reads its key from the environment, and ANTHROPIC_BASE_URL too when you go through a gateway.\nenvs = {\"ANTHROPIC_API_KEY\": os.environ.get(\"ANTHROPIC_API_KEY\", \"\")}\nif os.environ.get(\"ANTHROPIC_BASE_URL\"):\n    envs[\"ANTHROPIC_BASE_URL\"] = os.environ[\"ANTHROPIC_BASE_URL\"]\n\n\ndef run(sbx, command, timeout=60):\n    \"\"\"Runs a command as `user`, since Claude Code refuses to skip permission prompts as root, and returns its result\n    even when it exits non-zero, since failing tests are useful output.\"\"\"\n    try:\n        return sbx.commands.run(command, cwd=repo, user=\"user\", timeout=timeout)\n    except CommandExitException as e:\n        return e\n\n\ndef count(out, word):\n    m = re.search(rf\"^# {word} (\\d+)$\", out, re.M)\n    return m and m.group(1)\n\n\n# The `claude` template has Claude Code installed.\nwith Sandbox.create(\"claude\", envs=envs, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    local = Path(__file__).parent.parent / \"repo\"\n    files = sorted(p for p in local.iterdir() if p.is_file())\n    for f in files:\n        sbx.files.write(f\"{repo}/{f.name}\", f.read_text(), user=\"user\")\n    run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\")\n    print(f\"Uploaded {len(files)} files to {repo}\")\n    before = run(sbx, \"npm test\").stdout\n    print(f\"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed\")\n\n    # -p runs one task with no prompts; stream-json prints each step as a line of JSON.\n    agent = run(\n        sbx,\n        f\"claude -p {shlex.quote(task)} --model claude-opus-5-5 --dangerously-skip-permissions \"\n        \"--output-format stream-json --verbose\",\n        timeout=240,\n    )\n    for line in agent.stdout.splitlines():\n        if not line.startswith(\"{\"):\n            continue\n        event = json.loads(line)\n        for block in event[\"message\"][\"content\"] if event[\"type\"] == \"assistant\" else []:\n            if block[\"type\"] == \"tool_use\":\n                args = block[\"input\"]\n                print(f\"> {block['name']} {args.get('file_path') or args.get('command') or ''}\")\n        if event[\"type\"] == \"result\":\n            print(f\"Claude Code: {event['result']}\")\n\n    # Check the agent's work yourself instead of trusting its last message.\n    after = run(sbx, \"npm test\").stdout\n    print(f\"Tests after: {count(after, 'pass')} passed, {count(after, 'fail')} failed\")\n    print(run(sbx, \"git diff\").stdout)\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "agent-cli",
+          "path": "03-coding-agents/agent-cli",
+          "title": "Run Codex, Gemini CLI, OpenCode or any of 20 agent CLIs on a repo",
+          "summary": "Run an agent CLI headless on a repo with a failing test, in a sandbox made from that agent's template; swap agents by changing one word.",
+          "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff.",
+          "tags": [
+            "codex",
+            "gemini cli",
+            "opencode",
+            "coding agent"
+          ],
+          "model": "openai",
+          "image": "03-coding-agents/agent-cli/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 6.3,
+              "typescript": 6
+            },
+            "costUsdAtMost": 0.00021,
+            "sandboxes": 2,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-0f262e917937-f987e80391be7abf is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\nRunning codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"\ncodex says: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
+          "how": [
+            "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
+            "`Sandbox.create(agent, { envs })` starts the agent's template with your model keys in its environment. The [template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/#coding-agents) lists 20 agent CLIs; `codex`, `claude`, `gemini` and `opencode` have their headless command in the code.",
+            "Codex takes its base URL from a `[model_providers]` entry in `~/.codex/config.toml`, so the program writes one: it points at `OPENAI_BASE_URL` when you use a gateway, and at the OpenAI API otherwise.",
+            "`commands.run` runs the agent as `user` with the task in `$TASK`; then the program reruns `npm test` itself and prints `git diff`."
+          ],
+          "next": [
+            {
+              "title": "Run Claude Code on a repo in a sandbox and get the diff back",
+              "href": "../claude-code-headless/"
+            },
+            {
+              "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
+              "href": "../parallel-agents/"
+            },
+            {
+              "title": "Template gallery: coding agents",
+              "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/#coding-agents"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Run Codex, Gemini CLI, OpenCode or any of 20 agent CLIs on a repo\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/agent-cli",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { readdirSync, readFileSync } from \"node:fs\";\nimport { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\n// Each key is a template with that agent's CLI installed; each command runs one task with no prompts.\nconst agents = {\n  codex: `codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"`,\n  claude: `claude -p \"$TASK\" --dangerously-skip-permissions`,\n  gemini: `gemini -p \"$TASK\" --yolo`,\n  opencode: `opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"`,\n};\nconst agent: keyof typeof agents = \"codex\"; // change this one word to run another agent\n\nconst task = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\";\nconst repo = \"/home/user/repo\";\n// Pass on whichever model keys you have; a gateway's base URL goes with them.\nconst keys = [\"OPENAI_API_KEY\", \"OPENAI_BASE_URL\", \"ANTHROPIC_API_KEY\", \"ANTHROPIC_BASE_URL\", \"GEMINI_API_KEY\"];\nconst envs = Object.fromEntries(keys.filter((k) => process.env[k]).map((k) => [k, process.env[k] as string]));\n\n// Returns a command's result even when it exits non-zero, since failing tests are useful output.\nasync function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {\n  return sbx.commands.run(command, { cwd: repo, user: \"user\", envs: { TASK: task }, timeoutMs }).catch((e) => {\n    if (e instanceof CommandExitError) return e;\n    throw e;\n  });\n}\nconst count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\\\d+)$`, \"m\"))?.[1];\n\nconst sbx = await Sandbox.create(agent, { envs, timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const local = new URL(\"../repo/\", import.meta.url);\n  const files = readdirSync(local);\n  for (const name of files) {\n    await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), \"utf8\"), { user: \"user\" });\n  }\n  await run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\");\n  console.log(`Uploaded ${files.length} files to ${repo}`);\n  const before = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests before: ${count(before, \"pass\")} passed, ${count(before, \"fail\")} failed`);\n\n  if (agent === \"codex\") {\n    // Codex takes its base URL from a model provider entry in its config file.\n    const baseUrl = process.env.OPENAI_BASE_URL ?? \"https://api.openai.com/v1\";\n    const config = `model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\nbase_url = \"${baseUrl}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n`;\n    await sbx.files.write(\"/home/user/.codex/config.toml\", config, { user: \"user\" });\n  }\n  console.log(`Running ${agents[agent]}`);\n  const result = await run(sbx, agents[agent], 240_000);\n  console.log(`${agent} says: ${result.stdout.trim()}`);\n\n  // Check the agent's work yourself instead of trusting its last message.\n  const after = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests after: ${count(after, \"pass\")} passed, ${count(after, \"fail\")} failed`);\n  console.log((await run(sbx, \"git diff\")).stdout);\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport os\nimport re\nfrom pathlib import Path\n\nfrom blinkvm import CommandExitException, Sandbox\n\n# Each key is a template with that agent's CLI installed; each command runs one task with no prompts.\nagents = {\n    \"codex\": 'codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"',\n    \"claude\": 'claude -p \"$TASK\" --dangerously-skip-permissions',\n    \"gemini\": 'gemini -p \"$TASK\" --yolo',\n    \"opencode\": 'opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"',\n}\nagent = \"codex\"  # change this one word to run another agent\n\ntask = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\"\nrepo = \"/home/user/repo\"\n# Pass on whichever model keys you have; a gateway's base URL goes with them.\nkeys = [\"OPENAI_API_KEY\", \"OPENAI_BASE_URL\", \"ANTHROPIC_API_KEY\", \"ANTHROPIC_BASE_URL\", \"GEMINI_API_KEY\"]\nenvs = {k: os.environ[k] for k in keys if os.environ.get(k)}\n\n\ndef run(sbx, command, timeout=60):\n    \"\"\"Returns a command's result even when it exits non-zero, since failing tests are useful output.\"\"\"\n    try:\n        return sbx.commands.run(command, cwd=repo, user=\"user\", envs={\"TASK\": task}, timeout=timeout)\n    except CommandExitException as e:\n        return e\n\n\ndef count(out, word):\n    m = re.search(rf\"^# {word} (\\d+)$\", out, re.M)\n    return m and m.group(1)\n\n\nwith Sandbox.create(agent, envs=envs, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    local = Path(__file__).parent.parent / \"repo\"\n    files = sorted(p for p in local.iterdir() if p.is_file())\n    for f in files:\n        sbx.files.write(f\"{repo}/{f.name}\", f.read_text(), user=\"user\")\n    run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\")\n    print(f\"Uploaded {len(files)} files to {repo}\")\n    before = run(sbx, \"npm test\").stdout\n    print(f\"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed\")\n\n    if agent == \"codex\":\n        # Codex takes its base URL from a model provider entry in its config file.\n        base_url = os.environ.get(\"OPENAI_BASE_URL\", \"https://api.openai.com/v1\")\n        config = (\n            'model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\n'\n            f'base_url = \"{base_url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n'\n        )\n        sbx.files.write(\"/home/user/.codex/config.toml\", config, user=\"user\")\n    print(f\"Running {agents[agent]}\")\n    result = run(sbx, agents[agent], timeout=240)\n    print(f\"{agent} says: {result.stdout.strip()}\")\n\n    # Check the agent's work yourself instead of trusting its last message.\n    after = run(sbx, \"npm test\").stdout\n    print(f\"Tests after: {count(after, 'pass')} passed, {count(after, 'fail')} failed\")\n    print(run(sbx, \"git diff\").stdout)\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "build-a-coding-agent",
+          "path": "03-coding-agents/build-a-coding-agent",
+          "title": "Build a coding agent that edits, runs and tests code",
+          "summary": "Claude reads a repo, writes a fix and runs the tests through three tools you run in a sandbox; then you rerun the tests and print the diff.",
+          "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.",
+          "tags": [
+            "claude",
+            "tool use",
+            "coding agent",
+            "tests"
+          ],
+          "model": "anthropic",
+          "image": "03-coding-agents/build-a-coding-agent/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 4,
+              "typescript": 2.9
+            },
+            "costUsdAtMost": 0.000038,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-a249d984c2f5-b87a0912247b7a8d is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\n> read_file slugify.test.js\n> read_file slugify.js\n> write_file slugify.js\n> run_command npm test\nClaude: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
+          "how": [
+            "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
+            "Three tools give Claude a repository: `read_file` and `write_file` map to `files.read` and `files.write`, and `run_command` maps to `commands.run` in the repo folder.",
+            "A command that exits non-zero throws `CommandExitError` (Python: `CommandExitException`), which carries the exit code and output, so failing tests go back to Claude as a normal `tool_result`.",
+            "After Claude answers, the program runs `npm test` itself and prints `git diff`, so the result does not rest on the model saying it worked."
+          ],
+          "next": [
+            {
+              "title": "Run Claude Code on a repo in a sandbox and get the diff back",
+              "href": "../claude-code-headless/"
+            },
+            {
+              "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
+              "href": "../parallel-agents/"
+            },
+            {
+              "title": "Run commands",
+              "href": "https://blinkvm.dev/docs/sandboxes/commands/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Build a coding agent that edits, runs and tests code\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- build-a-coding-agent\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/build-a-coding-agent",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { readdirSync, readFileSync } from \"node:fs\";\nimport Anthropic from \"@anthropic-ai/sdk\";\nimport { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY\nconst pathInput = { path: { type: \"string\", description: \"Path relative to the repository root\" } };\nconst tools: Anthropic.Tool[] = [\n  {\n    name: \"read_file\",\n    description: \"Read a file in the repository.\",\n    input_schema: { type: \"object\", properties: pathInput, required: [\"path\"] },\n  },\n  {\n    name: \"write_file\",\n    description: \"Replace a file in the repository with new content.\",\n    input_schema: {\n      type: \"object\",\n      properties: { ...pathInput, content: { type: \"string\", description: \"The whole new file\" } },\n      required: [\"path\", \"content\"],\n    },\n  },\n  {\n    name: \"run_command\",\n    description: \"Run a shell command in the repository folder. Returns its exit code and output.\",\n    input_schema: { type: \"object\", properties: { command: { type: \"string\" } }, required: [\"command\"] },\n  },\n];\nconst task = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\";\nconst repo = \"/home/user/repo\";\n\n// Runs a command and returns its result even when it exits non-zero, since failing tests are useful output.\nasync function run(sbx: Sandbox, command: string) {\n  return sbx.commands.run(command, { cwd: repo, timeoutMs: 60_000 }).catch((e) => {\n    if (e instanceof CommandExitError) return e;\n    throw e;\n  });\n}\nconst count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\\\d+)$`, \"m\"))?.[1];\n\nconst sbx = await Sandbox.create({ timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const local = new URL(\"../repo/\", import.meta.url);\n  const files = readdirSync(local);\n  for (const name of files) await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), \"utf8\"));\n  await run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\");\n  console.log(`Uploaded ${files.length} files to ${repo}`);\n  const before = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests before: ${count(before, \"pass\")} passed, ${count(before, \"fail\")} failed`);\n\n  const messages: Anthropic.MessageParam[] = [{ role: \"user\", content: task }];\n  for (let turn = 0; turn < 20; turn++) {\n    const reply = await anthropic.messages.create({ model: \"claude-opus-5-5\", max_tokens: 4096, tools, messages });\n    messages.push({ role: \"assistant\", content: reply.content });\n    const calls = reply.content.filter((b): b is Anthropic.ToolUseBlock => b.type === \"tool_use\");\n    if (calls.length === 0) {\n      for (const b of reply.content) if (b.type === \"text\") console.log(`Claude: ${b.text}`);\n      break;\n    }\n    const results: Anthropic.ToolResultBlockParam[] = [];\n    for (const call of calls) {\n      const input = call.input as { path?: string; content?: string; command?: string };\n      console.log(`> ${call.name} ${input.path ?? input.command}`);\n      let output: string;\n      if (call.name === \"read_file\") output = await sbx.files.read(`${repo}/${input.path}`);\n      else if (call.name === \"write_file\") {\n        await sbx.files.write(`${repo}/${input.path}`, input.content ?? \"\");\n        output = \"written\";\n      } else {\n        const r = await run(sbx, input.command ?? \"\");\n        output = `exit code ${r.exitCode}\\n${r.stdout}${r.stderr}`;\n      }\n      results.push({ type: \"tool_result\", tool_use_id: call.id, content: output });\n    }\n    messages.push({ role: \"user\", content: results });\n  }\n\n  // Check the agent's work yourself instead of trusting its last message.\n  const after = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests after: ${count(after, \"pass\")} passed, ${count(after, \"fail\")} failed`);\n  console.log((await run(sbx, \"git diff\")).stdout);\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"anthropic==2.22.0\", \"blinkvm==1.0.6\"]\n# ///\nimport re\nfrom pathlib import Path\n\nimport anthropic\nfrom blinkvm import CommandExitException, Sandbox\n\nclient = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY\npath_input = {\"path\": {\"type\": \"string\", \"description\": \"Path relative to the repository root\"}}\ntools = [\n    {\n        \"name\": \"read_file\",\n        \"description\": \"Read a file in the repository.\",\n        \"input_schema\": {\"type\": \"object\", \"properties\": path_input, \"required\": [\"path\"]},\n    },\n    {\n        \"name\": \"write_file\",\n        \"description\": \"Replace a file in the repository with new content.\",\n        \"input_schema\": {\n            \"type\": \"object\",\n            \"properties\": {**path_input, \"content\": {\"type\": \"string\", \"description\": \"The whole new file\"}},\n            \"required\": [\"path\", \"content\"],\n        },\n    },\n    {\n        \"name\": \"run_command\",\n        \"description\": \"Run a shell command in the repository folder. Returns its exit code and output.\",\n        \"input_schema\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]},\n    },\n]\ntask = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\"\nrepo = \"/home/user/repo\"\n\n\ndef run(sbx, command):\n    \"\"\"Runs a command and returns its result even when it exits non-zero, since failing tests are useful output.\"\"\"\n    try:\n        return sbx.commands.run(command, cwd=repo, timeout=60)\n    except CommandExitException as e:\n        return e\n\n\ndef count(out, word):\n    m = re.search(rf\"^# {word} (\\d+)$\", out, re.M)\n    return m and m.group(1)\n\n\nwith Sandbox.create(timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    local = Path(__file__).parent.parent / \"repo\"\n    files = sorted(p for p in local.iterdir() if p.is_file())\n    for f in files:\n        sbx.files.write(f\"{repo}/{f.name}\", f.read_text())\n    run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\")\n    print(f\"Uploaded {len(files)} files to {repo}\")\n    before = run(sbx, \"npm test\").stdout\n    print(f\"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed\")\n\n    messages = [{\"role\": \"user\", \"content\": task}]\n    for _ in range(20):\n        reply = client.messages.create(model=\"claude-opus-5-5\", max_tokens=4096, tools=tools, messages=messages)\n        messages.append({\"role\": \"assistant\", \"content\": reply.content})\n        calls = [b for b in reply.content if b.type == \"tool_use\"]\n        if not calls:\n            for b in reply.content:\n                if b.type == \"text\":\n                    print(f\"Claude: {b.text}\")\n            break\n        results = []\n        for call in calls:\n            args = call.input\n            print(f\"> {call.name} {args.get('path') or args.get('command')}\")\n            if call.name == \"read_file\":\n                output = sbx.files.read(f\"{repo}/{args['path']}\")\n            elif call.name == \"write_file\":\n                sbx.files.write(f\"{repo}/{args['path']}\", args[\"content\"])\n                output = \"written\"\n            else:\n                r = run(sbx, args[\"command\"])\n                output = f\"exit code {r.exit_code}\\n{r.stdout}{r.stderr}\"\n            results.append({\"type\": \"tool_result\", \"tool_use_id\": call.id, \"content\": output})\n        messages.append({\"role\": \"user\", \"content\": results})\n\n    # Check the agent's work yourself instead of trusting its last message.\n    after = run(sbx, \"npm test\").stdout\n    print(f\"Tests after: {count(after, 'pass')} passed, {count(after, 'fail')} failed\")\n    print(run(sbx, \"git diff\").stdout)\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "parallel-agents",
+          "path": "03-coding-agents/parallel-agents",
+          "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
+          "summary": "Run three Claude Code agents at once, one sandbox each, with a different approach each; run the tests on every patch and keep the one that passes.",
+          "done": "it prints `Candidate 1: 1 passed, 1 failed, rejected`, the same for candidate 2, `Candidate 3: 2 passed, 0 failed, kept` and the kept diff.",
+          "tags": [
+            "claude code",
+            "parallel",
+            "best of n",
+            "coding agent"
+          ],
+          "model": "anthropic",
+          "image": "03-coding-agents/parallel-agents/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 5.8,
+              "typescript": 5.8
+            },
+            "costUsdAtMost": 0.000355,
+            "sandboxes": 4,
+            "date": "2026-12-18"
+          },
+          "output": "Candidate 1 tries: Trim the title, then replace each space with a dash.\nCandidate 2 tries: Remove punctuation, then replace each space with a dash.\nCandidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.\nCandidate 2: sandbox h-6facc05f3187-37858d87d56af17d is ready\nCandidate 3: sandbox h-6facc05f3187-51f38e44b32cd0dc is ready\nCandidate 1: sandbox h-6facc05f3187-6acdd292f844a926 is ready\nCandidate 1: 1 passed, 1 failed, rejected\nCandidate 2: 1 passed, 1 failed, rejected\nCandidate 3: 2 passed, 0 failed, kept\nKept the patch from candidate 3:\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
+          "how": [
+            "[`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, and the task plus its own approach.",
+            "`Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.",
+            "The program runs `npm test` in each sandbox after its agent finishes and keeps the first patch with no failing test; the others are rejected, and every sandbox is deleted."
+          ],
+          "next": [
+            {
+              "title": "Run Claude Code on a repo in a sandbox and get the diff back",
+              "href": "../claude-code-headless/"
+            },
+            {
+              "title": "Build a coding agent that edits, runs and tests code",
+              "href": "../build-a-coding-agent/"
+            },
+            {
+              "title": "Run coding agents",
+              "href": "https://blinkvm.dev/docs/sandboxes/coding-agents/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Race coding agents in parallel sandboxes and keep the patch that passes\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/parallel-agents/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- parallel-agents\n4. Done when: it prints `Candidate 1: 1 passed, 1 failed, rejected`, the same for candidate 2, `Candidate 3: 2 passed, 0 failed, kept` and the kept diff.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/parallel-agents",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { readdirSync, readFileSync } from \"node:fs\";\nimport { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst task = \"The tests in this Node.js repository fail. Fix the bug and run npm test to check.\";\n// Each candidate gets the same task and a different approach, in a sandbox of its own.\nconst approaches = [\n  \"Trim the title, then replace each space with a dash.\",\n  \"Remove punctuation, then replace each space with a dash.\",\n  \"Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.\",\n];\nconst repo = \"/home/user/repo\";\nconst local = new URL(\"../repo/\", import.meta.url);\n// Claude Code reads its key from the environment, and ANTHROPIC_BASE_URL too when you go through a gateway.\nconst envs: Record<string, string> = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? \"\" };\nif (process.env.ANTHROPIC_BASE_URL) envs.ANTHROPIC_BASE_URL = process.env.ANTHROPIC_BASE_URL;\n\n// Runs a command as `user`, since Claude Code refuses to skip permission prompts as root, and returns its result\n// even when it exits non-zero, since failing tests are useful output.\nasync function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {\n  return sbx.commands.run(command, { cwd: repo, user: \"user\", timeoutMs }).catch((e) => {\n    if (e instanceof CommandExitError) return e;\n    throw e;\n  });\n}\nconst count = (out: string, word: string) => Number(out.match(new RegExp(`^# ${word} (\\\\d+)$`, \"m\"))?.[1] ?? 0);\n\nasync function candidate(approach: string, n: number) {\n  const sbx = await Sandbox.create(\"claude\", { envs, timeoutMs: 5 * 60_000 });\n  console.log(`Candidate ${n}: sandbox ${sbx.sandboxId} is ready`);\n  try {\n    for (const name of readdirSync(local)) {\n      await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), \"utf8\"), { user: \"user\" });\n    }\n    await run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\");\n    const prompt = `${task} Approach: ${approach}`;\n    await run(sbx, `claude -p ${JSON.stringify(prompt)} --model claude-opus-5-5 --dangerously-skip-permissions`, 240_000);\n    // Judge each patch by running the tests yourself, not by what the agent says.\n    const tests = (await run(sbx, \"npm test\")).stdout;\n    const diff = (await run(sbx, \"git diff\")).stdout;\n    return { n, passed: count(tests, \"pass\"), failed: count(tests, \"fail\"), diff };\n  } finally {\n    await sbx.kill();\n  }\n}\n\napproaches.forEach((a, i) => console.log(`Candidate ${i + 1} tries: ${a}`));\n// allSettled waits for every candidate, so each one's sandbox is deleted even when another fails.\nconst settled = await Promise.allSettled(approaches.map((a, i) => candidate(a, i + 1)));\nconst results = settled.flatMap((s, i) => {\n  if (s.status === \"fulfilled\") return [s.value];\n  console.log(`Candidate ${i + 1} failed to run: ${s.reason}`);\n  return [];\n});\nconst kept = results.find((r) => r.failed === 0 && r.passed > 0);\nfor (const r of results) {\n  console.log(`Candidate ${r.n}: ${r.passed} passed, ${r.failed} failed, ${r === kept ? \"kept\" : \"rejected\"}`);\n}\nif (!kept) throw new Error(\"No candidate made every test pass\");\nconsole.log(`Kept the patch from candidate ${kept.n}:\\n${kept.diff}`);\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport os\nimport re\nimport shlex\nfrom concurrent.futures import ThreadPoolExecutor\nfrom pathlib import Path\n\nfrom blinkvm import CommandExitException, Sandbox\n\ntask = \"The tests in this Node.js repository fail. Fix the bug and run npm test to check.\"\n# Each candidate gets the same task and a different approach, in a sandbox of its own.\napproaches = [\n    \"Trim the title, then replace each space with a dash.\",\n    \"Remove punctuation, then replace each space with a dash.\",\n    \"Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.\",\n]\nrepo = \"/home/user/repo\"\nlocal = Path(__file__).parent.parent / \"repo\"\n# Claude Code reads its key from the environment, and ANTHROPIC_BASE_URL too when you go through a gateway.\nenvs = {\"ANTHROPIC_API_KEY\": os.environ.get(\"ANTHROPIC_API_KEY\", \"\")}\nif os.environ.get(\"ANTHROPIC_BASE_URL\"):\n    envs[\"ANTHROPIC_BASE_URL\"] = os.environ[\"ANTHROPIC_BASE_URL\"]\n\n\ndef run(sbx, command, timeout=60):\n    \"\"\"Runs a command as `user`, since Claude Code refuses to skip permission prompts as root, and returns its result\n    even when it exits non-zero, since failing tests are useful output.\"\"\"\n    try:\n        return sbx.commands.run(command, cwd=repo, user=\"user\", timeout=timeout)\n    except CommandExitException as e:\n        return e\n\n\ndef count(out, word):\n    m = re.search(rf\"^# {word} (\\d+)$\", out, re.M)\n    return int(m.group(1)) if m else 0\n\n\ndef candidate(n, approach):\n    with Sandbox.create(\"claude\", envs=envs, timeout=300) as sbx:\n        print(f\"Candidate {n}: sandbox {sbx.sandbox_id} is ready\")\n        for f in local.iterdir():\n            sbx.files.write(f\"{repo}/{f.name}\", f.read_text(), user=\"user\")\n        run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\")\n        prompt = f\"{task} Approach: {approach}\"\n        run(sbx, f\"claude -p {shlex.quote(prompt)} --model claude-opus-5-5 --dangerously-skip-permissions\", timeout=240)\n        # Judge each patch by running the tests yourself, not by what the agent says.\n        tests = run(sbx, \"npm test\").stdout\n        diff = run(sbx, \"git diff\").stdout\n        return {\"n\": n, \"passed\": count(tests, \"pass\"), \"failed\": count(tests, \"fail\"), \"diff\": diff}\n\n\nfor i, a in enumerate(approaches, 1):\n    print(f\"Candidate {i} tries: {a}\")\nwith ThreadPoolExecutor(len(approaches)) as pool:\n    results = list(pool.map(candidate, range(1, len(approaches) + 1), approaches))\nkept = next((r for r in results if r[\"failed\"] == 0 and r[\"passed\"] > 0), None)\nfor r in results:\n    print(f\"Candidate {r['n']}: {r['passed']} passed, {r['failed']} failed, {'kept' if r is kept else 'rejected'}\")\nif not kept:\n    raise SystemExit(\"No candidate made every test pass\")\nprint(f\"Kept the patch from candidate {kept['n']}:\\n{kept['diff']}\")\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "04-app-previews",
@@ -965,14 +1399,362 @@
       "slug": "persistence",
       "title": "Persistence",
       "intro": "Pause a sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.",
-      "recipes": []
+      "recipes": [
+        {
+          "slug": "pause-resume",
+          "path": "08-persistence/pause-resume",
+          "title": "Pause a sandbox and resume it later with memory intact",
+          "summary": "Keep a Python counter in memory through a manual pause and a timeout, then reconnect to the same process each time.",
+          "done": "the same Python process prints `40`, `41` and `42` across two pauses.",
+          "tags": [
+            "pause",
+            "resume",
+            "timeout",
+            "python"
+          ],
+          "model": null,
+          "image": "08-persistence/pause-resume/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 34.2,
+              "typescript": 34
+            },
+            "costUsdAtMost": 0.00054,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-a89d9e2ff1d1-185cc57d85f0f701 is ready\nBefore pause (PID 657): counter = 40\nAfter reconnect (PID 657): counter = 41\nAfter timeout: paused\nAfter second reconnect (PID 657): counter = 42",
+          "how": [
+            "`runCode` (Python `run_code`) starts a Python kernel. Each call reads its process ID and updates a variable in memory.",
+            "`pause()` saves memory and disk. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.",
+            "`Sandbox.connect(id)` resumes the sandbox. A second pause happens automatically because `lifecycle` sets `onTimeout` (Python `on_timeout`) to `pause` and we shorten the remaining lifetime to 30 seconds.",
+            "`getInfo()` (Python `get_info()`) checks for `paused` without waking the sandbox. Reconnecting lets the kernel increment the counter again."
+          ],
+          "next": [
+            {
+              "title": "Snapshot a sandbox and fork it into independent copies",
+              "href": "../snapshot-and-fork/"
+            },
+            {
+              "title": "Pause, resume and timeouts",
+              "href": "https://blinkvm.dev/docs/sandboxes/pause-resume/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Pause a sandbox and resume it later with memory intact\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/typescript\n3. npm install && node index.ts\n4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/08-persistence/pause-resume",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { setTimeout as sleep } from \"node:timers/promises\";\nimport { Sandbox, SandboxError } from \"@blinkdotnew/blinkvm\";\n\nconst sbx = await Sandbox.create(\"code-interpreter-v1\", {\n  timeoutMs: 5 * 60_000,\n  lifecycle: { onTimeout: \"pause\" },\n});\nconst id = sbx.sandboxId;\nconsole.log(`Sandbox ${id} is ready`);\n\nasync function cell(box: Sandbox, code: string, label: string) {\n  const run = await box.runCode(code + \"\\nprint(os.getpid(), counter)\");\n  if (run.error) throw new Error(run.error.value);\n  const [pid, counter] = run.logs.stdout.join(\"\").trim().split(\" \");\n  console.log(`${label} (PID ${pid}): counter = ${counter}`);\n  return pid;\n}\n\ntry {\n  const pid = await cell(sbx, \"import os\\ncounter = 40\", \"Before pause\");\n  const deadline = Date.now() + 120_000;\n  while (true) {\n    try {\n      await sbx.pause();\n      break;\n    } catch (e) {\n      // A slow save continues in the background. Retry on the same handle.\n      if (!(e instanceof SandboxError) || e.status !== 503 ||\n          e.code !== \"pause_not_stored\" || Date.now() >= deadline) throw e;\n      await sleep(2000);\n    }\n  }\n  const resumed = await Sandbox.connect(id, { timeoutMs: 5 * 60_000 });\n  const next = await cell(resumed, \"counter += 1\", \"After reconnect\");\n  if (next !== pid) throw new Error(\"Python process changed\");\n\n  await resumed.setTimeout(30_000);\n  await sleep(30_000);\n  const limit = Date.now() + 90_000;\n  while ((await resumed.getInfo()).status !== \"paused\") {\n    if (Date.now() >= limit) throw new Error(\"Timed out waiting for auto-pause\");\n    await sleep(2000);\n  }\n  console.log(\"After timeout: paused\");\n  const again = await Sandbox.connect(id, { timeoutMs: 5 * 60_000 });\n  const last = await cell(again, \"counter += 1\", \"After second reconnect\");\n  if (last !== pid) throw new Error(\"Python process changed\");\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport time\n\nfrom blinkvm import Sandbox, SandboxError\n\n\ndef cell(box, code, label):\n    run = box.run_code(code + \"\\nprint(os.getpid(), counter)\")\n    if run.error:\n        raise RuntimeError(run.error.value)\n    pid, counter = \"\".join(run.logs.stdout).split()\n    print(f\"{label} (PID {pid}): counter = {counter}\")\n    return pid\n\n\nwith Sandbox.create(\"code-interpreter-v1\", timeout=300, lifecycle={\"on_timeout\": \"pause\"}) as sbx:\n    sandbox_id = sbx.sandbox_id\n    print(f\"Sandbox {sandbox_id} is ready\")\n    pid = cell(sbx, \"import os\\ncounter = 40\", \"Before pause\")\n    deadline = time.monotonic() + 120\n    while True:\n        try:\n            sbx.pause()\n            break\n        except SandboxError as e:\n            # A slow save continues in the background. Retry on the same handle.\n            if e.status != 503 or \"pause_not_stored\" not in f\"{e.code} {e}\" or time.monotonic() >= deadline:\n                raise\n            time.sleep(2)\n\n    resumed = Sandbox.connect(sandbox_id, timeout=300)\n    if cell(resumed, \"counter += 1\", \"After reconnect\") != pid:\n        raise RuntimeError(\"Python process changed\")\n\n    resumed.set_timeout(30)\n    time.sleep(30)\n    limit = time.monotonic() + 90\n    while resumed.get_info().status != \"paused\":\n        if time.monotonic() >= limit:\n            raise TimeoutError(\"Timed out waiting for auto-pause\")\n        time.sleep(2)\n    print(\"After timeout: paused\")\n    again = Sandbox.connect(sandbox_id, timeout=300)\n    if cell(again, \"counter += 1\", \"After second reconnect\") != pid:\n        raise RuntimeError(\"Python process changed\")\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "snapshot-and-fork",
+          "path": "08-persistence/snapshot-and-fork",
+          "title": "Snapshot a sandbox and fork it into independent copies",
+          "summary": "Save a file in a snapshot, try two different edits in live forks and recover the original file after the source changes.",
+          "done": "the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.",
+          "tags": [
+            "snapshot",
+            "fork",
+            "files"
+          ],
+          "model": null,
+          "image": "08-persistence/snapshot-and-fork/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 10.5,
+              "typescript": 10.9
+            },
+            "costUsdAtMost": 0.000345,
+            "sandboxes": 4,
+            "date": "2026-12-18"
+          },
+          "output": "Source sandbox h-0f262e917937-f06462e08b353eb3\nSnapshot snap-80c484c064f046098f2d saved\nFork A sandbox h-0f262e917937-507a960acc658341\nFork A starts with draft\nFork B sandbox h-0f262e917937-8c7eb63d7539b565\nFork B starts with draft\nAfter edits: A = blue, B = green, source = draft\nSource now reads revised\nRestored sandbox h-0f262e917937-e4c1fa3dd7f1dfa8\nRestored snapshot reads draft",
+          "how": [
+            "`createSnapshot()` (Python `create_snapshot()`) saves a named copy. Keep the snapshot ID to restore it later.",
+            "`fork()` makes a running copy of the current sandbox. Each call returns a list, with an error in place of any fork that failed.",
+            "Both forks write to the same path. Reading all three files after both writes shows that each sandbox has its own copy.",
+            "`Sandbox.create` with `snapshot` recovers the saved file even after the source changes. The recipe deletes the snapshot after the restore."
+          ],
+          "next": [
+            {
+              "title": "Keep files across sandboxes with a volume",
+              "href": "../volumes/"
+            },
+            {
+              "title": "Pause a sandbox and resume it later with memory intact",
+              "href": "../pause-resume/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Snapshot a sandbox and fork it into independent copies\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/snapshot-and-fork/typescript\n3. npm install && node index.ts\n4. Done when: the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/08-persistence/snapshot-and-fork",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst path = \"/home/user/title.txt\";\nconst timeoutMs = 5 * 60_000;\n\nasync function editForks(source: Sandbox) {\n  const copies: Sandbox[] = [];\n  try {\n    for (const label of [\"A\", \"B\"]) {\n      const [copy] = await source.fork({ timeoutMs });\n      if (copy instanceof Error) throw copy;\n      copies.push(copy);\n      console.log(`Fork ${label} sandbox ${copy.sandboxId}`);\n      console.log(`Fork ${label} starts with ${await copy.files.read(path)}`);\n    }\n\n    const [a, b] = copies;\n    await a.files.write(path, \"blue\");\n    await b.files.write(path, \"green\");\n    const left = await a.files.read(path);\n    const right = await b.files.read(path);\n    console.log(`After edits: A = ${left}, B = ${right}, source = ${await source.files.read(path)}`);\n  } finally {\n    await Promise.all(copies.map((copy) => copy.kill()));\n  }\n}\n\nconst source = await Sandbox.create({ timeoutMs });\nconsole.log(`Source sandbox ${source.sandboxId}`);\ntry {\n  await source.files.write(path, \"draft\");\n  const { snapshotId } = await source.createSnapshot();\n  try {\n    console.log(`Snapshot ${snapshotId} saved`);\n    await editForks(source);\n\n    await source.files.write(path, \"revised\");\n    console.log(`Source now reads ${await source.files.read(path)}`);\n    const restored = await Sandbox.create({ snapshot: snapshotId, timeoutMs });\n    try {\n      console.log(`Restored sandbox ${restored.sandboxId}`);\n      console.log(`Restored snapshot reads ${await restored.files.read(path)}`);\n    } finally {\n      await restored.kill();\n    }\n  } finally {\n    await Sandbox.deleteSnapshot(snapshotId);\n  }\n} finally {\n  await source.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nfrom blinkvm import Sandbox\n\npath = \"/home/user/title.txt\"\n\n\ndef fork(source, label):\n    (copy,) = source.fork(timeout=300)\n    if isinstance(copy, BaseException):\n        raise copy\n    print(f\"Fork {label} sandbox {copy.sandbox_id}\")\n    return copy\n\n\nwith Sandbox.create(timeout=300) as source:\n    print(f\"Source sandbox {source.sandbox_id}\")\n    source.files.write(path, \"draft\")\n    snapshot = source.create_snapshot()\n    try:\n        print(f\"Snapshot {snapshot.snapshot_id} saved\")\n        with fork(source, \"A\") as a, fork(source, \"B\") as b:\n            print(f\"Fork A starts with {a.files.read(path)}\")\n            print(f\"Fork B starts with {b.files.read(path)}\")\n            a.files.write(path, \"blue\")\n            b.files.write(path, \"green\")\n            left, right = a.files.read(path), b.files.read(path)\n            print(f\"After edits: A = {left}, B = {right}, source = {source.files.read(path)}\")\n\n        source.files.write(path, \"revised\")\n        print(f\"Source now reads {source.files.read(path)}\")\n        with Sandbox.create(snapshot=snapshot.snapshot_id, timeout=300) as restored:\n            print(f\"Restored sandbox {restored.sandbox_id}\")\n            print(f\"Restored snapshot reads {restored.files.read(path)}\")\n    finally:\n        Sandbox.delete_snapshot(snapshot.snapshot_id)\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "volumes",
+          "path": "08-persistence/volumes",
+          "title": "Keep files across sandboxes with a volume",
+          "summary": "Write a checkpoint to a 1 GiB volume, delete the writer and read the same file from a fresh sandbox.",
+          "done": "the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.",
+          "tags": [
+            "volumes",
+            "files",
+            "storage"
+          ],
+          "model": null,
+          "image": "08-persistence/volumes/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 55.6,
+              "typescript": 47.9
+            },
+            "costUsdAtMost": 0.000657,
+            "sandboxes": 2,
+            "date": "2026-12-18"
+          },
+          "output": "Writer sandbox sbx_hd6uiy45wcg2\nWrote epoch=12\nWriter deleted\nReader sandbox sbx_kveymx4n5dh5\nRead /data/checkpoint.txt: epoch=12\nVolume vol-f14efd153fa8 deleted",
+          "how": [
+            "`SandboxClient` creates a named volume. `volumeMounts` (Python `volume_mounts`) maps `/data` to that name in each `Sandbox.create` call.",
+            "`files.write` saves the checkpoint on the volume. After the writer closes, the reader mounts the volume and calls `files.read` on the same path.",
+            "One sandbox can mount the volume at a time. If it is still detaching, retry `volume_in_use` after five seconds.",
+            "`volumes.delete` (Python `delete_volume`) removes the volume after the reader closes. Keep it to share the file with a later run."
+          ],
+          "next": [
+            {
+              "title": "Snapshot a sandbox and fork it into independent copies",
+              "href": "../snapshot-and-fork/"
+            },
+            {
+              "title": "Pause a sandbox with memory intact",
+              "href": "../pause-resume/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Keep files across sandboxes with a volume\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/volumes/typescript\n3. npm install && node index.ts\n4. Done when: the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/08-persistence/volumes",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { setTimeout as sleep } from \"node:timers/promises\";\nimport { Sandbox, SandboxClient, SandboxError } from \"@blinkdotnew/blinkvm\";\n\nconst client = new SandboxClient({ fetch });\nconst name = `vol-${crypto.randomUUID().replaceAll(\"-\", \"\").slice(0, 12)}`;\nconst path = \"/data/checkpoint.txt\";\nconst options = { volumeMounts: { \"/data\": name }, timeoutMs: 5 * 60_000 };\n\n// Detaching the volume can finish a few seconds after the sandbox stops.\nasync function whenFree<T>(action: () => Promise<T>): Promise<T> {\n  const deadline = Date.now() + 60_000;\n  while (true) {\n    try {\n      return await action();\n    } catch (e) {\n      if (!(e instanceof SandboxError) || e.status !== 409 ||\n          e.code !== \"volume_in_use\" || Date.now() >= deadline) throw e;\n      await sleep(5000);\n    }\n  }\n}\n\nasync function deleteVolume() {\n  await whenFree(() => client.volumes.delete(name));\n  console.log(`Volume ${name} deleted`);\n}\n\nawait client.volumes.create({ name, sizeGb: 1 });\ntry {\n  const writer = await whenFree(() => Sandbox.create(options));\n  try {\n    console.log(`Writer sandbox ${writer.sandboxId}`);\n    await writer.files.write(path, \"epoch=12\", { user: \"root\" });\n    console.log(\"Wrote epoch=12\");\n  } finally {\n    await writer.kill();\n  }\n  console.log(\"Writer deleted\");\n\n  const reader = await whenFree(() => Sandbox.create(options));\n  try {\n    console.log(`Reader sandbox ${reader.sandboxId}`);\n    console.log(`Read ${path}: ${await reader.files.read(path, { user: \"root\" })}`);\n  } finally {\n    await reader.kill();\n  }\n} finally {\n  await deleteVolume(); // Drop this line to keep the volume.\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport time\nfrom contextlib import ExitStack\nfrom uuid import uuid4\n\nfrom blinkvm import Sandbox, SandboxClient, SandboxError\n\nclient = SandboxClient()\nname = f\"vol-{uuid4().hex[:12]}\"\npath = \"/data/checkpoint.txt\"\n\n\ndef when_free(action):\n    # Detaching the volume can finish a few seconds after the sandbox stops.\n    deadline = time.monotonic() + 60\n    while True:\n        try:\n            return action()\n        except SandboxError as e:\n            if e.status != 409 or \"volume_in_use\" not in f\"{e.code} {e}\" or time.monotonic() >= deadline:\n                raise\n            time.sleep(5)\n\n\ndef mount():\n    return Sandbox.create(volume_mounts={\"/data\": name}, timeout=300)\n\n\ndef delete_volume():\n    when_free(lambda: client.delete_volume(name))\n    print(f\"Volume {name} deleted\")\n\n\nwith ExitStack() as cleanup:\n    client.create_volume(name, size_gb=1)\n    cleanup.callback(delete_volume)  # Drop this line to keep the volume.\n\n    with when_free(mount) as writer:\n        print(f\"Writer sandbox {writer.sandbox_id}\")\n        writer.files.write(path, \"epoch=12\", user=\"root\")\n        print(\"Wrote epoch=12\")\n    print(\"Writer deleted\")\n\n    with when_free(mount) as reader:\n        print(f\"Reader sandbox {reader.sandbox_id}\")\n        print(f\"Read {path}: {reader.files.read(path, user='root')}\")\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "09-templates",
       "slug": "templates",
       "title": "Custom templates",
       "intro": "Package your tools and a ready-to-serve app into a template, or start from any public Docker image.",
-      "recipes": []
+      "recipes": [
+        {
+          "slug": "custom-template",
+          "path": "09-templates/custom-template",
+          "title": "Build a template with your tools and a ready-checked server",
+          "summary": "Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a sandbox starts.",
+          "done": "it prints separate build and create times, then `HTTP 200 — {\"status\":\"ready\",\"tool\":\"jq\"}` on the first request.",
+          "tags": [
+            "templates",
+            "python",
+            "ports",
+            "jq"
+          ],
+          "model": null,
+          "image": "09-templates/custom-template/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 83.1,
+              "typescript": 77
+            },
+            "costUsdAtMost": 0.001323,
+            "sandboxes": 2,
+            "date": "2026-12-18"
+          },
+          "output": "Build sandbox sbx_une2k2ihc3pp\nTemplate status-5274d9f2-d528-4d49-a8bf-2775cfe609a9 built in 66.58 s\nSandbox h-d23eb912a0d2-939c6855e255a6c7 created in 7.99 s\nHTTP 200 — {\"status\":\"ready\",\"tool\":\"jq\"}",
+          "how": [
+            "`Template().fromImage` selects Python. `aptInstall` adds jq and `runCmd` uses it to write a JSON file once at build time.",
+            "`startCommand` launches the server in each sandbox. Its `waitForPort(8000)` check waits for a listener before the first request. Python uses `start_command` and `wait_for_port`.",
+            "`Template.build` waits for the image. The second timer measures only `Sandbox.create`, and `ports.fetch` reads the JSON over the private port.",
+            "To reuse the template, keep its printed name and remove the `Template.delete` line. Pass that name to `Sandbox.create` for later runs."
+          ],
+          "next": [
+            {
+              "title": "Start a sandbox from any public Docker image",
+              "href": "../any-docker-image/"
+            },
+            {
+              "title": "Manage template versions",
+              "href": "https://blinkvm.dev/docs/sandboxes/templates/manage/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Build a template with your tools and a ready-checked server\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/custom-template/typescript\n3. npm install && node index.ts\n4. Done when: it prints separate build and create times, then `HTTP 200 — {\"status\":\"ready\",\"tool\":\"jq\"}` on the first request.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/09-templates/custom-template",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { Sandbox, Template, waitForPort } from \"@blinkdotnew/blinkvm\";\n\nconst name = `status-${crypto.randomUUID()}`;\nconst template = Template()\n  .fromImage(\"python:3.12-slim\")\n  .aptInstall([\"jq\"])\n  .runCmd(`mkdir /site && jq -nc '{status:\"ready\",tool:\"jq\"}' > /site/status.json`)\n  .startCommand(\"python -m http.server 8000 --directory /site\", waitForPort(8000));\n\ntry {\n  const start = performance.now();\n  try {\n    const build = await Template.build(template, name, { fetch, buildSize: \"small-x64\", timeoutMs: 360_000 });\n    const elapsed = (performance.now() - start) / 1000;\n    console.log(`Build sandbox ${build.buildSandboxId}`);\n    console.log(`Template ${name} built in ${elapsed.toFixed(2)} s`);\n  } catch (error) {\n    // A failed build can leave its build sandbox behind.\n    if (await Template.exists(name)) {\n      const info = await Template.getInfo(name);\n      if (\"buildSandboxId\" in info && typeof info.buildSandboxId === \"string\") {\n        await Sandbox.kill(info.buildSandboxId);\n      }\n    }\n    throw error;\n  }\n\n  const creating = performance.now();\n  const sbx = await Sandbox.create(name, { timeoutMs: 5 * 60_000 });\n  try {\n    const seconds = (performance.now() - creating) / 1000;\n    console.log(`Sandbox ${sbx.sandboxId} created in ${seconds.toFixed(2)} s`);\n    const response = await sbx.ports.fetch(8000, \"/status.json\");\n    if (!response.ok) throw new Error(`HTTP ${response.status}`);\n    console.log(`HTTP ${response.status} — ${(await response.text()).trim()}`);\n  } finally {\n    await sbx.kill();\n  }\n} finally {\n  await Template.delete(name); // Drop this line to keep the template.\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport time\nfrom contextlib import ExitStack\nfrom uuid import uuid4\n\nfrom blinkvm import Sandbox, Template, wait_for_port\n\nname = f\"status-{uuid4()}\"\ntemplate = (\n    Template()\n    .from_image(\"python:3.12-slim\")\n    .apt_install([\"jq\"])\n    .run_cmd(\"\"\"mkdir /site && jq -nc '{status:\"ready\",tool:\"jq\"}' > /site/status.json\"\"\")\n    .start_command(\"python -m http.server 8000 --directory /site\", wait_for_port(8000))\n)\n\nwith ExitStack() as cleanup:\n    cleanup.callback(Template.delete, name)  # Drop this line to keep the template.\n    start = time.perf_counter()\n    try:\n        build = Template.build(template, name, build_size=\"small-x64\", timeout=360)\n    except Exception:\n        # A failed build can leave its build sandbox behind.\n        if Template.exists(name):\n            builder = Template.get_info(name).get(\"buildSandboxId\")\n            if builder:\n                Sandbox.kill(builder)\n        raise\n    elapsed = time.perf_counter() - start\n    print(f\"Build sandbox {build.build_sandbox_id}\")\n    print(f\"Template {name} built in {elapsed:.2f} s\")\n\n    creating = time.perf_counter()\n    with Sandbox.create(name, timeout=300) as sbx:\n        print(f\"Sandbox {sbx.sandbox_id} created in {time.perf_counter() - creating:.2f} s\")\n        response = sbx.ports.fetch(8000, \"/status.json\")\n        response.raise_for_status()\n        print(f\"HTTP {response.status_code} — {response.text.strip()}\")\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "any-docker-image",
+          "path": "09-templates/any-docker-image",
+          "title": "Start a sandbox from any public Docker image",
+          "summary": "Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu which release and architecture it runs.",
+          "done": "it prints the create time, `Ubuntu 24.04` with its release details and the architecture reported by `dpkg`.",
+          "tags": [
+            "docker",
+            "oci",
+            "ubuntu"
+          ],
+          "model": null,
+          "image": "09-templates/any-docker-image/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 24.2,
+              "typescript": 23.2
+            },
+            "costUsdAtMost": 0.000033,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox sbx_ljdbe5vxjunt created from ubuntu:24.04 in 21.10 s\nUbuntu 24.04.5 LTS\nArchitecture: amd64",
+          "how": [
+            "Pass the public image reference as `image` to `Sandbox.create`. Change `ubuntu:24.04` and the commands together to try another image.",
+            "The timer measures one create call. The first run for an image digest can start on a dedicated machine. Later runs can use a prepared template, so your time may differ.",
+            "`commands.run` reads `/etc/os-release` and calls `dpkg` inside Ubuntu. `kill()` or leaving the Python `with` block deletes the sandbox."
+          ],
+          "next": [
+            {
+              "title": "Build a template with your tools and a ready-checked server",
+              "href": "../custom-template/"
+            },
+            {
+              "title": "Run a local project’s tests in a sandbox",
+              "href": "../../01-start-here/run-local-project/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Start a sandbox from any public Docker image\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/any-docker-image/typescript\n3. npm install && node index.ts\n4. Done when: it prints the create time, `Ubuntu 24.04` with its release details and the architecture reported by `dpkg`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/09-templates/any-docker-image",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst image = \"ubuntu:24.04\";\nconst start = performance.now();\nconst sbx = await Sandbox.create({ image, timeoutMs: 5 * 60_000 });\ntry {\n  const seconds = (performance.now() - start) / 1000;\n  console.log(`Sandbox ${sbx.sandboxId} created from ${image} in ${seconds.toFixed(2)} s`);\n\n  const release = await sbx.commands.run('. /etc/os-release && echo \"$PRETTY_NAME\"');\n  const arch = await sbx.commands.run(\"dpkg --print-architecture\");\n  console.log(release.stdout.trim());\n  console.log(`Architecture: ${arch.stdout.trim()}`);\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport time\n\nfrom blinkvm import Sandbox\n\nimage = \"ubuntu:24.04\"\nstart = time.perf_counter()\nwith Sandbox.create(image=image, timeout=300) as sbx:\n    seconds = time.perf_counter() - start\n    print(f\"Sandbox {sbx.sandbox_id} created from {image} in {seconds:.2f} s\")\n\n    release = sbx.commands.run('. /etc/os-release && echo \"$PRETTY_NAME\"')\n    arch = sbx.commands.run(\"dpkg --print-architecture\")\n    print(release.stdout.strip())\n    print(f\"Architecture: {arch.stdout.strip()}\")\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "10-ci-runners",
