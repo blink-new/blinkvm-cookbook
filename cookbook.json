@@ -813,136 +813,51 @@
       "intro": "Run Claude Code, Codex and other agent CLIs on a repo in a sandbox, or build your own agent that edits, runs and tests code.",
       "recipes": [
         {
-          "slug": "claude-code-headless",
-          "path": "03-coding-agents/claude-code-headless",
-          "title": "Run Claude Code on a repo in a sandbox and get the diff back",
-          "summary": "Upload a repo with a failing test, run Claude Code headless in a `claude` sandbox, then rerun the tests and print the diff it made.",
-          "done": "it prints `Tests before: 1 passed, 1 failed`, each tool Claude Code used, `Tests after: 2 passed, 0 failed` and the diff.",
-          "tags": [
-            "claude code",
-            "coding agent",
-            "headless",
-            "git diff"
-          ],
-          "model": "anthropic",
-          "image": "03-coding-agents/claude-code-headless/assets/output.svg",
-          "cardImage": "03-coding-agents/claude-code-headless/assets/card.svg",
-          "imageAlt": null,
-          "measured": {
-            "runSeconds": {
-              "python": 5.4,
-              "typescript": 5.2
-            },
-            "costUsdAtMost": 0.000084,
-            "sandboxes": 1,
-            "date": "2026-12-18"
-          },
-          "timeLabel": "about 5 s",
-          "costLabel": "under $0.001",
-          "interactiveNote": null,
-          "models": [
-            "Anthropic"
-          ],
-          "verifiedOn": null,
-          "output": "Sandbox h-b4d442872c61-1dc5e416fcd76ce4 is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\n> Read /home/user/repo/slugify.js\n> Edit /home/user/repo/slugify.js\n> Bash npm test\nClaude Code: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
-          "how": [
-            "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
-            "`Sandbox.create(\"claude\", { envs, secrets })` starts a microVM with Claude Code installed. Your `ANTHROPIC_API_KEY` goes in through `secrets`, so its value is masked as `[REDACTED]` in any output; `ANTHROPIC_BASE_URL`, for a gateway, goes in `envs`.",
-            "`commands.run` runs `claude -p` with `--dangerously-skip-permissions` as `user`: the sandbox is the boundary, so Claude Code needs no prompts.",
-            "`--output-format stream-json` prints each step as JSON, so the program can show every tool call; then it reruns `npm test` itself and prints `git diff`."
-          ],
-          "next": [
-            {
-              "title": "Run Codex, Claude Code, Gemini CLI or OpenCode on a repo in a sandbox",
-              "href": "../agent-cli/"
-            },
-            {
-              "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
-              "href": "../parallel-agents/"
-            },
-            {
-              "title": "Run coding agents",
-              "href": "https://blinkvm.dev/docs/sandboxes/coding-agents/"
-            }
-          ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Run Claude Code on a repo in a sandbox and get the diff back\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/claude-code-headless/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- claude-code-headless\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, each tool Claude Code used, `Tests after: 2 passed, 0 failed` and the diff.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- claude-code-headless` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/claude-code-headless\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
-          "kind": "program",
-          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/claude-code-headless",
-          "languages": [
-            {
-              "id": "typescript",
-              "label": "TypeScript",
-              "runtime": "typescript",
-              "model": "anthropic",
-              "dir": "typescript",
-              "run": "npm install && node index.ts",
-              "files": [
-                {
-                  "name": "index.ts",
-                  "code": "import { readdirSync, readFileSync } from \"node:fs\";\nimport { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst task = \"The tests in this Node.js repository fail. Find the bug, fix it, and run npm test to check.\";\nconst repo = \"/home/user/repo\";\n// Claude Code reads its key from the environment. It goes in as a secret, so the sandbox masks its value as [REDACTED]\n// in any output; ANTHROPIC_BASE_URL goes in too when you go through a gateway.\nconst secrets = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? \"\" };\nconst envs: Record<string, string> = {};\nif (process.env.ANTHROPIC_BASE_URL) envs.ANTHROPIC_BASE_URL = process.env.ANTHROPIC_BASE_URL;\n\n// Runs a command as `user`, since Claude Code refuses to skip permission prompts as root, and returns its result\n// even when it exits non-zero, since failing tests are useful output.\nasync function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {\n  return sbx.commands.run(command, { cwd: repo, user: \"user\", timeoutMs }).catch((e) => {\n    if (e instanceof CommandExitError) return e;\n    throw e;\n  });\n}\nconst count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\\\d+)$`, \"m\"))?.[1];\n\n// The `claude` template has Claude Code installed.\nconst sbx = await Sandbox.create(\"claude\", { envs, secrets, timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const local = new URL(\"../repo/\", import.meta.url);\n  const files = readdirSync(local);\n  for (const name of files) {\n    await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), \"utf8\"), { user: \"user\" });\n  }\n  await run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\");\n  console.log(`Uploaded ${files.length} files to ${repo}`);\n  const before = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests before: ${count(before, \"pass\")} passed, ${count(before, \"fail\")} failed`);\n\n  // -p runs one task with no prompts; stream-json prints each step as a line of JSON.\n  const agent = await run(\n    sbx,\n    `claude -p ${JSON.stringify(task)} --model claude-opus-5-5 --dangerously-skip-permissions --output-format stream-json --verbose`,\n    240_000,\n  );\n  for (const line of agent.stdout.split(\"\\n\")) {\n    if (!line.startsWith(\"{\")) continue;\n    const event = JSON.parse(line);\n    for (const block of event.type === \"assistant\" ? event.message.content : []) {\n      if (block.type === \"tool_use\") console.log(`> ${block.name} ${block.input.file_path ?? block.input.command ?? \"\"}`);\n    }\n    if (event.type === \"result\") console.log(`Claude Code: ${event.result}`);\n  }\n\n  // Check the agent's work yourself instead of trusting its last message.\n  const after = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests after: ${count(after, \"pass\")} passed, ${count(after, \"fail\")} failed`);\n  console.log((await run(sbx, \"git diff\")).stdout);\n} finally {\n  await sbx.kill();\n}\n"
-                }
-              ]
-            },
-            {
-              "id": "python",
-              "label": "Python",
-              "runtime": "python",
-              "model": "anthropic",
-              "dir": "python",
-              "run": "uv run main.py",
-              "files": [
-                {
-                  "name": "main.py",
-                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport json\nimport os\nimport re\nimport shlex\nfrom pathlib import Path\n\nfrom blinkvm import CommandExitException, Sandbox\n\ntask = \"The tests in this Node.js repository fail. Find the bug, fix it, and run npm test to check.\"\nrepo = \"/home/user/repo\"\n# Claude Code reads its key from the environment. It goes in as a secret, so the sandbox masks its value as [REDACTED]\n# in any output; ANTHROPIC_BASE_URL goes in too when you go through a gateway.\nsecrets = {\"ANTHROPIC_API_KEY\": os.environ.get(\"ANTHROPIC_API_KEY\", \"\")}\nenvs = {}\nif os.environ.get(\"ANTHROPIC_BASE_URL\"):\n    envs[\"ANTHROPIC_BASE_URL\"] = os.environ[\"ANTHROPIC_BASE_URL\"]\n\n\ndef run(sbx, command, timeout=60):\n    \"\"\"Runs a command as `user`, since Claude Code refuses to skip permission prompts as root, and returns its result\n    even when it exits non-zero, since failing tests are useful output.\"\"\"\n    try:\n        return sbx.commands.run(command, cwd=repo, user=\"user\", timeout=timeout)\n    except CommandExitException as e:\n        return e\n\n\ndef count(out, word):\n    m = re.search(rf\"^# {word} (\\d+)$\", out, re.M)\n    return m and m.group(1)\n\n\n# The `claude` template has Claude Code installed.\nwith Sandbox.create(\"claude\", envs=envs, secrets=secrets, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    local = Path(__file__).parent.parent / \"repo\"\n    files = sorted(p for p in local.iterdir() if p.is_file())\n    for f in files:\n        sbx.files.write(f\"{repo}/{f.name}\", f.read_text(), user=\"user\")\n    run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\")\n    print(f\"Uploaded {len(files)} files to {repo}\")\n    before = run(sbx, \"npm test\").stdout\n    print(f\"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed\")\n\n    # -p runs one task with no prompts; stream-json prints each step as a line of JSON.\n    agent = run(\n        sbx,\n        f\"claude -p {shlex.quote(task)} --model claude-opus-5-5 --dangerously-skip-permissions \"\n        \"--output-format stream-json --verbose\",\n        timeout=240,\n    )\n    for line in agent.stdout.splitlines():\n        if not line.startswith(\"{\"):\n            continue\n        event = json.loads(line)\n        for block in event[\"message\"][\"content\"] if event[\"type\"] == \"assistant\" else []:\n            if block[\"type\"] == \"tool_use\":\n                args = block[\"input\"]\n                print(f\"> {block['name']} {args.get('file_path') or args.get('command') or ''}\")\n        if event[\"type\"] == \"result\":\n            print(f\"Claude Code: {event['result']}\")\n\n    # Check the agent's work yourself instead of trusting its last message.\n    after = run(sbx, \"npm test\").stdout\n    print(f\"Tests after: {count(after, 'pass')} passed, {count(after, 'fail')} failed\")\n    print(run(sbx, \"git diff\").stdout)\n"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "slug": "agent-cli",
           "path": "03-coding-agents/agent-cli",
-          "title": "Run Codex, Claude Code, Gemini CLI or OpenCode on a repo in a sandbox",
-          "summary": "Run Codex, Claude Code, Gemini CLI or OpenCode headless on a repo with a failing test, in a sandbox made from that agent's template.",
+          "title": "Run Claude Code, Codex or OpenCode on a repo in a sandbox",
+          "summary": "Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a sandbox made from that agent's template, then check the tests and print the diff.",
           "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff.",
           "tags": [
+            "claude code",
             "codex",
-            "gemini cli",
             "opencode",
             "coding agent"
           ],
-          "model": "openai",
+          "model": "anthropic",
           "image": "03-coding-agents/agent-cli/assets/output.svg",
           "cardImage": "03-coding-agents/agent-cli/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 6.5,
-              "typescript": 6
+              "claude-python": 5.7,
+              "claude-typescript": 5.3,
+              "codex-typescript": 6.6,
+              "opencode-python": 8.4
             },
-            "costUsdAtMost": 0.0001,
+            "costUsdAtMost": 0.000131,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 7 s",
+          "timeLabel": "about 8 s",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
+            "Anthropic",
             "OpenAI"
           ],
           "verifiedOn": null,
-          "output": "Sandbox h-e0ade5eb6150-33b350006fbf6376 is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\nRunning codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"\ncodex says: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
+          "output": "Sandbox h-685c32e59929-1902237abbb75aed is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\nRunning claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions\nclaude says: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
           "how": [
             "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
-            "`Sandbox.create(agent, { envs, secrets })` starts the agent's template. Only that agent's key goes in, through `secrets`, so its value is masked as `[REDACTED]` in any output; a gateway's base URL goes in `envs`. `node index.ts claude` (Python: `uv run main.py claude`) picks another of the four agents.",
-            "Codex takes its base URL from a `[model_providers]` entry in `~/.codex/config.toml`, so the program writes one: it points at `OPENAI_BASE_URL` when you use a gateway, and at the OpenAI API otherwise.",
-            "`commands.run` runs the agent as `user` with the task in `$TASK`; then the program reruns `npm test` itself and prints `git diff`."
+            "`Sandbox.create(agent, { envs, secrets })` starts the `claude`, `codex` or `opencode` template. Only that agent's key goes in, through `secrets`, so its value is masked as `[REDACTED]` in any output; a gateway's base URL goes in `envs`.",
+            "`commands.run` runs the agent's headless command as `user` with the task in `$TASK`. Codex takes its base URL from a `[model_providers]` entry in `~/.codex/config.toml`, so the program writes one.",
+            "CI runs all three agents against a scripted model that makes each one's real tool calls (`mock` in [recipe.json](recipe.json)); the program then reruns `npm test` itself and prints `git diff`."
           ],
           "next": [
             {
-              "title": "Run Claude Code on a repo in a sandbox and get the diff back",
-              "href": "../claude-code-headless/"
+              "title": "Build a coding agent that edits, runs and tests code",
+              "href": "../build-a-coding-agent/"
             },
             {
               "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
@@ -953,36 +868,64 @@
               "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/#coding-agents"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Run Codex, Claude Code, Gemini CLI or OpenCode on a repo in a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- agent-cli` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/agent-cli\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "prompt": "Run the BlinkVM cookbook recipe \"Run Claude Code, Codex or OpenCode on a repo in a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   Then: export ANTHROPIC_API_KEY=sk-ant-...   # Claude Code (the default) and OpenCode\n   Then: export OPENAI_API_KEY=sk-...          # Codex\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   export ANTHROPIC_API_KEY=sk-ant-...   # Claude Code (the default) and OpenCode\n   export OPENAI_API_KEY=sk-...          # Codex\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- agent-cli` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/agent-cli\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`\n   - **TypeScript, Codex** (Node 22.18 or later): `cd typescript && npm install && node index.ts codex`\n   - **Python, OpenCode** (uv): `cd python && uv run main.py opencode`. No uv? `pip install blinkvm==1.0.6 && python main.py opencode`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/agent-cli",
           "languages": [
             {
-              "id": "typescript",
+              "id": "claude-typescript",
               "label": "TypeScript",
               "runtime": "typescript",
-              "model": "openai",
+              "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
               "files": [
                 {
                   "name": "index.ts",
-                  "code": "import { readdirSync, readFileSync } from \"node:fs\";\nimport { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\n// Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n// credential that agent needs, and `baseUrl` the variable a gateway's URL goes in.\nconst agents: Record<string, { command: string; key: string; baseUrl?: string }> = {\n  codex: {\n    command: `codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"`,\n    key: \"OPENAI_API_KEY\",\n    baseUrl: \"OPENAI_BASE_URL\",\n  },\n  claude: {\n    command: `claude -p \"$TASK\" --dangerously-skip-permissions`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n  gemini: { command: `gemini -p \"$TASK\" --yolo`, key: \"GEMINI_API_KEY\" },\n  opencode: {\n    command: `opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n};\nconst agent = process.argv[2] ?? \"codex\"; // node index.ts claude, gemini or opencode runs another agent\nconst spec = agents[agent];\nif (!spec) throw new Error(`Unknown agent \"${agent}\"; choose one of: ${Object.keys(agents).join(\", \")}`);\n\nconst task = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\";\nconst repo = \"/home/user/repo\";\n// Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nconst secrets = { [spec.key]: process.env[spec.key] ?? \"\" };\nconst envs: Record<string, string> = {};\nif (spec.baseUrl && process.env[spec.baseUrl]) envs[spec.baseUrl] = process.env[spec.baseUrl] as string;\n\n// Returns a command's result even when it exits non-zero, since failing tests are useful output.\nasync function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {\n  return sbx.commands.run(command, { cwd: repo, user: \"user\", envs: { TASK: task }, timeoutMs }).catch((e) => {\n    if (e instanceof CommandExitError) return e;\n    throw e;\n  });\n}\nconst count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\\\d+)$`, \"m\"))?.[1];\n\nconst sbx = await Sandbox.create(agent, { envs, secrets, timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const local = new URL(\"../repo/\", import.meta.url);\n  const files = readdirSync(local);\n  for (const name of files) {\n    await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), \"utf8\"), { user: \"user\" });\n  }\n  await run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\");\n  console.log(`Uploaded ${files.length} files to ${repo}`);\n  const before = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests before: ${count(before, \"pass\")} passed, ${count(before, \"fail\")} failed`);\n\n  if (agent === \"codex\") {\n    // Codex takes its base URL from a model provider entry in its config file.\n    const baseUrl = process.env.OPENAI_BASE_URL ?? \"https://api.openai.com/v1\";\n    const config = `model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\nbase_url = \"${baseUrl}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n`;\n    await sbx.files.write(\"/home/user/.codex/config.toml\", config, { user: \"user\" });\n  }\n  console.log(`Running ${spec.command}`);\n  const result = await run(sbx, spec.command, 240_000);\n  console.log(`${agent} says: ${result.stdout.trim()}`);\n\n  // Check the agent's work yourself instead of trusting its last message.\n  const after = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests after: ${count(after, \"pass\")} passed, ${count(after, \"fail\")} failed`);\n  console.log((await run(sbx, \"git diff\")).stdout);\n} finally {\n  await sbx.kill();\n}\n"
+                  "code": "import { readdirSync, readFileSync } from \"node:fs\";\nimport { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\n// Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n// credential that agent needs, and `baseUrl` the variable a gateway's URL goes in.\nconst agents: Record<string, { command: string; key: string; baseUrl: string }> = {\n  claude: {\n    command: `claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n  codex: {\n    command: `codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"`,\n    key: \"OPENAI_API_KEY\",\n    baseUrl: \"OPENAI_BASE_URL\",\n  },\n  opencode: {\n    command: `opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n};\nconst agent = process.argv[2] ?? \"claude\"; // node index.ts codex or node index.ts opencode runs another agent\nconst spec = agents[agent];\nif (!spec) throw new Error(`Unknown agent \"${agent}\"; choose one of: ${Object.keys(agents).join(\", \")}`);\n\nconst task = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\";\nconst repo = \"/home/user/repo\";\n// Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nconst secrets = { [spec.key]: process.env[spec.key] ?? \"\" };\nconst envs: Record<string, string> = {};\nconst baseUrl = process.env[spec.baseUrl];\n// OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.\nif (baseUrl) envs[spec.baseUrl] = agent === \"opencode\" ? `${baseUrl.replace(/\\/$/, \"\")}/v1` : baseUrl;\n\n// Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even when\n// it exits non-zero, since failing tests are useful output.\nasync function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {\n  return sbx.commands.run(command, { cwd: repo, user: \"user\", envs: { TASK: task }, timeoutMs }).catch((e) => {\n    if (e instanceof CommandExitError) return e;\n    throw e;\n  });\n}\nconst count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\\\d+)$`, \"m\"))?.[1];\n\nconst sbx = await Sandbox.create(agent, { envs, secrets, timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const local = new URL(\"../repo/\", import.meta.url);\n  const files = readdirSync(local);\n  for (const name of files) {\n    await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), \"utf8\"), { user: \"user\" });\n  }\n  await run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\");\n  console.log(`Uploaded ${files.length} files to ${repo}`);\n  const before = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests before: ${count(before, \"pass\")} passed, ${count(before, \"fail\")} failed`);\n\n  if (agent === \"codex\") {\n    // Codex takes its base URL from a model provider entry in its config file.\n    const url = baseUrl ?? \"https://api.openai.com/v1\";\n    const config = `model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\nbase_url = \"${url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n`;\n    await sbx.files.write(\"/home/user/.codex/config.toml\", config, { user: \"user\" });\n  }\n  console.log(`Running ${spec.command}`);\n  const result = await run(sbx, spec.command, 240_000);\n  console.log(`${agent} says: ${result.stdout.trim()}`);\n\n  // Check the agent's work yourself instead of trusting its last message.\n  const after = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests after: ${count(after, \"pass\")} passed, ${count(after, \"fail\")} failed`);\n  console.log((await run(sbx, \"git diff\")).stdout);\n} finally {\n  await sbx.kill();\n}\n"
                 }
               ]
             },
             {
-              "id": "python",
+              "id": "claude-python",
               "label": "Python",
               "runtime": "python",
-              "model": "openai",
+              "model": "anthropic",
               "dir": "python",
               "run": "uv run main.py",
               "files": [
                 {
                   "name": "main.py",
-                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport os\nimport re\nimport sys\nfrom pathlib import Path\n\nfrom blinkvm import CommandExitException, Sandbox\n\n# Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n# credential that agent needs, and `base_url` the variable a gateway's URL goes in.\nagents = {\n    \"codex\": {\n        \"command\": 'codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"',\n        \"key\": \"OPENAI_API_KEY\",\n        \"base_url\": \"OPENAI_BASE_URL\",\n    },\n    \"claude\": {\n        \"command\": 'claude -p \"$TASK\" --dangerously-skip-permissions',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n    \"gemini\": {\"command\": 'gemini -p \"$TASK\" --yolo', \"key\": \"GEMINI_API_KEY\"},\n    \"opencode\": {\n        \"command\": 'opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n}\nagent = sys.argv[1] if len(sys.argv) > 1 else \"codex\"  # uv run main.py claude, gemini or opencode runs another agent\nif agent not in agents:\n    raise SystemExit(f'Unknown agent \"{agent}\"; choose one of: {\", \".join(agents)}')\nspec = agents[agent]\n\ntask = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\"\nrepo = \"/home/user/repo\"\n# Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nsecrets = {spec[\"key\"]: os.environ.get(spec[\"key\"], \"\")}\nenvs = {}\nif spec.get(\"base_url\") and os.environ.get(spec[\"base_url\"]):\n    envs[spec[\"base_url\"]] = os.environ[spec[\"base_url\"]]\n\n\ndef run(sbx, command, timeout=60):\n    \"\"\"Returns a command's result even when it exits non-zero, since failing tests are useful output.\"\"\"\n    try:\n        return sbx.commands.run(command, cwd=repo, user=\"user\", envs={\"TASK\": task}, timeout=timeout)\n    except CommandExitException as e:\n        return e\n\n\ndef count(out, word):\n    m = re.search(rf\"^# {word} (\\d+)$\", out, re.M)\n    return m and m.group(1)\n\n\nwith Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    local = Path(__file__).parent.parent / \"repo\"\n    files = sorted(p for p in local.iterdir() if p.is_file())\n    for f in files:\n        sbx.files.write(f\"{repo}/{f.name}\", f.read_text(), user=\"user\")\n    run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\")\n    print(f\"Uploaded {len(files)} files to {repo}\")\n    before = run(sbx, \"npm test\").stdout\n    print(f\"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed\")\n\n    if agent == \"codex\":\n        # Codex takes its base URL from a model provider entry in its config file.\n        base_url = os.environ.get(\"OPENAI_BASE_URL\", \"https://api.openai.com/v1\")\n        config = (\n            'model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\n'\n            f'base_url = \"{base_url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n'\n        )\n        sbx.files.write(\"/home/user/.codex/config.toml\", config, user=\"user\")\n    print(f\"Running {spec['command']}\")\n    result = run(sbx, spec[\"command\"], timeout=240)\n    print(f\"{agent} says: {result.stdout.strip()}\")\n\n    # Check the agent's work yourself instead of trusting its last message.\n    after = run(sbx, \"npm test\").stdout\n    print(f\"Tests after: {count(after, 'pass')} passed, {count(after, 'fail')} failed\")\n    print(run(sbx, \"git diff\").stdout)\n"
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport os\nimport re\nimport sys\nfrom pathlib import Path\n\nfrom blinkvm import CommandExitException, Sandbox\n\n# Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n# credential that agent needs, and `base_url` the variable a gateway's URL goes in.\nagents = {\n    \"claude\": {\n        \"command\": 'claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n    \"codex\": {\n        \"command\": 'codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"',\n        \"key\": \"OPENAI_API_KEY\",\n        \"base_url\": \"OPENAI_BASE_URL\",\n    },\n    \"opencode\": {\n        \"command\": 'opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n}\nagent = sys.argv[1] if len(sys.argv) > 1 else \"claude\"  # uv run main.py codex or uv run main.py opencode\nif agent not in agents:\n    raise SystemExit(f'Unknown agent \"{agent}\"; choose one of: {\", \".join(agents)}')\nspec = agents[agent]\n\ntask = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\"\nrepo = \"/home/user/repo\"\n# Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nsecrets = {spec[\"key\"]: os.environ.get(spec[\"key\"], \"\")}\nenvs = {}\nbase_url = os.environ.get(spec[\"base_url\"])\nif base_url:\n    # OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.\n    envs[spec[\"base_url\"]] = base_url.rstrip(\"/\") + \"/v1\" if agent == \"opencode\" else base_url\n\n\ndef run(sbx, command, timeout=60):\n    \"\"\"Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even\n    when it exits non-zero, since failing tests are useful output.\"\"\"\n    try:\n        return sbx.commands.run(command, cwd=repo, user=\"user\", envs={\"TASK\": task}, timeout=timeout)\n    except CommandExitException as e:\n        return e\n\n\ndef count(out, word):\n    m = re.search(rf\"^# {word} (\\d+)$\", out, re.M)\n    return m and m.group(1)\n\n\nwith Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    local = Path(__file__).parent.parent / \"repo\"\n    files = sorted(p for p in local.iterdir() if p.is_file())\n    for f in files:\n        sbx.files.write(f\"{repo}/{f.name}\", f.read_text(), user=\"user\")\n    run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\")\n    print(f\"Uploaded {len(files)} files to {repo}\")\n    before = run(sbx, \"npm test\").stdout\n    print(f\"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed\")\n\n    if agent == \"codex\":\n        # Codex takes its base URL from a model provider entry in its config file.\n        url = base_url or \"https://api.openai.com/v1\"\n        config = (\n            'model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\n'\n            f'base_url = \"{url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n'\n        )\n        sbx.files.write(\"/home/user/.codex/config.toml\", config, user=\"user\")\n    print(f\"Running {spec['command']}\")\n    result = run(sbx, spec[\"command\"], timeout=240)\n    print(f\"{agent} says: {result.stdout.strip()}\")\n\n    # Check the agent's work yourself instead of trusting its last message.\n    after = run(sbx, \"npm test\").stdout\n    print(f\"Tests after: {count(after, 'pass')} passed, {count(after, 'fail')} failed\")\n    print(run(sbx, \"git diff\").stdout)\n"
+                }
+              ]
+            },
+            {
+              "id": "codex-typescript",
+              "label": "TypeScript, Codex",
+              "runtime": "typescript",
+              "model": "openai",
+              "dir": "typescript",
+              "run": "npm install && node index.ts codex",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { readdirSync, readFileSync } from \"node:fs\";\nimport { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\n// Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n// credential that agent needs, and `baseUrl` the variable a gateway's URL goes in.\nconst agents: Record<string, { command: string; key: string; baseUrl: string }> = {\n  claude: {\n    command: `claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n  codex: {\n    command: `codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"`,\n    key: \"OPENAI_API_KEY\",\n    baseUrl: \"OPENAI_BASE_URL\",\n  },\n  opencode: {\n    command: `opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n};\nconst agent = process.argv[2] ?? \"claude\"; // node index.ts codex or node index.ts opencode runs another agent\nconst spec = agents[agent];\nif (!spec) throw new Error(`Unknown agent \"${agent}\"; choose one of: ${Object.keys(agents).join(\", \")}`);\n\nconst task = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\";\nconst repo = \"/home/user/repo\";\n// Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nconst secrets = { [spec.key]: process.env[spec.key] ?? \"\" };\nconst envs: Record<string, string> = {};\nconst baseUrl = process.env[spec.baseUrl];\n// OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.\nif (baseUrl) envs[spec.baseUrl] = agent === \"opencode\" ? `${baseUrl.replace(/\\/$/, \"\")}/v1` : baseUrl;\n\n// Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even when\n// it exits non-zero, since failing tests are useful output.\nasync function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {\n  return sbx.commands.run(command, { cwd: repo, user: \"user\", envs: { TASK: task }, timeoutMs }).catch((e) => {\n    if (e instanceof CommandExitError) return e;\n    throw e;\n  });\n}\nconst count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\\\d+)$`, \"m\"))?.[1];\n\nconst sbx = await Sandbox.create(agent, { envs, secrets, timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const local = new URL(\"../repo/\", import.meta.url);\n  const files = readdirSync(local);\n  for (const name of files) {\n    await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), \"utf8\"), { user: \"user\" });\n  }\n  await run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\");\n  console.log(`Uploaded ${files.length} files to ${repo}`);\n  const before = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests before: ${count(before, \"pass\")} passed, ${count(before, \"fail\")} failed`);\n\n  if (agent === \"codex\") {\n    // Codex takes its base URL from a model provider entry in its config file.\n    const url = baseUrl ?? \"https://api.openai.com/v1\";\n    const config = `model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\nbase_url = \"${url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n`;\n    await sbx.files.write(\"/home/user/.codex/config.toml\", config, { user: \"user\" });\n  }\n  console.log(`Running ${spec.command}`);\n  const result = await run(sbx, spec.command, 240_000);\n  console.log(`${agent} says: ${result.stdout.trim()}`);\n\n  // Check the agent's work yourself instead of trusting its last message.\n  const after = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests after: ${count(after, \"pass\")} passed, ${count(after, \"fail\")} failed`);\n  console.log((await run(sbx, \"git diff\")).stdout);\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "opencode-python",
+              "label": "Python, OpenCode",
+              "runtime": "python",
+              "model": "anthropic",
+              "dir": "python",
+              "run": "uv run main.py opencode",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport os\nimport re\nimport sys\nfrom pathlib import Path\n\nfrom blinkvm import CommandExitException, Sandbox\n\n# Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n# credential that agent needs, and `base_url` the variable a gateway's URL goes in.\nagents = {\n    \"claude\": {\n        \"command\": 'claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n    \"codex\": {\n        \"command\": 'codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"',\n        \"key\": \"OPENAI_API_KEY\",\n        \"base_url\": \"OPENAI_BASE_URL\",\n    },\n    \"opencode\": {\n        \"command\": 'opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n}\nagent = sys.argv[1] if len(sys.argv) > 1 else \"claude\"  # uv run main.py codex or uv run main.py opencode\nif agent not in agents:\n    raise SystemExit(f'Unknown agent \"{agent}\"; choose one of: {\", \".join(agents)}')\nspec = agents[agent]\n\ntask = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\"\nrepo = \"/home/user/repo\"\n# Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nsecrets = {spec[\"key\"]: os.environ.get(spec[\"key\"], \"\")}\nenvs = {}\nbase_url = os.environ.get(spec[\"base_url\"])\nif base_url:\n    # OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.\n    envs[spec[\"base_url\"]] = base_url.rstrip(\"/\") + \"/v1\" if agent == \"opencode\" else base_url\n\n\ndef run(sbx, command, timeout=60):\n    \"\"\"Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even\n    when it exits non-zero, since failing tests are useful output.\"\"\"\n    try:\n        return sbx.commands.run(command, cwd=repo, user=\"user\", envs={\"TASK\": task}, timeout=timeout)\n    except CommandExitException as e:\n        return e\n\n\ndef count(out, word):\n    m = re.search(rf\"^# {word} (\\d+)$\", out, re.M)\n    return m and m.group(1)\n\n\nwith Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    local = Path(__file__).parent.parent / \"repo\"\n    files = sorted(p for p in local.iterdir() if p.is_file())\n    for f in files:\n        sbx.files.write(f\"{repo}/{f.name}\", f.read_text(), user=\"user\")\n    run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\")\n    print(f\"Uploaded {len(files)} files to {repo}\")\n    before = run(sbx, \"npm test\").stdout\n    print(f\"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed\")\n\n    if agent == \"codex\":\n        # Codex takes its base URL from a model provider entry in its config file.\n        url = base_url or \"https://api.openai.com/v1\"\n        config = (\n            'model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\n'\n            f'base_url = \"{url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n'\n        )\n        sbx.files.write(\"/home/user/.codex/config.toml\", config, user=\"user\")\n    print(f\"Running {spec['command']}\")\n    result = run(sbx, spec[\"command\"], timeout=240)\n    print(f\"{agent} says: {result.stdout.strip()}\")\n\n    # Check the agent's work yourself instead of trusting its last message.\n    after = run(sbx, \"npm test\").stdout\n    print(f\"Tests after: {count(after, 'pass')} passed, {count(after, 'fail')} failed\")\n    print(run(sbx, \"git diff\").stdout)\n"
                 }
               ]
             }
@@ -1006,10 +949,10 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 4.1,
-              "typescript": 3.2
+              "python": 4.4,
+              "typescript": 2.8
             },
-            "costUsdAtMost": 0.000047,
+            "costUsdAtMost": 0.000049,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -1020,7 +963,7 @@
             "Anthropic"
           ],
           "verifiedOn": null,
-          "output": "Sandbox h-fe73c71d4011-d7d72e0446742bf9 is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\n> read_file slugify.test.js\n> read_file slugify.js\n> write_file slugify.js\n> run_command npm test\nClaude: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
+          "output": "Sandbox h-ccedbe231a4c-a980e91a1c8677b9 is ready\nUploaded 3 files to /home/user/repo\nTests before: 1 passed, 1 failed\n> read_file slugify.test.js\n> read_file slugify.js\n> write_file slugify.js\n> run_command npm test\nClaude: Fixed slugify: every run of characters that are not letters or digits now becomes one dash, and dashes at the ends are dropped. Both tests pass.\nTests after: 2 passed, 0 failed\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
           "how": [
             "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
             "Three tools give Claude a repository: `read_file` and `write_file` map to `files.read` and `files.write`, and `run_command` maps to `commands.run` in the repo folder.",
@@ -1029,8 +972,8 @@
           ],
           "next": [
             {
-              "title": "Run Claude Code on a repo in a sandbox and get the diff back",
-              "href": "../claude-code-headless/"
+              "title": "Run Claude Code, Codex or OpenCode on a repo in a sandbox",
+              "href": "../agent-cli/"
             },
             {
               "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
@@ -1094,21 +1037,21 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 6,
-              "typescript": 5.8
+              "python": 5.4,
+              "typescript": 5.4
             },
-            "costUsdAtMost": 0.000278,
+            "costUsdAtMost": 0.000255,
             "sandboxes": 3,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 6 s",
+          "timeLabel": "about 5 s",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
             "Anthropic"
           ],
           "verifiedOn": null,
-          "output": "Candidate 1 tries: Trim the title, then replace each space with a dash.\nCandidate 2 tries: Remove punctuation, then replace each space with a dash.\nCandidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.\nCandidate 2: sandbox h-6d76fd5e24ee-aa9dd06d99436dcc is ready\nCandidate 1: sandbox h-6d76fd5e24ee-8aab446d1eb21af0 is ready\nCandidate 3: sandbox h-6d76fd5e24ee-64c9d897a6e4d094 is ready\nCandidate 1: 1 passed, 1 failed, rejected\nCandidate 2: 1 passed, 1 failed, rejected\nCandidate 3: 2 passed, 0 failed, kept\nKept the patch from candidate 3:\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
+          "output": "Candidate 1 tries: Trim the title, then replace each space with a dash.\nCandidate 2 tries: Remove punctuation, then replace each space with a dash.\nCandidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.\nCandidate 2: sandbox h-a89d9e2ff1d1-4edd93ec9a4fcd30 is ready\nCandidate 1: sandbox h-a89d9e2ff1d1-6780f44859b516a3 is ready\nCandidate 3: sandbox h-a89d9e2ff1d1-ce836f0aa77470a6 is ready\nCandidate 1: 1 passed, 1 failed, rejected\nCandidate 2: 1 passed, 1 failed, rejected\nCandidate 3: 2 passed, 0 failed, kept\nKept the patch from candidate 3:\ndiff --git a/slugify.js b/slugify.js\nindex 4874ae3..b0443f9 100644\n--- a/slugify.js\n+++ b/slugify.js\n@@ -1,4 +1,4 @@\n // Turns a title into a URL slug: \"Hello, World!\" becomes \"hello-world\".\n export function slugify(title) {\n-  return title.toLowerCase().replaceAll(\" \", \"-\");\n+  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n }",
           "how": [
             "[`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, its own approach, and your key through `secrets`, masked as `[REDACTED]` in output.",
             "`Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.",
@@ -1116,8 +1059,8 @@
           ],
           "next": [
             {
-              "title": "Run Claude Code on a repo in a sandbox and get the diff back",
-              "href": "../claude-code-headless/"
+              "title": "Run Claude Code, Codex or OpenCode on a repo in a sandbox",
+              "href": "../agent-cli/"
             },
             {
               "title": "Build a coding agent that edits, runs and tests code",

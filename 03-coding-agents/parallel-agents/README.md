@@ -8,7 +8,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 6 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -203,9 +203,9 @@ print(f"Kept the patch from candidate {kept['n']}:\n{kept['diff']}")
 Candidate 1 tries: Trim the title, then replace each space with a dash.
 Candidate 2 tries: Remove punctuation, then replace each space with a dash.
 Candidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.
-Candidate 2: sandbox h-6d76fd5e24ee-aa9dd06d99436dcc is ready
-Candidate 1: sandbox h-6d76fd5e24ee-8aab446d1eb21af0 is ready
-Candidate 3: sandbox h-6d76fd5e24ee-64c9d897a6e4d094 is ready
+Candidate 2: sandbox h-a89d9e2ff1d1-4edd93ec9a4fcd30 is ready
+Candidate 1: sandbox h-a89d9e2ff1d1-6780f44859b516a3 is ready
+Candidate 3: sandbox h-a89d9e2ff1d1-ce836f0aa77470a6 is ready
 Candidate 1: 1 passed, 1 failed, rejected
 Candidate 2: 1 passed, 1 failed, rejected
 Candidate 3: 2 passed, 0 failed, kept
@@ -232,7 +232,7 @@ In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.js
 
 ## Next steps
 
-- [Run Claude Code on a repo in a sandbox and get the diff back](../claude-code-headless/)
+- [Run Claude Code, Codex or OpenCode on a repo in a sandbox](../agent-cli/)
 - [Build a coding agent that edits, runs and tests code](../build-a-coding-agent/)
 - [Run coding agents](https://blinkvm.dev/docs/sandboxes/coding-agents/)
 

@@ -12,24 +12,23 @@ from blinkvm import CommandExitException, Sandbox
 # Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one
 # credential that agent needs, and `base_url` the variable a gateway's URL goes in.
 agents = {
+    "claude": {
+        "command": 'claude -p "$TASK" --model claude-opus-5-5 --dangerously-skip-permissions',
+        "key": "ANTHROPIC_API_KEY",
+        "base_url": "ANTHROPIC_BASE_URL",
+    },
     "codex": {
         "command": 'codex exec --dangerously-bypass-approvals-and-sandbox "$TASK"',
         "key": "OPENAI_API_KEY",
         "base_url": "OPENAI_BASE_URL",
     },
-    "claude": {
-        "command": 'claude -p "$TASK" --dangerously-skip-permissions',
-        "key": "ANTHROPIC_API_KEY",
-        "base_url": "ANTHROPIC_BASE_URL",
-    },
-    "gemini": {"command": 'gemini -p "$TASK" --yolo', "key": "GEMINI_API_KEY"},
     "opencode": {
         "command": 'opencode run -m anthropic/claude-opus-5-5 --auto "$TASK"',
         "key": "ANTHROPIC_API_KEY",
         "base_url": "ANTHROPIC_BASE_URL",
     },
 }
-agent = sys.argv[1] if len(sys.argv) > 1 else "codex"  # uv run main.py claude, gemini or opencode runs another agent
+agent = sys.argv[1] if len(sys.argv) > 1 else "claude"  # uv run main.py codex or uv run main.py opencode
 if agent not in agents:
     raise SystemExit(f'Unknown agent "{agent}"; choose one of: {", ".join(agents)}')
 spec = agents[agent]
@@ -39,12 +38,15 @@ repo = "/home/user/repo"
 # Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.
 secrets = {spec["key"]: os.environ.get(spec["key"], "")}
 envs = {}
-if spec.get("base_url") and os.environ.get(spec["base_url"]):
-    envs[spec["base_url"]] = os.environ[spec["base_url"]]
+base_url = os.environ.get(spec["base_url"])
+if base_url:
+    # OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.
+    envs[spec["base_url"]] = base_url.rstrip("/") + "/v1" if agent == "opencode" else base_url
 
 
 def run(sbx, command, timeout=60):
-    """Returns a command's result even when it exits non-zero, since failing tests are useful output."""
+    """Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even
+    when it exits non-zero, since failing tests are useful output."""
     try:
         return sbx.commands.run(command, cwd=repo, user="user", envs={"TASK": task}, timeout=timeout)
     except CommandExitException as e:
@@ -69,10 +71,10 @@ with Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:
 
     if agent == "codex":
         # Codex takes its base URL from a model provider entry in its config file.
-        base_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
+        url = base_url or "https://api.openai.com/v1"
         config = (
             'model_provider = "api"\n\n[model_providers.api]\nname = "OpenAI API"\n'
-            f'base_url = "{base_url}"\nenv_key = "OPENAI_API_KEY"\nwire_api = "responses"\n'
+            f'base_url = "{url}"\nenv_key = "OPENAI_API_KEY"\nwire_api = "responses"\n'
         )
         sbx.files.write("/home/user/.codex/config.toml", config, user="user")
     print(f"Running {spec['command']}")

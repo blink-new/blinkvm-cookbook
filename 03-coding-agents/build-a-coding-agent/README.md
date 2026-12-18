@@ -224,7 +224,7 @@ with Sandbox.create(timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-fe73c71d4011-d7d72e0446742bf9 is ready
+Sandbox h-ccedbe231a4c-a980e91a1c8677b9 is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 > read_file slugify.test.js
@@ -256,7 +256,7 @@ In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.js
 
 ## Next steps
 
-- [Run Claude Code on a repo in a sandbox and get the diff back](../claude-code-headless/)
+- [Run Claude Code, Codex or OpenCode on a repo in a sandbox](../agent-cli/)
 - [Race coding agents in parallel sandboxes and keep the patch that passes](../parallel-agents/)
 - [Run commands](https://blinkvm.dev/docs/sandboxes/commands/)
 
