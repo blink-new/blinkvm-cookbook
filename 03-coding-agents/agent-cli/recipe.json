@@ -1,7 +1,7 @@
 {
   "title": "Run Claude Code, Codex or OpenCode on a repo in a sandbox",
   "summary": "Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a sandbox made from that agent's template, then check the tests and print the diff.",
-  "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff.",
+  "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.",
   "order": 1,
   "tags": [
     "claude code",
@@ -10,10 +10,6 @@
     "coding agent"
   ],
   "modelReach": "sandbox",
-  "exports": [
-    "ANTHROPIC_API_KEY=sk-ant-...   # Claude Code (the default) and OpenCode",
-    "OPENAI_API_KEY=sk-...          # Codex"
-  ],
   "expect": [
     "^Sandbox \\S+ is ready$",
     "^Uploaded 3 files to /home/user/repo$",
@@ -187,12 +183,12 @@
   },
   "measured": {
     "runSeconds": {
-      "claude-python": 6,
-      "claude-typescript": 5.5,
-      "codex-typescript": 6.1,
-      "opencode-python": 22.8
+      "claude-python": 6.5,
+      "claude-typescript": 6.3,
+      "codex-typescript": 6.7,
+      "opencode-python": 8.7
     },
-    "costUsdAtMost": 0.000362,
+    "costUsdAtMost": 0.000136,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

@@ -79,9 +79,13 @@ with Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:
         sbx.files.write("/home/user/.codex/config.toml", config, user="user")
     print(f"Running {spec['command']}")
     result = run(sbx, spec["command"], timeout=240)
+    if result.exit_code != 0:
+        raise SystemExit(f"{agent} exited with code {result.exit_code}:\n{(result.stderr or result.stdout)[-2000:]}")
     print(f"{agent} says: {result.stdout.strip()}")
 
     # Check the agent's work yourself instead of trusting its last message.
-    after = run(sbx, "npm test").stdout
-    print(f"Tests after: {count(after, 'pass')} passed, {count(after, 'fail')} failed")
+    after = run(sbx, "npm test")
+    print(f"Tests after: {count(after.stdout, 'pass')} passed, {count(after.stdout, 'fail')} failed")
     print(run(sbx, "git diff").stdout)
+    if after.exit_code != 0:
+        raise SystemExit(f"npm test still fails after {agent}'s change (exit code {after.exit_code})")

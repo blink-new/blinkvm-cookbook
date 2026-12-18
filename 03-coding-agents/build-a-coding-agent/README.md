@@ -8,7 +8,7 @@ Claude reads a repo, writes a fix and runs the tests through three tools you run
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -224,7 +224,7 @@ with Sandbox.create(timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-6facc05f3187-ccc6643c07c955d6 is ready
+Sandbox h-e67a09daf5ce-8da7f5467102394f is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 > read_file slugify.test.js

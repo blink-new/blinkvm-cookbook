@@ -2,13 +2,13 @@
 
 Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a sandbox made from that agent's template, then check the tests and print the diff.
 
-**Done when:** it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff.
+**Done when:** it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.
 
 ![What the recipe prints](assets/output.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 25 s | under $0.001 | TypeScript, Python, TypeScript, Codex, Python, OpenCode | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 9 s | under $0.001 | TypeScript, Python, TypeScript, Codex, Python, OpenCode | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -16,8 +16,6 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
 
    ```sh
    export BLINK_SANDBOX_API_KEY=odr_sk_...
-   export ANTHROPIC_API_KEY=sk-ant-...   # Claude Code (the default) and OpenCode
-   export OPENAI_API_KEY=sk-...          # Codex
    ```
 
 2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- agent-cli` runs every variant with the same fixed model reply CI uses.
@@ -107,12 +105,16 @@ try {
   }
   console.log(`Running ${spec.command}`);
   const result = await run(sbx, spec.command, 240_000);
+  if (result.exitCode !== 0) {
+    throw new Error(`${agent} exited with code ${result.exitCode}:\n${(result.stderr || result.stdout).slice(-2000)}`);
+  }
   console.log(`${agent} says: ${result.stdout.trim()}`);
 
   // Check the agent's work yourself instead of trusting its last message.
-  const after = (await run(sbx, "npm test")).stdout;
-  console.log(`Tests after: ${count(after, "pass")} passed, ${count(after, "fail")} failed`);
+  const after = await run(sbx, "npm test");
+  console.log(`Tests after: ${count(after.stdout, "pass")} passed, ${count(after.stdout, "fail")} failed`);
   console.log((await run(sbx, "git diff")).stdout);
+  if (after.exitCode !== 0) throw new Error(`npm test still fails after ${agent}'s change (exit code ${after.exitCode})`);
 } finally {
   await sbx.kill();
 }
@@ -203,12 +205,16 @@ with Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:
         sbx.files.write("/home/user/.codex/config.toml", config, user="user")
     print(f"Running {spec['command']}")
     result = run(sbx, spec["command"], timeout=240)
+    if result.exit_code != 0:
+        raise SystemExit(f"{agent} exited with code {result.exit_code}:\n{(result.stderr or result.stdout)[-2000:]}")
     print(f"{agent} says: {result.stdout.strip()}")
 
     # Check the agent's work yourself instead of trusting its last message.
-    after = run(sbx, "npm test").stdout
-    print(f"Tests after: {count(after, 'pass')} passed, {count(after, 'fail')} failed")
+    after = run(sbx, "npm test")
+    print(f"Tests after: {count(after.stdout, 'pass')} passed, {count(after.stdout, 'fail')} failed")
     print(run(sbx, "git diff").stdout)
+    if after.exit_code != 0:
+        raise SystemExit(f"npm test still fails after {agent}'s change (exit code {after.exit_code})")
 ```
 
 </details>
@@ -216,7 +222,7 @@ with Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-5a6e12405df8-8ebd304e68ac4b5a is ready
+Sandbox h-f1f4f3d671c1-ac5717281668e2a7 is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 Running claude -p "$TASK" --model claude-opus-5-5 --dangerously-skip-permissions
@@ -255,12 +261,10 @@ In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.js
 ```text
 Run the BlinkVM cookbook recipe "Run Claude Code, Codex or OpenCode on a repo in a sandbox" and show me the result.
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-   Then: export ANTHROPIC_API_KEY=sk-ant-...   # Claude Code (the default) and OpenCode
-   Then: export OPENAI_API_KEY=sk-...          # Codex
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript
 3. npm install && node index.ts
    If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli
-4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff.
+4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.
 Then explain how typescript/index.ts works and how I would use it in my project.
 ```
 

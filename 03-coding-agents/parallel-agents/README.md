@@ -2,7 +2,7 @@
 
 Run three Claude Code agents at once, one sandbox each, with a different approach each; run the tests on every patch and keep the one that passes.
 
-**Done when:** it prints `Candidate 1: 1 passed, 1 failed, rejected`, the same for candidate 2, `Candidate 3: 2 passed, 0 failed, kept` and the kept diff.
+**Done when:** it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.
 
 ![What the recipe prints](assets/output.svg)
 
@@ -203,9 +203,9 @@ print(f"Kept the patch from candidate {kept['n']}:\n{kept['diff']}")
 Candidate 1 tries: Trim the title, then replace each space with a dash.
 Candidate 2 tries: Remove punctuation, then replace each space with a dash.
 Candidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.
-Candidate 2: sandbox h-a249d984c2f5-4e81c0edcb3ef581 is ready
-Candidate 1: sandbox h-a249d984c2f5-3c8d2247c77969b0 is ready
-Candidate 3: sandbox h-a249d984c2f5-9580ac0703585ee5 is ready
+Candidate 1: sandbox h-8640472b76d0-0eb191b26515c5d5 is ready
+Candidate 3: sandbox h-8640472b76d0-f78bc7f440bedb02 is ready
+Candidate 2: sandbox h-8640472b76d0-2064de9e911c1e06 is ready
 Candidate 1: 1 passed, 1 failed, rejected
 Candidate 2: 1 passed, 1 failed, rejected
 Candidate 3: 2 passed, 0 failed, kept
@@ -229,6 +229,7 @@ In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.js
 - [`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, its own approach, and your key through `secrets`, masked as `[REDACTED]` in output.
 - `Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.
 - After each agent finishes, the program puts the original test file back and runs `npm test`. It keeps the first patch where `npm test` exits 0, every original test passes and `git diff` is not empty; it rejects the others, and every sandbox is deleted.
+- With your own key, Claude writes each patch, so any candidate can win, or none (then the program exits with an error). In CI, a scripted model makes candidates 1 and 2 fail a test and candidate 3 pass both.
 
 ## Next steps
 
@@ -245,7 +246,7 @@ Run the BlinkVM cookbook recipe "Race coding agents in parallel sandboxes and ke
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/parallel-agents/typescript
 3. npm install && node index.ts
    If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- parallel-agents
-4. Done when: it prints `Candidate 1: 1 passed, 1 failed, rejected`, the same for candidate 2, `Candidate 3: 2 passed, 0 failed, kept` and the kept diff.
+4. Done when: it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.
 Then explain how typescript/index.ts works and how I would use it in my project.
 ```
 
