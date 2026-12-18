@@ -123,7 +123,7 @@ Run GitHub Actions jobs on BlinkVM runners by changing one line, and keep Docker
 Bring code written for another sandbox provider to BlinkVM. Step-by-step guides for each provider are at [blinkvm.dev/docs/migrate](https://blinkvm.dev/docs/migrate/).
 
 - [Run your existing E2B code on BlinkVM by changing two settings](11-migrate/from-e2b/): Point unchanged E2B SDK code at BlinkVM with two environment variables: it creates a sandbox, runs a command, writes a file, runs code and kills it. <sub>TypeScript, Python</sub>
-- [Keep your framework's E2B integration and run it on BlinkVM](11-migrate/framework-e2b-integrations/): Inspect AI, smolagents, the OpenAI Agents SDK and NeMo Gym each ship an E2B sandbox integration; two environment variables point it at BlinkVM with no code change. <sub>Inspect AI, smolagents, OpenAI Agents, NeMo Gym</sub>
+- [Keep your framework's E2B integration and run it on BlinkVM](11-migrate/framework-e2b-integrations/): Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on BlinkVM with two settings; OpenAI Agents also needs E2B_VALIDATE_API_KEY=false. <sub>Inspect AI, smolagents, OpenAI Agents, NeMo Gym</sub>
 
 ## How every recipe is tested
 

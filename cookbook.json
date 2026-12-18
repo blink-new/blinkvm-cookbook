@@ -2455,19 +2455,19 @@
           "imageAlt": "Step chart of rollouts finished over time: 24 rollouts, 8 sandboxes at a time, all finished in about 10 seconds",
           "measured": {
             "runSeconds": {
-              "python": 23.1,
-              "typescript": 17.5
+              "python": 18.9,
+              "typescript": 19.6
             },
-            "costUsdAtMost": 0.003409,
+            "costUsdAtMost": 0.003439,
             "sandboxes": 25,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 25 s",
+          "timeLabel": "about 20 s",
           "costLabel": "under $0.004",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Warm sandbox h-a1008e7c91e9-290f156772985592 saved as a snapshot in 6.9 s\nRollouts: 24 finished, 0 failed, in 10.3 s (2.3 rollouts/s, 8 at a time)\nMean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)\nStart from snapshot p50: 1217 ms, p95: 1530 ms\nSandbox cost: $0.0013 for 79 sandbox-seconds\nSaved rollouts.png",
+          "output": "Warm sandbox h-6d76fd5e24ee-69e2d97811d1dd0b saved as a snapshot in 6.8 s\nRollouts: 24 finished, 0 failed, in 10.9 s (2.2 rollouts/s, 8 at a time)\nMean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)\nStart from snapshot p50: 1351 ms, p95: 1681 ms\nSandbox cost: $0.0013 for 84 sandbox-seconds\nSaved rollouts.png",
           "how": [
             "One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.",
             "Each rollout calls `AsyncSandbox.create` (TypeScript: `Sandbox.create`) with `snapshot` set, writes its candidate with `files.write`, runs pytest with `commands.run`, and kills the sandbox. The reward is the share of the 4 tests that pass. The snapshot is deleted at the end.",
@@ -2541,9 +2541,9 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 21.6
+              "python": 21.8
             },
-            "costUsdAtMost": 0.00169,
+            "costUsdAtMost": 0.001707,
             "sandboxes": 5,
             "date": "2026-12-18"
           },
@@ -2552,7 +2552,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Completion 2: 2 of 4 tests passed, reward 0.5\nCompletion 1: 4 of 4 tests passed, reward 1.0\nCompletion 4: 4 of 4 tests passed, reward 1.0\nCompletion 5: 0 of 4 tests passed, reward 0.0\nCompletion 3: 0 of 4 tests passed (timeout), reward 0.0\nRewards: [1.0, 0.5, 0.0, 1.0, 0.0]",
+          "output": "Completion 2: 2 of 4 tests passed, reward 0.5\nCompletion 5: 0 of 4 tests passed, reward 0.0\nCompletion 4: 4 of 4 tests passed, reward 1.0\nCompletion 1: 4 of 4 tests passed, reward 1.0\nCompletion 3: 0 of 4 tests passed (timeout), reward 0.0\nRewards: [1.0, 0.5, 0.0, 1.0, 0.0]",
           "how": [
             "`unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`) as keyword arguments and expects one float per completion. It is `async`, which TRL supports, so the completions are graded at once.",
             "Each completion gets a fresh sandbox with `allow_internet_access=False`. Its code, taken from the fenced Python block, goes to `/home/user/work`; the grader goes to `/opt/grade` with `files.write(..., user=\"root\")`, a folder the completion cannot read or write.",
@@ -2611,22 +2611,22 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 86.1
+              "python": 77.6
             },
-            "costUsdAtMost": 0.001518,
+            "costUsdAtMost": 0.001512,
             "sandboxes": 2,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 85 s",
+          "timeLabel": "about 80 s",
           "costLabel": "under $0.002",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM\nDeleted template harbor-fix-git-c953bdd907df, which this run built\nTask fix-git ran in BlinkVM sandbox h-a89d9e2ff1d1-48fe91e5475a5cd9\nSetup 58.3 s, solution 0.7 s, tests 5.5 s\nOracle solution reward: 1.0",
+          "output": "Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM\nDeleted template harbor-fix-git-c953bdd907df, which this run built\nTask fix-git ran in BlinkVM sandbox h-b4d442872c61-4ab1fe89946aad70\nSetup 58.7 s, solution 0.6 s, tests 7.6 s\nOracle solution reward: 1.0",
           "how": [
             "Harbor's BlinkVM environment is in review upstream ([harbor-framework/harbor#4890](https://github.com/harbor-framework/harbor/pull/4890)). Until it merges, the script header installs Harbor from that pull request's branch, pinned to commit `dd141fc9`.",
             "`harbor run -d terminal-bench@2.0 -i fix-git -a oracle` builds a BlinkVM template from the task's image (about a minute the first time), starts a sandbox from it, applies the task's reference solution, and runs the task's tests. The `oracle` agent calls no model.",
-            "`blinkvm_builds.py` is Harbor's BlinkVM environment plus a record of each template build it starts: the name and `buildSandboxId` from the build call's answer. Afterwards `Template.delete` removes only a template created during this run that still holds that build; templates that existed before are left alone. Drop the delete loop to keep the template, and later runs start in about 2 s.",
+            "`blinkvm_builds.py` is Harbor's BlinkVM environment plus a record of each template build it starts: the name and `buildSandboxId` from the build call's answer. Before the run, a read-only `Template.list()` notes which `harbor-` templates already exist. Afterwards `Template.delete` removes only a template that was absent before and still holds this run's build; one that existed before is never deleted. Drop the delete loop to keep the template, and later runs start in about 2 s.",
             "To grade a real agent, swap `-a oracle` for an agent such as `-a claude-code -m <model>`, and raise `-n` to run many trials at once."
           ],
           "next": [
@@ -2658,7 +2658,7 @@
               "files": [
                 {
                   "name": "main.py",
-                  "code": "# /// script\n# requires-python = \">=3.12\"\n# dependencies = [\n#   \"blinkvm==1.0.6\",\n#   \"harbor[blinkvm] @ git+https://github.com/blink-new/harbor@dd141fc940bd98e500ceb0739681455dda0d219b\",\n# ]\n# ///\n# Harbor's BlinkVM environment is in review upstream (harbor-framework/harbor#4890), so this installs Harbor from\n# that pull request's branch, pinned to one commit.\nimport json\nimport os\nimport subprocess\nimport sys\nimport tempfile\nimport time\nfrom datetime import datetime\nfrom pathlib import Path\n\nfrom blinkvm import Template\n\nTASK = \"fix-git\"\nhere = Path(__file__).resolve().parent\njobs = Path(tempfile.mkdtemp())\nbuilds = jobs / \"builds.jsonl\"\nenv = {**os.environ, \"HARBOR_BUILDS_FILE\": str(builds),\n       \"PYTHONPATH\": os.pathsep.join(filter(None, [str(here), os.environ.get(\"PYTHONPATH\")]))}\nstarted_ms = time.time() * 1000\nprint(f\"Running Terminal-Bench 2.0 task {TASK} with Harbor's oracle agent on BlinkVM\")\ntry:\n    # Harbor builds a template from the task's image the first time and reuses it after that.\n    run = subprocess.run(\n        [Path(sys.executable).parent / \"harbor\", \"run\", \"-d\", \"terminal-bench@2.0\", \"-i\", TASK, \"-a\", \"oracle\",\n         \"-e\", \"blinkvm_builds:RecordingBlinkVMEnvironment\", \"-n\", \"1\", \"-o\", jobs, \"--job-name\", \"job\", \"-y\", \"-q\"],\n        capture_output=True, text=True, env=env,\n    )\n    if run.returncode != 0:\n        sys.exit(f\"harbor run failed:\\n{run.stdout}\\n{run.stderr}\")\nfinally:\n    # Delete only a template this run created, and only while it still holds this run's build. A template that existed\n    # before is left alone. Drop this loop to keep the template: the next run then starts in about 2 s.\n    for line in builds.read_text().splitlines() if builds.exists() else []:\n        built = json.loads(line)\n        info = Template.get_info(built[\"name\"])\n        if info.get(\"buildSandboxId\") == built[\"buildSandboxId\"] and float(info.get(\"createdAt\") or 0) >= started_ms - 5000:\n            Template.delete(built[\"name\"])\n            print(f\"Deleted template {built['name']}, which this run built\")\n        else:\n            print(f\"Kept template {built['name']}: it is not a new template holding this run's build\")\n\nif not builds.exists():\n    print(\"Reused a template built by an earlier run\")\nfor trial in (jobs / \"job\").glob(f\"{TASK}__*/result.json\"):\n    r = json.loads(trial.read_text())\n    log = (trial.parent / \"trial.log\").read_text()\n    sandbox = next(line.split()[3] for line in log.splitlines() if line.startswith(\"Started BlinkVM sandbox\"))\n    took = {k: datetime.fromisoformat(r[k][\"finished_at\"]) - datetime.fromisoformat(r[k][\"started_at\"])\n            for k in (\"environment_setup\", \"agent_execution\", \"verifier\")}\n    print(f\"Task {r['task_name']} ran in BlinkVM sandbox {sandbox}\")\n    print(f\"Setup {took['environment_setup'].total_seconds():.1f} s, \"\n          f\"solution {took['agent_execution'].total_seconds():.1f} s, tests {took['verifier'].total_seconds():.1f} s\")\n    print(f\"Oracle solution reward: {r['verifier_result']['rewards']['reward']}\")\n"
+                  "code": "# /// script\n# requires-python = \">=3.12\"\n# dependencies = [\n#   \"blinkvm==1.0.6\",\n#   \"harbor[blinkvm] @ git+https://github.com/blink-new/harbor@dd141fc940bd98e500ceb0739681455dda0d219b\",\n# ]\n# ///\n# Harbor's BlinkVM environment is in review upstream (harbor-framework/harbor#4890), so this installs Harbor from\n# that pull request's branch, pinned to one commit.\nimport json\nimport os\nimport subprocess\nimport sys\nimport tempfile\nfrom datetime import datetime\nfrom pathlib import Path\n\nfrom blinkvm import Template\n\nTASK = \"fix-git\"\nhere = Path(__file__).resolve().parent\njobs = Path(tempfile.mkdtemp())\nbuilds = jobs / \"builds.jsonl\"\nenv = {**os.environ, \"HARBOR_BUILDS_FILE\": str(builds),\n       \"PYTHONPATH\": os.pathsep.join(filter(None, [str(here), os.environ.get(\"PYTHONPATH\")]))}\n# Harbor rebuilds a failed or stale template under its old name, so remember which of its templates exist already.\nexisted = {t[\"name\"] for t in Template.list() if t.get(\"name\", \"\").startswith(\"harbor-\")}\nprint(f\"Running Terminal-Bench 2.0 task {TASK} with Harbor's oracle agent on BlinkVM\")\ntry:\n    # Harbor builds a template from the task's image the first time and reuses it after that.\n    run = subprocess.run(\n        [Path(sys.executable).parent / \"harbor\", \"run\", \"-d\", \"terminal-bench@2.0\", \"-i\", TASK, \"-a\", \"oracle\",\n         \"-e\", \"blinkvm_builds:RecordingBlinkVMEnvironment\", \"-n\", \"1\", \"-o\", jobs, \"--job-name\", \"job\", \"-y\", \"-q\"],\n        capture_output=True, text=True, env=env,\n    )\n    if run.returncode != 0:\n        sys.exit(f\"harbor run failed:\\n{run.stdout}\\n{run.stderr}\")\nfinally:\n    # Delete only a template that did not exist before this run and still holds the build this run started. One that\n    # existed before is never deleted. Drop this loop to keep the template: the next run then starts in about 2 s.\n    for line in builds.read_text().splitlines() if builds.exists() else []:\n        built = json.loads(line)\n        if built[\"name\"] in existed:\n            print(f\"Kept template {built['name']}: it existed before this run\")\n        elif Template.get_info(built[\"name\"]).get(\"buildSandboxId\") == built[\"buildSandboxId\"]:\n            Template.delete(built[\"name\"])\n            print(f\"Deleted template {built['name']}, which this run built\")\n        else:\n            print(f\"Kept template {built['name']}: another build replaced this run's\")\n\nif not builds.exists():\n    print(\"Reused a template built by an earlier run\")\nfor trial in (jobs / \"job\").glob(f\"{TASK}__*/result.json\"):\n    r = json.loads(trial.read_text())\n    log = (trial.parent / \"trial.log\").read_text()\n    sandbox = next(line.split()[3] for line in log.splitlines() if line.startswith(\"Started BlinkVM sandbox\"))\n    took = {k: datetime.fromisoformat(r[k][\"finished_at\"]) - datetime.fromisoformat(r[k][\"started_at\"])\n            for k in (\"environment_setup\", \"agent_execution\", \"verifier\")}\n    print(f\"Task {r['task_name']} ran in BlinkVM sandbox {sandbox}\")\n    print(f\"Setup {took['environment_setup'].total_seconds():.1f} s, \"\n          f\"solution {took['agent_execution'].total_seconds():.1f} s, tests {took['verifier'].total_seconds():.1f} s\")\n    print(f\"Oracle solution reward: {r['verifier_result']['rewards']['reward']}\")\n"
                 },
                 {
                   "name": "blinkvm_builds.py",
@@ -3351,8 +3351,8 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 2,
-              "typescript": 1.9
+              "python": 1.6,
+              "typescript": 1.8
             },
             "costUsdAtMost": 0.000025,
             "sandboxes": 1,
@@ -3363,7 +3363,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox 1c4pfyp3bq0snyy8g64yxm9m is ready\nHello from Linux\nFile says: written with files.write\nrunCode result: 10100\nSandbox killed",
+          "output": "Sandbox 1c73u7xvcg6fggzpgcu94w6x is ready\nHello from Linux\nFile says: written with files.write\nrunCode result: 10100\nSandbox killed",
           "how": [
             "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. The E2B SDK then sends every call to BlinkVM; the code does not change.",
             "`Sandbox.create` starts the `code-interpreter-v1` template; `commands.run`, `files.write`, `files.read`, `runCode` (Python: `run_code`) and `kill` work as they do on E2B, and the kernel keeps `total` between cells.",
@@ -3423,7 +3423,7 @@
           "slug": "framework-e2b-integrations",
           "path": "11-migrate/framework-e2b-integrations",
           "title": "Keep your framework's E2B integration and run it on BlinkVM",
-          "summary": "Inspect AI, smolagents, the OpenAI Agents SDK and NeMo Gym each ship an E2B sandbox integration; two environment variables point it at BlinkVM with no code change.",
+          "summary": "Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on BlinkVM with two settings; OpenAI Agents also needs E2B_VALIDATE_API_KEY=false.",
           "done": "each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.",
           "tags": [
             "e2b",
@@ -3437,26 +3437,28 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "inspect-ai": 15.5,
-              "nemo-gym": 12.2,
-              "openai-agents": 5.6,
-              "smolagents": 4.6
+              "inspect-ai": 6.6,
+              "nemo-gym": 2.9,
+              "openai-agents": 3.3,
+              "smolagents": 2.9,
+              "ag2": 2.4,
+              "python": 6.6
             },
-            "costUsdAtMost": 0.000044,
+            "costUsdAtMost": 0.000041,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 15 s",
+          "timeLabel": "about 7 s",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
           "output": "Sandbox printed: 42\nEval status: success, accuracy 1.0",
           "how": [
-            "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. Each framework's E2B integration then creates its sandboxes on BlinkVM, with the framework code unchanged.",
+            "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. Inspect AI, smolagents and NeMo Gym need only those two settings; their E2B integrations then create sandboxes on BlinkVM, with the framework code unchanged.",
             "Inspect AI runs a task with `sandbox=\"e2b\"` from `inspect-sandboxes` and the built-in `mockllm/model`. smolagents runs a `CodeAgent` with `executor_type=\"e2b\"` and a scripted model.",
             "The OpenAI Agents SDK's `E2BSandboxClient` makes the session a `SandboxAgent` works in, and NeMo Gym's `E2BProvider` is the provider its YAML config selects.",
-            "Two version pins matter. `openai-agents[e2b]` pins `e2b` 2.31.0, which rejects a BlinkVM key before sending it, so that tab sets `E2B_VALIDATE_API_KEY=false` in code. NeMo Gym 0.7.0 works with `e2b` up to 2.52.1 and needs Python 3.13.14 or later, below 3.14."
+            "The OpenAI Agents tab also needs `E2B_VALIDATE_API_KEY=false`: `openai-agents[e2b]` pins `e2b` 2.31.0, whose client checks the key's format and rejects a BlinkVM key before sending it, so the tab sets it in code. NeMo Gym 0.7.0 works with `e2b` up to 2.52.1 and needs Python 3.13.14 or later, below 3.14."
           ],
           "next": [
             {
@@ -3472,7 +3474,7 @@
               "href": "https://blinkvm.dev/docs/migrate/e2b/"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Keep your framework's E2B integration and run it on BlinkVM\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   Then: export E2B_DOMAIN=blinkvm.dev\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/inspect-ai\n3. uv run main.py\n4. Done when: each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.\nThen explain how inspect-ai/main.py works and how I would use it in my project.",
+          "prompt": "Run the BlinkVM cookbook recipe \"Keep your framework's E2B integration and run it on BlinkVM\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   Then: export E2B_DOMAIN=blinkvm.dev\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/inspect-ai\n3. uv run main.py\n4. Done when: it prints `Sandbox printed: 42` and `Eval status: success, accuracy 1.0`.\nThen explain how inspect-ai/main.py works and how I would use it in my project.",
           "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   export E2B_DOMAIN=blinkvm.dev\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations\n   ```\n\n3. Run any variant:\n\n   - **Inspect AI** (uv): `cd inspect-ai && uv run main.py`. No uv? `cd inspect-ai && pip install inspect-ai==0.3.298 inspect-sandboxes==0.6.2 e2b==2.68.0 && python main.py`\n   - **smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `cd smolagents && pip install 'smolagents[e2b]==1.26.1' e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`\n   - **OpenAI Agents** (uv): `cd openai-agents && uv run main.py`. No uv? `cd openai-agents && pip install 'openai-agents[e2b]==0.27.0' && python main.py`\n   - **NeMo Gym** (uv): `cd nemo-gym && uv run main.py`. No uv? `cd nemo-gym && pip install 'nemo-gym[sandbox]==0.7.0' e2b==2.52.1 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/11-migrate/framework-e2b-integrations",

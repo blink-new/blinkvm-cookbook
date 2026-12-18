@@ -73,4 +73,4 @@
 ## Migrate
 
 - [Run your existing E2B code on BlinkVM by changing two settings](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/11-migrate/from-e2b/README.md): Point unchanged E2B SDK code at BlinkVM with two environment variables: it creates a sandbox, runs a command, writes a file, runs code and kills it. TypeScript, Python. Needs a BlinkVM key.
-- [Keep your framework's E2B integration and run it on BlinkVM](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/11-migrate/framework-e2b-integrations/README.md): Inspect AI, smolagents, the OpenAI Agents SDK and NeMo Gym each ship an E2B sandbox integration; two environment variables point it at BlinkVM with no code change. Python. Needs a BlinkVM key.
+- [Keep your framework's E2B integration and run it on BlinkVM](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/11-migrate/framework-e2b-integrations/README.md): Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on BlinkVM with two settings; OpenAI Agents also needs E2B_VALIDATE_API_KEY=false. Python. Needs a BlinkVM key.

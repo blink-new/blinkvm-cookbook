@@ -223,7 +223,7 @@ Run the BlinkVM cookbook recipe "Keep your framework's E2B integration and run i
    Then: export E2B_DOMAIN=blinkvm.dev
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/inspect-ai
 3. uv run main.py
-4. Done when: each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.
+4. Done when: it prints `Sandbox printed: 42` and `Eval status: success, accuracy 1.0`.
 Then explain how inspect-ai/main.py works and how I would use it in my project.
 ```
 
