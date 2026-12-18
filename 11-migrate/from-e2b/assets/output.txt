@@ -1,0 +1,5 @@
+Sandbox 1c4m38wv7kqjd46aoh5ou28f is ready
+Hello from Linux
+File says: written with files.write
+runCode result: 10100
+Sandbox killed
