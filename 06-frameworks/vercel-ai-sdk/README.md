@@ -76,7 +76,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-6facc05f3187-f0e0c06e00b51e10 is ready
+Sandbox h-962faaabee08-f0e0c0eeff7c0cc0 is ready
 Sandbox prints: 300
 Sandbox prints: 125
 Agent: The average fell from 300 ms to 125 ms, a drop of 175 ms.

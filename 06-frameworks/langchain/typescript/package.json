@@ -1,0 +1,17 @@
+{
+  "name": "blinkvm-cookbook-langchain",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@blinkdotnew/blinkvm": "1.0.6",
+    "@blinkdotnew/langchain-blinkvm": "0.1.0",
+    "@langchain/openai": "1.9.0",
+    "deepagents": "1.17.3"
+  }
+}

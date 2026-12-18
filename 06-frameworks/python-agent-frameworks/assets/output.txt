@@ -1,0 +1,3 @@
+Sandbox h-5a6e12405df8-f0e0c0457321cdb0 is ready
+Sandbox prints: 2 A17 B04
+Agent: Two order IDs repeat: A17 and B04.
