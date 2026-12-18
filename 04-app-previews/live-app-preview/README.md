@@ -8,7 +8,7 @@ Replace a React component in a running Vite project and share a signed link to a
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.
 
@@ -199,9 +199,9 @@ export default function App() {
 ## What you'll see
 
 ```text
-Sandbox h-5a6e12405df8-83b9f7e8cad9ce4e is ready
+Sandbox h-5a6e12405df8-550584be7ac6b4ad is ready
 Vite served: Coastal dusk
-Preview host: 5173-h-5a6e12405df8-83b9f7e8cad9ce4e.blinkvm.dev
+Preview host: 5173-h-5a6e12405df8-550584be7ac6b4ad.blinkvm.dev
 ```
 
 ## How it works

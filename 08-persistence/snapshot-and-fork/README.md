@@ -142,15 +142,15 @@ with Sandbox.create(timeout=300) as source:
 ## What you'll see
 
 ```text
-Source sandbox h-0f262e917937-f06462e08b353eb3
-Snapshot snap-80c484c064f046098f2d saved
-Fork A sandbox h-0f262e917937-507a960acc658341
+Source sandbox h-fe73c71d4011-254f61d2167dc2f4
+Snapshot snap-5f6cb888f8ce4f96bd5a saved
+Fork A sandbox h-fe73c71d4011-76e2948fff20c079
 Fork A starts with draft
-Fork B sandbox h-0f262e917937-8c7eb63d7539b565
+Fork B sandbox h-fe73c71d4011-c524fd116113d12a
 Fork B starts with draft
 After edits: A = blue, B = green, source = draft
 Source now reads revised
-Restored sandbox h-0f262e917937-e4c1fa3dd7f1dfa8
+Restored sandbox h-fe73c71d4011-64f3d3db9e20105d
 Restored snapshot reads draft
 ```
 

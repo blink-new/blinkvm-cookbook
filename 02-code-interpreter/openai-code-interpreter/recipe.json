@@ -65,10 +65,10 @@
   "imageAlt": "A bar chart the model's code drew in the sandbox: primes in each block of 100,000 numbers, from 9,592 below 100,000 down to 7,224 in the last block",
   "measured": {
     "runSeconds": {
-      "python": 1.8,
-      "typescript": 4.7
+      "python": 2.6,
+      "typescript": 1.2
     },
-    "costUsdAtMost": 0.000042,
+    "costUsdAtMost": 0.000018,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

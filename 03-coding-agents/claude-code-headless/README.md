@@ -8,7 +8,7 @@ Upload a repo with a failing test, run Claude Code headless in a `claude` sandbo
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 6 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -182,7 +182,7 @@ with Sandbox.create("claude", envs=envs, secrets=secrets, timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-48624497517b-883b8ac715aa5ab9 is ready
+Sandbox h-b4d442872c61-1dc5e416fcd76ce4 is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 > Read /home/user/repo/slugify.js

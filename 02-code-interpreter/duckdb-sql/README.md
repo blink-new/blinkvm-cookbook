@@ -150,14 +150,14 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-7ccb15b9c70bfa7e is ready
+Sandbox h-8640472b76d0-99a01aba0eff0cb2 is ready
 Wrote orders.parquet: 6.5 MB
 north   285,715 orders  $ 15,712,920.83  average $55.00
 east    285,714 orders  $ 15,712,786.68  average $54.99
 south   285,714 orders  $ 15,712,761.66  average $54.99
 west    142,857 orders  $  7,856,530.83  average $55.00
 Total  1,000,000 orders  $ 54,995,000.00
-Query took 9 ms
+Query took 10 ms
 ```
 
 ## How it works

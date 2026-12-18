@@ -44,7 +44,7 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 1.6,
+      "python": 1.1,
       "typescript": 0.8
     },
     "costUsdAtMost": 0.000016,

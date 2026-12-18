@@ -8,7 +8,7 @@ Ask an agent to calculate net sales from a CSV file that only its Python tool ca
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 2 s | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -116,7 +116,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-0f262e917937-f0e0c01925185d10 is ready
+Sandbox h-1c0bf86ed9b0-f0e0c054653837c0 is ready
 Sandbox prints: 18750
 Agent: Net sales were $187.50.
 ```

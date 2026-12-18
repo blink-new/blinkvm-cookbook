@@ -221,7 +221,7 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
 ## What you'll see
 
 ```text
-Sandbox h-5a6e12405df8-f0e0c0457321cdb0 is ready
+Sandbox h-6d76fd5e24ee-f0e0c0847bd55f80 is ready
 Sandbox prints: 2 A17 B04
 Agent: Two order IDs repeat: A17 and B04.
 ```

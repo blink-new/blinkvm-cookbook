@@ -8,7 +8,7 @@ Have a LangChain agent read a JSON inventory file and calculate how many noteboo
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 6 s | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -110,7 +110,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-e8c60bd7e3e49c92 is ready
+Sandbox h-a1008e7c91e9-f0e0c03428ad2260 is ready
 Sandbox prints: 13
 Agent: Order 13 more notebooks to reach 40.
 ```
