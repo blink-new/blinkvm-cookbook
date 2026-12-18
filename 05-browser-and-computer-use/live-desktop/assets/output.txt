@@ -1,0 +1,6 @@
+Sandbox h-a89d9e2ff1d1-265eba90bc231ed6 is ready
+Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080
+The preview URL serves noVNC: HTTP 200, page title "noVNC"
+Open the desktop in your browser:
+https://6080-h-a89d9e2ff1d1-265eba90bc231ed6.blinkvm.dev/vnc.html?odr_preview=<token>&autoconnect=true&resize=scale
+Sandbox deleted

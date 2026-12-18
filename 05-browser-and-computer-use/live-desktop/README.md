@@ -1,0 +1,192 @@
+# Watch and control a sandbox desktop from your browser
+
+Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC link, to watch an agent work or take over the mouse and keyboard.
+
+**Done when:** it prints `The preview URL serves noVNC: HTTP 200` and a link that opens the desktop in your browser.
+
+![The sandbox's Xfce desktop in a browser tab through noVNC, with a Mousepad window showing a note about the desktop](assets/result.png)
+
+| Runs in | Sandbox cost per run | Languages | You need |
+| --- | --- | --- | --- |
+| about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+
+## Run it
+
+1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).
+
+   ```sh
+   export BLINK_SANDBOX_API_KEY=odr_sk_...
+   ```
+
+2. Run it:
+
+   **TypeScript** (Node 22.18 or later)
+
+   ```sh
+   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
+   cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/typescript
+   npm install && node index.ts
+   ```
+
+   **Python** (uv)
+
+   ```sh
+   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
+   cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/python
+   uv run main.py
+   ```
+
+   No uv? `pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`
+
+## The code
+
+### TypeScript: `typescript/index.ts`
+
+```ts
+import { createInterface } from "node:readline/promises";
+import { Sandbox } from "@blinkdotnew/blinkvm";
+
+const note = `This Linux desktop runs in a BlinkVM sandbox.
+
+Click and type here: noVNC sends your mouse and keyboard.
+An agent driving it with xdotool shows up here live.
+`;
+
+// Xfce, xdotool, x11vnc and noVNC come with the template; it deletes itself after 5 minutes even if this program crashes.
+const sbx = await Sandbox.create("desktop", { timeoutMs: 5 * 60_000 });
+console.log(`Sandbox ${sbx.sandboxId} is ready`);
+try {
+  const start = (cmd: string) => sbx.commands.run(cmd, { background: true, envs: { DISPLAY: ":0" } });
+  const waitFor = (check: string) => sbx.commands.run(`until ${check}; do sleep 0.2; done`, { timeoutMs: 60_000 });
+
+  await start("Xvfb :0 -screen 0 1280x800x24 -nolisten tcp");
+  await waitFor("xdpyinfo -display :0 > /dev/null 2>&1");
+  await start("startxfce4");
+  await waitFor("pgrep -x xfdesktop > /dev/null");
+  await sbx.files.write("/home/user/Desktop/hello.txt", note);
+  await start("mousepad /home/user/Desktop/hello.txt");
+
+  // x11vnc shares the screen; noVNC turns it into a web page with a WebSocket on port 6080.
+  await start("x11vnc -display :0 -forever -shared -nopw -rfbport 5900");
+  await start("/opt/noVNC/utils/novnc_proxy --vnc localhost:5900 --listen 6080 --web /opt/noVNC");
+  await waitFor("curl -sf http://localhost:6080/vnc.html > /dev/null");
+  console.log("Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080");
+
+  // A signed URL for port 6080 only; autoconnect opens the desktop as soon as the page loads.
+  const url = new URL(await sbx.ports.previewUrl(6080));
+  url.pathname = "/vnc.html";
+  url.searchParams.set("autoconnect", "true");
+  url.searchParams.set("resize", "scale");
+
+  const res = await fetch(url);
+  const title = (await res.text()).match(/<title>(.*?)<\/title>/)?.[1];
+  console.log(`The preview URL serves noVNC: HTTP ${res.status}, page title "${title}"`);
+  console.log(`Open the desktop in your browser:\n${url}`);
+
+  if (process.stdin.isTTY) {
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    await rl.question("Press Enter to delete the sandbox ");
+    rl.close();
+  }
+} finally {
+  await sbx.kill();
+  console.log("Sandbox deleted");
+}
+```
+
+### Python: `python/main.py`
+
+```python
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["blinkvm==1.0.6", "httpx==0.29.0"]
+# ///
+import re
+import sys
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+import httpx
+from blinkvm import Sandbox
+
+note = """This Linux desktop runs in a BlinkVM sandbox.
+
+Click and type here: noVNC sends your mouse and keyboard.
+An agent driving it with xdotool shows up here live.
+"""
+
+# Xfce, xdotool, x11vnc and noVNC come with the template; it deletes itself after 5 minutes even if this program crashes.
+with Sandbox.create("desktop", timeout=300) as sbx:
+    print(f"Sandbox {sbx.sandbox_id} is ready")
+
+    def start(cmd):
+        sbx.commands.run(cmd, background=True, envs={"DISPLAY": ":0"})
+
+    def wait_for(check):
+        sbx.commands.run(f"until {check}; do sleep 0.2; done", timeout=60)
+
+    start("Xvfb :0 -screen 0 1280x800x24 -nolisten tcp")
+    wait_for("xdpyinfo -display :0 > /dev/null 2>&1")
+    start("startxfce4")
+    wait_for("pgrep -x xfdesktop > /dev/null")
+    sbx.files.write("/home/user/Desktop/hello.txt", note)
+    start("mousepad /home/user/Desktop/hello.txt")
+
+    # x11vnc shares the screen; noVNC turns it into a web page with a WebSocket on port 6080.
+    start("x11vnc -display :0 -forever -shared -nopw -rfbport 5900")
+    start("/opt/noVNC/utils/novnc_proxy --vnc localhost:5900 --listen 6080 --web /opt/noVNC")
+    wait_for("curl -sf http://localhost:6080/vnc.html > /dev/null")
+    print("Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080")
+
+    # A signed URL for port 6080 only; autoconnect opens the desktop as soon as the page loads.
+    u = urlsplit(sbx.ports.preview_url(6080))
+    query = urlencode([*parse_qsl(u.query), ("autoconnect", "true"), ("resize", "scale")])
+    url = urlunsplit((u.scheme, u.netloc, "/vnc.html", query, ""))
+
+    res = httpx.get(url, timeout=30)
+    title = re.search(r"<title>(.*?)</title>", res.text)
+    print(f'The preview URL serves noVNC: HTTP {res.status_code}, page title "{title and title[1]}"')
+    print(f"Open the desktop in your browser:\n{url}")
+
+    if sys.stdin.isatty():
+        input("Press Enter to delete the sandbox ")
+print("Sandbox deleted")
+```
+
+## What you'll see
+
+```text
+Sandbox h-a89d9e2ff1d1-265eba90bc231ed6 is ready
+Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080
+The preview URL serves noVNC: HTTP 200, page title "noVNC"
+Open the desktop in your browser:
+https://6080-h-a89d9e2ff1d1-265eba90bc231ed6.blinkvm.dev/vnc.html?odr_preview=<token>&autoconnect=true&resize=scale
+Sandbox deleted
+```
+
+## How it works
+
+- `Sandbox.create("desktop")` starts a microVM with Xfce, xdotool, x11vnc, noVNC, Chrome and Firefox; the recipe starts the virtual screen (`Xvfb`), the session and the stream with `commands.run(..., { background: true })`.
+- `ports.previewUrl(6080)` (Python: `ports.preview_url`) signs a URL for that one port. Its `vnc.html` page with `autoconnect=true` opens the live desktop in any browser, with no VNC client to install.
+- Run it in a terminal and the sandbox stays up until you press Enter; anywhere else it checks the page and deletes the sandbox at once.
+
+## Next steps
+
+- [Let Claude fill out a form on a Linux desktop](../claude-computer-use/)
+- [Let an OpenAI computer-use model operate a Linux desktop](../openai-computer-use/)
+- [Preview URLs and ports](https://blinkvm.dev/docs/sandboxes/ports/)
+
+<details>
+<summary>Copy a prompt for your coding agent</summary>
+
+```text
+Run the BlinkVM cookbook recipe "Watch and control a sandbox desktop from your browser" and show me the result.
+1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/typescript
+3. npm install && node index.ts
+4. Done when: it prints `The preview URL serves noVNC: HTTP 200` and a link that opens the desktop in your browser.
+Then explain how typescript/index.ts works and how I would use it in my project.
+```
+
+</details>
+
+<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
