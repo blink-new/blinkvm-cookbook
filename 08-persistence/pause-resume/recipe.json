@@ -44,10 +44,10 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 36,
-      "python": 36.2
+      "typescript": 34.2,
+      "python": 32.3
     },
-    "costUsdAtMost": 0.000575,
+    "costUsdAtMost": 0.000546,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
@@ -80,7 +80,7 @@
     ],
     "gaps": [
       "paused",
-      "timeout: $5"
+      "auto-paused"
     ]
   }
 }

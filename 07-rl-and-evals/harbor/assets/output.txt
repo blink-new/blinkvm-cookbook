@@ -1,5 +1,5 @@
 Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM
 Deleted template harbor-fix-git-c953bdd907df, which this run built
-Task fix-git ran in BlinkVM sandbox h-b4d442872c61-e42386399136c4e2
-Setup 59.2 s, solution 0.7 s, tests 7.9 s
+Task fix-git ran in BlinkVM sandbox h-fe73c71d4011-90fb0c4a7445ccc3
+Setup 59.0 s, solution 0.6 s, tests 5.5 s
 Oracle solution reward: 1.0

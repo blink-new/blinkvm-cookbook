@@ -1,5 +1,5 @@
-Sandbox h-d23eb912a0d2-8f7c049f7c2c2433 is ready
-Before pause (PID 656): counter = 40
-After reconnect (PID 656): counter = 41
+Sandbox h-29c989dd0335-864cf5879aebdbe9 is ready
+Before pause (PID 661): counter = 40
+After reconnect (PID 661): counter = 41
 After timeout: paused
-After second reconnect (PID 656): counter = 42
+After second reconnect (PID 661): counter = 42

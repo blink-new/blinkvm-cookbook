@@ -21,5 +21,5 @@
   <text x="56" y="208" class="ac" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">AGENT</text>
   <text x="56" y="248" font-size="30" font-weight="600" xml:space="preserve">$187.50 in net sales</text>
   <circle cx="44" cy="368" r="8" class="eda" stroke-width="2"/><path d="M40.5 368 l2.5 2.5 l4.5 -5" class="eda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real run on BlinkVM · 2026-12-18</text>
+  <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real sandbox run, scripted model reply · 2026-12-18</text>
 </svg>

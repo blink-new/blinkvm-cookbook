@@ -6,7 +6,7 @@ Run BusyBox, build a second image from a Dockerfile and check the exit status of
 
 ![Docker ran inside one sandbox: container greeting from demo:v1 printed “Hello from my image” and Exited (0); container base from busybox:1.37.0 printed “Hello from BusyBox” and Exited (0)](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -35,9 +35,22 @@ Run BusyBox, build a second image from a Dockerfile and check the exit status of
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Run Docker containers inside a sandbox" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/docker-in-sandbox/typescript
+   3. npm install && node index.ts
+   4. Done when: the image prints `Hello from my image` and `docker ps -a` shows both `base` and `greeting` as `Exited (0)`.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -92,7 +105,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-ccedbe231a4c-69e3ef8d837e64bc is ready
+Sandbox h-5a6e12405df8-f49b53dc19546fb2 is ready
 Hello from BusyBox
 Hello from my image
 greeting demo:v1 Exited (0) Less than a second ago
@@ -104,25 +117,16 @@ base busybox:1.37.0 Exited (0) 1 second ago
 - `Sandbox.create` starts the `docker` template with its daemon running. A team’s first start can take a minute. If it returns HTTP 503, wait and retry.
 - `commands.run` starts BusyBox. `files.write` puts a Dockerfile and a message in a separate directory so the build sees only those files.
 - `docker build` copies the message into the image. `docker run` starts a container that reads it back.
+
+<details><summary>More details</summary>
+
 - `docker ps -a` includes stopped containers. Check both exit codes before removing the containers and image. Deleting the sandbox also removes its Docker data.
+
+</details>
 
 ## Next steps
 
 - [Start a sandbox from any public Docker image](../any-docker-image/)
 - [Browse ready-made templates](https://blinkvm.dev/docs/sandboxes/templates/gallery/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Run Docker containers inside a sandbox" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/docker-in-sandbox/typescript
-3. npm install && node index.ts
-4. Done when: the image prints `Hello from my image` and `docker ps -a` shows both `base` and `greeting` as `Exited (0)`.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -1,12 +1,12 @@
 # Run code in a cloud sandbox and delete it automatically
 
-Start a Linux microVM, run a command, write and read a file, then delete it, in about a second.
+Start a Linux microVM in under a second, run a command, write and read a file, then delete it.
 
 **Done when:** it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.
 
-![Started in 0.36 s. Ran a command, wrote and read a file](assets/card.svg)
+![Started in 0.27 s. Ran a command, wrote and read a file](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -41,9 +41,22 @@ Start a Linux microVM, run a command, write and read a file, then delete it, in 
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Run code in a cloud sandbox and delete it automatically" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/hello-sandbox/typescript
+   3. npm install && node index.ts
+   4. Done when: it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -77,7 +90,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-b4d442872c61-f9b28e075b2688c9 started in 0.36 s
+Sandbox h-a1008e7c91e9-c3218c2af25ab1db started in 0.27 s
 Linux 6.18.67 x86_64
 Python 3.12.16
 Hello from BlinkVM
@@ -95,19 +108,5 @@ Sandbox deleted
 - [Run a local project's tests in a sandbox](../run-local-project/)
 - [Let Claude or GPT run Python to answer questions and draw charts](../../02-code-interpreter/model-code-interpreter/)
 - [The SDK reference](https://blinkvm.dev/docs/sdks/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Run code in a cloud sandbox and delete it automatically" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/hello-sandbox/typescript
-3. npm install && node index.ts
-4. Done when: it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

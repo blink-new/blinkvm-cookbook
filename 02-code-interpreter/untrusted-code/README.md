@@ -4,9 +4,9 @@ Run code you did not write in a sandbox with no network, stop an endless loop at
 
 **Done when:** it prints that a request by name and a connection by IP address both failed, `Endless loop stopped after 3 s: TimeoutError`, and that the kernel still answers.
 
-![No internet: example.com failed with URLError and 1.1.1.1:443 failed with TimeoutError. An endless loop was stopped after 3 s; the kernel still answered, and the loop had counted to 96,790,957](assets/card.svg)
+![No internet: example.com failed with URLError and 1.1.1.1:443 failed with TimeoutError. An endless loop was stopped after 3 s; the kernel still answered, and the loop had counted to 97,527,738](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -35,9 +35,22 @@ Run code you did not write in a sandbox with no network, stop an endless loop at
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Run untrusted AI code with no internet and a hard timeout" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/untrusted-code/typescript
+   3. npm install && node index.ts
+   4. Done when: it prints that a request by name and a connection by IP address both failed, `Endless loop stopped after 3 s: TimeoutError`, and that the kernel still answers.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -82,11 +95,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-f0e0c03235101d30 is ready, with no internet access
+Sandbox h-e67a09daf5ce-f0e0c09cee4cb4f0 is ready, with no internet access
 Request to example.com failed: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
 Connection to 1.1.1.1:443 failed: TimeoutError: timed out
 Endless loop stopped after 3 s: TimeoutError
-The kernel still answers; the loop counted to 96,790,957
+The kernel still answers; the loop counted to 97,527,738
 ```
 
 ## How it works
@@ -100,19 +113,5 @@ The kernel still answers; the loop counted to 96,790,957
 - [Let an agent call an API with a key it can never read](../secret-api-key/)
 - [Let Claude or GPT run Python to answer questions and draw charts](../model-code-interpreter/)
 - [The code interpreter reference: languages, contexts and timeouts](https://blinkvm.dev/docs/sandboxes/templates/code-interpreter/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Run untrusted AI code with no internet and a hard timeout" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/untrusted-code/typescript
-3. npm install && node index.ts
-4. Done when: it prints that a request by name and a connection by IP address both failed, `Endless loop stopped after 3 s: TimeoutError`, and that the kernel still answers.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -74,12 +74,12 @@
   "imageAlt": "A line chart the model's code drew in the sandbox: $10,000 growing at 7% a year to $76,122.55 after 30 years",
   "measured": {
     "runSeconds": {
-      "claude-typescript": 1.1,
-      "claude-python": 5.2,
-      "openai-typescript": 1,
-      "openai-python": 3.5
+      "claude-typescript": 1.2,
+      "claude-python": 13.9,
+      "openai-typescript": 1.1,
+      "openai-python": 10.2
     },
-    "costUsdAtMost": 0.00002,
+    "costUsdAtMost": 0.000021,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

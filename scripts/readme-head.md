@@ -2,7 +2,7 @@
 
 Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. {{RECIPES}} recipes: {{PROGRAMS}}. Every program runs against production BlinkVM on every pull request from this repository and every push to `main`; the workflows are checked on the same pull requests and pushes and were verified on BlinkVM runners.
 
-**Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).**
+**Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).** Coding agents can start from [llms.txt](llms.txt), which links every recipe and its code.
 
 ## Run your first sandbox
 

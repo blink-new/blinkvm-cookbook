@@ -6,7 +6,7 @@ Build a Docker image on a BlinkVM runner and reuse unchanged layers from the Git
 
 ![The second run, on a fresh BlinkVM runner, found every layer in the cache (WORKDIR /app: CACHED, COPY package.json: CACHED, RUN npm ci --omit=dev: CACHED, COPY src ./src: CACHED) and finished in 15 s instead of 24 s](assets/card.svg)
 
-| Runs in | Runner cost per run | Languages | You need |
+| Job takes | Runner cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 15 s | under $0.002 | GitHub Actions | a private GitHub repository with the BlinkVM GitHub App installed |
 
@@ -16,7 +16,7 @@ Verified on BlinkVM runners in a private repository on 2026-12-18: the first bui
 
 1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.
 2. Copy [`.github/workflows/build.yml`](project/.github/workflows/build.yml) to `.github/workflows/build.yml` at the root of that repository, or make the same change in your own workflow. To try the whole example, copy everything in [`project/`](project/) to the repository's root.
-3. Push, then push again (an empty commit is enough): the second run starts on a fresh runner and reuses the cache. Done when the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.
+3. Push to `main` or open a pull request (the workflow runs on both), and wait for that run to finish: it saves the cache. Then push again (an empty commit is enough): the second run starts on a fresh runner and reuses the cache. Done when the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.
 
 ## The code
 
@@ -83,7 +83,7 @@ This is the log of the verified run on 2026-12-18. On every pull request from th
 ## How it works
 
 - `docker/build-push-action` with `cache-to: type=gha,mode=max` saves every layer to the GitHub Actions cache, and `cache-from: type=gha` restores them on the next run, even though each BlinkVM runner is a fresh microVM.
-- The Dockerfile copies `package.json` and `package-lock.json` before the source, so the `npm ci` layer is reused until the lockfile changes.
+- The Dockerfile copies `package.json` and `package-lock.json` before the source, so the `npm ci` layer is reused until either of them changes.
 - `blink-4vcpu` gives Buildx four vCPUs; the same workflow runs on `blink` (2 vCPUs) or `blink-8vcpu`.
 
 ## Next steps

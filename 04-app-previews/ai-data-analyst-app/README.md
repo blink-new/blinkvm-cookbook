@@ -6,9 +6,9 @@ Ask Claude a question about a CSV and get a Next.js report with the answer, the 
 
 ![A Next.js sales report shows Search leading five channels with $3,140 and offers the Python source and a chart download.](assets/result.png)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s plus the model's own time | under $0.001 | TypeScript | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 15 s plus the model's own time | under $0.001 | TypeScript | a BlinkVM key, an Anthropic key (optional, see below) |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0010.
 
@@ -20,7 +20,7 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- ai-data-analyst-app` runs every variant with the same fixed model reply CI uses.
+2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No model key? Step 4 has a command that runs it with the fixed reply CI uses.
 
 3. Get the code:
 
@@ -34,6 +34,24 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    ```sh
    cd typescript && npm install && node index.ts
    ```
+
+   No model key? From the cookbook root, `npm run recipe -- ai-data-analyst-app` runs it with the fixed reply CI uses.
+
+   <details><summary>More ways to run it</summary>
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Build an AI data analyst web app with Next.js" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/ai-data-analyst-app/typescript
+   3. npm install && node index.ts
+      If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- ai-data-analyst-app
+   4. Done when: it prints `Search` with `3140` and verifies the answer, Python source, download link and original chart on the live report.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
+
+   </details>
 
 ## The code
 
@@ -110,7 +128,7 @@ Also used: [`typescript/analyst.ts`](typescript/analyst.ts), [`typescript/sales.
 ## What you'll see
 
 ```text
-Analysis sandbox h-e0ade5eb6150-f0e0c0f9429d2460 is ready
+Analysis sandbox h-29c989dd0335-f0e0c03ff391e750 is ready
 channel
 Direct       980
 Social      1240
@@ -118,10 +136,10 @@ Email       1820
 Partners    2300
 Search      3140
 Claude: Search led with $3,140 in sales, $840 ahead of Partners.
-Next.js sandbox h-f1f4f3d671c1-8f5f5fcccda9f33f is ready
+Next.js sandbox h-065f937bf707-d26ec9d3fca2d3fd is ready
 GET /api/chart returned the original PNG (30063 bytes)
 GET / returned HTTP 200 with the answer, Python source and chart download link
-Preview host: 3000-h-f1f4f3d671c1-8f5f5fcccda9f33f.blinkvm.dev
+Preview host: 3000-h-065f937bf707-d26ec9d3fca2d3fd.blinkvm.dev
 ```
 
 In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
@@ -131,26 +149,16 @@ In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.jso
 - `files.write` copies the sample CSV into a `code-interpreter-v1` sandbox with internet access disabled. `runCode` runs Claude’s Python there. The model receives the printed totals in a `tool_result`.
 - `files.read` retrieves the chart. The script compares the PNG from `/api/chart` with the original byte for byte, then checks the rendered answer, Python source and download link on the Next.js page.
 - With an Anthropic key, run `node index.ts "How much did each channel sell on average?"` to generate another report. Each run answers one question.
+
+<details><summary>More details</summary>
+
 - In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host.
+
+</details>
 
 ## Next steps
 
 - [Let Claude or GPT run Python to answer questions and draw charts](../../02-code-interpreter/model-code-interpreter/)
 - [Publish a Streamlit dashboard](../streamlit-dashboard/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Build an AI data analyst web app with Next.js" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/ai-data-analyst-app/typescript
-3. npm install && node index.ts
-   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- ai-data-analyst-app
-4. Done when: it prints `Search` with `3140` and verifies the answer, Python source, download link and original chart on the live report.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

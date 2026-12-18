@@ -6,9 +6,9 @@ Edit an Expo Router screen and open a water tracker built with React Native at a
 
 ![Water tracker shows five filled blue bars out of eight and a green Add a glass button.](assets/result.png)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 30 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 25 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0010.
 
@@ -37,9 +37,22 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Preview an Expo app in the browser" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/expo-preview/typescript
+   3. npm install && node index.ts
+   4. Done when: it prints `Add a glass: 5 of 8 glasses → 6 of 8 glasses` and the preview host. Open the link and tap **Add a glass** to fill the next bar.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -96,15 +109,13 @@ The other variant:
 
 - **Python**: [`python/main.py`](python/main.py), [`python/check.py`](python/check.py), [`screen.tsx`](screen.tsx), [`browser.py`](browser.py)
 
-Also in this recipe: [`python/check.py`](python/check.py).
-
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-e83bb3386797c07e is ready
-Browser sandbox h-29c989dd0335-6ab1d545a6ef17f9 is ready
+Sandbox h-29c989dd0335-024bf3f4fd019af6 is ready
+Browser sandbox h-8640472b76d0-0d348fddb9eebf00 is ready
 Add a glass: 5 of 8 glasses → 6 of 8 glasses
-Preview host: 8081-h-d23eb912a0d2-e83bb3386797c07e.blinkvm.dev
+Preview host: 8081-h-29c989dd0335-024bf3f4fd019af6.blinkvm.dev
 ```
 
 ## How it works
@@ -112,26 +123,17 @@ Preview host: 8081-h-d23eb912a0d2-e83bb3386797c07e.blinkvm.dev
 - `Sandbox.create("expo")` starts Metro on port 8081. A team's first start can take a minute, so the script retries HTTP 503 responses.
 - `files.write` replaces the sample tabs with an Expo Router `Slot` and writes the home screen in `src/app/index.tsx`.
 - `ports.previewUrl` (Python `ports.preview_url`) signs the link. Chromium in a `playwright` sandbox gives Metro up to 90 seconds to load the page, clicks **Add a glass** and checks that the count increases from 5 to 6.
+
+<details><summary>More details</summary>
+
 - In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host.
+
+</details>
 
 ## Next steps
 
 - [Turn a prompt into a running web app with a live preview](../prompt-to-app/)
 - [Explore the template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/)
 - [Share a port with a signed URL](https://blinkvm.dev/docs/sandboxes/ports/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Preview an Expo app in the browser" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/expo-preview/typescript
-3. npm install && node index.ts
-4. Done when: it prints `Add a glass: 5 of 8 glasses → 6 of 8 glasses` and the preview host. Open the link and tap **Add a glass** to fill the next bar.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -4,9 +4,9 @@ Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu
 
 **Done when:** it prints the create time, `Ubuntu 24.04` with its release details and the architecture reported by `dpkg`.
 
-![The Docker image ubuntu:24.04 booted as a sandbox in 21.72 s, reporting Ubuntu 24.04.5 LTS on amd64](assets/card.svg)
+![The Docker image ubuntu:24.04 booted as a sandbox in 20.80 s, reporting Ubuntu 24.04.5 LTS on amd64](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 25 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -35,9 +35,22 @@ Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Start a sandbox from any public Docker image" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/any-docker-image/typescript
+   3. npm install && node index.ts
+   4. Done when: it prints the create time, `Ubuntu 24.04` with its release details and the architecture reported by `dpkg`.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -71,7 +84,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox sbx_v57p7ar4pmwd created from ubuntu:24.04 in 21.72 s
+Sandbox sbx_oc2lwait3thg created from ubuntu:24.04 in 20.80 s
 Ubuntu 24.04.5 LTS
 Architecture: amd64
 ```
@@ -86,19 +99,5 @@ Architecture: amd64
 
 - [Build a template with your tools and a ready-checked server](../custom-template/)
 - [Run a local project’s tests in a sandbox](../../01-start-here/run-local-project/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Start a sandbox from any public Docker image" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/any-docker-image/typescript
-3. npm install && node index.ts
-4. Done when: it prints the create time, `Ubuntu 24.04` with its release details and the architecture reported by `dpkg`.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

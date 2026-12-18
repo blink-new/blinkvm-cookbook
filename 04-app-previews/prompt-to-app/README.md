@@ -6,7 +6,7 @@ Ask Claude to build a React tip calculator, check the bill split in Chromium and
 
 ![The React tip calculator splits a $96 bill with a 20% tip between three people at $38.40 each.](assets/result.png)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
@@ -20,7 +20,7 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- prompt-to-app` runs every variant with the same fixed model reply CI uses.
+2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No model key? Step 4 has a command that runs it with the fixed reply CI uses.
 
 3. Get the code:
 
@@ -39,9 +39,25 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
 
    - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   No model key? From the cookbook root, `npm run recipe -- prompt-to-app:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `typescript`, `python`; `npm run recipe -- prompt-to-app` runs them all.
+
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Turn a prompt into a running web app with a live preview" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/prompt-to-app/typescript
+   3. npm install && node index.ts
+      If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- prompt-to-app:typescript
+   4. Done when: Chromium changes **People** from 3 to 4 and the script prints `3 people: $38.40`, `4 people: $28.80` and the preview host.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -120,18 +136,16 @@ The other variant:
 
 - **Python**: [`python/main.py`](python/main.py), [`python/check.py`](python/check.py), [`browser.py`](browser.py)
 
-Also in this recipe: [`python/check.py`](python/check.py).
-
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-1844e90c358c5c37 is ready
-Browser sandbox h-f1f4f3d671c1-acf62e738f7f7b04 is ready
+Sandbox h-065f937bf707-b93182ead1cb5d4b is ready
+Browser sandbox h-6d76fd5e24ee-2b8724b28d31887e is ready
 Browser read: Tip calculator
 3 people: $38.40
 4 people: $28.80
 Claude: Changing People from 3 to 4 reduced the cost per person from $38.40 to $28.80.
-Preview host: 5173-h-6d76fd5e24ee-1844e90c358c5c37.blinkvm.dev
+Preview host: 5173-h-065f937bf707-b93182ead1cb5d4b.blinkvm.dev
 ```
 
 In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
@@ -141,27 +155,17 @@ In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.jso
 - Claude calls `preview` with a React component. `files.write` replaces `src/App.tsx` in a running `vite-react` sandbox. `ports.previewUrl` (Python `ports.preview_url`) signs the link.
 - In a `playwright` sandbox, Chromium changes **People** from 3 to 4. The script sends the heading and both totals back to Claude as a `tool_result`.
 - With only a BlinkVM key, run `npm run recipe -- prompt-to-app` from the cookbook root. A fixed Claude reply supplies the component for the same live preview and Chromium test in both languages.
+
+<details><summary>More details</summary>
+
 - The same preview code works with `nextjs` or `vue`. For Next.js, request a client component for `src/app/page.tsx` and use port 3000. For Vue, request `src/App.vue` and keep port 5173.
+
+</details>
 
 ## Next steps
 
 - [Build an AI data analyst web app with Next.js](../ai-data-analyst-app/)
 - [Let Claude or GPT run Python to answer questions and draw charts](../../02-code-interpreter/model-code-interpreter/)
 - [Share a port with a signed URL](https://blinkvm.dev/docs/sandboxes/ports/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Turn a prompt into a running web app with a live preview" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/prompt-to-app/typescript
-3. npm install && node index.ts
-   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- prompt-to-app:typescript
-4. Done when: Chromium changes **People** from 3 to 4 and the script prints `3 people: $38.40`, `4 people: $28.80` and the preview host.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

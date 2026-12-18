@@ -1,8 +1,8 @@
 # BlinkVM Cookbook
 
-Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 36 recipes: 35 TypeScript and 42 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request from this repository and every push to `main`; the workflows are checked on the same pull requests and pushes and were verified on BlinkVM runners.
+Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 35 recipes: 35 TypeScript and 42 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request from this repository and every push to `main`; the workflows are checked on the same pull requests and pushes and were verified on BlinkVM runners.
 
-**Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).**
+**Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).** Coding agents can start from [llms.txt](llms.txt), which links every recipe and its code.
 
 ## Run your first sandbox
 
@@ -38,7 +38,7 @@ Here for CI runners? Start at [10-ci-runners](10-ci-runners/).
 
 Start a sandbox, run code in it, move files in and out, and share a web server, in TypeScript or Python.
 
-- [Run code in a cloud sandbox and delete it automatically](01-start-here/hello-sandbox/): Start a Linux microVM, run a command, write and read a file, then delete it, in about a second. <sub>TypeScript, Python</sub>
+- [Run code in a cloud sandbox and delete it automatically](01-start-here/hello-sandbox/): Start a Linux microVM in under a second, run a command, write and read a file, then delete it. <sub>TypeScript, Python</sub>
 - [Run a local project's tests in a sandbox and stream the output](01-start-here/run-local-project/): Upload a small Python package, watch each pytest result arrive and save the JUnit XML report on your computer. <sub>TypeScript, Python</sub>
 - [Share a web server from a sandbox with an expiring HTTPS link](01-start-here/preview-url/): Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed link expires. <sub>TypeScript, Python</sub>
 - [Open a live terminal in a sandbox and drive it from code](01-start-here/live-terminal/): Send commands to one shell, stream its replies and check the working directory and terminal size from inside the sandbox. <sub>TypeScript, Python</sub>
@@ -81,10 +81,9 @@ Drive a headless browser, or give a model a full Linux desktop to see, click and
 
 ### [Agent frameworks and MCP](06-frameworks/)
 
-Compare nine ways to give an agent a sandbox tool, run shell commands in a Mastra workspace, or connect an MCP client.
+Give an agent a sandbox tool in any of eight frameworks or connect an MCP client.
 
-- [Give your agent framework a sandbox tool](06-frameworks/agent-frameworks/): Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, LangGraph, CrewAI, Agno, Pydantic AI or smolagents and check the answer in dollars. <sub>Python, TypeScript · OpenAI key optional</sub>
-- [Give a Mastra agent a BlinkVM workspace](06-frameworks/mastra/): Have a Mastra agent count HTTP responses by status code in a sandbox, then read the report it saved before deleting the workspace. <sub>TypeScript · OpenAI key optional</sub>
+- [Give your agent framework a sandbox tool](06-frameworks/agent-frameworks/): Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, Mastra, CrewAI, Agno, Pydantic AI or smolagents and check the answer in dollars. <sub>Python, TypeScript · OpenAI key optional</sub>
 - [Let Claude Desktop, Cursor or any MCP client run code in sandboxes](06-frameworks/mcp-server/): Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools and run Python in a fresh sandbox. <sub>TypeScript, Python</sub>
 
 ### [RL training and evals](07-rl-and-evals/)

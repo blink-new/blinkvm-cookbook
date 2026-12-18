@@ -1,6 +1,6 @@
-Warm sandbox h-d23eb912a0d2-56ccbd4b838347e3 saved as a snapshot in 7.1 s
-Rollouts: 24 finished, 0 failed, in 11.1 s (2.2 rollouts/s, 8 at a time)
+Warm sandbox h-a89d9e2ff1d1-ebb5acbc5ca55db2 saved as a snapshot in 7.0 s
+Rollouts: 24 finished, 0 failed, in 10.3 s (2.3 rollouts/s, 8 at a time)
 Mean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)
-Start from snapshot p50: 1519 ms, p95: 1749 ms
-Sandbox cost: $0.0014 for 90 sandbox-seconds
+Start from snapshot p50: 1351 ms, p95: 1973 ms
+Sandbox cost: $0.0013 for 82 sandbox-seconds
 Saved rollouts.png

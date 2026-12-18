@@ -2,13 +2,13 @@
 
 Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a sandbox made from that agent's template, then check the tests and print the diff.
 
-**Done when:** it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.
+**Done when:** it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run, unchanged code or a failing original test makes it exit with an error.
 
 ![Before: 1 passed, 1 failed. claude -p fixed the code. After: 2 passed, 0 failed. The diff replaced title.toLowerCase().replaceAll(" ", "-"); with title.toLowerCase().replace(/\[^a-z0-9\]+/g, "-").replace(/^-+|-+$/g, "");](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 9 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
+| about 10 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic or an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -18,7 +18,7 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- agent-cli` runs every variant with the same fixed model reply CI uses.
+2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No model key? Step 4 has a command that runs it with the fixed reply CI uses.
 
 3. Get the code:
 
@@ -46,11 +46,27 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
    - **OpenCode · TypeScript** (Node 22.18 or later, ANTHROPIC_API_KEY): `cd typescript && npm install && node index.ts opencode`
    - **OpenCode · Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py opencode`
 
-   <details><summary>No uv? The same with pip</summary>
+   No model key? From the cookbook root, `npm run recipe -- agent-cli:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `claude-typescript`, `claude-python`, `codex-typescript`, `codex-python`, `opencode-typescript`, `opencode-python`; `npm run recipe -- agent-cli` runs them all.
+
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Claude Code · Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
    - **Codex · Python**: `cd python && pip install blinkvm==1.0.6 && python main.py codex`
    - **OpenCode · Python**: `cd python && pip install blinkvm==1.0.6 && python main.py opencode`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Run Claude Code, Codex or OpenCode on a repo in a sandbox" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript
+   3. npm install && node index.ts
+      If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli:claude-typescript
+   4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run, unchanged code or a failing original test makes it exit with an error.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -114,8 +130,12 @@ try {
   for (const name of files) {
     await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"), { user: "user" });
   }
-  await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start");
+  await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start && git tag start");
   console.log(`Uploaded ${files.length} files to ${repo}`);
+  // The original tests, their names and the test command, for grading the patch at the end.
+  const testFiles = files.filter((f) => f.endsWith(".test.js"));
+  const testNames = testFiles.flatMap((f) => [...readFileSync(new URL(f, local), "utf8").matchAll(/^test\("([^"]+)"/gm)].map((m) => m[1]));
+  const testCommand: string = JSON.parse(readFileSync(new URL("package.json", local), "utf8")).scripts.test;
   const before = (await run(sbx, "npm test")).stdout;
   console.log(`Tests before: ${count(before, "pass")} passed, ${count(before, "fail")} failed`);
 
@@ -132,11 +152,19 @@ try {
   }
   console.log(`${agent} says: ${result.stdout.trim()}`);
 
-  // Check the agent's work yourself instead of trusting its last message.
-  const after = await run(sbx, "npm test");
+  // Grade the patch yourself: put the original tests back, run the original test command, and require a code change
+  // that makes every original test pass.
+  for (const f of testFiles) await sbx.files.write(`${repo}/${f}`, readFileSync(new URL(f, local), "utf8"), { user: "user" });
+  const after = await run(sbx, testCommand);
   console.log(`Tests after: ${count(after.stdout, "pass")} passed, ${count(after.stdout, "fail")} failed`);
-  console.log((await run(sbx, "git diff")).stdout);
-  if (after.exitCode !== 0) throw new Error(`npm test still fails after ${agent}'s change (exit code ${after.exitCode})`);
+  const diff = (await run(sbx, "git diff start")).stdout;
+  console.log(diff);
+  const passed = new Set([...after.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
+  const failing = testNames.filter((t) => !passed.has(t));
+  if (!diff.trim()) throw new Error(`${agent} left the code unchanged`);
+  if (after.exitCode !== 0 || failing.length) {
+    throw new Error(`The original tests fail after ${agent}'s change: ${failing.join("; ") || `exit code ${after.exitCode}`}`);
+  }
 } finally {
   await sbx.kill();
 }
@@ -149,7 +177,7 @@ The other variants:
 ## What you'll see
 
 ```text
-Sandbox h-e0ade5eb6150-fb01870dacf987b9 is ready
+Sandbox h-0f262e917937-6e23ac69bf7116cb is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 Running claude -p "$TASK" --model claude-opus-5-5 --dangerously-skip-permissions
@@ -174,27 +202,17 @@ In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.jso
 - [`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.
 - `Sandbox.create(agent, { envs, secrets })` starts the `claude`, `codex` or `opencode` template. Only that agent's key goes in, through `secrets`, so its value is masked as `[REDACTED]` in any output; a gateway's base URL goes in `envs`.
 - `commands.run` runs the agent's headless command as `user` with the task in `$TASK`. Codex takes its base URL from a `[model_providers]` entry in `~/.codex/config.toml`, so the program writes one.
-- CI runs all three agents against a scripted model that makes each one's real tool calls (`mock` in [recipe.json](recipe.json)); the program then reruns `npm test` itself and prints `git diff`.
+
+<details><summary>More details</summary>
+
+- CI runs all three agents against a scripted model that makes each one's real tool calls (`mock` in [recipe.json](recipe.json)). Then the program puts the original test files back, runs the original test command, and exits with an error unless the code changed and every original test passes. It prints the counts and `git diff`, so the result does not rest on the model saying it worked.
+
+</details>
 
 ## Next steps
 
 - [Build a coding agent that edits, runs and tests code](../build-a-coding-agent/)
 - [Race coding agents in parallel sandboxes and keep the patch that passes](../parallel-agents/)
 - [Template gallery: coding agents](https://blinkvm.dev/docs/sandboxes/templates/gallery/#coding-agents)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Run Claude Code, Codex or OpenCode on a repo in a sandbox" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript
-3. npm install && node index.ts
-   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli:claude-typescript
-4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -6,9 +6,9 @@ Install DuckDB in a running sandbox, write a million orders to a Parquet file, q
 
 ![A horizontal bar chart of revenue by region from a million orders queried with DuckDB: north $15.71M, east $15.71M, south $15.71M, west $7.86M](assets/result.png)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 8 s | under $0.001 | Python, TypeScript | a BlinkVM key |
+| about 4 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 
 ## Run it
 
@@ -35,9 +35,22 @@ Install DuckDB in a running sandbox, write a million orders to a Parquet file, q
 
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Query a million-row Parquet file with DuckDB in a sandbox" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/duckdb-sql/python
+   3. uv run main.py
+   4. Done when: it prints revenue for each region, `Total  1,000,000 orders  $ 54,995,000.00`, how long the query took, and saves `revenue.png`.
+   Then explain how python/main.py works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -127,42 +140,27 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-5a6e12405df8-eacda914828da193 is ready
+Sandbox h-8640472b76d0-587395f8a2d5e294 is ready
 Wrote orders.parquet: 6.5 MB
 north   285,715 orders  $ 15,712,920.83  average $55.00
 east    285,714 orders  $ 15,712,786.68  average $54.99
 south   285,714 orders  $ 15,712,761.66  average $54.99
 west    142,857 orders  $  7,856,530.83  average $55.00
 Total  1,000,000 orders  $ 54,995,000.00
-Query took 12 ms
+Query took 9 ms
 Saved the chart to revenue.png (1032x542 pixels)
 ```
 
 ## How it works
 
-- `runCode` (Python: `run_code`) sends three cells to the Python kernel of a `code-interpreter-v1` sandbox: `%pip install duckdb`, then one that writes the Parquet file, then the query. The kernel keeps the DuckDB connection between cells.
-- DuckDB's `COPY ... TO ... (FORMAT parquet)` builds the million rows from `range(1000000)`, so the data is the same on every run and the sums can be checked to the cent.
-- The query reads the Parquet file straight from disk with `FROM '/home/user/orders.parquet'`; swap in your own file with `files.write`, or a URL with DuckDB's `httpfs`.
-- A last cell draws the query's rows with matplotlib and saves `revenue.png` in the sandbox; `files.read(path, { format: "bytes" })` (Python: `format="bytes"`) downloads it.
+- `runCode` (Python: `run_code`) sends four cells to the Python kernel of a `code-interpreter-v1` sandbox: `%pip install duckdb`, one that writes the Parquet file, the query, and a chart. The kernel keeps the DuckDB connection and the query's rows between cells.
+- DuckDB's `COPY ... TO ... (FORMAT parquet)` builds the million rows from `range(1000000)`, so the sums can be checked to the cent. The query reads the file straight from disk with `FROM '/home/user/orders.parquet'`; swap in your own file with `files.write`, or a URL with DuckDB's `httpfs`.
+- The chart cell draws the query's rows with matplotlib and saves `revenue.png` in the sandbox; `files.read(path, { format: "bytes" })` (Python: `format="bytes"`) downloads it.
 
 ## Next steps
 
 - [Turn a CSV into charts with pandas and matplotlib](../csv-to-charts/)
 - [Run notebook cells that keep their state, in six languages](../stateful-notebook/)
 - [The default sandbox size, and how to pick a bigger one](https://blinkvm.dev/docs/concepts/sandboxes/#the-default-sandbox)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Query a million-row Parquet file with DuckDB in a sandbox" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/duckdb-sql/python
-3. uv run main.py
-4. Done when: it prints revenue for each region, `Total  1,000,000 orders  $ 54,995,000.00`, how long the query took, and saves `revenue.png`.
-Then explain how python/main.py works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

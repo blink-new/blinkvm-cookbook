@@ -6,7 +6,7 @@ Turn 14 days of bike rental counts into a live bar chart, then open the signed l
 
 ![The Bike rentals dashboard shows 604 rides in the last week and a teal bar chart of daily rentals for June 1–14.](assets/result.png)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 
@@ -37,9 +37,22 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
 
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Publish a Streamlit dashboard from a sandbox" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/streamlit-dashboard/python
+   3. uv run main.py
+   4. Done when: the browser reads `Bike rentals` and `Weekly rides: 604` from the live dashboard.
+   Then explain how python/main.py works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -107,16 +120,14 @@ The other variant:
 
 - **TypeScript**: [`typescript/index.ts`](typescript/index.ts), [`typescript/check.ts`](typescript/check.ts), [`browser.py`](browser.py)
 
-Also in this recipe: [`typescript/check.ts`](typescript/check.ts).
-
 ## What you'll see
 
 ```text
-Sandbox h-f1f4f3d671c1-ce8a05b27e4d2602 is ready
-Browser sandbox h-29c989dd0335-bcb96a77240c2711 is ready
+Sandbox h-6d76fd5e24ee-cf83c51769ca24b9 is ready
+Browser sandbox h-8640472b76d0-422b90a26b66d972 is ready
 Bike rentals
 Weekly rides: 604
-Preview host: 8501-h-f1f4f3d671c1-ce8a05b27e4d2602.blinkvm.dev
+Preview host: 8501-h-6d76fd5e24ee-cf83c51769ca24b9.blinkvm.dev
 ```
 
 ## How it works
@@ -124,26 +135,17 @@ Preview host: 8501-h-f1f4f3d671c1-ce8a05b27e4d2602.blinkvm.dev
 - `Sandbox.create("streamlit")` starts Streamlit on port 8501. `files.write` replaces `/home/user/app/app.py` with the dashboard.
 - `ports.preview_url` (TypeScript `ports.previewUrl`) signs the URL. Streamlit sends the chart over a WebSocket after the browser connects.
 - `commands.run` opens the URL in a second sandbox with Playwright. Chromium reads the heading and weekly total and waits for the chart’s Rides axis.
+
+<details><summary>More details</summary>
+
 - In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host.
+
+</details>
 
 ## Next steps
 
 - [Turn a prompt into a running web app with a live preview](../prompt-to-app/)
 - [Explore the template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/)
 - [Share a port with a signed URL](https://blinkvm.dev/docs/sandboxes/ports/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Publish a Streamlit dashboard from a sandbox" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/streamlit-dashboard/python
-3. uv run main.py
-4. Done when: the browser reads `Bike rentals` and `Weekly rides: 604` from the live dashboard.
-Then explain how python/main.py works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

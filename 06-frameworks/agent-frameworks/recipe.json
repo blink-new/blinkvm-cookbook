@@ -1,6 +1,6 @@
 {
   "title": "Give your agent framework a sandbox tool",
-  "summary": "Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, LangGraph, CrewAI, Agno, Pydantic AI or smolagents and check the answer in dollars.",
+  "summary": "Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, Mastra, CrewAI, Agno, Pydantic AI or smolagents and check the answer in dollars.",
   "done": "the sandbox prints `18750` cents and the program verifies `Agent: $187.50 in net sales`.",
   "order": 1,
   "tags": [
@@ -12,7 +12,8 @@
     "crewai",
     "agno",
     "pydantic ai",
-    "smolagents"
+    "smolagents",
+    "mastra"
   ],
   "model": "openai",
   "mock": [
@@ -35,15 +36,14 @@
     "^18750$"
   ],
   "how": [
-    "`files.write()` or `initialFiles` puts three payments and a refund in `/tmp/sales.csv` inside the sandbox. The agent gets the path and column name.",
-    "Eight variants expose a `run_python` tool. TypeScript Deep Agents uses `execute` with `BlinkVMSandbox`. Both LangChain examples run on LangGraph, where you can reuse the Python tool with `ToolNode([run_python])`.",
-    "The tool returns the printed total to the model. Each program checks both the sandbox output in cents and the agent’s answer in dollars before printing them.",
-    "Each sandbox runs without internet access and closes after the task. Both OpenAI Agents SDK examples disable tracing to keep the data out of exported traces."
+    "`/tmp/sales.csv` holds three payments and a refund inside the sandbox. The agent gets the file path and column name.",
+    "LangChain in Python gives `create_agent()` a `run_python` tool. LangChain Deep Agents in TypeScript uses `createDeepAgent()` with `execute`. Mastra uses its workspace command tool.",
+    "Each program checks the tool’s total in cents and the agent’s answer in dollars, then deletes the sandbox. The OpenAI Agents SDK examples disable tracing to keep sales data out of exported traces."
   ],
   "next": [
     {
-      "title": "Give a Mastra agent a BlinkVM workspace",
-      "href": "../mastra/"
+      "title": "Let Claude or GPT run Python to answer questions and draw charts",
+      "href": "../../02-code-interpreter/model-code-interpreter/"
     },
     {
       "title": "Let Claude Desktop, Cursor or any MCP client run code in sandboxes",
@@ -70,12 +70,12 @@
     },
     "langchain-python": {
       "dir": "langchain-python",
-      "label": "Python · LangChain / LangGraph",
+      "label": "Python · LangChain",
       "run": "uv run --quiet main.py"
     },
     "langchain-typescript": {
       "dir": "langchain-typescript",
-      "label": "TypeScript · LangChain / LangGraph",
+      "label": "TypeScript · LangChain Deep Agents",
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts",
       "mock": [
@@ -123,6 +123,23 @@
           }
         }
       ]
+    },
+    "mastra": {
+      "dir": "mastra",
+      "label": "TypeScript · Mastra",
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts",
+      "mock": [
+        {
+          "tool": "mastra_workspace_execute_command",
+          "input": {
+            "command": "python3 -c 'import csv\nwith open(\"/tmp/sales.csv\") as f:\n    print(sum(int(row[\"cents\"]) for row in csv.DictReader(f)))'"
+          }
+        },
+        {
+          "text": "187.50"
+        }
+      ]
     }
   },
   "card": {
@@ -140,17 +157,18 @@
   },
   "measured": {
     "runSeconds": {
-      "openai-python": 4.6,
-      "openai-typescript": 1.8,
-      "ai-sdk": 1.2,
-      "langchain-python": 7.7,
-      "langchain-typescript": 2.9,
-      "crewai": 14.3,
-      "agno": 5.6,
+      "openai-python": 11.5,
+      "openai-typescript": 1.7,
+      "ai-sdk": 1.4,
+      "langchain-python": 9.7,
+      "langchain-typescript": 2.2,
+      "crewai": 17.3,
+      "agno": 5.3,
       "pydantic-ai": 6.5,
-      "smolagents": 6.5
+      "smolagents": 5,
+      "mastra": 1.7
     },
-    "costUsdAtMost": 0.00007,
+    "costUsdAtMost": 0.000054,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

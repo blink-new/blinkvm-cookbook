@@ -1,5 +1,5 @@
 {
-  "name": "blinkvm-cookbook-mastra",
+  "name": "blinkvm-cookbook-agent-frameworks-mastra",
   "private": true,
   "type": "module",
   "scripts": {

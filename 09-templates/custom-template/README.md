@@ -4,11 +4,11 @@ Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a
 
 **Done when:** it prints separate build and create times, then `HTTP 200 — {"status":"ready","tool":"jq"}` on the first request.
 
-![A template built in 60.87 s; a sandbox from it was created in 7.57 s and answered HTTP 200 with {"status":"ready","tool":"jq"}](assets/card.svg)
+![A template built in 74.54 s; a sandbox from it was created in 7.55 s and answered HTTP 200 with {"status":"ready","tool":"jq"}](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 80 s | under $0.002 | TypeScript, Python | a BlinkVM key |
+| about 85 s | under $0.002 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -35,9 +35,22 @@ Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Build a template with your tools and a ready-checked server" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/custom-template/typescript
+   3. npm install && node index.ts
+   4. Done when: it prints separate build and create times, then `HTTP 200 — {"status":"ready","tool":"jq"}` on the first request.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -96,9 +109,9 @@ The other variant:
 ## What you'll see
 
 ```text
-Build sandbox sbx_gpdvhut6u6f4
-Template status-72fcf8b9-41e0-4901-8179-d80315a4a09a built in 60.87 s
-Sandbox h-fe73c71d4011-3f111503ff3a7844 created in 7.57 s
+Build sandbox sbx_chzuph5uihrr
+Template status-45c6bd2b-d216-4bb5-93a1-7aa248dcb460 built in 74.54 s
+Sandbox h-ccedbe231a4c-b7904e434c7db78e created in 7.55 s
 HTTP 200 — {"status":"ready","tool":"jq"}
 ```
 
@@ -107,25 +120,16 @@ HTTP 200 — {"status":"ready","tool":"jq"}
 - `Template().fromImage` selects Python. `aptInstall` adds jq and `runCmd` uses it to write a JSON file once at build time.
 - `startCommand` launches the server in each sandbox. Its `waitForPort(8000)` check waits for a listener before the first request. Python uses `start_command` and `wait_for_port`.
 - `Template.build` waits for the image. The second timer measures only `Sandbox.create`, and `ports.fetch` reads the JSON over the private port.
+
+<details><summary>More details</summary>
+
 - To reuse the template, keep its printed name and remove the `Template.delete` line. Pass that name to `Sandbox.create` for later runs.
+
+</details>
 
 ## Next steps
 
 - [Start a sandbox from any public Docker image](../any-docker-image/)
 - [Manage template versions](https://blinkvm.dev/docs/sandboxes/templates/manage/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Build a template with your tools and a ready-checked server" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/custom-template/typescript
-3. npm install && node index.ts
-4. Done when: it prints separate build and create times, then `HTTP 200 — {"status":"ready","tool":"jq"}` on the first request.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

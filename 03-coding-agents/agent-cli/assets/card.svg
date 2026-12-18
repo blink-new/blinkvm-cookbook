@@ -32,5 +32,5 @@
   <text x="74" y="308" class="m" font-size="18" xml:space="preserve">title.toLowerCase().replace(/[^a-z0-9]+/g,</text>
   <text x="74" y="334" class="m" font-size="18" xml:space="preserve">&quot;-&quot;).replace(/^-+|-+$/g, &quot;&quot;);</text>
   <circle cx="44" cy="368" r="8" class="eda" stroke-width="2"/><path d="M40.5 368 l2.5 2.5 l4.5 -5" class="eda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real run on BlinkVM · 2026-12-18</text>
+  <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real sandbox run, scripted model reply · 2026-12-18</text>
 </svg>

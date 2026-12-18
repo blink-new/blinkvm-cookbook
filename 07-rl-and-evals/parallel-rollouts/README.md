@@ -6,9 +6,9 @@ Warm one sandbox with your grader's tools, snapshot it, start one sandbox per ro
 
 ![Step chart of rollouts finished over time: 24 rollouts, 8 sandboxes at a time, all finished in about 10 seconds](assets/result.png)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 25 s | under $0.004 | Python, TypeScript | a BlinkVM key |
+| about 20 s | under $0.004 | Python, TypeScript | a BlinkVM key |
 
 ## Run it
 
@@ -35,9 +35,22 @@ Warm one sandbox with your grader's tools, snapshot it, start one sandbox per ro
 
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 matplotlib==3.11.2 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Run RL rollouts in parallel sandboxes from one warm snapshot" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts/python
+   3. uv run main.py
+   4. Done when: it prints `Rollouts: 24 finished, 0 failed` and `Mean reward: 0.4375`, then the throughput, start p50 and sandbox cost.
+   Then explain how python/main.py works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -199,11 +212,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Warm sandbox h-d23eb912a0d2-56ccbd4b838347e3 saved as a snapshot in 7.1 s
-Rollouts: 24 finished, 0 failed, in 11.1 s (2.2 rollouts/s, 8 at a time)
+Warm sandbox h-a89d9e2ff1d1-ebb5acbc5ca55db2 saved as a snapshot in 7.0 s
+Rollouts: 24 finished, 0 failed, in 10.3 s (2.3 rollouts/s, 8 at a time)
 Mean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)
-Start from snapshot p50: 1519 ms, p95: 1749 ms
-Sandbox cost: $0.0014 for 90 sandbox-seconds
+Start from snapshot p50: 1351 ms, p95: 1973 ms
+Sandbox cost: $0.0013 for 82 sandbox-seconds
 Saved rollouts.png
 ```
 
@@ -212,26 +225,17 @@ Saved rollouts.png
 - One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.
 - Each rollout calls `AsyncSandbox.create` (TypeScript: `Sandbox.create`) with `snapshot` set, writes its candidate with `files.write`, runs pytest with `commands.run`, and kills the sandbox. The reward is the share of the 4 tests that pass. Only a real pytest outcome scores: all 4 tests ran (exit 0 or 1), or the candidate's own file failed to import (exit 2). Any other exit, or no pytest summary, is a grader failure, not a zero.
 - `ROLLOUTS` and `CONCURRENCY` set the run size: 24 rollouts, 8 at a time, unless you set them. For 1,000 rollouts, 100 at a time: `ROLLOUTS=1000 CONCURRENCY=100 uv run main.py` (your team's sandbox limit must allow 100 running at once).
+
+<details><summary>More details</summary>
+
 - The snapshot's delete is armed as soon as it exists, so it runs even if shutting down the warm sandbox fails. After any failure no new rollout starts; the running ones finish and delete their sandboxes first. Any sandbox or snapshot whose delete fails is printed by ID, and the run exits non-zero with how many rollouts failed and never started. Cost counts each sandbox from its create call to its kill, at the 2 vCPU, 2 GiB list price. The Python version also saves `rollouts.png`.
+
+</details>
 
 ## Next steps
 
 - [Score model-written Python with unit tests as a TRL GRPO reward](../unit-test-rewards/)
 - [Snapshot a sandbox and fork it into independent copies](../../08-persistence/snapshot-and-fork/)
 - [Pricing and sandbox limits](https://blinkvm.dev/docs/billing/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Run RL rollouts in parallel sandboxes from one warm snapshot" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts/python
-3. uv run main.py
-4. Done when: it prints `Rollouts: 24 finished, 0 failed` and `Mean reward: 0.4375`, then the throughput, start p50 and sandbox cost.
-Then explain how python/main.py works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

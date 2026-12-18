@@ -22,10 +22,9 @@
     "^Saved the chart to revenue\\.png \\(\\d{3,4}x\\d{3,4} pixels\\)$"
   ],
   "how": [
-    "`runCode` (Python: `run_code`) sends three cells to the Python kernel of a `code-interpreter-v1` sandbox: `%pip install duckdb`, then one that writes the Parquet file, then the query. The kernel keeps the DuckDB connection between cells.",
-    "DuckDB's `COPY ... TO ... (FORMAT parquet)` builds the million rows from `range(1000000)`, so the data is the same on every run and the sums can be checked to the cent.",
-    "The query reads the Parquet file straight from disk with `FROM '/home/user/orders.parquet'`; swap in your own file with `files.write`, or a URL with DuckDB's `httpfs`.",
-    "A last cell draws the query's rows with matplotlib and saves `revenue.png` in the sandbox; `files.read(path, { format: \"bytes\" })` (Python: `format=\"bytes\"`) downloads it."
+    "`runCode` (Python: `run_code`) sends four cells to the Python kernel of a `code-interpreter-v1` sandbox: `%pip install duckdb`, one that writes the Parquet file, the query, and a chart. The kernel keeps the DuckDB connection and the query's rows between cells.",
+    "DuckDB's `COPY ... TO ... (FORMAT parquet)` builds the million rows from `range(1000000)`, so the sums can be checked to the cent. The query reads the file straight from disk with `FROM '/home/user/orders.parquet'`; swap in your own file with `files.write`, or a URL with DuckDB's `httpfs`.",
+    "The chart cell draws the query's rows with matplotlib and saves `revenue.png` in the sandbox; `files.read(path, { format: \"bytes\" })` (Python: `format=\"bytes\"`) downloads it."
   ],
   "next": [
     {
@@ -52,10 +51,10 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 5.1,
-      "typescript": 7.5
+      "python": 4,
+      "typescript": 3.7
     },
-    "costUsdAtMost": 0.000119,
+    "costUsdAtMost": 0.000058,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

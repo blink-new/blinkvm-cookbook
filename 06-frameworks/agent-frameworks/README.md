@@ -1,12 +1,12 @@
 # Give your agent framework a sandbox tool
 
-Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, LangGraph, CrewAI, Agno, Pydantic AI or smolagents and check the answer in dollars.
+Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, Mastra, CrewAI, Agno, Pydantic AI or smolagents and check the answer in dollars.
 
 **Done when:** the sandbox prints `18750` cents and the program verifies `Agent: $187.50 in net sales`.
 
 ![The agent's sandbox tool ran Python on sales.csv, which printed 18750 cents, and the agent answered $187.50 in net sales.](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 15 s plus the model's own time | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
 
@@ -18,7 +18,7 @@ Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, LangGra
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- agent-frameworks` runs every variant with the same fixed model reply CI uses.
+2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No model key? Step 4 has a command that runs it with the fixed reply CI uses.
 
 3. Get the code:
 
@@ -37,21 +37,38 @@ Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, LangGra
 
    - **TypeScript · OpenAI Agents SDK** (Node 22.18 or later, OPENAI_API_KEY): `cd openai-typescript && npm install && node index.ts`
    - **TypeScript · AI SDK** (Node 22.18 or later, OPENAI_API_KEY): `cd ai-sdk && npm install && node index.ts`
-   - **Python · LangChain / LangGraph** (uv, OPENAI_API_KEY): `cd langchain-python && uv run main.py`
-   - **TypeScript · LangChain / LangGraph** (Node 22.18 or later, OPENAI_API_KEY): `cd langchain-typescript && npm install && node index.ts`
+   - **Python · LangChain** (uv, OPENAI_API_KEY): `cd langchain-python && uv run main.py`
+   - **TypeScript · LangChain Deep Agents** (Node 22.18 or later, OPENAI_API_KEY): `cd langchain-typescript && npm install && node index.ts`
    - **Python · CrewAI** (uv, OPENAI_API_KEY): `cd crewai && uv run main.py`
    - **Python · Agno** (uv, OPENAI_API_KEY): `cd agno && uv run main.py`
    - **Python · Pydantic AI** (uv, OPENAI_API_KEY): `cd pydantic-ai && uv run main.py`
    - **Python · smolagents** (uv, OPENAI_API_KEY): `cd smolagents && uv run main.py`
+   - **TypeScript · Mastra** (Node 22.18 or later, OPENAI_API_KEY): `cd mastra && npm install && node index.ts`
 
-   <details><summary>No uv? The same with pip</summary>
+   No model key? From the cookbook root, `npm run recipe -- agent-frameworks:<variant>` runs one variant with the fixed reply CI uses, where `<variant>` is `openai-python`, `openai-typescript`, `ai-sdk`, `langchain-python`, `langchain-typescript`, `crewai`, `agno`, `pydantic-ai`, `smolagents`, `mastra`; `npm run recipe -- agent-frameworks` runs them all.
+
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python · OpenAI Agents SDK**: `cd openai-python && pip install blinkvm==1.0.6 openai-agents==0.27.0 && python main.py`
-   - **Python · LangChain / LangGraph**: `cd langchain-python && pip install blinkvm==1.0.6 langchain==1.7.0 langchain-openai==1.8.11 && python main.py`
+   - **Python · LangChain**: `cd langchain-python && pip install blinkvm==1.0.6 langchain==1.7.0 langchain-openai==1.8.11 && python main.py`
    - **Python · CrewAI**: `cd crewai && pip install blinkvm==1.0.6 crewai==1.15.52 && python main.py`
    - **Python · Agno**: `cd agno && pip install blinkvm==1.0.6 agno==3.3.4 openai==3.73.0 && python main.py`
    - **Python · Pydantic AI**: `cd pydantic-ai && pip install blinkvm==1.0.6 'pydantic-ai-slim[openai]==2.82.0' && python main.py`
    - **Python · smolagents**: `cd smolagents && pip install blinkvm==1.0.6 'smolagents[openai]==1.26.1' && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Give your agent framework a sandbox tool" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/agent-frameworks/openai-python
+   3. uv run main.py
+      If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-frameworks:openai-python
+   4. Done when: the sandbox prints `18750` cents and the program verifies `Agent: $187.50 in net sales`.
+   Then explain how openai-python/main.py works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -100,17 +117,18 @@ The other variants:
 
 - **TypeScript · OpenAI Agents SDK**: [`openai-typescript/index.ts`](openai-typescript/index.ts)
 - **TypeScript · AI SDK**: [`ai-sdk/index.ts`](ai-sdk/index.ts)
-- **Python · LangChain / LangGraph**: [`langchain-python/main.py`](langchain-python/main.py)
-- **TypeScript · LangChain / LangGraph**: [`langchain-typescript/index.ts`](langchain-typescript/index.ts)
+- **Python · LangChain**: [`langchain-python/main.py`](langchain-python/main.py)
+- **TypeScript · LangChain Deep Agents**: [`langchain-typescript/index.ts`](langchain-typescript/index.ts)
 - **Python · CrewAI**: [`crewai/main.py`](crewai/main.py)
 - **Python · Agno**: [`agno/main.py`](agno/main.py)
 - **Python · Pydantic AI**: [`pydantic-ai/main.py`](pydantic-ai/main.py)
 - **Python · smolagents**: [`smolagents/main.py`](smolagents/main.py)
+- **TypeScript · Mastra**: [`mastra/index.ts`](mastra/index.ts)
 
 ## What you'll see
 
 ```text
-Sandbox h-8640472b76d0-f0e0c0feb5bbf220 is ready
+Sandbox h-6d76fd5e24ee-f0e0c064443c84c0 is ready
 Sandbox prints: 18750 cents
 Agent: $187.50 in net sales
 ```
@@ -119,29 +137,13 @@ In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.jso
 
 ## How it works
 
-- `files.write()` or `initialFiles` puts three payments and a refund in `/tmp/sales.csv` inside the sandbox. The agent gets the path and column name.
-- Eight variants expose a `run_python` tool. TypeScript Deep Agents uses `execute` with `BlinkVMSandbox`. Both LangChain examples run on LangGraph, where you can reuse the Python tool with `ToolNode([run_python])`.
-- The tool returns the printed total to the model. Each program checks both the sandbox output in cents and the agent’s answer in dollars before printing them.
-- Each sandbox runs without internet access and closes after the task. Both OpenAI Agents SDK examples disable tracing to keep the data out of exported traces.
+- `/tmp/sales.csv` holds three payments and a refund inside the sandbox. The agent gets the file path and column name.
+- LangChain in Python gives `create_agent()` a `run_python` tool. LangChain Deep Agents in TypeScript uses `createDeepAgent()` with `execute`. Mastra uses its workspace command tool.
+- Each program checks the tool’s total in cents and the agent’s answer in dollars, then deletes the sandbox. The OpenAI Agents SDK examples disable tracing to keep sales data out of exported traces.
 
 ## Next steps
 
-- [Give a Mastra agent a BlinkVM workspace](../mastra/)
+- [Let Claude or GPT run Python to answer questions and draw charts](../../02-code-interpreter/model-code-interpreter/)
 - [Let Claude Desktop, Cursor or any MCP client run code in sandboxes](../mcp-server/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Give your agent framework a sandbox tool" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/agent-frameworks/openai-python
-3. uv run main.py
-   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-frameworks:openai-python
-4. Done when: the sandbox prints `18750` cents and the program verifies `Agent: $187.50 in net sales`.
-Then explain how openai-python/main.py works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -6,7 +6,7 @@ A TRL reward function that grades each completion's code against unit tests in i
 
 ![Five completions graded by unit tests in their own sandboxes: rewards 1.0, 0.5, 0.0, 1.0 and 0.0](assets/card.svg)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 20 s | under $0.002 | Python | a BlinkVM key |
 
@@ -31,9 +31,22 @@ A TRL reward function that grades each completion's code against unit tests in i
    cd python && uv run main.py
    ```
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Score model-written Python with unit tests as a TRL GRPO reward" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/unit-test-rewards/python
+   3. uv run main.py
+   4. Done when: it prints `Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]`: a correct, a half-right, a never-ending, a debug-printing and a score-faking completion.
+   Then explain how python/main.py works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -195,10 +208,10 @@ if __name__ == "__main__":
 ## What you'll see
 
 ```text
-Completion 1: 4 of 4 tests passed, reward 1.0
 Completion 4: 4 of 4 tests passed, reward 1.0
-Completion 5: 0 of 4 tests passed, reward 0.0
+Completion 1: 4 of 4 tests passed, reward 1.0
 Completion 2: 2 of 4 tests passed, reward 0.5
+Completion 5: 0 of 4 tests passed, reward 0.0
 Completion 3: 0 of 4 tests passed (timeout), reward 0.0
 Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]
 ```
@@ -208,27 +221,18 @@ Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]
 - `unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`, one `{"function": name, "cases": [[args, expected], ...]}` per sample) and expects one float per completion. It is `async`, which TRL supports, so the completions are graded at once. It raises a `ValueError` if completions and test sets don't line up.
 - Each completion gets a fresh sandbox with `allow_internet_access=False`. Its code, taken from the fenced Python block, goes to `/home/user/work`; the grader goes to `/opt/grade` with `files.write(..., user="root")`, a folder the completion cannot read or write.
 - The grader calls the function once per test input, each call in its own 5-second process as `user`. Only the return value counts: it comes back on a private pipe that the grader reads while the call runs, up to 1 MiB of JSON (more is marked `oversized`, not wrong), and lands in `/opt/grade/result.json`, which the host reads. Printed output is ignored, so debug prints cost nothing and a printed fake score earns nothing.
+
+<details><summary>More details</summary>
+
 - The expected outputs never leave the host, which compares them to the returned values. Importing the file starts nothing (the demo runs only under `__main__`), so to train with it: `from main import unit_test_reward`, then `GRPOTrainer(model=..., reward_funcs=unit_test_reward, train_dataset=...)` with `prompt` and `tests` columns.
 - If grading itself fails (a sandbox can't start, the network drops), that completion's reward is `None`, not `0.0`: TRL leaves `None` out of the group's baseline and gives it zero advantage, so an infrastructure error never counts as a wrong answer.
+
+</details>
 
 ## Next steps
 
 - [Run RL rollouts in parallel sandboxes and score them](../parallel-rollouts/)
 - [TRL's guide to custom reward functions](https://huggingface.co/docs/trl/main/en/grpo_trainer#using-a-custom-reward-function)
 - [Run untrusted AI code with no internet and a hard timeout](../../02-code-interpreter/untrusted-code/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Score model-written Python with unit tests as a TRL GRPO reward" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/unit-test-rewards/python
-3. uv run main.py
-4. Done when: it prints `Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]`: a correct, a half-right, a never-ending, a debug-printing and a score-faking completion.
-Then explain how python/main.py works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

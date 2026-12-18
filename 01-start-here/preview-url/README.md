@@ -6,7 +6,7 @@ Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed l
 
 ![A live page saying “Hello from port 3000” above a sunset over a mountain lake.](assets/result.png)
 
-| Runs in | Sandbox cost per run | Languages | You need |
+| Runs in (after installing) | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
 | about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
@@ -35,9 +35,22 @@ Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed l
 
    - **Python** (uv): `cd python && uv run main.py`
 
-   <details><summary>No uv? The same with pip</summary>
+   <details><summary>More ways to run it</summary>
+
+   No uv? The same with pip:
 
    - **Python**: `cd python && pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`
+
+   Or paste this prompt into your coding agent:
+
+   ```text
+   Run the BlinkVM cookbook recipe "Share a web server from a sandbox with an expiring HTTPS link" and show me the result.
+   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/preview-url/typescript
+   3. npm install && node index.ts
+   4. Done when: it prints `HTTP 200 — Hello from port 3000` and the link’s expiry time.
+   Then explain how typescript/index.ts works and how I would use it in my project.
+   ```
 
    </details>
 
@@ -88,15 +101,13 @@ The other variant:
 
 - **Python**: [`python/main.py`](python/main.py), [`python/check.py`](python/check.py)
 
-Also in this recipe: [`python/check.py`](python/check.py).
-
 ## What you'll see
 
 ```text
-Sandbox h-5a6e12405df8-ef8e8a4acb549661 is ready
-Preview host: 3000-h-5a6e12405df8-ef8e8a4acb549661.blinkvm.dev
+Sandbox h-6d76fd5e24ee-c67f9a3d400bc4a1 is ready
+Preview host: 3000-h-6d76fd5e24ee-c67f9a3d400bc4a1.blinkvm.dev
 HTTP 200 — Hello from port 3000
-Link expires: 2026-12-18T11:35:21.000Z
+Link expires: 2026-12-18T12:10:24.000Z
 ```
 
 ## How it works
@@ -104,25 +115,16 @@ Link expires: 2026-12-18T11:35:21.000Z
 - `files.write` copies [the page](index.html) into a directory of its own. `commands.run` starts Python’s HTTP server in the background, then curl checks that it answers.
 - `native.ports.token` in TypeScript and `POST /preview-urls` in Python return both the signed URL and `expiresAt`. For the URL alone, use `ports.previewUrl(3000)` or `ports.preview_url(3000)`.
 - The program fetches the signed URL, prints the heading and closes the sandbox. It keeps the signature out of logs by default.
+
+<details><summary>More details</summary>
+
 - Run `node index.ts --share` or `uv run main.py --share` to print the full link and keep the server running for a minute. Anyone with the link can open it until it expires or you stop the sandbox.
+
+</details>
 
 ## Next steps
 
 - [Build a template with a ready-checked server](../../09-templates/custom-template/)
 - [Ports and preview URLs](https://blinkvm.dev/docs/sandboxes/ports/)
-
-<details>
-<summary>Copy a prompt for your coding agent</summary>
-
-```text
-Run the BlinkVM cookbook recipe "Share a web server from a sandbox with an expiring HTTPS link" and show me the result.
-1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
-2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/preview-url/typescript
-3. npm install && node index.ts
-4. Done when: it prints `HTTP 200 — Hello from port 3000` and the link’s expiry time.
-Then explain how typescript/index.ts works and how I would use it in my project.
-```
-
-</details>
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
