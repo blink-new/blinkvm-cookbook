@@ -1,22 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="The key never entered the sandbox. Authenticated API call worked: running. Placeholder sent elsewhere: HTTP 403">
-  <defs>
-    <radialGradient id="glow" cx="0.92" cy="0.08" r="0.75"><stop offset="0" stop-color="#6366f1" stop-opacity="0.55"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Inside the sandbox the key is a placeholder, blink_sec_.... The call to the BlinkVM API had the real key added on the way out and read status running; a request carrying the placeholder to example.com was refused by the egress proxy with HTTP 403">
   <style>
-    text { font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-    .label { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; fill: #6366f1; }
-    .big { font-size: 38px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.01em; }
-    .sub { font-size: 20px; fill: #cbd5e1; }
-    .foot { font-size: 14px; fill: #94a3b8; }
+    svg{--bg:#ffffff;--panel:#f6f8fa;--line:#d1d9e0;--ink:#1f2328;--ink2:#4b5563;--ink3:#6b7280;--ok:#1a7f37;--okbg:#dafbe1;--no:#cf222e;--nobg:#ffebe9;--warn:#bf8700;--mark:#6366f1;--acc:#5e61e5;--accbg:#ecedfd;--okt:#197934;--not:#cf222e}
+    @media (prefers-color-scheme:dark){svg{--bg:#161b22;--panel:#0d1117;--line:#30363d;--ink:#e6edf3;--ink2:#c0c8d2;--ink3:#8b949e;--ok:#3fb950;--okbg:#1b3629;--no:#f85149;--nobg:#3f2529;--warn:#d29922;--mark:#6366f1;--acc:#7a7df3;--accbg:#252a4b;--okt:#3fb950;--not:#f96b64}}
+    text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:var(--ink)}
+    .m{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+    .i2{fill:var(--ink2)}.i3{fill:var(--ink3)}.ac{fill:var(--acc)}.ok{fill:var(--ok)}.no{fill:var(--no)}.okt{fill:var(--okt)}.not{fill:var(--not)}.bgf{fill:var(--bg)}
+    .card{fill:var(--bg);stroke:var(--line)}.pn{fill:var(--panel);stroke:var(--line)}.pf{fill:var(--panel)}
+    .okb{fill:var(--okbg)}.nob{fill:var(--nobg)}.acb{fill:var(--accbg)}.acbs{fill:var(--accbg);stroke:var(--mark)}
+    .mk{fill:var(--mark)}.wm{fill:var(--warn)}.okm{fill:var(--ok)}.nom{fill:var(--no)}.i3m{fill:var(--ink3)}.lnf{fill:var(--line)}
+    .kn{stroke:var(--bg);fill:none}.ln{stroke:var(--line);fill:none}.ed{stroke:var(--ink3);fill:none}.eda{stroke:var(--mark);fill:none}.edn{stroke:var(--no);fill:none}
   </style>
-  <rect width="100%" height="100%" rx="18" fill="#0b1020"/>
-  <rect width="100%" height="100%" rx="18" fill="url(#glow)"/>
-  <rect x="40" y="44" width="28" height="4" rx="2" fill="#6366f1"/>
-  <text x="40" y="78" class="label">AI CODE INTERPRETER AND DATA</text>
-  <text x="40" y="128" class="big">The key never entered the</text>
-  <text x="40" y="173" class="big">sandbox</text>
-  <text x="40" y="236" class="sub">Authenticated API call worked: running</text>
-  <text x="40" y="268" class="sub">Placeholder sent elsewhere: HTTP 403</text>
-  <circle cx="48" cy="362" r="7" fill="none" stroke="#6366f1" stroke-width="2"/><path d="M44.5 362 l2.5 2.5 l4.5 -5" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="64" y="367" class="foot">Real run on BlinkVM · 2026-12-18</text>
+  <rect x="1" y="1" width="638" height="398" rx="18" class="card" stroke-width="2"/>
+  <rect x="36" y="37" width="12" height="12" rx="3" class="mk"/>
+  <text x="58" y="48" class="ac" font-size="14" font-weight="700" letter-spacing="0.08em" xml:space="preserve">AI CODE INTERPRETER AND DATA</text>
+  <text x="36" y="108" font-size="36" font-weight="700" xml:space="preserve">The key stays outside</text>
+  <rect x="36" y="132" width="224" height="96" rx="12" class="pn" stroke-width="1.5"/>
+  <text x="52" y="160" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">SANDBOX SEES</text>
+  <text x="52" y="190" class="m" font-size="22" font-weight="600" xml:space="preserve">blink_sec_...</text>
+  <path d="M266 180 L373 180" class="ed" stroke-width="2" stroke-linecap="round"/><path d="M366 174 L374 180 L366 186" class="ed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="320" y="168" class="i3" font-size="18" font-weight="600" text-anchor="middle" xml:space="preserve">key added</text>
+  <rect x="380" y="132" width="224" height="96" rx="12" class="pn" stroke-width="1.5"/>
+  <text x="396" y="160" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">API GETS THE KEY</text>
+  <text x="396" y="190" class="m okt" font-size="22" font-weight="600" xml:space="preserve">running</text>
+  <rect x="380" y="250" width="224" height="90" rx="12" class="pn" stroke-width="1.5"/>
+  <text x="396" y="278" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">PROXY BLOCKED IT</text>
+  <text x="396" y="308" class="m not" font-size="22" font-weight="600" xml:space="preserve">HTTP 403</text>
+  <path d="M148 234 L148 285 Q148 295 158 295 L373 295" class="edn" stroke-width="2" stroke-linecap="round"/>
+  <path d="M366 289 L374 295 L366 301" class="edn" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="166" y="283" class="i3" font-size="14" font-weight="600" xml:space="preserve">request to example.com</text>
+  <circle cx="44" cy="368" r="8" class="eda" stroke-width="2"/><path d="M40.5 368 l2.5 2.5 l4.5 -5" class="eda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real run on BlinkVM · 2026-12-18</text>
 </svg>

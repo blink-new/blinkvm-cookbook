@@ -44,22 +44,43 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 34,
-      "python": 34.1
+      "typescript": 36,
+      "python": 36.2
     },
-    "costUsdAtMost": 0.000543,
+    "costUsdAtMost": 0.000575,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
+    "kind": "timeline",
     "from": [
       "Before pause \\(PID (\\d+)\\): counter = (\\d+)",
-      "After reconnect \\(PID \\d+\\): counter = (\\d+)"
+      "After reconnect \\(PID (\\d+)\\): counter = (\\d+)",
+      "After timeout: (\\w+)",
+      "After second reconnect \\(PID (\\d+)\\): counter = (\\d+)"
     ],
-    "big": "Counter $2 → $3 after resume",
-    "lines": [
-      "Same process (PID $1) kept its memory",
-      "Auto-pause on timeout, resume on connect"
+    "alt": "The counter was $2 before the pause, $4 after resuming and $7 after a timeout pause and a second resume, in the same process, PID $1",
+    "title": "PID $1, counter $2 → $7",
+    "nodes": [
+      {
+        "label": "Before pause",
+        "value": "counter $2",
+        "sub": "PID $1"
+      },
+      {
+        "label": "Resumed",
+        "value": "counter $4",
+        "sub": "PID $3"
+      },
+      {
+        "label": "Resumed again",
+        "value": "counter $7",
+        "sub": "PID $6"
+      }
+    ],
+    "gaps": [
+      "paused",
+      "timeout: $5"
     ]
   }
 }

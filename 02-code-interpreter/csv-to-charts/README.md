@@ -8,7 +8,7 @@ Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, a
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 5 s | under $0.001 | Python, TypeScript | a BlinkVM key |
+| about 2 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 
 ## Run it
 
@@ -25,10 +25,21 @@ Upload a CSV to a sandbox, summarise it with pandas, chart it with matplotlib, a
    cd blinkvm-cookbook/02-code-interpreter/csv-to-charts
    ```
 
-3. Run any variant:
+3. Run the Python variant (uv):
 
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd python && uv run main.py
+   ```
+
+   Other variants, from the same folder:
+
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -97,7 +108,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-065f937bf707-010c964a28dbc76b is ready
+Sandbox h-962faaabee08-d314ee8470b59e44 is ready
 Read 36 months, Jan 2024 to Dec 2026
 2024: $1,308,630 in sales, 45.2% online
 2025: $1,558,810 in sales, 51.1% online

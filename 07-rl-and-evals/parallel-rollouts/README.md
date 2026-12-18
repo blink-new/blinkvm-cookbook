@@ -8,7 +8,7 @@ Warm one sandbox with your grader's tools, snapshot it, start one sandbox per ro
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 20 s | under $0.004 | Python, TypeScript | a BlinkVM key |
+| about 25 s | under $0.004 | Python, TypeScript | a BlinkVM key |
 
 ## Run it
 
@@ -25,10 +25,21 @@ Warm one sandbox with your grader's tools, snapshot it, start one sandbox per ro
    cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts
    ```
 
-3. Run any variant:
+3. Run the Python variant (uv):
 
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 matplotlib==3.11.2 && python main.py`
+   ```sh
+   cd python && uv run main.py
+   ```
+
+   Other variants, from the same folder:
+
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 matplotlib==3.11.2 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -188,11 +199,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Warm sandbox h-e0ade5eb6150-6692e5e4b8b88eba saved as a snapshot in 7.6 s
-Rollouts: 24 finished, 0 failed, in 10.8 s (2.2 rollouts/s, 8 at a time)
+Warm sandbox h-d23eb912a0d2-56ccbd4b838347e3 saved as a snapshot in 7.1 s
+Rollouts: 24 finished, 0 failed, in 11.1 s (2.2 rollouts/s, 8 at a time)
 Mean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)
-Start from snapshot p50: 1341 ms, p95: 1815 ms
-Sandbox cost: $0.0014 for 87 sandbox-seconds
+Start from snapshot p50: 1519 ms, p95: 1749 ms
+Sandbox cost: $0.0014 for 90 sandbox-seconds
 Saved rollouts.png
 ```
 

@@ -20,6 +20,7 @@
     "^Saved report.xml locally \\(5 tests\\)$"
   ],
   "how": [
+    "This recipe uses `SandboxClient`, BlinkVM's native client, for its `push` (a whole folder in one archive) and streaming `exec`. `Sandbox`, used in the other start-here recipes, is the higher-level API over the same sandboxes; pick whichever reads better in your code.",
     "`SandboxClient.create` starts a sandbox with a five-minute lifetime. `push` uploads the [sample project](project/) to `/work` in one archive.",
     "`exec` runs pytest with verbose output. `onStdout` (Python `on_stdout`) forwards each chunk as it arrives.",
     "`files.read` downloads the JUnit report before cleanup, even when a test fails. The program counts the test cases in the local copy."
@@ -46,19 +47,44 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 4,
-      "python": 3.7
+      "typescript": 3.9,
+      "python": 4.2
     },
-    "costUsdAtMost": 0.000062,
+    "costUsdAtMost": 0.00006,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
-    "from": "(\\d+) passed in [\\d.]+s",
-    "big": "$1 of $1 tests passed",
-    "lines": [
-      "Output streamed live from the sandbox",
-      "report.xml downloaded to your machine"
-    ]
+    "kind": "rows",
+    "from": [
+      "(\\d+) passed in [\\d.]+s",
+      "::(\\w+) PASSED[^\\n]*\\n[^\\n]*::(\\w+) PASSED[^\\n]*\\n[^\\n]*::(\\w+) PASSED[^\\n]*\\n[^\\n]*::(\\w+) PASSED[^\\n]*\\n[^\\n]*::(\\w+) PASSED",
+      "^Saved (report\\.xml) locally"
+    ],
+    "alt": "pytest in the sandbox: $1 of $1 tests passed ($2, $3, $4, $5, $6), and $7 was saved locally",
+    "title": "$1 of $1 tests passed",
+    "rows": [
+      {
+        "value": "$2",
+        "badge": "PASSED"
+      },
+      {
+        "value": "$3",
+        "badge": "PASSED"
+      },
+      {
+        "value": "$4",
+        "badge": "PASSED"
+      },
+      {
+        "value": "$5",
+        "badge": "PASSED"
+      },
+      {
+        "value": "$6",
+        "badge": "PASSED"
+      }
+    ],
+    "note": "$7 downloaded to your machine"
   }
 }

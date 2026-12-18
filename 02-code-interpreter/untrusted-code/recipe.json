@@ -46,19 +46,35 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 11.3,
-      "python": 9.9
+      "typescript": 9.6,
+      "python": 10.8
     },
-    "costUsdAtMost": 0.000179,
+    "costUsdAtMost": 0.000165,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
-    "from": "Endless loop stopped after (\\d+) s",
-    "big": "No internet. Loop stopped at $1 s.",
-    "lines": [
-      "DNS and direct connections both fail",
-      "The kernel still answers afterwards"
-    ]
+    "kind": "blocked",
+    "from": [
+      "Request to (\\S+) failed: (\\w+)",
+      "Connection to (\\S+) failed: (\\w+)",
+      "Endless loop stopped after (\\d+) s",
+      "the loop counted to ([\\d,]+)"
+    ],
+    "alt": "No internet: $1 failed with $2 and $3 failed with $4. An endless loop was stopped after $5 s; the kernel still answered, and the loop had counted to $6",
+    "title": "Offline, loop cut at $5 s",
+    "net": [
+      {
+        "host": "$1",
+        "error": "$2"
+      },
+      {
+        "host": "$3",
+        "error": "$4"
+      }
+    ],
+    "seconds": "$5",
+    "after": "Then the loop counted to",
+    "counted": "$6"
   }
 }

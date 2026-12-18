@@ -29,10 +29,21 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    cd blinkvm-cookbook/04-app-previews/prompt-to-app
    ```
 
-4. Run any variant:
+4. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -42,6 +53,7 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
 import Anthropic from "@anthropic-ai/sdk";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Sandbox, SandboxError } from "@blinkdotnew/blinkvm";
+import { checkPreview } from "./check.ts";
 
 // The first start of a template can return 503 while it warms up.
 async function start(template: string) {
@@ -63,15 +75,10 @@ const tools: Anthropic.Tool[] = [{
   description: "Preview a complete src/App.tsx with a default export. Use only React and inline styles or CSS in a style tag.",
   input_schema: { type: "object", properties: { code: { type: "string" } }, required: ["code"] },
 }];
-const messages: Anthropic.MessageParam[] = [{
-  role: "user",
-  content: "Build a tip calculator with an h1 of “Tip calculator”. " +
-    "Start with a $96 bill, a 20% tip and 3 people. " +
-    "Use a number input labeled “People”. " +
-    "Show the per-person total in a single <output> as USD with a dollar sign and two decimals. " +
-    "Recalculate on input. " +
-    "Summarize the preview test in one sentence.",
-}];
+const prompt = `Build a tip calculator with an h1 of “Tip calculator”. Start at $96, 20% and 3 people.
+Use a number input labeled “People”. Recalculate on input. Show the per-person total
+in a single <output> with a dollar sign and two decimals. Summarize the test in one sentence.`;
+const messages: Anthropic.MessageParam[] = [{ role: "user", content: prompt }];
 const reply = await client.messages.create({
   model, tools, messages, max_tokens: 4096,
   tool_choice: { type: "tool", name: "preview", disable_parallel_tool_use: true },
@@ -83,48 +90,15 @@ const sbx = await start("vite-react");
 try {
   console.log(`Sandbox ${sbx.sandboxId} is ready`);
   await sbx.files.write("/home/user/app/src/App.tsx", (call.input as { code: string }).code);
+
   let url: URL;
-
-  const browser = await start("playwright");
-  let proof: string;
   try {
-    console.log(`Browser sandbox ${browser.sandboxId} is ready`);
-    await browser.files.write("/tmp/check.py", `import os
-from playwright.sync_api import expect, sync_playwright
-
-with sync_playwright() as p:
-    browser = p.chromium.launch()
-    page = browser.new_page()
-    try:
-        page.goto(os.environ["PREVIEW_URL"])
-    except Exception:
-        raise RuntimeError("Preview navigation failed") from None
-    print(page.get_by_role("heading", name="Tip calculator", exact=True, level=1).inner_text())
-    people = page.get_by_label("People", exact=True)
-    total = page.locator("output")
-    expect(people).to_have_value("3")
-    expect(total).to_be_visible()
-    expect(total).to_have_text("$38.40")
-    print("3 people:", total.inner_text())
-    people.fill("4")
-    expect(people).to_have_value("4")
-    expect(total).to_have_text("$28.80")
-    expect(total).to_be_visible()
-    print("4 people:", total.inner_text())
-    browser.close()
-`);
     url = new URL(await sbx.ports.previewUrl(5173));
-    const result = await browser.commands.run("python3 /tmp/check.py", {
-      envs: { PREVIEW_URL: url.href }, timeoutMs: 60_000,
-    });
-    proof = result.stdout.trim();
-    console.log("Browser read:", proof);
   } catch {
-    // The command error can include the signed URL in its stderr.
-    throw new Error("Chromium could not verify the tip calculator");
-  } finally {
-    await browser.kill();
+    throw new Error("Could not create the preview link");
   }
+  const proof = await checkPreview(url, start);
+  console.log("Browser read:", proof);
 
   messages.push({ role: "assistant", content: reply.content });
   messages.push({ role: "user", content: [{ type: "tool_result", tool_use_id: call.id, content: proof }] });
@@ -140,20 +114,24 @@ with sync_playwright() as p:
 }
 ```
 
+Also used: [`typescript/check.ts`](typescript/check.ts), [`browser.py`](browser.py).
+
 The other variant:
 
-- **Python**: [`python/main.py`](python/main.py)
+- **Python**: [`python/main.py`](python/main.py), [`python/check.py`](python/check.py), [`browser.py`](browser.py)
+
+Also in this recipe: [`python/check.py`](python/check.py).
 
 ## What you'll see
 
 ```text
-Sandbox h-a249d984c2f5-d5faabd2917698f1 is ready
-Browser sandbox h-8640472b76d0-c080504d7b74a975 is ready
+Sandbox h-6d76fd5e24ee-1844e90c358c5c37 is ready
+Browser sandbox h-f1f4f3d671c1-acf62e738f7f7b04 is ready
 Browser read: Tip calculator
 3 people: $38.40
 4 people: $28.80
 Claude: Changing People from 3 to 4 reduced the cost per person from $38.40 to $28.80.
-Preview host: 5173-h-a249d984c2f5-d5faabd2917698f1.blinkvm.dev
+Preview host: 5173-h-6d76fd5e24ee-1844e90c358c5c37.blinkvm.dev
 ```
 
 In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.

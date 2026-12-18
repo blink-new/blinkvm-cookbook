@@ -1,0 +1,23 @@
+Sandbox h-685c32e59929-23bffb1ab28d0f11 is ready
+[python] print(len(prices), 'prices stored')
+  -> 3 prices stored
+[python] print('Total:', sum(prices))
+  -> Total: 41.75
+[python] %pip install humanize==4.17.0
+[python] print(humanize.intword(1_234_567))
+  -> 1.2 million
+[javascript] const words = ['sandbox', 'kernel', 'cell'];
+[javascript] words.map((w) => w.toUpperCase()).join(' ')
+  -> "SANDBOX KERNEL CELL"
+[typescript] const area = (r: number): number => Math.PI * r ** 2;
+[typescript] Math.round(area(2) * 1000) / 1000
+  -> 12.566
+[r] scores <- c(71, 88, 93, 64)
+[r] cat('Mean score:', mean(scores), '\n')
+  -> Mean score: 79
+[java] for (int i = 1; i <= 100; i++) total += i;
+[java] System.out.println("Sum of 1..100: " + total);
+  -> Sum of 1..100: 5050
+[bash] export GREETING=hello
+[bash] echo "$GREETING from $(uname -s), $((2 ** 10)) bytes in a KiB"
+  -> hello from Linux, 1024 bytes in a KiB

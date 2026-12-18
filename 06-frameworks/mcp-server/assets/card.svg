@@ -1,21 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Any MCP client can run code. Code run over MCP printed: 12 unique routes. Python and TypeScript clients">
-  <defs>
-    <radialGradient id="glow" cx="0.92" cy="0.08" r="0.75"><stop offset="0" stop-color="#8b5cf6" stop-opacity="0.55"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="An MCP client listed the BlinkVM MCP server's tools (run, create, exec and more) and called run; the code ran in a sandbox and printed 12 unique routes, exit code 0">
   <style>
-    text { font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-    .label { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; fill: #8b5cf6; }
-    .big { font-size: 38px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.01em; }
-    .sub { font-size: 20px; fill: #cbd5e1; }
-    .foot { font-size: 14px; fill: #94a3b8; }
+    svg{--bg:#ffffff;--panel:#f6f8fa;--line:#d1d9e0;--ink:#1f2328;--ink2:#4b5563;--ink3:#6b7280;--ok:#1a7f37;--okbg:#dafbe1;--no:#cf222e;--nobg:#ffebe9;--warn:#bf8700;--mark:#8b5cf6;--acc:#8457ea;--accbg:#f1ebfe;--okt:#197934;--not:#cf222e}
+    @media (prefers-color-scheme:dark){svg{--bg:#161b22;--panel:#0d1117;--line:#30363d;--ink:#e6edf3;--ink2:#c0c8d2;--ink3:#8b949e;--ok:#3fb950;--okbg:#1b3629;--no:#f85149;--nobg:#3f2529;--warn:#d29922;--mark:#8b5cf6;--acc:#976cf7;--accbg:#2d284c;--okt:#3fb950;--not:#f96b64}}
+    text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:var(--ink)}
+    .m{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+    .i2{fill:var(--ink2)}.i3{fill:var(--ink3)}.ac{fill:var(--acc)}.ok{fill:var(--ok)}.no{fill:var(--no)}.okt{fill:var(--okt)}.not{fill:var(--not)}.bgf{fill:var(--bg)}
+    .card{fill:var(--bg);stroke:var(--line)}.pn{fill:var(--panel);stroke:var(--line)}.pf{fill:var(--panel)}
+    .okb{fill:var(--okbg)}.nob{fill:var(--nobg)}.acb{fill:var(--accbg)}.acbs{fill:var(--accbg);stroke:var(--mark)}
+    .mk{fill:var(--mark)}.wm{fill:var(--warn)}.okm{fill:var(--ok)}.nom{fill:var(--no)}.i3m{fill:var(--ink3)}.lnf{fill:var(--line)}
+    .kn{stroke:var(--bg);fill:none}.ln{stroke:var(--line);fill:none}.ed{stroke:var(--ink3);fill:none}.eda{stroke:var(--mark);fill:none}.edn{stroke:var(--no);fill:none}
   </style>
-  <rect width="100%" height="100%" rx="18" fill="#0b1020"/>
-  <rect width="100%" height="100%" rx="18" fill="url(#glow)"/>
-  <rect x="40" y="44" width="28" height="4" rx="2" fill="#8b5cf6"/>
-  <text x="40" y="78" class="label">AGENT FRAMEWORKS AND MCP</text>
-  <text x="40" y="128" class="big">Any MCP client can run code</text>
-  <text x="40" y="191" class="sub">Code run over MCP printed: 12 unique routes</text>
-  <text x="40" y="223" class="sub">Python and TypeScript clients</text>
-  <circle cx="48" cy="362" r="7" fill="none" stroke="#8b5cf6" stroke-width="2"/><path d="M44.5 362 l2.5 2.5 l4.5 -5" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="64" y="367" class="foot">Real run on BlinkVM · 2026-12-18</text>
+  <rect x="1" y="1" width="638" height="398" rx="18" class="card" stroke-width="2"/>
+  <rect x="36" y="37" width="12" height="12" rx="3" class="mk"/>
+  <text x="58" y="48" class="ac" font-size="14" font-weight="700" letter-spacing="0.08em" xml:space="preserve">AGENT FRAMEWORKS AND MCP</text>
+  <text x="36" y="108" font-size="36" font-weight="700" xml:space="preserve">Any MCP client runs code</text>
+  <rect x="36" y="166" width="154.7" height="140" rx="12" class="pn" stroke-width="1.5"/>
+  <text x="52" y="194" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">MCP CLIENT</text>
+  <text x="52" y="224" class="m" font-size="20" font-weight="600" xml:space="preserve">Python or</text>
+  <text x="52" y="250" class="m" font-size="20" font-weight="600" xml:space="preserve">TypeScript</text>
+  <path d="M196.7 236 L235.7 236" class="ed" stroke-width="2" stroke-linecap="round"/><path d="M228.7 230 L236.7 236 L228.7 242" class="ed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="216.7" y="224" class="i3" font-size="14" font-weight="600" text-anchor="middle" xml:space="preserve">calls</text>
+  <rect x="242.7" y="166" width="154.7" height="140" rx="12" class="acbs" stroke-width="1.5"/>
+  <text x="258.7" y="194" class="ac" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">MCP TOOL</text>
+  <text x="258.7" y="224" class="m" font-size="20" font-weight="600" xml:space="preserve">run</text>
+  <text x="258.7" y="290" class="i3" font-size="16" xml:space="preserve">called</text>
+  <path d="M403.3 236 L442.3 236" class="ed" stroke-width="2" stroke-linecap="round"/><path d="M435.3 230 L443.3 236 L435.3 242" class="ed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="423.3" y="224" class="i3" font-size="14" font-weight="600" text-anchor="middle" xml:space="preserve">runs</text>
+  <rect x="449.3" y="166" width="154.7" height="140" rx="12" class="pn" stroke-width="1.5"/>
+  <text x="465.3" y="194" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">SANDBOX</text>
+  <text x="465.3" y="224" class="m okt" font-size="20" font-weight="600" xml:space="preserve">12 unique</text>
+  <text x="465.3" y="250" class="m okt" font-size="20" font-weight="600" xml:space="preserve">routes</text>
+  <text x="465.3" y="290" class="i3" font-size="16" xml:space="preserve">exit code 0</text>
+  <circle cx="44" cy="368" r="8" class="eda" stroke-width="2"/><path d="M40.5 368 l2.5 2.5 l4.5 -5" class="eda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real run on BlinkVM · 2026-12-18</text>
 </svg>

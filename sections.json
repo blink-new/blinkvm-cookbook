@@ -32,7 +32,7 @@
   {
     "id": "06-frameworks",
     "title": "Agent frameworks and MCP",
-    "intro": "Give agents built with the OpenAI Agents SDK, LangChain, the AI SDK, Mastra, CrewAI and others a sandbox, or connect any MCP client.",
+    "intro": "Compare nine ways to give an agent a sandbox tool, run shell commands in a Mastra workspace, or connect an MCP client.",
     "accent": "#8b5cf6"
   },
   {

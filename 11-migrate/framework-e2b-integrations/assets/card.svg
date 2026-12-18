@@ -1,22 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="4 frameworks’ E2B code on BlinkVM. Inspect AI · smolagents · OpenAI Agents · NeMo Gym. 2 settings each; OpenAI Agents needs a 3rd">
-  <defs>
-    <radialGradient id="glow" cx="0.92" cy="0.08" r="0.75"><stop offset="0" stop-color="#94a3b8" stop-opacity="0.55"/><stop offset="1" stop-color="#94a3b8" stop-opacity="0"/></radialGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Two settings, E2B_API_KEY=$BLINK_SANDBOX_API_KEY and E2B_DOMAIN=blinkvm.dev, run the E2B integrations of Inspect AI, smolagents and NeMo Gym on BlinkVM; OpenAI Agents also needs E2B_VALIDATE_API_KEY=false. Inspect AI's sandbox printed 42 and its eval reported success, accuracy 1.0">
   <style>
-    text { font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-    .label { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; fill: #94a3b8; }
-    .big { font-size: 38px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.01em; }
-    .sub { font-size: 20px; fill: #cbd5e1; }
-    .foot { font-size: 14px; fill: #94a3b8; }
+    svg{--bg:#ffffff;--panel:#f6f8fa;--line:#d1d9e0;--ink:#1f2328;--ink2:#4b5563;--ink3:#6b7280;--ok:#1a7f37;--okbg:#dafbe1;--no:#cf222e;--nobg:#ffebe9;--warn:#bf8700;--mark:#94a3b8;--acc:#687281;--accbg:#f2f4f6;--okt:#197934;--not:#cf222e}
+    @media (prefers-color-scheme:dark){svg{--bg:#161b22;--panel:#0d1117;--line:#30363d;--ink:#e6edf3;--ink2:#c0c8d2;--ink3:#8b949e;--ok:#3fb950;--okbg:#1b3629;--no:#f85149;--nobg:#3f2529;--warn:#d29922;--mark:#94a3b8;--acc:#94a3b8;--accbg:#2f3640;--okt:#3fb950;--not:#f96b64}}
+    text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:var(--ink)}
+    .m{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+    .i2{fill:var(--ink2)}.i3{fill:var(--ink3)}.ac{fill:var(--acc)}.ok{fill:var(--ok)}.no{fill:var(--no)}.okt{fill:var(--okt)}.not{fill:var(--not)}.bgf{fill:var(--bg)}
+    .card{fill:var(--bg);stroke:var(--line)}.pn{fill:var(--panel);stroke:var(--line)}.pf{fill:var(--panel)}
+    .okb{fill:var(--okbg)}.nob{fill:var(--nobg)}.acb{fill:var(--accbg)}.acbs{fill:var(--accbg);stroke:var(--mark)}
+    .mk{fill:var(--mark)}.wm{fill:var(--warn)}.okm{fill:var(--ok)}.nom{fill:var(--no)}.i3m{fill:var(--ink3)}.lnf{fill:var(--line)}
+    .kn{stroke:var(--bg);fill:none}.ln{stroke:var(--line);fill:none}.ed{stroke:var(--ink3);fill:none}.eda{stroke:var(--mark);fill:none}.edn{stroke:var(--no);fill:none}
   </style>
-  <rect width="100%" height="100%" rx="18" fill="#0b1020"/>
-  <rect width="100%" height="100%" rx="18" fill="url(#glow)"/>
-  <rect x="40" y="44" width="28" height="4" rx="2" fill="#94a3b8"/>
-  <text x="40" y="78" class="label">MIGRATE</text>
-  <text x="40" y="128" class="big">4 frameworks’ E2B code on</text>
-  <text x="40" y="173" class="big">BlinkVM</text>
-  <text x="40" y="236" class="sub">Inspect AI · smolagents · OpenAI Agents · NeMo Gym</text>
-  <text x="40" y="268" class="sub">2 settings each; OpenAI Agents needs a 3rd</text>
-  <circle cx="48" cy="362" r="7" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M44.5 362 l2.5 2.5 l4.5 -5" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="64" y="367" class="foot">Real run on BlinkVM · 2026-12-18</text>
+  <rect x="1" y="1" width="638" height="398" rx="18" class="card" stroke-width="2"/>
+  <rect x="36" y="37" width="12" height="12" rx="3" class="mk"/>
+  <text x="58" y="48" class="ac" font-size="14" font-weight="700" letter-spacing="0.08em" xml:space="preserve">MIGRATE</text>
+  <rect x="36" y="80" width="568" height="150" rx="12" class="pn"/>
+  <text x="54" y="107" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">TWO SETTINGS, A THIRD FOR OPENAI AGENTS</text>
+  <rect x="37" y="120" width="566" height="32" rx="0" class="okb"/>
+  <text x="54" y="143" class="m okt" font-size="20" font-weight="700" xml:space="preserve">+</text>
+  <text x="80" y="143" class="m ac" font-size="20" font-weight="600" xml:space="preserve">E2B_API_KEY</text>
+  <text x="214.2" y="143" class="m i3" font-size="20" font-weight="600" xml:space="preserve">=</text>
+  <text x="226.4" y="143" class="m" font-size="20" font-weight="600" xml:space="preserve">$BLINK_SANDBOX_API_KEY</text>
+  <rect x="37" y="154" width="566" height="32" rx="0" class="okb"/>
+  <text x="54" y="177" class="m okt" font-size="20" font-weight="700" xml:space="preserve">+</text>
+  <text x="80" y="177" class="m ac" font-size="20" font-weight="600" xml:space="preserve">E2B_DOMAIN</text>
+  <text x="202" y="177" class="m i3" font-size="20" font-weight="600" xml:space="preserve">=</text>
+  <text x="214.2" y="177" class="m" font-size="20" font-weight="600" xml:space="preserve">blinkvm.dev</text>
+  <rect x="37" y="188" width="566" height="32" rx="0" class="okb"/>
+  <text x="54" y="211" class="m okt" font-size="20" font-weight="700" xml:space="preserve">+</text>
+  <text x="80" y="211" class="m ac" font-size="20" font-weight="600" xml:space="preserve">E2B_VALIDATE_API_KEY</text>
+  <text x="324" y="211" class="m i3" font-size="20" font-weight="600" xml:space="preserve">=</text>
+  <text x="336.2" y="211" class="m" font-size="20" font-weight="600" xml:space="preserve">false</text>
+  <rect x="36" y="252" width="115" height="29" rx="14.5" class="acb"/><text x="93.5" y="270.5" class="ac" font-size="15" font-weight="700" text-anchor="middle" xml:space="preserve">Inspect AI</text>
+  <rect x="161" y="252" width="115" height="29" rx="14.5" class="acb"/><text x="218.5" y="270.5" class="ac" font-size="15" font-weight="700" text-anchor="middle" xml:space="preserve">smolagents</text>
+  <rect x="286" y="252" width="142.9" height="29" rx="14.5" class="acb"/><text x="357.5" y="270.5" class="ac" font-size="15" font-weight="700" text-anchor="middle" xml:space="preserve">OpenAI Agents</text>
+  <rect x="438.9" y="252" width="96.4" height="29" rx="14.5" class="acb"/><text x="487.1" y="270.5" class="ac" font-size="15" font-weight="700" text-anchor="middle" xml:space="preserve">NeMo Gym</text>
+  <circle cx="47" cy="316" r="10" class="okm"/><path d="M42.5 316 l3.2 3.2 l5.9 -6.4" class="kn" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="68" y="322" class="m i3" font-size="18" xml:space="preserve">Sandbox printed</text>
+  <text x="252.7" y="322" class="m" font-size="19" font-weight="600" xml:space="preserve">42</text>
+  <circle cx="47" cy="337" r="10" class="okm"/><path d="M42.5 337 l3.2 3.2 l5.9 -6.4" class="kn" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="68" y="343" class="m i3" font-size="18" xml:space="preserve">Eval status</text>
+  <text x="252.7" y="343" class="m" font-size="19" font-weight="600" xml:space="preserve">success, accuracy 1.0</text>
+  <circle cx="44" cy="368" r="8" class="eda" stroke-width="2"/><path d="M40.5 368 l2.5 2.5 l4.5 -5" class="eda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real run on BlinkVM · 2026-12-18</text>
 </svg>

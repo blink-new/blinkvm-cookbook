@@ -4,7 +4,7 @@ Run code you did not write in a sandbox with no network, stop an endless loop at
 
 **Done when:** it prints that a request by name and a connection by IP address both failed, `Endless loop stopped after 3 s: TimeoutError`, and that the kernel still answers.
 
-![No internet. Loop stopped at 3 s. DNS and direct connections both fail. The kernel still answers afterwards](assets/card.svg)
+![No internet: example.com failed with URLError and 1.1.1.1:443 failed with TimeoutError. An endless loop was stopped after 3 s; the kernel still answered, and the loop had counted to 96,790,957](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -25,10 +25,21 @@ Run code you did not write in a sandbox with no network, stop an endless loop at
    cd blinkvm-cookbook/02-code-interpreter/untrusted-code
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -71,11 +82,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-b4d442872c61-f0e0c0b5227673d0 is ready, with no internet access
+Sandbox h-d23eb912a0d2-f0e0c03235101d30 is ready, with no internet access
 Request to example.com failed: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
 Connection to 1.1.1.1:443 failed: TimeoutError: timed out
 Endless loop stopped after 3 s: TimeoutError
-The kernel still answers; the loop counted to 89,552,566
+The kernel still answers; the loop counted to 96,790,957
 ```
 
 ## How it works

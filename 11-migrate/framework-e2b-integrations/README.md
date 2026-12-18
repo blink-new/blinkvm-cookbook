@@ -4,11 +4,11 @@ Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on
 
 **Done when:** each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.
 
-![4 frameworks’ E2B code on BlinkVM. Inspect AI · smolagents · OpenAI Agents · NeMo Gym. 2 settings each; OpenAI Agents needs a 3rd](assets/card.svg)
+![Two settings, E2B_API_KEY=$BLINK_SANDBOX_API_KEY and E2B_DOMAIN=blinkvm.dev, run the E2B integrations of Inspect AI, smolagents and NeMo Gym on BlinkVM; OpenAI Agents also needs E2B_VALIDATE_API_KEY=false. Inspect AI's sandbox printed 42 and its eval reported success, accuracy 1.0](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 7 s | under $0.001 | Python | a BlinkVM key |
+| about 15 s | under $0.001 | Python | a BlinkVM key |
 
 ## Run it
 
@@ -27,12 +27,26 @@ Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on
    cd blinkvm-cookbook/11-migrate/framework-e2b-integrations
    ```
 
-3. Run any variant:
+3. Run the Inspect AI variant (uv):
 
-   - **Inspect AI** (uv): `cd inspect-ai && uv run main.py`. No uv? `cd inspect-ai && pip install inspect-ai==0.3.298 inspect-sandboxes==0.6.2 e2b==2.68.0 && python main.py`
-   - **smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `cd smolagents && pip install 'smolagents[e2b]==1.26.1' e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
-   - **OpenAI Agents** (uv): `cd openai-agents && uv run main.py`. No uv? `cd openai-agents && pip install 'openai-agents[e2b]==0.27.0' && python main.py`
-   - **NeMo Gym** (uv): `cd nemo-gym && uv run main.py`. No uv? `cd nemo-gym && pip install 'nemo-gym[sandbox]==0.7.0' e2b==2.52.1 && python main.py`
+   ```sh
+   cd inspect-ai && uv run main.py
+   ```
+
+   Other variants, from the same folder:
+
+   - **smolagents** (uv): `cd smolagents && uv run main.py`
+   - **OpenAI Agents** (uv): `cd openai-agents && uv run main.py`
+   - **NeMo Gym** (uv): `cd nemo-gym && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Inspect AI**: `cd inspect-ai && pip install inspect-ai==0.3.298 inspect-sandboxes==0.6.2 e2b==2.68.0 && python main.py`
+   - **smolagents**: `cd smolagents && pip install 'smolagents[e2b]==1.26.1' e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`
+   - **OpenAI Agents**: `cd openai-agents && pip install 'openai-agents[e2b]==0.27.0' && python main.py`
+   - **NeMo Gym**: `cd nemo-gym && pip install 'nemo-gym[sandbox]==0.7.0' e2b==2.52.1 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -94,7 +108,7 @@ Eval status: success, accuracy 1.0
 ## Next steps
 
 - [Run your existing E2B code on BlinkVM by changing two settings](../from-e2b/)
-- [Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool with the BlinkVM SDK](../../06-frameworks/python-agent-frameworks/)
+- [Give your agent framework a sandbox tool](../../06-frameworks/agent-frameworks/)
 - [Migrate from E2B](https://blinkvm.dev/docs/migrate/e2b/)
 
 <details>

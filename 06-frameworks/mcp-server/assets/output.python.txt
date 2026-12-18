@@ -1,0 +1,13 @@
+Available tools:
+run, create, exec, push, pull
+read_file, write_file, list_files, process_output, list_processes
+kill_process, preview, list, get, logs
+pause, resume, ai_usage, delete
+exit code 0
+--- stdout
+12 unique routes
+
+--- stderr
+
+--- exit 0 · 0.8s (start 0.5s, run 0.1s) · default · $0
+h-d23eb912a0d2-db285c6f0c9cb3dd deleted

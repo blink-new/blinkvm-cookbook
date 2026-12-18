@@ -56,10 +56,12 @@
     "typescript": {
       "install": "npm install --no-audit --no-fund --silent",
       "run": "node index.ts",
-      "show": [
+      "files": [
+        "analyst.ts",
         "sales.csv",
         "route.ts",
-        "page.tsx"
+        "page.tsx",
+        "check.ts"
       ]
     }
   },
@@ -69,9 +71,9 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 10.8
+      "typescript": 11.7
     },
-    "costUsdAtMost": 0.000314,
+    "costUsdAtMost": 0.000343,
     "sandboxes": 2,
     "date": "2026-12-18"
   }

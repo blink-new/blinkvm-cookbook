@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Sandbox, SandboxError } from "@blinkdotnew/blinkvm";
+import { checkPreview } from "./check.ts";
 
 // The first start of a template can return 503 while it warms up.
 async function start(template: string) {
@@ -22,15 +23,10 @@ const tools: Anthropic.Tool[] = [{
   description: "Preview a complete src/App.tsx with a default export. Use only React and inline styles or CSS in a style tag.",
   input_schema: { type: "object", properties: { code: { type: "string" } }, required: ["code"] },
 }];
-const messages: Anthropic.MessageParam[] = [{
-  role: "user",
-  content: "Build a tip calculator with an h1 of “Tip calculator”. " +
-    "Start with a $96 bill, a 20% tip and 3 people. " +
-    "Use a number input labeled “People”. " +
-    "Show the per-person total in a single <output> as USD with a dollar sign and two decimals. " +
-    "Recalculate on input. " +
-    "Summarize the preview test in one sentence.",
-}];
+const prompt = `Build a tip calculator with an h1 of “Tip calculator”. Start at $96, 20% and 3 people.
+Use a number input labeled “People”. Recalculate on input. Show the per-person total
+in a single <output> with a dollar sign and two decimals. Summarize the test in one sentence.`;
+const messages: Anthropic.MessageParam[] = [{ role: "user", content: prompt }];
 const reply = await client.messages.create({
   model, tools, messages, max_tokens: 4096,
   tool_choice: { type: "tool", name: "preview", disable_parallel_tool_use: true },
@@ -42,48 +38,15 @@ const sbx = await start("vite-react");
 try {
   console.log(`Sandbox ${sbx.sandboxId} is ready`);
   await sbx.files.write("/home/user/app/src/App.tsx", (call.input as { code: string }).code);
+
   let url: URL;
-
-  const browser = await start("playwright");
-  let proof: string;
   try {
-    console.log(`Browser sandbox ${browser.sandboxId} is ready`);
-    await browser.files.write("/tmp/check.py", `import os
-from playwright.sync_api import expect, sync_playwright
-
-with sync_playwright() as p:
-    browser = p.chromium.launch()
-    page = browser.new_page()
-    try:
-        page.goto(os.environ["PREVIEW_URL"])
-    except Exception:
-        raise RuntimeError("Preview navigation failed") from None
-    print(page.get_by_role("heading", name="Tip calculator", exact=True, level=1).inner_text())
-    people = page.get_by_label("People", exact=True)
-    total = page.locator("output")
-    expect(people).to_have_value("3")
-    expect(total).to_be_visible()
-    expect(total).to_have_text("$38.40")
-    print("3 people:", total.inner_text())
-    people.fill("4")
-    expect(people).to_have_value("4")
-    expect(total).to_have_text("$28.80")
-    expect(total).to_be_visible()
-    print("4 people:", total.inner_text())
-    browser.close()
-`);
     url = new URL(await sbx.ports.previewUrl(5173));
-    const result = await browser.commands.run("python3 /tmp/check.py", {
-      envs: { PREVIEW_URL: url.href }, timeoutMs: 60_000,
-    });
-    proof = result.stdout.trim();
-    console.log("Browser read:", proof);
   } catch {
-    // The command error can include the signed URL in its stderr.
-    throw new Error("Chromium could not verify the tip calculator");
-  } finally {
-    await browser.kill();
+    throw new Error("Could not create the preview link");
   }
+  const proof = await checkPreview(url, start);
+  console.log("Browser read:", proof);
 
   messages.push({ role: "assistant", content: reply.content });
   messages.push({ role: "user", content: [{ type: "tool_result", tool_use_id: call.id, content: proof }] });

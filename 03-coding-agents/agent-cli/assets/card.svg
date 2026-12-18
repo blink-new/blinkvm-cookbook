@@ -1,21 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Failing tests: 1 → 0. Claude Code, Codex or OpenCode, run headless. The diff came back to your program">
-  <defs>
-    <radialGradient id="glow" cx="0.92" cy="0.08" r="0.75"><stop offset="0" stop-color="#14b8a6" stop-opacity="0.55"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></radialGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Before: 1 passed, 1 failed. claude -p fixed the code. After: 2 passed, 0 failed. The diff replaced title.toLowerCase().replaceAll(&quot; &quot;, &quot;-&quot;); with title.toLowerCase().replace(/[^a-z0-9]+/g, &quot;-&quot;).replace(/^-+|-+$/g, &quot;&quot;);">
   <style>
-    text { font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-    .label { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; fill: #14b8a6; }
-    .big { font-size: 46px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.01em; }
-    .sub { font-size: 20px; fill: #cbd5e1; }
-    .foot { font-size: 14px; fill: #94a3b8; }
+    svg{--bg:#ffffff;--panel:#f6f8fa;--line:#d1d9e0;--ink:#1f2328;--ink2:#4b5563;--ink3:#6b7280;--ok:#1a7f37;--okbg:#dafbe1;--no:#cf222e;--nobg:#ffebe9;--warn:#bf8700;--mark:#14b8a6;--acc:#0e8174;--accbg:#e3f6f4;--okt:#197934;--not:#cf222e}
+    @media (prefers-color-scheme:dark){svg{--bg:#161b22;--panel:#0d1117;--line:#30363d;--ink:#e6edf3;--ink2:#c0c8d2;--ink3:#8b949e;--ok:#3fb950;--okbg:#1b3629;--no:#f85149;--nobg:#3f2529;--warn:#d29922;--mark:#14b8a6;--acc:#14b8a6;--accbg:#163a3c;--okt:#3fb950;--not:#f96b64}}
+    text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:var(--ink)}
+    .m{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+    .i2{fill:var(--ink2)}.i3{fill:var(--ink3)}.ac{fill:var(--acc)}.ok{fill:var(--ok)}.no{fill:var(--no)}.okt{fill:var(--okt)}.not{fill:var(--not)}.bgf{fill:var(--bg)}
+    .card{fill:var(--bg);stroke:var(--line)}.pn{fill:var(--panel);stroke:var(--line)}.pf{fill:var(--panel)}
+    .okb{fill:var(--okbg)}.nob{fill:var(--nobg)}.acb{fill:var(--accbg)}.acbs{fill:var(--accbg);stroke:var(--mark)}
+    .mk{fill:var(--mark)}.wm{fill:var(--warn)}.okm{fill:var(--ok)}.nom{fill:var(--no)}.i3m{fill:var(--ink3)}.lnf{fill:var(--line)}
+    .kn{stroke:var(--bg);fill:none}.ln{stroke:var(--line);fill:none}.ed{stroke:var(--ink3);fill:none}.eda{stroke:var(--mark);fill:none}.edn{stroke:var(--no);fill:none}
   </style>
-  <rect width="100%" height="100%" rx="18" fill="#0b1020"/>
-  <rect width="100%" height="100%" rx="18" fill="url(#glow)"/>
-  <rect x="40" y="44" width="28" height="4" rx="2" fill="#14b8a6"/>
-  <text x="40" y="78" class="label">CODING AGENTS</text>
-  <text x="40" y="128" class="big">Failing tests: 1 → 0</text>
-  <text x="40" y="200" class="sub">Claude Code, Codex or OpenCode, run headless</text>
-  <text x="40" y="232" class="sub">The diff came back to your program</text>
-  <circle cx="48" cy="362" r="7" fill="none" stroke="#14b8a6" stroke-width="2"/><path d="M44.5 362 l2.5 2.5 l4.5 -5" fill="none" stroke="#14b8a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="64" y="367" class="foot">Real run on BlinkVM · 2026-12-18</text>
+  <rect x="1" y="1" width="638" height="398" rx="18" class="card" stroke-width="2"/>
+  <rect x="36" y="37" width="12" height="12" rx="3" class="mk"/>
+  <text x="58" y="48" class="ac" font-size="14" font-weight="700" letter-spacing="0.08em" xml:space="preserve">CODING AGENTS</text>
+  <text x="36" y="108" font-size="36" font-weight="700" xml:space="preserve">Failing tests: 1 → 0</text>
+  <text x="36" y="156" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">BEFORE</text>
+  <circle cx="50" cy="184" r="13" class="okm"/><path d="M44.1 184 l4.1 4.1 l7.7 -8.3" class="kn" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="82" cy="184" r="13" class="nom"/><path d="M76.8 178.8 L87.2 189.2 M87.2 178.8 L76.8 189.2" class="kn" stroke-width="2.9" stroke-linecap="round"/>
+  <text x="36" y="230" class="no" font-size="22" font-weight="600" xml:space="preserve">1 of 2 pass</text>
+  <text x="430" y="156" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">AFTER</text>
+  <circle cx="444" cy="184" r="13" class="okm"/><path d="M438.1 184 l4.1 4.1 l7.7 -8.3" class="kn" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="476" cy="184" r="13" class="okm"/><path d="M470.1 184 l4.1 4.1 l7.7 -8.3" class="kn" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="430" y="230" class="ok" font-size="22" font-weight="600" xml:space="preserve">2 of 2 pass</text>
+  <path d="M186 186 L235.1 186" class="ed" stroke-width="2" stroke-linecap="round"/><g transform="translate(243.1 172)"><rect x="0" y="0" width="109.8" height="30" rx="15" class="acb"/><text x="54.9" y="19.5" class="m ac" font-size="16" font-weight="700" text-anchor="middle" xml:space="preserve">claude -p</text></g><path d="M360.9 186 L409 186" class="ed" stroke-width="2" stroke-linecap="round"/><path d="M402 180 L410 186 L402 192" class="ed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="36" y="254" width="568" height="96" rx="10" class="pn"/>
+  <rect x="37" y="263" width="566" height="26" rx="0" class="nob"/>
+  <text x="50" y="282" class="m not" font-size="18" font-weight="700" xml:space="preserve">-</text>
+  <text x="74" y="282" class="m" font-size="18" xml:space="preserve">title.toLowerCase().replaceAll(&quot; &quot;, &quot;-&quot;);</text>
+  <rect x="37" y="289" width="566" height="52" rx="0" class="okb"/>
+  <text x="50" y="308" class="m okt" font-size="18" font-weight="700" xml:space="preserve">+</text>
+  <text x="74" y="308" class="m" font-size="18" xml:space="preserve">title.toLowerCase().replace(/[^a-z0-9]+/g,</text>
+  <text x="74" y="334" class="m" font-size="18" xml:space="preserve">&quot;-&quot;).replace(/^-+|-+$/g, &quot;&quot;);</text>
+  <circle cx="44" cy="368" r="8" class="eda" stroke-width="2"/><path d="M40.5 368 l2.5 2.5 l4.5 -5" class="eda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real run on BlinkVM · 2026-12-18</text>
 </svg>

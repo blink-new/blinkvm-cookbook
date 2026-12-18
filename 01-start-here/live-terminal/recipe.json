@@ -45,22 +45,47 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 1.2,
-      "python": 1
+      "typescript": 1.5,
+      "python": 3.1
     },
-    "costUsdAtMost": 0.000017,
+    "costUsdAtMost": 0.000026,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
+    "kind": "terminal",
     "from": [
+      "^Initial size: (\\d+) (\\d+)$",
       "^Now in: (\\S+)$",
       "^New size: (\\d+) (\\d+)$"
     ],
-    "big": "A live shell, driven from code",
+    "alt": "A live shell in the sandbox: stty size printed $1 $2, cd moved to $3, and after a resize stty size printed $4 $5",
+    "title": "sh · $4 × $5",
     "lines": [
-      "cd kept its state: $1",
-      "Resized to $2 × $3 rows and columns"
+      {
+        "cmd": "stty size"
+      },
+      {
+        "out": "$1 $2"
+      },
+      {
+        "cmd": "mkdir session && cd session"
+      },
+      {
+        "note": "resize to $4 rows × $5 columns"
+      },
+      {
+        "cmd": "pwd"
+      },
+      {
+        "out": "$3"
+      },
+      {
+        "cmd": "stty size"
+      },
+      {
+        "out": "$4 $5"
+      }
     ]
   }
 }

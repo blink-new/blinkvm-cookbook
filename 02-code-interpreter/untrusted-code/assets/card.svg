@@ -1,22 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="No internet. Loop stopped at 3 s.. DNS and direct connections both fail. The kernel still answers afterwards">
-  <defs>
-    <radialGradient id="glow" cx="0.92" cy="0.08" r="0.75"><stop offset="0" stop-color="#6366f1" stop-opacity="0.55"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="No internet: example.com failed with URLError and 1.1.1.1:443 failed with TimeoutError. An endless loop was stopped after 3 s; the kernel still answered, and the loop had counted to 96,790,957">
   <style>
-    text { font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-    .label { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; fill: #6366f1; }
-    .big { font-size: 38px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.01em; }
-    .sub { font-size: 20px; fill: #cbd5e1; }
-    .foot { font-size: 14px; fill: #94a3b8; }
+    svg{--bg:#ffffff;--panel:#f6f8fa;--line:#d1d9e0;--ink:#1f2328;--ink2:#4b5563;--ink3:#6b7280;--ok:#1a7f37;--okbg:#dafbe1;--no:#cf222e;--nobg:#ffebe9;--warn:#bf8700;--mark:#6366f1;--acc:#5e61e5;--accbg:#ecedfd;--okt:#197934;--not:#cf222e}
+    @media (prefers-color-scheme:dark){svg{--bg:#161b22;--panel:#0d1117;--line:#30363d;--ink:#e6edf3;--ink2:#c0c8d2;--ink3:#8b949e;--ok:#3fb950;--okbg:#1b3629;--no:#f85149;--nobg:#3f2529;--warn:#d29922;--mark:#6366f1;--acc:#7a7df3;--accbg:#252a4b;--okt:#3fb950;--not:#f96b64}}
+    text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:var(--ink)}
+    .m{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+    .i2{fill:var(--ink2)}.i3{fill:var(--ink3)}.ac{fill:var(--acc)}.ok{fill:var(--ok)}.no{fill:var(--no)}.okt{fill:var(--okt)}.not{fill:var(--not)}.bgf{fill:var(--bg)}
+    .card{fill:var(--bg);stroke:var(--line)}.pn{fill:var(--panel);stroke:var(--line)}.pf{fill:var(--panel)}
+    .okb{fill:var(--okbg)}.nob{fill:var(--nobg)}.acb{fill:var(--accbg)}.acbs{fill:var(--accbg);stroke:var(--mark)}
+    .mk{fill:var(--mark)}.wm{fill:var(--warn)}.okm{fill:var(--ok)}.nom{fill:var(--no)}.i3m{fill:var(--ink3)}.lnf{fill:var(--line)}
+    .kn{stroke:var(--bg);fill:none}.ln{stroke:var(--line);fill:none}.ed{stroke:var(--ink3);fill:none}.eda{stroke:var(--mark);fill:none}.edn{stroke:var(--no);fill:none}
   </style>
-  <rect width="100%" height="100%" rx="18" fill="#0b1020"/>
-  <rect width="100%" height="100%" rx="18" fill="url(#glow)"/>
-  <rect x="40" y="44" width="28" height="4" rx="2" fill="#6366f1"/>
-  <text x="40" y="78" class="label">AI CODE INTERPRETER AND DATA</text>
-  <text x="40" y="128" class="big">No internet. Loop stopped at</text>
-  <text x="40" y="173" class="big">3 s.</text>
-  <text x="40" y="236" class="sub">DNS and direct connections both fail</text>
-  <text x="40" y="268" class="sub">The kernel still answers afterwards</text>
-  <circle cx="48" cy="362" r="7" fill="none" stroke="#6366f1" stroke-width="2"/><path d="M44.5 362 l2.5 2.5 l4.5 -5" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="64" y="367" class="foot">Real run on BlinkVM · 2026-12-18</text>
+  <rect x="1" y="1" width="638" height="398" rx="18" class="card" stroke-width="2"/>
+  <rect x="36" y="37" width="12" height="12" rx="3" class="mk"/>
+  <text x="58" y="48" class="ac" font-size="14" font-weight="700" letter-spacing="0.08em" xml:space="preserve">AI CODE INTERPRETER AND DATA</text>
+  <text x="36" y="108" font-size="36" font-weight="700" xml:space="preserve">Offline, loop cut at 3 s</text>
+  <rect x="36" y="132" width="300" height="208" rx="12" class="pn"/>
+  <text x="54" y="160" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">NETWORK</text>
+  <circle cx="66" cy="197" r="12" class="nom"/><path d="M61.2 192.2 L70.8 201.8 M70.8 192.2 L61.2 201.8" class="kn" stroke-width="2.7" stroke-linecap="round"/>
+  <text x="88" y="204" class="m" font-size="21" font-weight="600" xml:space="preserve">example.com</text>
+  <text x="88" y="230" class="m not" font-size="16" xml:space="preserve">URLError</text>
+  <circle cx="66" cy="267" r="12" class="nom"/><path d="M61.2 262.2 L70.8 271.8 M70.8 262.2 L61.2 271.8" class="kn" stroke-width="2.7" stroke-linecap="round"/>
+  <text x="88" y="274" class="m" font-size="21" font-weight="600" xml:space="preserve">1.1.1.1:443</text>
+  <text x="88" y="300" class="m not" font-size="16" xml:space="preserve">TimeoutError</text>
+  <rect x="350" y="132" width="254" height="208" rx="12" class="pn"/>
+  <text x="368" y="160" class="i3" font-size="13" font-weight="700" letter-spacing="0.08em" xml:space="preserve">CLOCK</text>
+  <rect x="405" y="183" width="14" height="8" rx="2" class="i3m"/>
+  <circle cx="412" cy="236" r="40" class="ln" stroke-width="3"/>
+  <path d="M412 198 L412 204" class="ed" stroke-width="2" stroke-linecap="round"/>
+  <path d="M434.3 205.3 L430.8 210.1" class="ed" stroke-width="2" stroke-linecap="round"/>
+  <path d="M448.1 224.3 L442.4 226.1" class="ed" stroke-width="2" stroke-linecap="round"/>
+  <path d="M448.1 247.7 L442.4 245.9" class="ed" stroke-width="2" stroke-linecap="round"/>
+  <path d="M434.3 266.7 L430.8 261.9" class="ed" stroke-width="2" stroke-linecap="round"/>
+  <path d="M412 274 L412 268" class="ed" stroke-width="2" stroke-linecap="round"/>
+  <path d="M389.7 266.7 L393.2 261.9" class="ed" stroke-width="2" stroke-linecap="round"/>
+  <path d="M375.9 247.7 L381.6 245.9" class="ed" stroke-width="2" stroke-linecap="round"/>
+  <path d="M375.9 224.3 L381.6 226.1" class="ed" stroke-width="2" stroke-linecap="round"/>
+  <path d="M389.7 205.3 L393.2 210.1" class="ed" stroke-width="2" stroke-linecap="round"/>
+  <path d="M412 236 L412 200 A36 36 0 0 1 446.2 247.1 Z" class="nom" opacity="0.35"/>
+  <path d="M412 236 L442.4 245.9" class="edn" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="412" cy="236" r="4" class="nom"/>
+  <text x="472" y="240" font-size="36" font-weight="700" xml:space="preserve">3 s</text>
+  <text x="472" y="266" class="i2" font-size="17" xml:space="preserve">loop stopped</text>
+  <text x="368" y="296" class="i3" font-size="16" xml:space="preserve">Then the loop counted to</text>
+  <text x="368" y="322" class="m" font-size="20" font-weight="600" xml:space="preserve">96,790,957</text>
+  <circle cx="44" cy="368" r="8" class="eda" stroke-width="2"/><path d="M40.5 368 l2.5 2.5 l4.5 -5" class="eda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="373" class="i3" font-size="15" xml:space="preserve">Real run on BlinkVM · 2026-12-18</text>
 </svg>

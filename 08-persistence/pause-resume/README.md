@@ -4,7 +4,7 @@ Keep a Python counter in memory through a manual pause and a timeout, then recon
 
 **Done when:** the same Python process prints `40`, `41` and `42` across two pauses.
 
-![Counter 40 → 41 after resume. Same process (PID 661) kept its memory. Auto-pause on timeout, resume on connect](assets/card.svg)
+![The counter was 40 before the pause, 41 after resuming and 42 after a timeout pause and a second resume, in the same process, PID 656](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -25,10 +25,21 @@ Keep a Python counter in memory through a manual pause and a timeout, then recon
    cd blinkvm-cookbook/08-persistence/pause-resume
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -94,11 +105,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-ccedbe231a4c-5d59696b59422b53 is ready
-Before pause (PID 661): counter = 40
-After reconnect (PID 661): counter = 41
+Sandbox h-d23eb912a0d2-8a950f80c2500167 is ready
+Before pause (PID 656): counter = 40
+After reconnect (PID 656): counter = 41
 After timeout: paused
-After second reconnect (PID 661): counter = 42
+After second reconnect (PID 656): counter = 42
 ```
 
 ## How it works

@@ -37,8 +37,8 @@
   ],
   "next": [
     {
-      "title": "Give a LangChain or LangGraph agent a Python sandbox",
-      "href": "../langchain/"
+      "title": "Give your agent framework a sandbox tool",
+      "href": "../agent-frameworks/"
     },
     {
       "title": "Connect an MCP client to BlinkVM",
@@ -55,15 +55,34 @@
     "runSeconds": {
       "typescript": 1.8
     },
-    "costUsdAtMost": 0.000016,
+    "costUsdAtMost": 0.000017,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
-    "from": "^Agent: (.+)$",
-    "big": "$1",
-    "lines": [
-      "Mastra agent read logs in a BlinkVM workspace"
-    ]
+    "kind": "logs",
+    "from": [
+      "^(200) (\\d+)$",
+      "^(404) (\\d+)$",
+      "^(503) (\\d+)$",
+      "^Agent: (.+)$"
+    ],
+    "alt": "The saved report counts $2 responses with status $1, $4 with $3 and $6 with $5. The Mastra agent answered: $7",
+    "label": "Saved report",
+    "rows": [
+      {
+        "code": "$1",
+        "count": "$2"
+      },
+      {
+        "code": "$3",
+        "count": "$4"
+      },
+      {
+        "code": "$5",
+        "count": "$6"
+      }
+    ],
+    "answer": "$7"
   }
 }

@@ -1,0 +1,4 @@
+Build sandbox sbx_lrdjcqaom5to
+Template status-203befca-7cb2-484e-a0c0-2c6c76b0d891 built in 68.14 s
+Sandbox h-fe73c71d4011-2dc41dbf088baed9 created in 7.30 s
+HTTP 200 — {"status":"ready","tool":"jq"}

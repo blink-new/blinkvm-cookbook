@@ -53,10 +53,10 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 3.5,
-      "python": 1.7
+      "typescript": 1.9,
+      "python": 2.6
     },
-    "costUsdAtMost": 0.000053,
+    "costUsdAtMost": 0.000026,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
@@ -65,10 +65,48 @@
     "E2B_DOMAIN=blinkvm.dev"
   ],
   "card": {
-    "big": "Same E2B code, two settings changed",
-    "lines": [
-      "Commands, files, run_code and kill work",
-      "E2B_API_KEY and E2B_DOMAIN point at BlinkVM"
+    "kind": "env",
+    "from": [
+      "^(Hello from Linux)$",
+      "^File says: (.+)$",
+      "^runCode result: (\\d+)$",
+      "^(Sandbox killed)$"
+    ],
+    "code": [
+      {
+        "file": "recipe.json",
+        "re": "\"(E2B_API_KEY)=(\\S+?)\",\\s*\"(E2B_DOMAIN)=(\\S+?)\""
+      }
+    ],
+    "alt": "The same E2B code ran on BlinkVM after two settings, $5=$6 and $7=$8: commands.run printed $1, files.read returned “$2”, runCode returned $3, and kill worked",
+    "label": "Two settings, same code",
+    "settings": [
+      {
+        "name": "$5",
+        "value": "$6"
+      },
+      {
+        "name": "$7",
+        "value": "$8"
+      }
+    ],
+    "rows": [
+      {
+        "label": "commands.run",
+        "value": "$1"
+      },
+      {
+        "label": "files.read",
+        "value": "$2"
+      },
+      {
+        "label": "runCode",
+        "value": "$3"
+      },
+      {
+        "label": "kill",
+        "value": "$4"
+      }
     ]
   }
 }

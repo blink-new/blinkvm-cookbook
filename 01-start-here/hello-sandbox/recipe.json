@@ -45,18 +45,30 @@
   "measured": {
     "runSeconds": {
       "typescript": 1,
-      "python": 1.3
+      "python": 3.2
     },
-    "costUsdAtMost": 0.000018,
+    "costUsdAtMost": 0.000023,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
-    "from": "^Sandbox \\S+ started in (\\d+\\.\\d+) s$",
-    "big": "Sandbox up in $1 s",
+    "kind": "stat",
+    "from": [
+      "^Sandbox \\S+ started in (\\d+\\.\\d+) s$",
+      "^(Linux \\S+ \\S+)$",
+      "^(Python [\\d.]+)$",
+      "^(Hello from BlinkVM)$",
+      "^(Sandbox deleted)$"
+    ],
+    "big": "Started in $1 s",
     "lines": [
-      "Ran a command, wrote and read a file",
-      "Deleted itself when the program ended"
+      "Ran a command, wrote and read a file"
+    ],
+    "printed": [
+      "$2",
+      "$3",
+      "$4",
+      "$5"
     ]
   },
   "noClone": "python"

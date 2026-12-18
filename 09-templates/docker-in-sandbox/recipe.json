@@ -44,19 +44,36 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 5,
-      "python": 4.9
+      "typescript": 4.8,
+      "python": 5
     },
-    "costUsdAtMost": 0.000078,
+    "costUsdAtMost": 0.000074,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "card": {
-    "from": "^(Hello from my image)$",
-    "big": "Docker inside a sandbox",
-    "lines": [
-      "Built and ran demo:v1: “$1”",
-      "Both containers exited 0"
+    "kind": "nest",
+    "from": [
+      "^(Hello from BusyBox)$",
+      "^(Hello from my image)$",
+      "^(\\w+) (demo:\\S+) (Exited \\(\\d+\\))",
+      "^(\\w+) (busybox:\\S+) (Exited \\(\\d+\\))"
+    ],
+    "alt": "Docker ran inside one sandbox: container $3 from $4 printed “$2” and $5; container $6 from $7 printed “$1” and $8",
+    "title": "Docker inside a sandbox",
+    "items": [
+      {
+        "name": "$3",
+        "image": "$4",
+        "prints": "“$2”",
+        "status": "$5"
+      },
+      {
+        "name": "$6",
+        "image": "$7",
+        "prints": "“$1”",
+        "status": "$8"
+      }
     ]
   }
 }

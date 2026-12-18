@@ -61,11 +61,41 @@
   },
   "agentTask": "In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.",
   "card": {
-    "from": "ℹ pass (\\d+)",
-    "big": "runs-on: blink",
+    "kind": "diff",
+    "from": [
+      "ℹ tests (\\d+)",
+      "ℹ pass (\\d+)"
+    ],
+    "code": [
+      {
+        "file": "project/.github/workflows/ci.yml",
+        "re": "^  (\\w+):\\n    runs-on: (\\S+) # was: (\\S+)\\n    (steps):"
+      }
+    ],
+    "alt": "The workflow's only change: runs-on: $5 became runs-on: $4. On the BlinkVM runner, $2 of $1 tests passed",
+    "file": ".github/workflows/ci.yml",
     "lines": [
-      "One-line change, same workflow",
-      "Verified on a BlinkVM runner: $1 tests pass"
-    ]
+      {
+        "op": " ",
+        "text": "jobs:"
+      },
+      {
+        "op": " ",
+        "text": "  $3:"
+      },
+      {
+        "op": "-",
+        "text": "    runs-on: $5"
+      },
+      {
+        "op": "+",
+        "text": "    runs-on: $4"
+      },
+      {
+        "op": " ",
+        "text": "    $6:"
+      }
+    ],
+    "result": "$2 of $1 tests pass on a BlinkVM runner"
   }
 }

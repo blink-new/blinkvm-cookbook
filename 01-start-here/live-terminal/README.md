@@ -4,11 +4,11 @@ Send commands to one shell, stream its replies and check the working directory a
 
 **Done when:** the shell prints `/home/user`, then `/home/user/session` and a new size of `40 120` before exiting with code 0.
 
-![A live shell, driven from code. cd kept its state: /home/user/session. Resized to 40 × 120 rows and columns](assets/card.svg)
+![A live shell in the sandbox: stty size printed 24 80, cd moved to /home/user/session, and after a resize stty size printed 40 120](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 1 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -25,10 +25,21 @@ Send commands to one shell, stream its replies and check the working directory a
    cd blinkvm-cookbook/01-start-here/live-terminal
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -78,7 +89,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-648dafa18b68bdb0 is ready
+Sandbox h-6d76fd5e24ee-4522a5b89a666a60 is ready
 Initial size: 24 80
 Started in: /home/user
 Now in: /home/user/session

@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { Sandbox, SandboxError } from "@blinkdotnew/blinkvm";
+import { checkPreview } from "./check.ts";
 
 // The first start of a template can return 503 while it warms up.
 async function start(template: string) {
@@ -32,39 +33,14 @@ st.subheader("Rentals by day")
 st.bar_chart({"June": list(range(1, 15)), "Rides": rides},
              x="June", y="Rides", color="#087F76", height=280)
 `);
+
   let url: URL;
-
-  // Streamlit renders the chart after a browser connects.
-  const browser = await start("playwright");
   try {
-    console.log(`Browser sandbox ${browser.sandboxId} is ready`);
-    await browser.files.write("/tmp/check.py", `import os
-from playwright.sync_api import sync_playwright
-
-with sync_playwright() as p:
-    browser = p.chromium.launch()
-    page = browser.new_page()
-    try:
-        page.goto(os.environ["PREVIEW_URL"])
-    except Exception:
-        raise RuntimeError("Preview navigation failed") from None
-    print(page.get_by_role("heading", name="Bike rentals", exact=True, level=1).inner_text())
-    page.get_by_text("Rides", exact=True).wait_for()
-    print("Weekly rides:", page.get_by_text("604", exact=True).inner_text())
-    browser.close()
-`);
     url = new URL(await sbx.ports.previewUrl(8501));
-    const check = await browser.commands.run("python3 /tmp/check.py", {
-      envs: { PREVIEW_URL: url.href }, timeoutMs: 60_000,
-    });
-    console.log(check.stdout.trim());
   } catch {
-    // The command error can include the signed URL in its stderr.
-    throw new Error("Chromium could not verify the rental dashboard");
-  } finally {
-    await browser.kill();
+    throw new Error("Could not create the preview link");
   }
-
+  console.log(await checkPreview(url, start));
   console.log("Preview host:", url.host);
   if (process.stdout.isTTY) {
     console.log("Open within 60 seconds:", url.href);

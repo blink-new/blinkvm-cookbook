@@ -27,10 +27,21 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    cd blinkvm-cookbook/04-app-previews/streamlit-dashboard
    ```
 
-3. Run any variant:
+3. Run the Python variant (uv):
 
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd python && uv run main.py
+   ```
+
+   Other variants, from the same folder:
+
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -46,6 +57,7 @@ import time
 from urllib.parse import urlsplit
 
 from blinkvm import Sandbox, SandboxError
+from check import check_preview
 
 
 def start(template):
@@ -78,52 +90,33 @@ st.bar_chart({"June": list(range(1, 15)), "Rides": rides},
              x="June", y="Rides", color="#087F76", height=280)
 ''')
 
-    # Streamlit renders the chart after a browser connects.
-    with start("playwright") as browser:
-        print(f"Browser sandbox {browser.sandbox_id} is ready")
-        browser.files.write("/tmp/check.py", '''import os
-from playwright.sync_api import sync_playwright
-
-with sync_playwright() as p:
-    browser = p.chromium.launch()
-    page = browser.new_page()
     try:
-        page.goto(os.environ["PREVIEW_URL"])
+        url = urlsplit(sbx.ports.preview_url(8501))
     except Exception:
-        raise RuntimeError("Preview navigation failed") from None
-    print(page.get_by_role("heading", name="Bike rentals", exact=True, level=1).inner_text())
-    page.get_by_text("Rides", exact=True).wait_for()
-    print("Weekly rides:", page.get_by_text("604", exact=True).inner_text())
-    browser.close()
-''')
-        try:
-            url = urlsplit(sbx.ports.preview_url(8501))
-            check = browser.commands.run(
-                "python3 /tmp/check.py", envs={"PREVIEW_URL": url.geturl()}, timeout=60
-            )
-        except Exception:
-            # The command error can include the signed URL in its stderr.
-            raise RuntimeError("Chromium could not verify the rental dashboard") from None
-        print(check.stdout.strip())
-
+        raise RuntimeError("Could not create the preview link") from None
+    print(check_preview(url, start))
     print("Preview host:", url.hostname)
     if sys.stdout.isatty():
         print("Open within 60 seconds:", url.geturl())
         time.sleep(60)
 ```
 
+Also used: [`python/check.py`](python/check.py), [`browser.py`](browser.py).
+
 The other variant:
 
-- **TypeScript**: [`typescript/index.ts`](typescript/index.ts)
+- **TypeScript**: [`typescript/index.ts`](typescript/index.ts), [`typescript/check.ts`](typescript/check.ts), [`browser.py`](browser.py)
+
+Also in this recipe: [`typescript/check.ts`](typescript/check.ts).
 
 ## What you'll see
 
 ```text
-Sandbox h-fe73c71d4011-8baa5b58d9dfac5d is ready
-Browser sandbox h-a249d984c2f5-0f5bb426ac653a63 is ready
+Sandbox h-f1f4f3d671c1-ce8a05b27e4d2602 is ready
+Browser sandbox h-29c989dd0335-bcb96a77240c2711 is ready
 Bike rentals
 Weekly rides: 604
-Preview host: 8501-h-fe73c71d4011-8baa5b58d9dfac5d.blinkvm.dev
+Preview host: 8501-h-f1f4f3d671c1-ce8a05b27e4d2602.blinkvm.dev
 ```
 
 ## How it works

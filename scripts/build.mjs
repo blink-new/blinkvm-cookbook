@@ -14,6 +14,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cardAlt, cardData, cardProblems, renderCard } from "./cards.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = "blink-new/blinkvm-cookbook";
@@ -66,7 +67,7 @@ const langDir = (r, lang) => join(r.dir, r.languages[lang].dir ?? lang);
 function heroAlt(r) {
   if (r.imageAlt) return r.imageAlt;
   const t = heroImage(r) === "assets/card.svg" ? cardText(r, output(r)) : null;
-  return t ? [t.big, ...t.lines].map((x) => x.replace(/[.\s]+$/, "")).join(". ") : "What the recipe prints";
+  return t ? cardAlt(t) : "What the recipe prints";
 }
 
 /** The page's picture: a real screenshot or chart when there is one, else the result card, else the printed output. */
@@ -188,6 +189,18 @@ function pipLine(r, lang = "python") {
   return runSteps(r, lang).replace(new RegExp(`uv run(?: --?[\\w-]+(?:[ =][^\\s-][^\\s]*)?)* ${file.replace(".", "\\.")}`), pip);
 }
 
+/**
+ * The same Markdown with every link that points inside the repo made absolute (a GitHub URL), for text shown away from
+ * the repo: the gallery on blinkvm.dev. Web links, mail links and anchors stay as they are.
+ */
+function absoluteLinks(md, r) {
+  return String(md).replace(/\]\(([^)\s]+)\)/g, (all, target) => {
+    if (/^([a-z]+:|#|\/)/i.test(target)) return all;
+    const path = join(rel(r), target).split("\\").join("/");
+    return `](${GITHUB}/${target.endsWith("/") || !/\.[A-Za-z0-9]+$/.test(target) ? "tree" : "blob"}/main/${path.replace(/\/$/, "")}${target.endsWith("/") ? "/" : ""})`;
+  });
+}
+
 /** A path relative to the recipe folder, for links: `python/../form_app.py` becomes `form_app.py`. */
 const recipePath = (r, lang, f) => relative(r.dir, join(langDir(r, lang), f)).split("\\").join("/");
 
@@ -208,7 +221,8 @@ function codeBlocks(r) {
   const shown = new Set(files.map((f) => recipePath(r, first, f)));
   const others = new Map();
   for (const lang of rest) {
-    const paths = [mainFile(r, lang), ...(r.languages[lang].show ?? [])].map((f) => recipePath(r, lang, f)).filter((p) => !shown.has(p));
+    // Its own files, plus the helpers it imports (`files`), so every variant's code is one click away.
+    const paths = [...new Set([mainFile(r, lang), ...(r.languages[lang].show ?? []), ...(r.languages[lang].files ?? [])].map((f) => recipePath(r, lang, f)))].filter((p) => !shown.has(p));
     if (!paths.length) continue;
     const key = paths.join("|");
     others.set(key, { paths, labels: [...(others.get(key)?.labels ?? []), labelOf(r, lang)] });
@@ -231,6 +245,13 @@ export function redact(text) {
 
 function output(r) {
   const p = join(r.dir, "assets", "output.txt");
+  return existsSync(p) ? redact(read(p)).trimEnd() : null;
+}
+
+/** What one variant printed: its own recorded output, or the page's for the first variant. */
+function variantOutput(r, lang) {
+  if (lang === langsOf(r)[0]) return output(r);
+  const p = join(r.dir, "assets", `output.${lang}.txt`);
   return existsSync(p) ? redact(read(p)).trimEnd() : null;
 }
 
@@ -286,13 +307,32 @@ export function runItMarkdown(r) {
     `   cd blinkvm-cookbook/${rel(r)}`,
     "   ```",
     "",
-    `${n}. Run ${langs.length > 1 ? "any variant" : "it"}:`,
-    "",
   );
-  for (const lang of langs) {
-    const ex = (r.languages[lang].exports ?? []).map((e) => `export ${e} && `).join("");
-    const pip = /\buv run\b/.test(r.languages[lang].run) ? pipLine(r, lang) : null;
-    out.push(`   - **${labelOf(r, lang)}** (${needsOf(r, lang)}): \`cd ${dirOf(r, lang)} && ${ex}${runSteps(r, lang)}\`${pip ? `. No uv? \`cd ${dirOf(r, lang)} && ${ex}${pip}\`` : ""}`);
+  // One command to copy for the first variant (one per model provider, so an OpenAI key never runs a Claude
+  // variant); the others as one line each; pip versions folded away.
+  const command = (lang, run = runSteps(r, lang)) =>
+    `cd ${dirOf(r, lang)} && ${(r.languages[lang].exports ?? []).map((e) => `export ${e} && `).join("")}${run}`;
+  const needs = (lang) => [needsOf(r, lang), modelOf(r, lang)?.key].filter(Boolean).join(", ");
+  const providers = modelsOf(r);
+  const primaries =
+    providers.length > 1 ? providers.map((m) => langs.find((l) => modelOf(r, l)?.key === m.key)).filter(Boolean) : [langs[0]];
+  primaries.forEach((lang, i) => {
+    const m = modelOf(r, lang);
+    const lead = i === 0 ? `${n}. Run` : "   Or run";
+    const what = langs.length > 1 ? `the ${labelOf(r, lang)} variant` : "it";
+    out.push(`${lead} ${what}${providers.length > 1 ? ` with your ${m.vendor} key` : ""} (${needsOf(r, lang)}):`, "", "   ```sh", `   ${command(lang)}`, "   ```", "");
+  });
+  const rest = langs.filter((l) => !primaries.includes(l));
+  if (rest.length) {
+    out.push("   Other variants, from the same folder:", "");
+    for (const lang of rest) out.push(`   - **${labelOf(r, lang)}** (${needs(lang)}): \`${command(lang)}\``);
+    out.push("");
+  }
+  const pips = langs.map((lang) => [lang, /\buv run\b/.test(r.languages[lang].run) ? pipLine(r, lang) : null]).filter(([, p]) => p);
+  if (pips.length) {
+    out.push("   <details><summary>No uv? The same with pip</summary>", "");
+    for (const [lang, pip] of pips) out.push(`   - **${labelOf(r, lang)}**: \`${command(lang, pip)}\``);
+    out.push("", "   </details>", "");
   }
   return out.join("\n").trimEnd();
 }
@@ -417,7 +457,14 @@ function llmsTxt(sections) {
     for (const r of s.recipes) {
       const langs = runtimesOf(r).join(", ");
       const keys = isWorkflow(r) ? "the BlinkVM GitHub App" : `a BlinkVM key${modelsOf(r).length ? ` (${modelsOf(r).map((m) => m.vendor).join(" or ")} key optional: CI uses a fixed reply)` : ""}`;
-      out.push(`- [${r.title}](${RAW}/${rel(r)}/README.md): ${r.summary} ${langs}. Needs ${keys}.`);
+      // Each variant's main file too, so an agent can fetch the code it wants without reading the page first.
+      const byFile = new Map();
+      for (const l of langsOf(r)) {
+        const file = `${dirOf(r, l)}/${mainFile(r, l)}`;
+        byFile.set(file, [...(byFile.get(file) ?? []), labelOf(r, l)]);
+      }
+      const code = [...byFile].map(([file, labels]) => `[${labels.join(", ")}](${RAW}/${rel(r)}/${file})`).join("; ");
+      out.push(`- [${r.title}](${RAW}/${rel(r)}/README.md): ${r.summary} ${langs}. Needs ${keys}. Code: ${code}.`);
     }
     out.push("");
   }
@@ -453,10 +500,10 @@ function cookbookJson(sections) {
           models: modelsOf(r).map((m) => m.vendor),
           verifiedOn: r.verifiedOn ?? null,
           output: output(r),
-          how: r.how ?? [],
-          next: r.next ?? [],
+          how: (r.how ?? []).map((h) => absoluteLinks(h, r)),
+          next: r.next ?? [], // relative on purpose: the gallery maps them to its own recipe pages
           prompt: agentPrompt(r),
-          runMarkdown: runItMarkdown(r),
+          runMarkdown: absoluteLinks(runItMarkdown(r), r),
           kind: isWorkflow(r) ? "workflow" : "program",
           github: `${GITHUB}/tree/main/${rel(r)}`,
           languages: langsOf(r).map((lang) => ({
@@ -467,6 +514,7 @@ function cookbookJson(sections) {
             dir: r.languages[lang].dir ?? lang,
             run: runSteps(r, lang),
             prompt: agentPrompt(r, lang),
+            output: variantOutput(r, lang),
             files: [mainFile(r, lang), ...(r.languages[lang].show ?? [])].map((f) => ({
               name: f,
               code: read(join(langDir(r, lang), f)),
@@ -513,97 +561,14 @@ export function terminalSvg(text, title, { maxCols = 92, maxLines = 26 } = {}) {
 }
 
 /**
- * The values a recipe's result card states, taken from its recorded output: `card.from` is one regex or a list, and
- * their capture groups fill $1, $2 … in `card.big` and `card.lines` in order. Returns null if a pattern doesn't match,
- * so a card can never claim something the run didn't print.
+ * The recipe's result picture, filled from its recorded output (and, for `card.code`, its own files). Returns null if
+ * a pattern doesn't match, so a card can never claim something the run didn't print. See scripts/cards.mjs.
  */
 export function cardText(r, out) {
-  const spec = r.card;
-  if (!spec || !out) return null;
-  const caps = [];
-  for (const pattern of [].concat(spec.from ?? [])) {
-    const m = out.match(new RegExp(pattern, "m"));
-    if (!m) return null;
-    caps.push(...m.slice(1));
-  }
-  const fill = (t) => t.replace(/\$(\d)/g, (_, i) => caps[Number(i) - 1] ?? "");
-  return { big: fill(spec.big), lines: (spec.lines ?? []).map(fill) };
-}
-
-/** Breaks text into lines of at most `width` characters, on spaces. */
-function wrap(text, width) {
-  const out = [];
-  let line = "";
-  for (const w of text.split(/\s+/)) {
-    if (line && (line + " " + w).length > width) {
-      out.push(line);
-      line = w;
-    } else line = line ? `${line} ${w}` : w;
-  }
-  if (line) out.push(line);
-  return out;
-}
-
-/** A designed 16:10 result card: the section, one headline result from the real run, and up to two short lines. */
-export function resultCardSvg({ section, accent, big, lines, footer }) {
-  const W = 640;
-  const H = 400;
-  const size = big.length <= 24 ? 46 : big.length <= 40 ? 38 : 31;
-  const bigLines = wrap(big, size >= 46 ? 24 : size >= 38 ? 29 : 36).slice(0, 3);
-  const lh = Math.round(size * 1.18);
-  const top = 128;
-  const subTop = top + bigLines.length * lh + 18;
-  const big1 = bigLines.map((l, i) => `<text x="40" y="${top + i * lh}" class="big">${esc(l)}</text>`).join("\n  ");
-  const subs = lines.slice(0, 2).map((l, i) => `<text x="40" y="${subTop + i * 32}" class="sub">${esc(l.length > 52 ? `${l.slice(0, 51)}…` : l)}</text>`).join("\n  ");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${big}. ${lines.join(". ")}`)}">
-  <defs>
-    <radialGradient id="glow" cx="0.92" cy="0.08" r="0.75"><stop offset="0" stop-color="${accent}" stop-opacity="0.55"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient>
-  </defs>
-  <style>
-    text { font-family: Inter, ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-    .label { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; fill: ${accent}; }
-    .big { font-size: ${size}px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.01em; }
-    .sub { font-size: 20px; fill: #cbd5e1; }
-    .foot { font-size: 14px; fill: #94a3b8; }
-  </style>
-  <rect width="100%" height="100%" rx="18" fill="#0b1020"/>
-  <rect width="100%" height="100%" rx="18" fill="url(#glow)"/>
-  <rect x="40" y="44" width="28" height="4" rx="2" fill="${accent}"/>
-  <text x="40" y="78" class="label">${esc(section.toUpperCase())}</text>
-  ${big1}
-  ${subs}
-  <circle cx="48" cy="${H - 38}" r="7" fill="none" stroke="${accent}" stroke-width="2"/><path d="M44.5 ${H - 38} l2.5 2.5 l4.5 -5" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="64" y="${H - 33}" class="foot">${esc(footer)}</text>
-</svg>
-`;
-}
-
-/** A 16:10 card with a few large lines, legible at gallery-thumbnail size. */
-export function cardSvg(text, title) {
-  const W = 640;
-  const H = 400;
-  const maxCols = 40;
-  let lines = text.split("\n").slice(0, 7);
-  lines = lines.map((l) => (l.length > maxCols ? `${l.slice(0, maxCols - 1)}…` : l));
-  const lh = 34;
-  const top = 76 + Math.max(0, (H - 76 - 24 - lines.length * lh) / 2);
-  const body = lines
-    .map((l, i) => {
-      const cls = /^(Sandbox|Claude|GPT|Agent|PASS|Done|Saved|Kept|✓|✔)|pass(ed)?\b|CACHED/.test(l) ? ' class="hl"' : "";
-      return `<text x="32" y="${Math.round(top + i * lh)}"${cls} xml:space="preserve">${esc(l)}</text>`;
-    })
-    .join("\n  ");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">
-  <style>
-    text { font: 22px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #d6dde6; }
-    .hl { fill: #7ee2a8; } .title { font-size: 15px; fill: #8b96a5; }
-  </style>
-  <rect width="100%" height="100%" rx="16" fill="#0e1116"/>
-  <circle cx="28" cy="28" r="7" fill="#ff5f57"/><circle cx="52" cy="28" r="7" fill="#febc2e"/><circle cx="76" cy="28" r="7" fill="#28c840"/>
-  <text x="${W / 2}" y="33" text-anchor="middle" class="title">${esc(title)}</text>
-  ${body}
-</svg>
-`;
+  return cardData(r.card, out, (f) => {
+    const p = join(r.dir, f);
+    return existsSync(p) ? read(p) : null;
+  });
 }
 
 /**
@@ -649,6 +614,8 @@ function lint(sections) {
       for (const k of Object.keys(r.measured?.runSeconds ?? {}))
         if (!r.languages?.[k]) problems.push(`${at}: measured.runSeconds has "${k}", which is not one of its languages; remeasure or delete it`);
       if (r.card && output(r) && !cardText(r, output(r))) problems.push(`${at}: a card.from pattern doesn't match the recorded output, so the card would state something the run didn't print`);
+      if (r.card) for (const p of cardProblems(r.card, output(r) ? cardText(r, output(r)) : null)) problems.push(`${at}: ${p}`);
+      if (r.card && r.image) problems.push(`${at}: has both a real image and a card; the card would never be shown, so delete "card"`);
       for (const e of [...(r.exports ?? []), ...langsOf(r).flatMap((l) => r.languages[l].exports ?? [])])
         if (/\.\.\.|<[^>]*>/.test(e)) problems.push(`${at}: export "${e}" is a placeholder; exports must be real values (model keys come from \`model\`)`);
       if (!r.how?.length) problems.push(`${at}: recipe.json needs "how" bullets`);
@@ -765,8 +732,8 @@ export function measureChoices(files, sections, { sameCode = sameCodeAsRevision 
         ? "no single run with a run id and commit covers every variant"
         : rows.some((x) => !x.ok)
           ? "its newest complete run failed"
-          : typeof rows[0].output !== "string" || rows[0].outputComplete === false
-            ? "that run kept no complete output"
+          : rows.some((x) => typeof x.output !== "string" || x.outputComplete === false || !cleanOutput(x.output))
+            ? "a variant in that run kept no complete output"
             : !sameCode(r, run.revision)
               ? `its code changed since the run's commit ${String(run.revision).slice(0, 7)}`
               : null;
@@ -792,9 +759,12 @@ function measure(files, sections) {
       date,
     };
     writeFileSync(manifest, `${JSON.stringify(data, null, 2)}\n`);
-    const text = cleanOutput(rows[0].output);
     mkdirSync(join(r.dir, "assets"), { recursive: true });
-    if (text) writeFileSync(join(r.dir, "assets", "output.txt"), `${text}\n`);
+    // The first variant's output is the page's; every other variant keeps its own for the gallery's tabs.
+    rows.forEach((x, i) => {
+      const text = typeof x.output === "string" && x.outputComplete !== false ? cleanOutput(x.output) : "";
+      if (text) writeFileSync(join(r.dir, "assets", i === 0 ? "output.txt" : `output.${x.lang}.txt`), `${text}\n`);
+    });
     n++;
   }
   console.log(`Recorded ${n} recipes from ${files.length} result file(s).`);
@@ -816,16 +786,24 @@ function main() {
       files.set(join(r.dir, "README.md"), recipeReadme(r));
       const o = output(r);
       if (o) {
+        // Outputs of variants a recipe no longer has.
+        for (const f of existsSync(join(r.dir, "assets")) ? readdirSync(join(r.dir, "assets")) : []) {
+          const m = f.match(/^output\.(.+)\.txt$/);
+          if (m && (!r.languages?.[m[1]] || m[1] === langsOf(r)[0])) stale.push(join(r.dir, "assets", f));
+        }
         // The terminal picture is drawn only for recipes that show it; a result card replaces it everywhere else.
         if (heroImage(r) === "assets/output.svg") files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${labelOf(r, langsOf(r)[0])}`));
         else stale.push(join(r.dir, "assets", "output.svg"));
-        // The gallery card: a designed result card when the recipe states its headline result, else its proof lines.
-        const t = cardText(r, o);
+        // The result card: the page picture and gallery card for recipes without a real screenshot or chart. Recipes
+        // with a real picture use it everywhere, so they get no card.
         const footer = isWorkflow(r) && r.verifiedOn ? `Verified on BlinkVM runners · ${r.verifiedOn.date}` : `Real run on BlinkVM${r.measured?.date ? ` · ${r.measured.date}` : ""}`;
-        files.set(
-          join(r.dir, "assets", "card.svg"),
-          t ? resultCardSvg({ section: s.title, accent: s.accent ?? "#22c55e", big: t.big, lines: t.lines, footer }) : cardSvg(cardLines(o, r), r.slug),
-        );
+        const ctx = { section: s.title, accent: s.accent ?? "#22c55e", footer };
+        if (r.image) stale.push(join(r.dir, "assets", "card.svg"));
+        else {
+          const t = cardText(r, o);
+          const proof = { kind: "terminal", title: r.slug, lines: cardLines(o, r).split("\n").map((l) => ({ out: l })), alt: `What ${r.slug} printed` };
+          files.set(join(r.dir, "assets", "card.svg"), renderCard(t ?? proof, ctx));
+        }
       }
     }
     if (s.recipes.length) files.set(join(ROOT, s.id, "README.md"), sectionReadme(s));

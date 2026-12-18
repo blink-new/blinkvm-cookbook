@@ -1,0 +1,3 @@
+Sandbox h-b4d442872c61-f0e0c0fa4fa84e80 is ready
+Sandbox prints: 18750 cents
+Agent: $187.50 in net sales

@@ -4,7 +4,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
 
 **Done when:** it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.
 
-![3 agents raced, 1 patch kept. The others failed the original tests. Kept candidate 3's passing patch](assets/card.svg)
+![Three agents raced in their own sandboxes. Candidate 1: 1 passed, 1 failed, rejected. Candidate 2: 1 passed, 1 failed, rejected. Candidate 3: 2 passed, 0 failed, kept. The patch from candidate 3 was kept](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -27,10 +27,21 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
    cd blinkvm-cookbook/03-coding-agents/parallel-agents
    ```
 
-4. Run any variant:
+4. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv, ANTHROPIC_API_KEY): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -125,9 +136,9 @@ The other variant:
 Candidate 1 tries: Trim the title, then replace each space with a dash.
 Candidate 2 tries: Remove punctuation, then replace each space with a dash.
 Candidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.
-Candidate 2: sandbox h-6d76fd5e24ee-19b5914ca210c334 is ready
-Candidate 3: sandbox h-6d76fd5e24ee-02973fcb6dce20ef is ready
-Candidate 1: sandbox h-5a6e12405df8-2a46a1175f727585 is ready
+Candidate 1: sandbox h-5a6e12405df8-5f89d7efb3e99cab is ready
+Candidate 2: sandbox h-5a6e12405df8-5c403ebf5192bb3a is ready
+Candidate 3: sandbox h-5a6e12405df8-76b674bc4beb1015 is ready
 Candidate 1: 1 passed, 1 failed, rejected
 Candidate 2: 1 passed, 1 failed, rejected
 Candidate 3: 2 passed, 0 failed, kept

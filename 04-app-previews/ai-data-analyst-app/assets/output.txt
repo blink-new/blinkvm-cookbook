@@ -1,4 +1,4 @@
-Analysis sandbox h-5a6e12405df8-f0e0c0a17b94eb00 is ready
+Analysis sandbox h-e0ade5eb6150-f0e0c0f9429d2460 is ready
 channel
 Direct       980
 Social      1240
@@ -6,7 +6,7 @@ Email       1820
 Partners    2300
 Search      3140
 Claude: Search led with $3,140 in sales, $840 ahead of Partners.
-Next.js sandbox h-b4d442872c61-64dbf4264853c05b is ready
+Next.js sandbox h-f1f4f3d671c1-8f5f5fcccda9f33f is ready
 GET /api/chart returned the original PNG (30063 bytes)
 GET / returned HTTP 200 with the answer, Python source and chart download link
-Preview host: 3000-h-b4d442872c61-64dbf4264853c05b.blinkvm.dev
+Preview host: 3000-h-f1f4f3d671c1-8f5f5fcccda9f33f.blinkvm.dev

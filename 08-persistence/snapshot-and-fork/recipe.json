@@ -44,19 +44,48 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 9.6,
-      "python": 11.4
+      "typescript": 11,
+      "python": 11.1
     },
-    "costUsdAtMost": 0.000467,
+    "costUsdAtMost": 0.000439,
     "sandboxes": 4,
     "date": "2026-12-18"
   },
   "card": {
-    "from": "After edits: A = (\\w+), B = (\\w+), source = (\\w+)",
-    "big": "1 snapshot, 2 forks, 3 timelines",
-    "lines": [
-      "A = $1, B = $2, source = $3",
-      "The snapshot still restores the original"
+    "kind": "branches",
+    "from": [
+      "Fork A starts with (\\w+)",
+      "^Snapshot (\\S+) saved",
+      "After edits: A = (\\w+), B = (\\w+), source = \\w+",
+      "Source now reads (\\w+)",
+      "Restored snapshot reads (\\w+)"
+    ],
+    "alt": "A source sandbox holding $1 was saved as snapshot $2 and forked twice. Fork A changed it to $3, fork B to $4, the source to $5, and a sandbox restored from the snapshot still reads $6",
+    "root": {
+      "label": "Source",
+      "value": "$1"
+    },
+    "snapshot": "$2",
+    "leaves": [
+      {
+        "label": "Source now",
+        "value": "$5",
+        "from": "source"
+      },
+      {
+        "label": "Fork A",
+        "value": "$3",
+        "from": "source"
+      },
+      {
+        "label": "Fork B",
+        "value": "$4",
+        "from": "source"
+      },
+      {
+        "label": "Restored",
+        "value": "$6"
+      }
     ]
   }
 }

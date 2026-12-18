@@ -4,7 +4,7 @@ Upload a small Python package, watch each pytest result arrive and save the JUni
 
 **Done when:** pytest prints `5 passed` and the program saves `report.xml` with five test cases in the folder you ran it from.
 
-![5 of 5 tests passed. Output streamed live from the sandbox. report.xml downloaded to your machine](assets/card.svg)
+![pytest in the sandbox: 5 of 5 tests passed (test_empty, test_single_word, test_spaces, test_punctuation, test_mixed_case), and report.xml was saved locally](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -25,10 +25,21 @@ Upload a small Python package, watch each pytest result arrive and save the JUni
    cd blinkvm-cookbook/01-start-here/run-local-project
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -70,7 +81,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-065f937bf707-70de00010bd96162 is ready
+Sandbox h-f1f4f3d671c1-5bdb9f5abe92c335 is ready
 ============================= test session starts ==============================
 platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3
 cachedir: .pytest_cache
@@ -90,6 +101,7 @@ Saved report.xml locally (5 tests)
 
 ## How it works
 
+- This recipe uses `SandboxClient`, BlinkVM's native client, for its `push` (a whole folder in one archive) and streaming `exec`. `Sandbox`, used in the other start-here recipes, is the higher-level API over the same sandboxes; pick whichever reads better in your code.
 - `SandboxClient.create` starts a sandbox with a five-minute lifetime. `push` uploads the [sample project](project/) to `/work` in one archive.
 - `exec` runs pytest with verbose output. `onStdout` (Python `on_stdout`) forwards each chunk as it arrives.
 - `files.read` downloads the JUnit report before cleanup, even when a test fails. The program counts the test cases in the local copy.

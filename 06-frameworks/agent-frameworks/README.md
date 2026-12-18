@@ -1,0 +1,147 @@
+# Give your agent framework a sandbox tool
+
+Run Python on a sales CSV with the OpenAI Agents SDK, AI SDK, LangChain, LangGraph, CrewAI, Agno, Pydantic AI or smolagents and check the answer in dollars.
+
+**Done when:** the sandbox prints `18750` cents and the program verifies `Agent: $187.50 in net sales`.
+
+![The agent's sandbox tool ran Python on sales.csv, which printed 18750 cents, and the agent answered $187.50 in net sales.](assets/card.svg)
+
+| Runs in | Sandbox cost per run | Languages | You need |
+| --- | --- | --- | --- |
+| about 15 s plus the model's own time | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
+
+## Run it
+
+1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).
+
+   ```sh
+   export BLINK_SANDBOX_API_KEY=odr_sk_...
+   ```
+
+2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- agent-frameworks` runs every variant with the same fixed model reply CI uses.
+
+3. Get the code:
+
+   ```sh
+   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git
+   cd blinkvm-cookbook/06-frameworks/agent-frameworks
+   ```
+
+4. Run the Python · OpenAI Agents SDK variant (uv):
+
+   ```sh
+   cd openai-python && uv run main.py
+   ```
+
+   Other variants, from the same folder:
+
+   - **TypeScript · OpenAI Agents SDK** (Node 22.18 or later, OPENAI_API_KEY): `cd openai-typescript && npm install && node index.ts`
+   - **TypeScript · AI SDK** (Node 22.18 or later, OPENAI_API_KEY): `cd ai-sdk && npm install && node index.ts`
+   - **Python · LangChain / LangGraph** (uv, OPENAI_API_KEY): `cd langchain-python && uv run main.py`
+   - **TypeScript · LangChain / LangGraph** (Node 22.18 or later, OPENAI_API_KEY): `cd langchain-typescript && npm install && node index.ts`
+   - **Python · CrewAI** (uv, OPENAI_API_KEY): `cd crewai && uv run main.py`
+   - **Python · Agno** (uv, OPENAI_API_KEY): `cd agno && uv run main.py`
+   - **Python · Pydantic AI** (uv, OPENAI_API_KEY): `cd pydantic-ai && uv run main.py`
+   - **Python · smolagents** (uv, OPENAI_API_KEY): `cd smolagents && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python · OpenAI Agents SDK**: `cd openai-python && pip install blinkvm==1.0.6 openai-agents==0.27.0 && python main.py`
+   - **Python · LangChain / LangGraph**: `cd langchain-python && pip install blinkvm==1.0.6 langchain==1.7.0 langchain-openai==1.8.11 && python main.py`
+   - **Python · CrewAI**: `cd crewai && pip install blinkvm==1.0.6 crewai==1.15.52 && python main.py`
+   - **Python · Agno**: `cd agno && pip install blinkvm==1.0.6 agno==3.3.4 openai==3.73.0 && python main.py`
+   - **Python · Pydantic AI**: `cd pydantic-ai && pip install blinkvm==1.0.6 'pydantic-ai-slim[openai]==2.82.0' && python main.py`
+   - **Python · smolagents**: `cd smolagents && pip install blinkvm==1.0.6 'smolagents[openai]==1.26.1' && python main.py`
+
+   </details>
+
+## The code
+
+### Python · OpenAI Agents SDK: `openai-python/main.py`
+
+```python
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["blinkvm==1.0.6", "openai-agents==0.27.0"]
+# ///
+from agents import Agent, RunConfig, Runner, function_tool
+from blinkvm import Sandbox
+
+question = (
+    "Use Python to print the sum of the cents column in /tmp/sales.csv. "
+    "Reply with only the net sales in dollars as a decimal number."
+)
+
+with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=300) as sbx:
+    print(f"Sandbox {sbx.sandbox_id} is ready")
+    sbx.files.write("/tmp/sales.csv", "cents\n12000\n4500\n3750\n-1500\n")
+    outputs = []
+
+    @function_tool
+    def run_python(code: str) -> str:
+        """Run Python in a sandbox and return what it prints."""
+        run = sbx.run_code(code, timeout=30)
+        if run.error:
+            return f"{run.error.name}: {run.error.value}"
+        output = "".join(run.logs.stdout).strip()
+        outputs.append(output)
+        return output
+
+    agent = Agent(name="Analyst", model="gpt-6.3-astra", tools=[run_python])
+    result = Runner.run_sync(agent, question, max_turns=5, run_config=RunConfig(tracing_disabled=True))
+    answer = float(result.final_output)
+    if not outputs or outputs[-1] != "18750" or answer != 187.50:
+        raise ValueError(f"Unexpected tool output {outputs} or answer {answer}")
+    print(f"Sandbox prints: {outputs[-1]} cents")
+    print(f"Agent: ${answer:.2f} in net sales")
+```
+
+The other variants:
+
+- **TypeScript · OpenAI Agents SDK**: [`openai-typescript/index.ts`](openai-typescript/index.ts)
+- **TypeScript · AI SDK**: [`ai-sdk/index.ts`](ai-sdk/index.ts)
+- **Python · LangChain / LangGraph**: [`langchain-python/main.py`](langchain-python/main.py)
+- **TypeScript · LangChain / LangGraph**: [`langchain-typescript/index.ts`](langchain-typescript/index.ts)
+- **Python · CrewAI**: [`crewai/main.py`](crewai/main.py)
+- **Python · Agno**: [`agno/main.py`](agno/main.py)
+- **Python · Pydantic AI**: [`pydantic-ai/main.py`](pydantic-ai/main.py)
+- **Python · smolagents**: [`smolagents/main.py`](smolagents/main.py)
+
+## What you'll see
+
+```text
+Sandbox h-8640472b76d0-f0e0c0feb5bbf220 is ready
+Sandbox prints: 18750 cents
+Agent: $187.50 in net sales
+```
+
+In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.json](recipe.json)), the same on every run, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
+
+## How it works
+
+- `files.write()` or `initialFiles` puts three payments and a refund in `/tmp/sales.csv` inside the sandbox. The agent gets the path and column name.
+- Eight variants expose a `run_python` tool. TypeScript Deep Agents uses `execute` with `BlinkVMSandbox`. Both LangChain examples run on LangGraph, where you can reuse the Python tool with `ToolNode([run_python])`.
+- The tool returns the printed total to the model. Each program checks both the sandbox output in cents and the agent’s answer in dollars before printing them.
+- Each sandbox runs without internet access and closes after the task. Both OpenAI Agents SDK examples disable tracing to keep the data out of exported traces.
+
+## Next steps
+
+- [Give a Mastra agent a BlinkVM workspace](../mastra/)
+- [Let Claude Desktop, Cursor or any MCP client run code in sandboxes](../mcp-server/)
+
+<details>
+<summary>Copy a prompt for your coding agent</summary>
+
+```text
+Run the BlinkVM cookbook recipe "Give your agent framework a sandbox tool" and show me the result.
+1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
+2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/agent-frameworks/openai-python
+3. uv run main.py
+   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-frameworks:openai-python
+4. Done when: the sandbox prints `18750` cents and the program verifies `Agent: $187.50 in net sales`.
+Then explain how openai-python/main.py works and how I would use it in my project.
+```
+
+</details>
+
+<sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

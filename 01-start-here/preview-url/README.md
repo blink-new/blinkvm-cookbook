@@ -8,7 +8,7 @@ Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed l
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -25,10 +25,21 @@ Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed l
    cd blinkvm-cookbook/01-start-here/preview-url
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 httpx==0.29.0 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -38,6 +49,7 @@ Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed l
 import { readFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Sandbox } from "@blinkdotnew/blinkvm";
+import { checkPreview } from "./check.ts";
 
 const sbx = await Sandbox.create({ timeoutMs: 5 * 60_000 });
 console.log(`Sandbox ${sbx.sandboxId} is ready`);
@@ -49,19 +61,16 @@ try {
   await sbx.commands.run("curl -fsS --retry 10 --retry-connrefused --retry-delay 1 localhost:3000 -o /dev/null");
 
   // Request the URL and its exact expiry together.
-  let link, response, heading;
+  let link;
   try {
     link = await sbx.native.ports.token(3000, { ttlSeconds: 60 });
-    response = await fetch(link.url, { signal: AbortSignal.timeout(15_000) });
-    heading = (await response.text()).match(/<h1>(.*?)<\/h1>/)?.[1];
   } catch {
     // Network errors can contain the full signed URL.
-    throw new Error("Could not create or fetch the port 3000 preview");
+    throw new Error("Could not create the port 3000 preview");
   }
   const { host, url, expiresAt } = link;
-  if (!response.ok || heading !== "Hello from port 3000") throw new Error(`Unexpected preview (HTTP ${response.status})`);
   console.log(`Preview host: ${host}`);
-  console.log(`HTTP ${response.status} — ${heading}`);
+  console.log(await checkPreview(url));
   console.log(`Link expires: ${expiresAt}`);
 
   if (process.argv.includes("--share")) {
@@ -73,17 +82,21 @@ try {
 }
 ```
 
+Also used: [`typescript/check.ts`](typescript/check.ts).
+
 The other variant:
 
-- **Python**: [`python/main.py`](python/main.py)
+- **Python**: [`python/main.py`](python/main.py), [`python/check.py`](python/check.py)
+
+Also in this recipe: [`python/check.py`](python/check.py).
 
 ## What you'll see
 
 ```text
-Sandbox h-685c32e59929-e8602ba3de3ba960 is ready
-Preview host: 3000-h-685c32e59929-e8602ba3de3ba960.blinkvm.dev
+Sandbox h-5a6e12405df8-ef8e8a4acb549661 is ready
+Preview host: 3000-h-5a6e12405df8-ef8e8a4acb549661.blinkvm.dev
 HTTP 200 — Hello from port 3000
-Link expires: 2026-12-18T11:19:47.000Z
+Link expires: 2026-12-18T11:35:21.000Z
 ```
 
 ## How it works

@@ -8,7 +8,7 @@ Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 7 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 6 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the desktop up for you to watch and use until you press Enter, or for 5 minutes, when the sandbox deletes itself; that sandbox costs $0.0576 an hour while it waits.
 
@@ -27,10 +27,21 @@ Time and cost are measured in CI, where nothing waits. In a terminal, the recipe
    cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 httpx==0.29.0 websockets==17.4 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 httpx==0.29.0 websockets==17.4 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -122,11 +133,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-8640472b76d0-b75d17ae91fc4e00 is ready
+Sandbox h-d23eb912a0d2-68bb38aaee9dd4bf is ready
 Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080
 The preview URL serves noVNC: HTTP 200, page title "noVNC"
 VNC handshake: RFB 003.008
-noVNC is served at https://6080-h-8640472b76d0-b75d17ae91fc4e00.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
+noVNC is served at https://6080-h-d23eb912a0d2-68bb38aaee9dd4bf.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
 Sandbox deleted
 ```
 

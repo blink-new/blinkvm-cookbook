@@ -4,11 +4,11 @@ Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash ker
 
 **Done when:** it prints `Total: 41.75` from a list set in an earlier cell, `1.2 million` from a package installed at run time, and one result from each of the six languages.
 
-![State kept across cells in 6 languages. Python, JavaScript, TypeScript, R, Java, Bash. Python total carried between cells: 41.75](assets/card.svg)
+![One sandbox kept state across cells in six languages: Python total 41.75, JavaScript SANDBOX KERNEL CELL, TypeScript 12.566, R mean 79, Java sum 5050, Bash hello from Linux](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -25,10 +25,21 @@ Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash ker
    cd blinkvm-cookbook/02-code-interpreter/stateful-notebook
    ```
 
-3. Run any variant:
+3. Run the TypeScript variant (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
-   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
+
+   Other variants, from the same folder:
+
+   - **Python** (uv): `cd python && uv run main.py`
+
+   <details><summary>No uv? The same with pip</summary>
+
+   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`
+
+   </details>
 
 ## The code
 
@@ -79,7 +90,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-ccedbe231a4c-03ae5692553204d1 is ready
+Sandbox h-fe73c71d4011-8715758344b90145 is ready
 [python] print(len(prices), 'prices stored')
   -> 3 prices stored
 [python] print('Total:', sum(prices))

@@ -1,0 +1,20 @@
+Sandbox h-fe73c71d4011-3129bcd20d339bda is ready
+GPT runs:
+import matplotlib.pyplot as plt
+
+years = list(range(31))
+balance = [10_000 * 1.07**y for y in years]
+print(f"After 30 years: ${balance[-1]:,.2f}")
+
+fig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)
+ax.plot(years, balance, color="#2563eb", linewidth=2.5)
+ax.fill_between(years, balance, color="#2563eb", alpha=0.12)
+ax.set_title("$10,000 growing at 7% a year")
+ax.set_xlabel("Year")
+ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}")
+ax.grid(alpha=0.3)
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
+Sandbox prints: After 30 years: $76,122.55
+Saved the chart to chart.png (1059x645 pixels)
+GPT: After 30 years at 7% a year, $10,000 grows to $76,122.55, about 7.6 times what you put in. The chart shows the growth speeding up as interest earns interest.

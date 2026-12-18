@@ -1,0 +1,20 @@
+Candidate 1 tries: Trim the title, then replace each space with a dash.
+Candidate 2 tries: Remove punctuation, then replace each space with a dash.
+Candidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.
+Candidate 3: sandbox h-e0ade5eb6150-f819b5fff1bade8f is ready
+Candidate 2: sandbox h-e0ade5eb6150-8cbe9b2574a2dec7 is ready
+Candidate 1: sandbox h-e67a09daf5ce-f31df1d6b6b4187e is ready
+Candidate 1: 1 passed, 1 failed, rejected
+Candidate 2: 1 passed, 1 failed, rejected
+Candidate 3: 2 passed, 0 failed, kept
+Kept the patch from candidate 3:
+diff --git a/slugify.js b/slugify.js
+index 4874ae3..b0443f9 100644
+--- a/slugify.js
++++ b/slugify.js
+@@ -1,4 +1,4 @@
+ // Turns a title into a URL slug: "Hello, World!" becomes "hello-world".
+ export function slugify(title) {
+-  return title.toLowerCase().replaceAll(" ", "-");
++  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+ }

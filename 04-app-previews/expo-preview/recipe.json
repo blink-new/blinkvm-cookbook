@@ -39,13 +39,26 @@
   ],
   "imageAlt": "Water tracker shows five filled blue bars out of eight and a green Add a glass button.",
   "image": "assets/result.png",
+  "files": [
+    "python/check.py"
+  ],
   "languages": {
     "typescript": {
       "install": "npm install --no-audit --no-fund --silent",
-      "run": "node index.ts"
+      "run": "node index.ts",
+      "files": [
+        "check.ts",
+        "../screen.tsx",
+        "../browser.py"
+      ]
     },
     "python": {
-      "run": "uv run --quiet main.py"
+      "run": "uv run --quiet main.py",
+      "files": [
+        "check.py",
+        "../screen.tsx",
+        "../browser.py"
+      ]
     }
   },
   "interactive": {
@@ -54,10 +67,10 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 26.3,
-      "python": 27.2
+      "typescript": 29.1,
+      "python": 26.9
     },
-    "costUsdAtMost": 0.000713,
+    "costUsdAtMost": 0.000749,
     "sandboxes": 2,
     "date": "2026-12-18"
   }

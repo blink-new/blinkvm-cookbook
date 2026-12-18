@@ -4,7 +4,7 @@ Have a Mastra agent count HTTP responses by status code in a sandbox, then read 
 
 **Done when:** the saved report shows `200 4`, `404 2` and `503 1` and the agent reports three failed requests.
 
-![Three requests failed. Two returned 404 and one returned 503. Mastra agent read logs in a BlinkVM workspace](assets/card.svg)
+![The saved report counts 4 responses with status 200, 2 with 404 and 1 with 503. The Mastra agent answered: Three requests failed. Two returned 404 and one returned 503.](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
@@ -27,9 +27,11 @@ Have a Mastra agent count HTTP responses by status code in a sandbox, then read 
    cd blinkvm-cookbook/06-frameworks/mastra
    ```
 
-4. Run it:
+4. Run it (Node 22.18 or later):
 
-   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   ```sh
+   cd typescript && npm install && node index.ts
+   ```
 
 ## The code
 
@@ -75,7 +77,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-ccedbe231a4c-f0e0c0fea953aa30 is ready
+Sandbox h-962faaabee08-f0e0c09c0a76dac0 is ready
 Saved report:
 200 4
 404 2
@@ -93,7 +95,7 @@ In CI, the model is replaced by a fixed script of replies (`mock` in [recipe.jso
 
 ## Next steps
 
-- [Give a LangChain or LangGraph agent a Python sandbox](../langchain/)
+- [Give your agent framework a sandbox tool](../agent-frameworks/)
 - [Connect an MCP client to BlinkVM](../mcp-server/)
 
 <details>
