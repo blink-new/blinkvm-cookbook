@@ -72,7 +72,7 @@ async def paced(call):
 async def main():
     started = time.perf_counter()
     start_ms, rewards, finished, failed, left_behind = [], [], [], [], []  # left_behind: deletes not confirmed
-    assigned, sandbox_seconds, wall, snapshot = 0, 0.0, 0.0, None
+    assigned, sandbox_seconds, wall, snapshot, stopping = 0, 0.0, 0.0, None, False
 
     async def kill(sbx):
         try:
@@ -81,7 +81,7 @@ async def main():
             left_behind.append(f"sandbox {sbx.sandbox_id} ({e})")
 
     async def rollout(i):
-        nonlocal sandbox_seconds
+        nonlocal sandbox_seconds, stopping
         # One key for every try of this create: if a try's answer was lost after the sandbox was made, the next try
         # gets that same sandbox back instead of making a second one.
         key = str(uuid.uuid4())
@@ -103,6 +103,9 @@ async def main():
                 exit_code, stdout = e.exit_code, e.stdout
             rewards.append(reward(exit_code, stdout))
             finished.append(time.perf_counter() - begin)
+        except BaseException:
+            stopping = True  # no new rollout starts from here, even while this one's delete still waits out a 429
+            raise
         finally:
             await kill(sbx)
             sandbox_seconds += time.perf_counter() - t0
@@ -110,7 +113,7 @@ async def main():
     async def worker():
         # After any failure no worker takes a new rollout; the ones running finish and clean up.
         nonlocal assigned
-        while assigned < ROLLOUTS and not failed and not left_behind:
+        while assigned < ROLLOUTS and not stopping and not failed and not left_behind:
             i, assigned = assigned, assigned + 1
             try:
                 await rollout(i)

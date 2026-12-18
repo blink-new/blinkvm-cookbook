@@ -54,6 +54,7 @@ const rewards: number[] = [];
 const failed: string[] = [];
 const leftBehind: string[] = []; // anything a delete call did not confirm
 let assigned = 0;
+let stopping = false; // set the moment a rollout fails, before its delete has finished
 let sandboxSeconds = 0;
 let wall = 0;
 let snapshot: string | undefined;
@@ -101,6 +102,9 @@ try {
         ({ exitCode, stdout } = e);
       }
       rewards.push(reward(exitCode, stdout));
+    } catch (e) {
+      stopping = true; // no new rollout starts from here, even while this one's delete still waits out a 429
+      throw e;
     } finally {
       await kill(sbx);
       sandboxSeconds += (performance.now() - t0) / 1000;
@@ -111,7 +115,7 @@ try {
   // Promise.all waits for every one of them before the snapshot is deleted.
   const begin = performance.now();
   const worker = async () => {
-    while (assigned < ROLLOUTS && !failed.length && !leftBehind.length) {
+    while (assigned < ROLLOUTS && !stopping && !failed.length && !leftBehind.length) {
       const i = assigned++;
       try {
         await rollout(i);
