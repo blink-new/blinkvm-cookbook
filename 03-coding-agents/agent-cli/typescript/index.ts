@@ -64,12 +64,16 @@ try {
   }
   console.log(`Running ${spec.command}`);
   const result = await run(sbx, spec.command, 240_000);
+  if (result.exitCode !== 0) {
+    throw new Error(`${agent} exited with code ${result.exitCode}:\n${(result.stderr || result.stdout).slice(-2000)}`);
+  }
   console.log(`${agent} says: ${result.stdout.trim()}`);
 
   // Check the agent's work yourself instead of trusting its last message.
-  const after = (await run(sbx, "npm test")).stdout;
-  console.log(`Tests after: ${count(after, "pass")} passed, ${count(after, "fail")} failed`);
+  const after = await run(sbx, "npm test");
+  console.log(`Tests after: ${count(after.stdout, "pass")} passed, ${count(after.stdout, "fail")} failed`);
   console.log((await run(sbx, "git diff")).stdout);
+  if (after.exitCode !== 0) throw new Error(`npm test still fails after ${agent}'s change (exit code ${after.exitCode})`);
 } finally {
   await sbx.kill();
 }

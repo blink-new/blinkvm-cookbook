@@ -1,7 +1,7 @@
 {
   "title": "Race coding agents in parallel sandboxes and keep the patch that passes",
   "summary": "Run three Claude Code agents at once, one sandbox each, with a different approach each; run the tests on every patch and keep the one that passes.",
-  "done": "it prints `Candidate 1: 1 passed, 1 failed, rejected`, the same for candidate 2, `Candidate 3: 2 passed, 0 failed, kept` and the kept diff.",
+  "done": "it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.",
   "order": 3,
   "tags": [
     "claude code",
@@ -117,7 +117,8 @@
   "how": [
     "[`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, its own approach, and your key through `secrets`, masked as `[REDACTED]` in output.",
     "`Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.",
-    "After each agent finishes, the program puts the original test file back and runs `npm test`. It keeps the first patch where `npm test` exits 0, every original test passes and `git diff` is not empty; it rejects the others, and every sandbox is deleted."
+    "After each agent finishes, the program puts the original test file back and runs `npm test`. It keeps the first patch where `npm test` exits 0, every original test passes and `git diff` is not empty; it rejects the others, and every sandbox is deleted.",
+    "With your own key, Claude writes each patch, so any candidate can win, or none (then the program exits with an error). In CI, a scripted model makes candidates 1 and 2 fail a test and candidate 3 pass both."
   ],
   "next": [
     {
@@ -144,10 +145,10 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 5.7,
-      "typescript": 5.4
+      "python": 5.9,
+      "typescript": 5.6
     },
-    "costUsdAtMost": 0.000266,
+    "costUsdAtMost": 0.00027,
     "sandboxes": 3,
     "date": "2026-12-18"
   }
