@@ -23,7 +23,7 @@
   ],
   "how": [
     "`runCode(code, { language })` (Python: `run_code(code, language=...)`) sends one cell to that language's kernel in a `code-interpreter-v1` sandbox: `python`, `javascript`, `typescript`, `r`, `java` or `bash`.",
-    "Each language has its own kernel, which keeps variables, functions and imports until the sandbox is deleted, so a later cell reads `prices`, `words`, `scores`, `total` and `GREETING` from an earlier one.",
+    "Each language has its own kernel, which keeps variables, functions and imports until the sandbox is deleted. In every language one cell defines a value and a later cell reads it: `prices`, `words`, `area`, `scores`, `total` and `GREETING`.",
     "`%pip install` in a Python cell installs a package into the running kernel; the next cell imports it with no restart.",
     "A cell's printed output is in `logs.stdout`, and the value of its last expression is the result marked `isMainResult` (Python: `run.text`)."
   ],
@@ -33,8 +33,8 @@
       "href": "../csv-to-charts/"
     },
     {
-      "title": "Let Claude run Python to answer questions and draw charts",
-      "href": "../claude-code-interpreter/"
+      "title": "Let Claude or GPT run Python to answer questions and draw charts",
+      "href": "../model-code-interpreter/"
     },
     {
       "title": "The code interpreter reference: languages, contexts and timeouts",
@@ -52,10 +52,10 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 12,
-      "typescript": 11.7
+      "python": 11.2,
+      "typescript": 11
     },
-    "costUsdAtMost": 0.000185,
+    "costUsdAtMost": 0.000176,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

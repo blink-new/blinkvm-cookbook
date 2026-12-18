@@ -150,7 +150,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-be7c49a22ad187c6 is ready
+Sandbox h-b4d442872c61-a2bd1c6da50b6d52 is ready
 Read 36 months, Jan 2024 to Dec 2026
 2024: $1,308,630 in sales, 45.2% online
 2025: $1,558,810 in sales, 51.1% online
@@ -169,7 +169,7 @@ Saved the chart to sales.png (1269x677 pixels)
 ## Next steps
 
 - [Query a million-row Parquet file with DuckDB](../duckdb-sql/)
-- [Let Claude run Python to answer questions and draw charts](../claude-code-interpreter/)
+- [Let Claude or GPT run Python to answer questions and draw charts](../model-code-interpreter/)
 - [Move files in and out of a sandbox](https://blinkvm.dev/docs/sandboxes/files/)
 
 <details>

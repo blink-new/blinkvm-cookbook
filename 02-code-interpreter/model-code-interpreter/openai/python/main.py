@@ -15,7 +15,7 @@ tools = [
         "type": "function",
         "name": "run_python",
         "description": "Run Python in a Jupyter kernel and return what it prints. Variables persist between calls. "
-        "numpy and matplotlib are installed: call plt.show() and the user gets the chart.",
+        "matplotlib is installed: call plt.show() and the user gets the chart.",
         "parameters": {
             "type": "object",
             "properties": {"code": {"type": "string", "description": "The Python code to run"}},
@@ -25,7 +25,7 @@ tools = [
         "strict": True,
     }
 ]
-question = "How many primes are there below 1,000,000? Chart how many fall in each block of 100,000."
+question = "What is $10,000 worth after 30 years at 7% a year, compounded yearly? Draw a chart of the growth."
 
 # A Python kernel in a microVM; it deletes itself after 5 minutes even if this program crashes.
 with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
@@ -36,11 +36,11 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
         items += response.output
         calls = [item for item in response.output if item.type == "function_call"]
         if not calls:
-            print(f"Model: {response.output_text}")
+            print(f"GPT: {response.output_text}")
             break
         for call in calls:
             code = json.loads(call.arguments)["code"]
-            print(f"Model runs:\n{code}")
+            print(f"GPT runs:\n{code}")
             run = sbx.run_code(code, timeout=30)
             if run.error:
                 output = f"{run.error.name}: {run.error.value}"

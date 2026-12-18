@@ -10,7 +10,7 @@ const tools: OpenAI.Responses.Tool[] = [
     name: "run_python",
     description:
       "Run Python in a Jupyter kernel and return what it prints. Variables persist between calls. " +
-      "numpy and matplotlib are installed: call plt.show() and the user gets the chart.",
+      "matplotlib is installed: call plt.show() and the user gets the chart.",
     parameters: {
       type: "object",
       properties: { code: { type: "string", description: "The Python code to run" } },
@@ -20,7 +20,7 @@ const tools: OpenAI.Responses.Tool[] = [
     strict: true,
   },
 ];
-const question = "How many primes are there below 1,000,000? Chart how many fall in each block of 100,000.";
+const question = "What is $10,000 worth after 30 years at 7% a year, compounded yearly? Draw a chart of the growth.";
 
 // A Python kernel in a microVM; it deletes itself after 5 minutes even if this program crashes.
 const sbx = await Sandbox.create("code-interpreter-v1", { timeoutMs: 5 * 60_000 });
@@ -32,12 +32,12 @@ try {
     input.push(...toResponseInputItems(response.output));
     const calls = response.output.filter((item) => item.type === "function_call");
     if (calls.length === 0) {
-      console.log(`Model: ${response.output_text}`);
+      console.log(`GPT: ${response.output_text}`);
       break;
     }
     for (const call of calls) {
       const { code } = JSON.parse(call.arguments) as { code: string };
-      console.log(`Model runs:\n${code}`);
+      console.log(`GPT runs:\n${code}`);
       const run = await sbx.runCode(code, { timeoutMs: 30_000 });
       let output = run.error
         ? `${run.error.name}: ${run.error.value}`

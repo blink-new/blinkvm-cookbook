@@ -31,8 +31,8 @@
       "href": "../duckdb-sql/"
     },
     {
-      "title": "Let Claude run Python to answer questions and draw charts",
-      "href": "../claude-code-interpreter/"
+      "title": "Let Claude or GPT run Python to answer questions and draw charts",
+      "href": "../model-code-interpreter/"
     },
     {
       "title": "Move files in and out of a sandbox",
@@ -52,10 +52,10 @@
   "imageAlt": "A line chart of 36 months of made-up sales: online in blue rises past in-store in grey in April 2025, marked with a dashed line",
   "measured": {
     "runSeconds": {
-      "python": 1.9,
-      "typescript": 1.5
+      "python": 1.7,
+      "typescript": 1.4
     },
-    "costUsdAtMost": 0.000023,
+    "costUsdAtMost": 0.000022,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

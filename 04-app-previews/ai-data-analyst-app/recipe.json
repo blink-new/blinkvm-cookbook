@@ -42,8 +42,8 @@
   ],
   "next": [
     {
-      "title": "Give Claude a Python code interpreter",
-      "href": "../../02-code-interpreter/claude-code-interpreter/"
+      "title": "Let Claude or GPT run Python to answer questions and draw charts",
+      "href": "../../02-code-interpreter/model-code-interpreter/"
     },
     {
       "title": "Publish a Streamlit dashboard",

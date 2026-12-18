@@ -28,8 +28,8 @@
       "href": "../untrusted-code/"
     },
     {
-      "title": "Give OpenAI models a Python code interpreter with tool calling",
-      "href": "../openai-code-interpreter/"
+      "title": "Let Claude or GPT run Python to answer questions and draw charts",
+      "href": "../model-code-interpreter/"
     },
     {
       "title": "API keys and their scopes",
@@ -47,10 +47,10 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 2.8,
-      "typescript": 2.5
+      "python": 2.3,
+      "typescript": 2.2
     },
-    "costUsdAtMost": 0.000039,
+    "costUsdAtMost": 0.000034,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

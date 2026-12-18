@@ -46,7 +46,8 @@ const cells: Array<{ language: string; code: string }> = [
   { language: "python", code: "import humanize\nprint(humanize.intword(1_234_567))" },
   { language: "javascript", code: "const words = ['sandbox', 'kernel', 'cell'];" },
   { language: "javascript", code: "words.map((w) => w.toUpperCase()).join(' ')" },
-  { language: "typescript", code: "const area = (r: number): number => Math.PI * r ** 2;\nMath.round(area(2) * 1000) / 1000" },
+  { language: "typescript", code: "const area = (r: number): number => Math.PI * r ** 2;" },
+  { language: "typescript", code: "Math.round(area(2) * 1000) / 1000" },
   { language: "r", code: "scores <- c(71, 88, 93, 64)" },
   { language: "r", code: "cat('Mean score:', mean(scores), '\\n')" },
   { language: "java", code: "int total = 0;\nfor (int i = 1; i <= 100; i++) total += i;" },
@@ -90,7 +91,8 @@ cells = [
     ("python", "import humanize\nprint(humanize.intword(1_234_567))"),
     ("javascript", "const words = ['sandbox', 'kernel', 'cell'];"),
     ("javascript", "words.map((w) => w.toUpperCase()).join(' ')"),
-    ("typescript", "const area = (r: number): number => Math.PI * r ** 2;\nMath.round(area(2) * 1000) / 1000"),
+    ("typescript", "const area = (r: number): number => Math.PI * r ** 2;"),
+    ("typescript", "Math.round(area(2) * 1000) / 1000"),
     ("r", "scores <- c(71, 88, 93, 64)"),
     ("r", "cat('Mean score:', mean(scores), '\\n')"),
     ("java", "int total = 0;\nfor (int i = 1; i <= 100; i++) total += i;"),
@@ -117,7 +119,7 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-1c0bf86ed9b0-e410f754540d0fa4 is ready
+Sandbox h-b4d442872c61-a63fc6866678a5bb is ready
 [python] print(len(prices), 'prices stored')
   -> 3 prices stored
 [python] print('Total:', sum(prices))
@@ -128,6 +130,7 @@ Sandbox h-1c0bf86ed9b0-e410f754540d0fa4 is ready
 [javascript] const words = ['sandbox', 'kernel', 'cell'];
 [javascript] words.map((w) => w.toUpperCase()).join(' ')
   -> "SANDBOX KERNEL CELL"
+[typescript] const area = (r: number): number => Math.PI * r ** 2;
 [typescript] Math.round(area(2) * 1000) / 1000
   -> 12.566
 [r] scores <- c(71, 88, 93, 64)
@@ -144,14 +147,14 @@ Sandbox h-1c0bf86ed9b0-e410f754540d0fa4 is ready
 ## How it works
 
 - `runCode(code, { language })` (Python: `run_code(code, language=...)`) sends one cell to that language's kernel in a `code-interpreter-v1` sandbox: `python`, `javascript`, `typescript`, `r`, `java` or `bash`.
-- Each language has its own kernel, which keeps variables, functions and imports until the sandbox is deleted, so a later cell reads `prices`, `words`, `scores`, `total` and `GREETING` from an earlier one.
+- Each language has its own kernel, which keeps variables, functions and imports until the sandbox is deleted. In every language one cell defines a value and a later cell reads it: `prices`, `words`, `area`, `scores`, `total` and `GREETING`.
 - `%pip install` in a Python cell installs a package into the running kernel; the next cell imports it with no restart.
 - A cell's printed output is in `logs.stdout`, and the value of its last expression is the result marked `isMainResult` (Python: `run.text`).
 
 ## Next steps
 
 - [Turn a CSV into charts with pandas and matplotlib](../csv-to-charts/)
-- [Let Claude run Python to answer questions and draw charts](../claude-code-interpreter/)
+- [Let Claude or GPT run Python to answer questions and draw charts](../model-code-interpreter/)
 - [The code interpreter reference: languages, contexts and timeouts](https://blinkvm.dev/docs/sandboxes/templates/code-interpreter/)
 
 <details>

@@ -226,7 +226,7 @@ In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.js
 ## Next steps
 
 - [Edit the React component yourself](../live-app-preview/)
-- [Give Claude a Python code interpreter](../../02-code-interpreter/claude-code-interpreter/)
+- [Let Claude or GPT run Python to answer questions and draw charts](../../02-code-interpreter/model-code-interpreter/)
 - [Share a port with a signed URL](https://blinkvm.dev/docs/sandboxes/ports/)
 
 <details>
