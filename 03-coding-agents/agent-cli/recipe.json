@@ -1,6 +1,6 @@
 {
-  "title": "Run Codex, Gemini CLI, OpenCode or any of 20 agent CLIs on a repo",
-  "summary": "Run an agent CLI headless on a repo with a failing test, in a sandbox made from that agent's template; swap agents by changing one word.",
+  "title": "Run Codex, Claude Code, Gemini CLI or OpenCode on a repo in a sandbox",
+  "summary": "Run Codex, Claude Code, Gemini CLI or OpenCode headless on a repo with a failing test, in a sandbox made from that agent's template.",
   "done": "it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff.",
   "order": 2,
   "tags": [
@@ -43,7 +43,7 @@
   ],
   "how": [
     "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
-    "`Sandbox.create(agent, { envs })` starts the agent's template with your model keys in its environment. The [template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/#coding-agents) lists 20 agent CLIs; `codex`, `claude`, `gemini` and `opencode` have their headless command in the code.",
+    "`Sandbox.create(agent, { envs, secrets })` starts the agent's template. Only that agent's key goes in, through `secrets`, so its value is masked as `[REDACTED]` in any output; a gateway's base URL goes in `envs`. `node index.ts claude` (Python: `uv run main.py claude`) picks another of the four agents.",
     "Codex takes its base URL from a `[model_providers]` entry in `~/.codex/config.toml`, so the program writes one: it points at `OPENAI_BASE_URL` when you use a gateway, and at the OpenAI API otherwise.",
     "`commands.run` runs the agent as `user` with the task in `$TASK`; then the program reruns `npm test` itself and prints `git diff`."
   ],
@@ -72,11 +72,11 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 6.3,
-      "typescript": 6
+      "python": 6.6,
+      "typescript": 6.3
     },
-    "costUsdAtMost": 0.00021,
-    "sandboxes": 2,
+    "costUsdAtMost": 0.000102,
+    "sandboxes": 1,
     "date": "2026-12-18"
   }
 }

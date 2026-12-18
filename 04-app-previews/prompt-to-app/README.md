@@ -10,6 +10,8 @@ Ask Claude for a React tip calculator, render it in Chromium and send the headin
 | --- | --- | --- | --- |
 | about 9 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
+Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0019.
+
 ## Run it
 
 1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).
@@ -210,11 +212,11 @@ with sync_playwright() as p:
 ## What you'll see
 
 ```text
-Sandbox h-0f262e917937-c0322b1cdf431450 is ready
-Browser sandbox h-d23eb912a0d2-5f655f8eb8ccce9f is ready
+Sandbox h-48624497517b-86cc120a1187d178 is ready
+Browser sandbox h-a1008e7c91e9-2e94d13c256534c6 is ready
 Browser read: Tip calculator
 Claude: The Tip calculator rendered with the requested heading.
-Preview host: 5173-h-0f262e917937-c0322b1cdf431450.blinkvm.dev
+Preview host: 5173-h-48624497517b-86cc120a1187d178.blinkvm.dev
 ```
 
 In CI, Claude is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key. Everything that happens in the sandbox runs for real. With your own key, Claude writes the code, so its words and code will differ.
@@ -247,4 +249,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

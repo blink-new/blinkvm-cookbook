@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.22.0",
-    "@blinkdotnew/blinkvm": "1.0.6"
+    "@blinkdotnew/blinkvm": "1.0.6",
+    "cheerio": "1.2.0"
   }
 }

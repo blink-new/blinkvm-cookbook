@@ -1,6 +1,6 @@
 # BlinkVM Cookbook
 
-Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents that start in under a second) and GitHub Actions runners. 36 recipes, 68 programs in TypeScript and Python, every one run against production on every change.
+Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 36 recipes: 33 TypeScript and 33 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request and push; the workflows are checked on every change and verified on BlinkVM runners.
 
 **Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).**
 
@@ -51,7 +51,7 @@ Let a model run the code it writes, keep notebook state between runs, turn data 
 Run Claude Code, Codex and other agent CLIs on a repo in a sandbox, or build your own agent that edits, runs and tests code.
 
 - [Run Claude Code on a repo in a sandbox and get the diff back](03-coding-agents/claude-code-headless/): Upload a repo with a failing test, run Claude Code headless in a `claude` sandbox, then rerun the tests and print the diff it made. <sub>TypeScript, Python · Anthropic key optional</sub>
-- [Run Codex, Gemini CLI, OpenCode or any of 20 agent CLIs on a repo](03-coding-agents/agent-cli/): Run an agent CLI headless on a repo with a failing test, in a sandbox made from that agent's template; swap agents by changing one word. <sub>TypeScript, Python · OpenAI key optional</sub>
+- [Run Codex, Claude Code, Gemini CLI or OpenCode on a repo in a sandbox](03-coding-agents/agent-cli/): Run Codex, Claude Code, Gemini CLI or OpenCode headless on a repo with a failing test, in a sandbox made from that agent's template. <sub>TypeScript, Python · OpenAI key optional</sub>
 - [Build a coding agent that edits, runs and tests code](03-coding-agents/build-a-coding-agent/): Claude reads a repo, writes a fix and runs the tests through three tools you run in a sandbox; then you rerun the tests and print the diff. <sub>TypeScript, Python · Anthropic key optional</sub>
 - [Race coding agents in parallel sandboxes and keep the patch that passes](03-coding-agents/parallel-agents/): Run three Claude Code agents at once, one sandbox each, with a different approach each; run the tests on every patch and keep the one that passes. <sub>TypeScript, Python · Anthropic key optional</sub>
 
@@ -109,7 +109,7 @@ Run GitHub Actions jobs on BlinkVM runners by changing one line, and keep Docker
 
 ## How every recipe is tested
 
-- [`tests/run.mjs`](tests/run.mjs) runs every recipe, in every language it ships in, against production BlinkVM on every pull request and every push to `main`.
+- [`tests/run.mjs`](tests/run.mjs) runs every TypeScript and Python program against production BlinkVM on every pull request and every push to `main`. The GitHub Actions workflows in [10-ci-runners](10-ci-runners/) are checked on every change; each page says where and when they last ran on BlinkVM runners.
 - A run passes only when the program exits cleanly, its output matches the patterns in its `recipe.json`, and it left nothing behind. The runner records every sandbox, template, volume and secret the recipe's own create calls returned, checks each by id afterwards, and deletes and fails anything left over.
 - CI has no model keys. A recipe that calls Claude or an OpenAI model runs against a stand-in that gives the same fixed reply every time ([`tests/mock-llm.mjs`](tests/mock-llm.mjs)), and the runner checks that the sandbox's real output reached the model. Everything that happens in the sandbox runs for real.
 - No model key yourself? `npm run recipe -- <name>` in the repo root runs any recipe with that same fixed reply, so every recipe runs with only a BlinkVM key.

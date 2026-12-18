@@ -8,7 +8,9 @@ Edit an Expo Router screen and open a water tracker built with React Native at a
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 15 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+
+Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.
 
 ## Run it
 
@@ -192,9 +194,9 @@ export default function Home() {
 ## What you'll see
 
 ```text
-Sandbox h-5a6e12405df8-065f6210174a82c4 is ready
+Sandbox h-5a6e12405df8-3f0a44cb5e474d16 is ready
 Expo served: Water tracker
-Preview host: 8081-h-5a6e12405df8-065f6210174a82c4.blinkvm.dev
+Preview host: 8081-h-5a6e12405df8-3f0a44cb5e474d16.blinkvm.dev
 ```
 
 ## How it works
@@ -224,4 +226,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

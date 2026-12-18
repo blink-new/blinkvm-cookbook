@@ -10,6 +10,8 @@ Turn 14 days of bike rental counts into a live bar chart, then open the signed l
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 
+Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0019.
+
 ## Run it
 
 1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).
@@ -187,11 +189,11 @@ with sync_playwright() as p:
 ## What you'll see
 
 ```text
-Sandbox h-ccedbe231a4c-e64908c2875e566a is ready
-Browser sandbox h-6facc05f3187-1dd14498a87b56cc is ready
+Sandbox h-6d76fd5e24ee-0a940ec833d7a418 is ready
+Browser sandbox h-a249d984c2f5-b7edbaf3a48c7faa is ready
 Bike rentals
 Weekly rides: 604
-Preview host: 8501-h-ccedbe231a4c-e64908c2875e566a.blinkvm.dev
+Preview host: 8501-h-6d76fd5e24ee-0a940ec833d7a418.blinkvm.dev
 ```
 
 ## How it works
@@ -221,4 +223,4 @@ Then explain how python/main.py works and how I would use it in my project.
 
 </details>
 
-<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

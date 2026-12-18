@@ -8,7 +8,7 @@ Claude reads a repo, writes a fix and runs the tests through three tools you run
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -229,7 +229,7 @@ with Sandbox.create(timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-a249d984c2f5-b87a0912247b7a8d is ready
+Sandbox h-e67a09daf5ce-d433a85048875a1b is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 > read_file slugify.test.js
@@ -280,4 +280,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -53,13 +53,13 @@
   ],
   "how": [
     "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
-    "`Sandbox.create(\"claude\", { envs })` starts a microVM with Claude Code installed and your `ANTHROPIC_API_KEY` (and `ANTHROPIC_BASE_URL`, for a gateway) in its environment.",
+    "`Sandbox.create(\"claude\", { envs, secrets })` starts a microVM with Claude Code installed. Your `ANTHROPIC_API_KEY` goes in through `secrets`, so its value is masked as `[REDACTED]` in any output; `ANTHROPIC_BASE_URL`, for a gateway, goes in `envs`.",
     "`commands.run` runs `claude -p` with `--dangerously-skip-permissions` as `user`: the sandbox is the boundary, so Claude Code needs no prompts.",
     "`--output-format stream-json` prints each step as JSON, so the program can show every tool call; then it reruns `npm test` itself and prints `git diff`."
   ],
   "next": [
     {
-      "title": "Run Codex, Gemini CLI, OpenCode or any of 20 agent CLIs on a repo",
+      "title": "Run Codex, Claude Code, Gemini CLI or OpenCode on a repo in a sandbox",
       "href": "../agent-cli/"
     },
     {
@@ -83,10 +83,10 @@
   "measured": {
     "runSeconds": {
       "python": 6,
-      "typescript": 5.7
+      "typescript": 5.6
     },
-    "costUsdAtMost": 0.000198,
-    "sandboxes": 2,
+    "costUsdAtMost": 0.000093,
+    "sandboxes": 1,
     "date": "2026-12-18"
   }
 }

@@ -10,8 +10,15 @@ const approaches = [
 ];
 const repo = "/home/user/repo";
 const local = new URL("../repo/", import.meta.url);
-// Claude Code reads its key from the environment, and ANTHROPIC_BASE_URL too when you go through a gateway.
-const envs: Record<string, string> = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? "" };
+// The original test files and the names of the tests in them.
+const testFiles = readdirSync(local).filter((f) => f.endsWith(".test.js"));
+const testNames = testFiles.flatMap((f) =>
+  [...readFileSync(new URL(f, local), "utf8").matchAll(/^test\("([^"]+)"/gm)].map((m) => m[1]),
+);
+// Claude Code reads its key from the environment. It goes in as a secret, so the sandbox masks its value as [REDACTED]
+// in any output; ANTHROPIC_BASE_URL goes in too when you go through a gateway.
+const secrets = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? "" };
+const envs: Record<string, string> = {};
 if (process.env.ANTHROPIC_BASE_URL) envs.ANTHROPIC_BASE_URL = process.env.ANTHROPIC_BASE_URL;
 
 // Runs a command as `user`, since Claude Code refuses to skip permission prompts as root, and returns its result
@@ -25,7 +32,7 @@ async function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {
 const count = (out: string, word: string) => Number(out.match(new RegExp(`^# ${word} (\\d+)$`, "m"))?.[1] ?? 0);
 
 async function candidate(approach: string, n: number) {
-  const sbx = await Sandbox.create("claude", { envs, timeoutMs: 5 * 60_000 });
+  const sbx = await Sandbox.create("claude", { envs, secrets, timeoutMs: 5 * 60_000 });
   console.log(`Candidate ${n}: sandbox ${sbx.sandboxId} is ready`);
   try {
     for (const name of readdirSync(local)) {
@@ -34,10 +41,17 @@ async function candidate(approach: string, n: number) {
     await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start");
     const prompt = `${task} Approach: ${approach}`;
     await run(sbx, `claude -p ${JSON.stringify(prompt)} --model claude-opus-5-5 --dangerously-skip-permissions`, 240_000);
-    // Judge each patch by running the tests yourself, not by what the agent says.
-    const tests = (await run(sbx, "npm test")).stdout;
+    // Judge each patch yourself, not by what the agent says. Put the original tests back first, so a candidate
+    // cannot pass by editing them.
+    for (const name of testFiles) {
+      await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"), { user: "user" });
+    }
+    const tests = await run(sbx, "npm test");
+    const passedNames = new Set([...tests.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
     const diff = (await run(sbx, "git diff")).stdout;
-    return { n, passed: count(tests, "pass"), failed: count(tests, "fail"), diff };
+    // Keep a patch only when npm test exits 0, every original test passes, and the patch changes something.
+    const good = tests.exitCode === 0 && testNames.every((t) => passedNames.has(t)) && diff.trim() !== "";
+    return { n, passed: count(tests.stdout, "pass"), failed: count(tests.stdout, "fail"), good, diff };
   } finally {
     await sbx.kill();
   }
@@ -51,7 +65,7 @@ const results = settled.flatMap((s, i) => {
   console.log(`Candidate ${i + 1} failed to run: ${s.reason}`);
   return [];
 });
-const kept = results.find((r) => r.failed === 0 && r.passed > 0);
+const kept = results.find((r) => r.good);
 for (const r of results) {
   console.log(`Candidate ${r.n}: ${r.passed} passed, ${r.failed} failed, ${r === kept ? "kept" : "rejected"}`);
 }

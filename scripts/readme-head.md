@@ -1,6 +1,6 @@
 # BlinkVM Cookbook
 
-Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents that start in under a second) and GitHub Actions runners. {{RECIPES}} recipes, {{RUNS}} programs in TypeScript and Python, every one run against production on every change.
+Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. {{RECIPES}} recipes: {{PROGRAMS}}. Every program runs against production BlinkVM on every pull request and push; the workflows are checked on every change and verified on BlinkVM runners.
 
 **Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).**
 

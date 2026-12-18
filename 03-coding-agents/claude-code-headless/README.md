@@ -50,8 +50,10 @@ import { CommandExitError, Sandbox } from "@blinkdotnew/blinkvm";
 
 const task = "The tests in this Node.js repository fail. Find the bug, fix it, and run npm test to check.";
 const repo = "/home/user/repo";
-// Claude Code reads its key from the environment, and ANTHROPIC_BASE_URL too when you go through a gateway.
-const envs: Record<string, string> = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? "" };
+// Claude Code reads its key from the environment. It goes in as a secret, so the sandbox masks its value as [REDACTED]
+// in any output; ANTHROPIC_BASE_URL goes in too when you go through a gateway.
+const secrets = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? "" };
+const envs: Record<string, string> = {};
 if (process.env.ANTHROPIC_BASE_URL) envs.ANTHROPIC_BASE_URL = process.env.ANTHROPIC_BASE_URL;
 
 // Runs a command as `user`, since Claude Code refuses to skip permission prompts as root, and returns its result
@@ -65,7 +67,7 @@ async function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {
 const count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\d+)$`, "m"))?.[1];
 
 // The `claude` template has Claude Code installed.
-const sbx = await Sandbox.create("claude", { envs, timeoutMs: 5 * 60_000 });
+const sbx = await Sandbox.create("claude", { envs, secrets, timeoutMs: 5 * 60_000 });
 console.log(`Sandbox ${sbx.sandboxId} is ready`);
 try {
   const local = new URL("../repo/", import.meta.url);
@@ -119,8 +121,10 @@ from blinkvm import CommandExitException, Sandbox
 
 task = "The tests in this Node.js repository fail. Find the bug, fix it, and run npm test to check."
 repo = "/home/user/repo"
-# Claude Code reads its key from the environment, and ANTHROPIC_BASE_URL too when you go through a gateway.
-envs = {"ANTHROPIC_API_KEY": os.environ.get("ANTHROPIC_API_KEY", "")}
+# Claude Code reads its key from the environment. It goes in as a secret, so the sandbox masks its value as [REDACTED]
+# in any output; ANTHROPIC_BASE_URL goes in too when you go through a gateway.
+secrets = {"ANTHROPIC_API_KEY": os.environ.get("ANTHROPIC_API_KEY", "")}
+envs = {}
 if os.environ.get("ANTHROPIC_BASE_URL"):
     envs["ANTHROPIC_BASE_URL"] = os.environ["ANTHROPIC_BASE_URL"]
 
@@ -140,7 +144,7 @@ def count(out, word):
 
 
 # The `claude` template has Claude Code installed.
-with Sandbox.create("claude", envs=envs, timeout=300) as sbx:
+with Sandbox.create("claude", envs=envs, secrets=secrets, timeout=300) as sbx:
     print(f"Sandbox {sbx.sandbox_id} is ready")
     local = Path(__file__).parent.parent / "repo"
     files = sorted(p for p in local.iterdir() if p.is_file())
@@ -178,7 +182,7 @@ with Sandbox.create("claude", envs=envs, timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-be4936e3452152ff is ready
+Sandbox h-48624497517b-883b8ac715aa5ab9 is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 > Read /home/user/repo/slugify.js
@@ -203,13 +207,13 @@ In CI, Claude is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)
 ## How it works
 
 - [`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.
-- `Sandbox.create("claude", { envs })` starts a microVM with Claude Code installed and your `ANTHROPIC_API_KEY` (and `ANTHROPIC_BASE_URL`, for a gateway) in its environment.
+- `Sandbox.create("claude", { envs, secrets })` starts a microVM with Claude Code installed. Your `ANTHROPIC_API_KEY` goes in through `secrets`, so its value is masked as `[REDACTED]` in any output; `ANTHROPIC_BASE_URL`, for a gateway, goes in `envs`.
 - `commands.run` runs `claude -p` with `--dangerously-skip-permissions` as `user`: the sandbox is the boundary, so Claude Code needs no prompts.
 - `--output-format stream-json` prints each step as JSON, so the program can show every tool call; then it reruns `npm test` itself and prints `git diff`.
 
 ## Next steps
 
-- [Run Codex, Gemini CLI, OpenCode or any of 20 agent CLIs on a repo](../agent-cli/)
+- [Run Codex, Claude Code, Gemini CLI or OpenCode on a repo in a sandbox](../agent-cli/)
 - [Race coding agents in parallel sandboxes and keep the patch that passes](../parallel-agents/)
 - [Run coding agents](https://blinkvm.dev/docs/sandboxes/coding-agents/)
 
@@ -228,4 +232,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -18,8 +18,15 @@ import urllib.request
 import yaml
 
 path = sys.argv[1]
+# `--require TEXT` (repeatable): the workflow must contain this text, e.g. "npm test" or "cache-from: type=gha", so a
+# recipe can't lose the step that makes it work and still pass.
+required = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--require" and i + 1 < len(sys.argv)]
 with open(path, encoding="utf-8") as f:
-    workflow = yaml.safe_load(f)
+    text = f.read()
+workflow = yaml.safe_load(text)
+for r in required:
+    if r not in text:
+        sys.exit(f"{path}: missing {r!r}")
 
 with urllib.request.urlopen(
     urllib.request.Request("https://blinkvm.dev/.well-known/agent.json", headers={"User-Agent": "blinkvm-cookbook"}),
@@ -40,6 +47,11 @@ for name, job in jobs.items():
         sys.exit(f"job {name}: runs-on {runs_on!r} is not a BlinkVM label ({', '.join(sorted(labels))})")
     platform, vcpus = labels[base]
     steps = job.get("steps") or []
+    if not steps:
+        sys.exit(f"job {name}: has no steps")
+    for i, step in enumerate(steps, 1):
+        if not isinstance(step, dict) or ("uses" in step) == ("run" in step):
+            sys.exit(f"job {name}: step {i} needs exactly one of `uses` or `run`")
     uses = [s["uses"].split("@")[0] for s in steps if "uses" in s]
     runs = [s["run"] for s in steps if "run" in s]
     print(f"Job {name} runs on {runs_on}: {platform}, {vcpus} vCPUs")

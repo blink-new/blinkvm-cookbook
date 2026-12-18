@@ -2,13 +2,15 @@
 
 Ask Claude a question about a CSV and get a Next.js report with the answer, the Python behind it and a downloadable chart.
 
-**Done when:** it prints `Search` with `3140` and confirms that `GET /api/chart` returned the original PNG.
+**Done when:** it prints `Search` with `3140` and verifies the answer, Python source, download link and original chart on the live report.
 
 ![A Next.js sales report shows Search leading five channels with $3,140 and offers the Python source and a chart download.](assets/result.png)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s | under $0.001 | TypeScript | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 15 s | under $0.001 | TypeScript | a BlinkVM key, an Anthropic key (optional, see below) |
+
+Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0019.
 
 ## Run it
 
@@ -36,6 +38,7 @@ Ask Claude a question about a CSV and get a Next.js report with the answer, the 
 
 ```ts
 import Anthropic from "@anthropic-ai/sdk";
+import { load } from "cheerio";
 import { readFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Sandbox, SandboxError } from "@blinkdotnew/blinkvm";
@@ -120,6 +123,17 @@ try {
     if (Date.now() >= deadline) throw new Error("Next.js did not serve /api/chart");
     await sleep(1000);
   }
+
+  const page = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
+  if (page.status !== 200) throw new Error(`GET / returned HTTP ${page.status}`);
+  // Read the rendered elements so Next.js's embedded JSON cannot satisfy the checks.
+  const $ = load(await page.text());
+  if ($("article p").text().trim() !== answer.trim()) throw new Error("The report is missing Claude's answer");
+  if ($("details pre").text().trim() !== code.trim()) throw new Error("The report is missing the Python source");
+  if (!$('a[href="/api/chart"][download="chart.png"]').text().includes("Download chart")) {
+    throw new Error("The report is missing the chart download link");
+  }
+  console.log("GET / returned HTTP 200 with the answer, Python source and chart download link");
   console.log("Preview host:", url.host);
   if (process.stdout.isTTY) {
     console.log("Open within 60 seconds:", url.href);
@@ -182,7 +196,7 @@ export default function Report() {
 ## What you'll see
 
 ```text
-Analysis sandbox h-d23eb912a0d2-f0e0c06cc1325b50 is ready
+Analysis sandbox h-5a6e12405df8-f0e0c01e35ff9560 is ready
 channel
 Direct       980
 Social      1240
@@ -190,9 +204,10 @@ Email       1820
 Partners    2300
 Search      3140
 Claude: Search led with $3,140 in sales, $840 ahead of Partners.
-Next.js sandbox h-6d76fd5e24ee-738ca02a3744d8f4 is ready
+Next.js sandbox h-685c32e59929-1b90c2434297d955 is ready
 GET /api/chart returned the original PNG (30063 bytes)
-Preview host: 3000-h-6d76fd5e24ee-738ca02a3744d8f4.blinkvm.dev
+GET / returned HTTP 200 with the answer, Python source and chart download link
+Preview host: 3000-h-685c32e59929-1b90c2434297d955.blinkvm.dev
 ```
 
 In CI, Claude is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key. Everything that happens in the sandbox runs for real. With your own key, Claude writes the code, so its words and code will differ.
@@ -200,7 +215,7 @@ In CI, Claude is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)
 ## How it works
 
 - `files.write` copies the sample CSV into a `code-interpreter-v1` sandbox with internet access disabled. `runCode` runs Claude’s Python there. The model receives the printed totals in a `tool_result`.
-- `files.read` retrieves the chart. A separate `nextjs` sandbox serves the report and its `/api/chart` route. The script compares every byte of the downloaded PNG with the original.
+- `files.read` retrieves the chart. The script compares the PNG from `/api/chart` with the original byte for byte, then checks the rendered answer, Python source and download link on the Next.js page.
 - With an Anthropic key, run `node index.ts "How much did each channel sell on average?"` to generate another report. Each run answers one question.
 - In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host.
 
@@ -218,10 +233,10 @@ Run the BlinkVM cookbook recipe "Build an AI data analyst web app with Next.js" 
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/ai-data-analyst-app/typescript
 3. npm install && node index.ts
    If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- ai-data-analyst-app
-4. Done when: it prints `Search` with `3140` and confirms that `GET /api/chart` returned the original PNG.
+4. Done when: it prints `Search` with `3140` and verifies the answer, Python source, download link and original chart on the live report.
 Then explain how typescript/index.ts works and how I would use it in my project.
 ```
 
 </details>
 
-<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

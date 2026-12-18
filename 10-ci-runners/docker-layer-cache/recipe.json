@@ -40,7 +40,7 @@
         "Dockerfile"
       ],
       "needs": "a GitHub repository",
-      "run": "uv run --quiet ../../../tests/check_workflow.py .github/workflows/build.yml && docker build -t cookbook-cache-demo . 2>&1 | tail -3"
+      "run": "uv run --quiet ../../../tests/check_workflow.py .github/workflows/build.yml --require \"docker/build-push-action\" --require \"cache-from: type=gha\" --require \"cache-to: type=gha,mode=max\" && docker build -t cookbook-cache-demo . 2>&1 | tail -3"
     }
   },
   "verifiedOn": {
@@ -54,5 +54,7 @@
     },
     "costUsdAtMost": 0.0011,
     "date": "2026-12-18"
-  }
+  },
+  "pushTwice": true,
+  "agentTask": "In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source. Push twice and show me the second run's log with the dependency layer `CACHED`."
 }

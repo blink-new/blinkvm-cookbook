@@ -57,8 +57,15 @@ const approaches = [
 ];
 const repo = "/home/user/repo";
 const local = new URL("../repo/", import.meta.url);
-// Claude Code reads its key from the environment, and ANTHROPIC_BASE_URL too when you go through a gateway.
-const envs: Record<string, string> = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? "" };
+// The original test files and the names of the tests in them.
+const testFiles = readdirSync(local).filter((f) => f.endsWith(".test.js"));
+const testNames = testFiles.flatMap((f) =>
+  [...readFileSync(new URL(f, local), "utf8").matchAll(/^test\("([^"]+)"/gm)].map((m) => m[1]),
+);
+// Claude Code reads its key from the environment. It goes in as a secret, so the sandbox masks its value as [REDACTED]
+// in any output; ANTHROPIC_BASE_URL goes in too when you go through a gateway.
+const secrets = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? "" };
+const envs: Record<string, string> = {};
 if (process.env.ANTHROPIC_BASE_URL) envs.ANTHROPIC_BASE_URL = process.env.ANTHROPIC_BASE_URL;
 
 // Runs a command as `user`, since Claude Code refuses to skip permission prompts as root, and returns its result
@@ -72,7 +79,7 @@ async function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {
 const count = (out: string, word: string) => Number(out.match(new RegExp(`^# ${word} (\\d+)$`, "m"))?.[1] ?? 0);
 
 async function candidate(approach: string, n: number) {
-  const sbx = await Sandbox.create("claude", { envs, timeoutMs: 5 * 60_000 });
+  const sbx = await Sandbox.create("claude", { envs, secrets, timeoutMs: 5 * 60_000 });
   console.log(`Candidate ${n}: sandbox ${sbx.sandboxId} is ready`);
   try {
     for (const name of readdirSync(local)) {
@@ -81,10 +88,17 @@ async function candidate(approach: string, n: number) {
     await run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start");
     const prompt = `${task} Approach: ${approach}`;
     await run(sbx, `claude -p ${JSON.stringify(prompt)} --model claude-opus-5-5 --dangerously-skip-permissions`, 240_000);
-    // Judge each patch by running the tests yourself, not by what the agent says.
-    const tests = (await run(sbx, "npm test")).stdout;
+    // Judge each patch yourself, not by what the agent says. Put the original tests back first, so a candidate
+    // cannot pass by editing them.
+    for (const name of testFiles) {
+      await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), "utf8"), { user: "user" });
+    }
+    const tests = await run(sbx, "npm test");
+    const passedNames = new Set([...tests.stdout.matchAll(/^ok \d+ - (.*)$/gm)].map((m) => m[1]));
     const diff = (await run(sbx, "git diff")).stdout;
-    return { n, passed: count(tests, "pass"), failed: count(tests, "fail"), diff };
+    // Keep a patch only when npm test exits 0, every original test passes, and the patch changes something.
+    const good = tests.exitCode === 0 && testNames.every((t) => passedNames.has(t)) && diff.trim() !== "";
+    return { n, passed: count(tests.stdout, "pass"), failed: count(tests.stdout, "fail"), good, diff };
   } finally {
     await sbx.kill();
   }
@@ -98,7 +112,7 @@ const results = settled.flatMap((s, i) => {
   console.log(`Candidate ${i + 1} failed to run: ${s.reason}`);
   return [];
 });
-const kept = results.find((r) => r.failed === 0 && r.passed > 0);
+const kept = results.find((r) => r.good);
 for (const r of results) {
   console.log(`Candidate ${r.n}: ${r.passed} passed, ${r.failed} failed, ${r === kept ? "kept" : "rejected"}`);
 }
@@ -130,8 +144,13 @@ approaches = [
 ]
 repo = "/home/user/repo"
 local = Path(__file__).parent.parent / "repo"
-# Claude Code reads its key from the environment, and ANTHROPIC_BASE_URL too when you go through a gateway.
-envs = {"ANTHROPIC_API_KEY": os.environ.get("ANTHROPIC_API_KEY", "")}
+# The original test files and the names of the tests in them.
+test_files = sorted(local.glob("*.test.js"))
+test_names = [name for f in test_files for name in re.findall(r'^test\("([^"]+)"', f.read_text(), re.M)]
+# Claude Code reads its key from the environment. It goes in as a secret, so the sandbox masks its value as [REDACTED]
+# in any output; ANTHROPIC_BASE_URL goes in too when you go through a gateway.
+secrets = {"ANTHROPIC_API_KEY": os.environ.get("ANTHROPIC_API_KEY", "")}
+envs = {}
 if os.environ.get("ANTHROPIC_BASE_URL"):
     envs["ANTHROPIC_BASE_URL"] = os.environ["ANTHROPIC_BASE_URL"]
 
@@ -151,24 +170,31 @@ def count(out, word):
 
 
 def candidate(n, approach):
-    with Sandbox.create("claude", envs=envs, timeout=300) as sbx:
+    with Sandbox.create("claude", envs=envs, secrets=secrets, timeout=300) as sbx:
         print(f"Candidate {n}: sandbox {sbx.sandbox_id} is ready")
         for f in local.iterdir():
             sbx.files.write(f"{repo}/{f.name}", f.read_text(), user="user")
         run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start")
         prompt = f"{task} Approach: {approach}"
         run(sbx, f"claude -p {shlex.quote(prompt)} --model claude-opus-5-5 --dangerously-skip-permissions", timeout=240)
-        # Judge each patch by running the tests yourself, not by what the agent says.
-        tests = run(sbx, "npm test").stdout
+        # Judge each patch yourself, not by what the agent says. Put the original tests back first, so a candidate
+        # cannot pass by editing them.
+        for f in test_files:
+            sbx.files.write(f"{repo}/{f.name}", f.read_text(), user="user")
+        tests = run(sbx, "npm test")
+        passed_names = set(re.findall(r"^ok \d+ - (.*)$", tests.stdout, re.M))
         diff = run(sbx, "git diff").stdout
-        return {"n": n, "passed": count(tests, "pass"), "failed": count(tests, "fail"), "diff": diff}
+        # Keep a patch only when npm test exits 0, every original test passes, and the patch changes something.
+        good = tests.exit_code == 0 and all(t in passed_names for t in test_names) and diff.strip() != ""
+        out = tests.stdout
+        return {"n": n, "passed": count(out, "pass"), "failed": count(out, "fail"), "good": good, "diff": diff}
 
 
 for i, a in enumerate(approaches, 1):
     print(f"Candidate {i} tries: {a}")
 with ThreadPoolExecutor(len(approaches)) as pool:
     results = list(pool.map(candidate, range(1, len(approaches) + 1), approaches))
-kept = next((r for r in results if r["failed"] == 0 and r["passed"] > 0), None)
+kept = next((r for r in results if r["good"]), None)
 for r in results:
     print(f"Candidate {r['n']}: {r['passed']} passed, {r['failed']} failed, {'kept' if r is kept else 'rejected'}")
 if not kept:
@@ -182,9 +208,9 @@ print(f"Kept the patch from candidate {kept['n']}:\n{kept['diff']}")
 Candidate 1 tries: Trim the title, then replace each space with a dash.
 Candidate 2 tries: Remove punctuation, then replace each space with a dash.
 Candidate 3 tries: Replace each run of characters that are not letters or digits with one dash, then drop dashes at the ends.
-Candidate 2: sandbox h-6facc05f3187-37858d87d56af17d is ready
-Candidate 3: sandbox h-6facc05f3187-51f38e44b32cd0dc is ready
-Candidate 1: sandbox h-6facc05f3187-6acdd292f844a926 is ready
+Candidate 2: sandbox h-6d76fd5e24ee-e2988a228441c219 is ready
+Candidate 1: sandbox h-6d76fd5e24ee-3c220fba7b7047c7 is ready
+Candidate 3: sandbox h-6d76fd5e24ee-d6134bd95c1cb5c8 is ready
 Candidate 1: 1 passed, 1 failed, rejected
 Candidate 2: 1 passed, 1 failed, rejected
 Candidate 3: 2 passed, 0 failed, kept
@@ -205,9 +231,9 @@ In CI, Claude is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)
 
 ## How it works
 
-- [`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, and the task plus its own approach.
+- [`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, its own approach, and your key through `secrets`, masked as `[REDACTED]` in output.
 - `Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.
-- The program runs `npm test` in each sandbox after its agent finishes and keeps the first patch with no failing test; the others are rejected, and every sandbox is deleted.
+- After each agent finishes, the program puts the original test file back and runs `npm test`. It keeps the first patch where `npm test` exits 0, every original test passes and `git diff` is not empty; it rejects the others, and every sandbox is deleted.
 
 ## Next steps
 
@@ -230,4 +256,4 @@ Then explain how typescript/index.ts works and how I would use it in my project.
 
 </details>
 
-<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

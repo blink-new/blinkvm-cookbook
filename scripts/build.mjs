@@ -103,7 +103,7 @@ export function agentPrompt(r) {
       `Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe "${r.title}".`,
       "1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.",
       `2. Use ${GITHUB}/blob/main/${rel(r)}/${r.languages[lang].dir ?? lang}/${wf} as the reference.`,
-      "3. In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.",
+      `3. ${r.agentTask ?? "In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else."}`,
       `4. Push a branch and open a pull request. Done when: ${r.done}`,
     ].join("\n");
   }
@@ -179,10 +179,11 @@ export function runItMarkdown(r) {
   if (isWorkflow(r)) {
     const lang = langsOf(r)[0];
     const d = r.languages[lang].dir ?? lang;
+    const wf = mainFile(r, lang);
     out.push(
       "1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.",
-      `2. Copy [\`${d}/${mainFile(r, lang)}\`](${d}/${mainFile(r, lang)}) into the same path in that repository, or make the same change in your own workflow. To try the whole example, copy the [\`${d}/\`](${d}/) folder as the repository's root.`,
-      `3. Push. Done when ${r.done}`,
+      `2. Copy [\`${wf}\`](${d}/${wf}) to \`${wf}\` at the root of that repository, or make the same change in your own workflow. To try the whole example, copy everything in [\`${d}/\`](${d}/) to the repository's root.`,
+      `3. ${r.pushTwice ? "Push, then push again (an empty commit is enough): the second run starts on a fresh runner and reuses the cache." : "Push."} Done when ${r.done}`,
       "",
     );
   } else {
@@ -195,6 +196,9 @@ export function runItMarkdown(r) {
     "",
   );
   let n = 2;
+  if (r.exports?.length) {
+    out.push(`${n++}. Also set:`, "", "   ```sh", ...r.exports.map((e) => `   export ${e}`), "   ```", "");
+  }
   if (model) {
     out.push(
       `${n++}. Set your ${model.vendor} key: \`export ${model.key}=...\`. No key? From the cookbook root, \`npm run recipe -- ${r.slug}\` runs this recipe with the same fixed model reply CI uses.`,
@@ -235,6 +239,13 @@ export function recipeReadme(r) {
     "",
   );
   if (r.verifiedOn) out.push(`Verified on ${r.verifiedOn.where} on ${r.verifiedOn.date}: ${r.verifiedOn.what}.`, "");
+  if (r.interactive?.holdSeconds) {
+    const extra = r.interactive.holdSeconds * (r.measured?.sandboxes ?? 1) * ((r.sandboxShape?.vcpus ?? 2) * 0.000006 + (r.sandboxShape?.memoryGiB ?? 2) * 0.000002);
+    out.push(
+      `Time and cost are measured in CI, where nothing waits. In a terminal, the recipe ${r.interactive.what ?? "waits for you"} for ${r.interactive.holdSeconds} s, which adds ${r.interactive.holdSeconds} s and about $${extra.toFixed(4)}.`,
+      "",
+    );
+  }
   out.push("## Run it", "", runItMarkdown(r), "");
   out.push("## The code", "", codeBlocks(r));
   if (r.files?.length)
@@ -260,7 +271,7 @@ export function recipeReadme(r) {
     "",
     "</details>",
     "",
-    `<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested))${r.measured?.date ? `. Last measured ${r.measured.date}` : ""}.</sub>`,
+    `<sub>${isWorkflow(r) ? "This workflow is checked on every pull request and push, and runs on BlinkVM runners" : "This recipe runs against production BlinkVM on every pull request and push"} ([how we test](../../README.md#how-every-recipe-is-tested))${r.measured?.date ? `. Last measured ${r.measured.date}` : ""}.</sub>`,
     "",
   );
   return out.join("\n");
@@ -284,8 +295,16 @@ function sectionReadme(s) {
 function rootReadme(sections) {
   const head = read(join(ROOT, "scripts", "readme-head.md")).trimEnd();
   const all = sections.flatMap((s) => s.recipes);
-  const langCount = all.reduce((n, r) => n + langsOf(r).length, 0);
-  const out = [head.replace("{{RECIPES}}", String(all.length)).replace("{{RUNS}}", String(langCount)), ""];
+  const variants = all.flatMap((r) => langsOf(r).map((l) => ({ r, l, file: mainFile(r, l) })));
+  const ts = variants.filter((v) => v.file.endsWith(".ts")).length;
+  const py = variants.filter((v) => v.file.endsWith(".py")).length;
+  const wf = variants.filter((v) => v.l === "yaml").length;
+  const out = [
+    head
+      .replace("{{RECIPES}}", String(all.length))
+      .replace("{{PROGRAMS}}", `${ts} TypeScript and ${py} Python programs${wf ? ` and ${wf} GitHub Actions workflows` : ""}`),
+    "",
+  ];
   out.push("## All recipes", "");
   for (const s of sections) {
     if (!s.recipes.length) continue;
@@ -306,7 +325,7 @@ function llmsTxt(sections) {
   const out = [
     "# BlinkVM Cookbook",
     "",
-    "> Runnable, tested recipes for BlinkVM sandboxes (Linux microVMs for AI agents) and BlinkVM GitHub Actions runners, in TypeScript and Python. Every recipe runs against production on every change. SDKs: npm `@blinkdotnew/blinkvm`, PyPI `blinkvm`. Key: `BLINK_SANDBOX_API_KEY`; an agent can get one with https://blinkvm.dev/agents.txt.",
+    "> Runnable, tested recipes for BlinkVM sandboxes (Linux microVMs for AI agents) and BlinkVM GitHub Actions runners, in TypeScript and Python. Every TypeScript and Python program runs against production on every pull request and push. SDKs: npm `@blinkdotnew/blinkvm`, PyPI `blinkvm`. Key: `BLINK_SANDBOX_API_KEY`; an agent can get one with https://blinkvm.dev/agents.txt.",
     "",
   ];
   for (const s of sections) {
@@ -438,7 +457,8 @@ function lint(sections) {
           const deps = scriptDeps(src);
           if (!deps) problems.push(`${at}: ${lang}/${mainFile(r, lang)} needs a PEP 723 script header with exact pins`);
           for (const dep of deps ?? []) {
-            if (!/==/.test(dep)) problems.push(`${at}: pin ${dep} with == in ${lang}/${mainFile(r, lang)}'s script header`);
+            if (!/==/.test(dep) && !/@\s*git\+\S+@[0-9a-f]{40}$/.test(dep))
+              problems.push(`${at}: pin ${dep} with == (or a git URL ending in @<40-character commit>) in ${lang}/${mainFile(r, lang)}'s script header`);
             const m = dep.match(/^blinkvm(?:\[[^\]]*\])?==(.+)$/);
             if (m && m[1] !== SDK_VERSION) problems.push(`${at}: pin blinkvm==${SDK_VERSION} in ${lang}'s script header`);
           }

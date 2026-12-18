@@ -47,12 +47,16 @@
       "run": "node index.ts"
     }
   },
+  "interactive": {
+    "holdSeconds": 60,
+    "what": "keeps the preview open so you can open it"
+  },
   "measured": {
     "runSeconds": {
-      "python": 10.9,
-      "typescript": 10.3
+      "python": 11.1,
+      "typescript": 10.2
     },
-    "costUsdAtMost": 0.000243,
+    "costUsdAtMost": 0.000304,
     "sandboxes": 2,
     "date": "2026-12-18"
   }
