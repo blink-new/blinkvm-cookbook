@@ -4,12 +4,13 @@
 # ///
 import asyncio
 import os
+import random
 import re
 import statistics
 import time
 
 import matplotlib.pyplot as plt
-from blinkvm import AsyncSandbox, CommandExitException
+from blinkvm import AsyncSandbox, CommandExitException, RateLimitException
 
 ROLLOUTS = int(os.environ.get("ROLLOUTS", "24"))
 CONCURRENCY = int(os.environ.get("CONCURRENCY", "8"))
@@ -50,6 +51,23 @@ def reward(exit_code, stdout):
     raise RuntimeError(f"the grader failed: exit {exit_code}, " + (f'"{last}"' if last else "no pytest summary"))
 
 
+rate_limit_waits = 0
+
+
+async def paced(call):
+    """Your team's API request rate refills every second. A 429 `rate_limited` answer means the call did nothing and
+    may run after its Retry-After, so wait that long and try again. Any other answer, a cap included, stops the run."""
+    global rate_limit_waits
+    for attempt in range(60):
+        try:
+            return await call()
+        except RateLimitException as e:
+            if e.code != "rate_limited" or attempt == 59:
+                raise
+            rate_limit_waits += 1
+            await asyncio.sleep((e.retry_after or 1) * (1 + random.random()))
+
+
 async def main():
     started = time.perf_counter()
     start_ms, rewards, finished, failed, left_behind = [], [], [], [], []  # left_behind: deletes not confirmed
@@ -57,14 +75,18 @@ async def main():
 
     async def kill(sbx):
         try:
-            await sbx.kill()
+            await paced(sbx.kill)
         except Exception as e:
             left_behind.append(f"sandbox {sbx.sandbox_id} ({e})")
 
     async def rollout(i):
         nonlocal sandbox_seconds
-        t0 = time.perf_counter()
-        sbx = await AsyncSandbox.create(snapshot=snapshot, timeout=120)
+
+        async def create():
+            t = time.perf_counter()  # the start time counts from the attempt that worked, not from any wait before it
+            return await AsyncSandbox.create(snapshot=snapshot, timeout=120), t
+
+        sbx, t0 = await paced(create)
         start_ms.append((time.perf_counter() - t0) * 1000)
         try:
             await sbx.files.write("/home/user/task/solution.py", CANDIDATES[i % len(CANDIDATES)])
@@ -120,6 +142,8 @@ async def main():
         p95 = statistics.quantiles(start_ms, n=20)[18] if len(start_ms) > 1 else start_ms[0]
         print(f"Mean reward: {statistics.mean(rewards):.4f} (" + ", ".join(f"{n} scored {r}" for r, n in counts.items()) + ")")
         print(f"Start from snapshot p50: {statistics.median(start_ms):.0f} ms, p95: {p95:.0f} ms")
+    if rate_limit_waits:
+        print(f"Waited out {rate_limit_waits} rate-limit answers (429 rate_limited) for their Retry-After")
     print(f"Sandbox cost: ${sandbox_seconds * USD_PER_SECOND:.4f} for {sandbox_seconds:.0f} sandbox-seconds")
     for f in failed:
         print(f"Failed: {f}")
