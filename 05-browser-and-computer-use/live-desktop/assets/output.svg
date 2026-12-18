@@ -10,6 +10,6 @@
   <text x="24" y="84" xml:space="preserve">Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080</text>
   <text x="24" y="104" xml:space="preserve">The preview URL serves noVNC: HTTP 200, page title &quot;noVNC&quot;</text>
   <text x="24" y="124" xml:space="preserve">Open the desktop in your browser:</text>
-  <text x="24" y="144" xml:space="preserve">https://6080-h-962faaabee08-d1314ec576cbfbdb.blinkvm.dev/vnc.html?odr_preview=h-962faaabee0…</text>
+  <text x="24" y="144" xml:space="preserve">https://6080-h-962faaabee08-d1314ec576cbfbdb.blinkvm.dev/vnc.html?odr_preview=&lt;token&gt;&amp;autoc…</text>
   <text x="24" y="164" class="hl" xml:space="preserve">Sandbox deleted</text>
 </svg>

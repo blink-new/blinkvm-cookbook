@@ -166,9 +166,16 @@ function codeBlocks(r) {
   return out.join("\n");
 }
 
+/** Masks signed preview tokens and keys, so a recorded run can never publish one. */
+export function redact(text) {
+  return text
+    .replace(/([?&](?:odr_preview|token|access_token|signature|sig)=)[^\s&"'<>)]+/g, "$1<token>")
+    .replace(/\b(odr_sk_|blink_sec_|sk-ant-|sk-proj-)[A-Za-z0-9_-]{6,}/g, "$1<redacted>");
+}
+
 function output(r) {
   const p = join(r.dir, "assets", "output.txt");
-  return existsSync(p) ? read(p).trimEnd() : null;
+  return existsSync(p) ? redact(read(p)).trimEnd() : null;
 }
 
 /** The "Run it" steps as Markdown, shared by the README and the gallery (cookbook.json `runMarkdown`). */
@@ -506,7 +513,7 @@ function lint(sections) {
 // --- Measure ----------------------------------------------------------------------------------------------------
 
 function cleanOutput(text) {
-  return text
+  return redact(text)
     .replace(/\x1b\[[0-9;]*[A-Za-z]/g, "")
     .split("\n")
     .filter((l) => !/^(Installed|Resolved|Prepared|Downloaded|Audited|Uninstalled|Building|Built) \d+ package|^npm (warn|notice|WARN)|^added \d+ packages|^\[runner\]/.test(l))
