@@ -24,8 +24,8 @@
   ],
   "next": [
     {
-      "title": "Let Claude fill out a form on a Linux desktop",
-      "href": "../claude-computer-use/"
+      "title": "Let Claude or an OpenAI model fill out a form on a Linux desktop",
+      "href": "../computer-use/"
     },
     {
       "title": "Watch and control a sandbox desktop from your browser",
@@ -63,10 +63,10 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 5.1,
-      "typescript": 4
+      "python": 4.7,
+      "typescript": 4.3
     },
-    "costUsdAtMost": 0.000078,
+    "costUsdAtMost": 0.000072,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

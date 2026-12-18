@@ -2,13 +2,13 @@
 
 Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC link, to watch an agent work or take over the mouse and keyboard.
 
-**Done when:** it prints `The preview URL serves noVNC: HTTP 200` and a link that opens the desktop in your browser.
+**Done when:** it prints `The preview URL serves noVNC: HTTP 200`; run in a terminal, it also prints a signed link that opens the desktop in your browser.
 
 ![The sandbox's Xfce desktop in a browser tab through noVNC, with a Mousepad window showing a note about the desktop](assets/result.png)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 6 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe waits for you to press Enter before it deletes the sandbox, so you can watch and use the desktop; the sandbox costs $0.0576 an hour while it waits.
 
@@ -83,12 +83,14 @@ try {
   const res = await fetch(url);
   const title = (await res.text()).match(/<title>(.*?)<\/title>/)?.[1];
   console.log(`The preview URL serves noVNC: HTTP ${res.status}, page title "${title}"`);
-  console.log(`Open the desktop in your browser:\n${url}`);
-
-  if (process.stdin.isTTY) {
+  // The link works for anyone who has it until it expires, so it is printed only to a terminal, never to logs.
+  if (process.stdin.isTTY && process.stdout.isTTY) {
+    console.log(`Open the desktop in your browser:\n${url}`);
     const rl = createInterface({ input: process.stdin, output: process.stdout });
     await rl.question("Press Enter to delete the sandbox ");
     rl.close();
+  } else {
+    console.log(`noVNC is served at https://${url.host}/vnc.html; run this in a terminal to get the signed link`);
   }
 } finally {
   await sbx.kill();
@@ -147,21 +149,22 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     res = httpx.get(url, timeout=30)
     title = re.search(r"<title>(.*?)</title>", res.text)
     print(f'The preview URL serves noVNC: HTTP {res.status_code}, page title "{title and title[1]}"')
-    print(f"Open the desktop in your browser:\n{url}")
-
-    if sys.stdin.isatty():
+    # The link works for anyone who has it until it expires, so it is printed only to a terminal, never to logs.
+    if sys.stdin.isatty() and sys.stdout.isatty():
+        print(f"Open the desktop in your browser:\n{url}")
         input("Press Enter to delete the sandbox ")
+    else:
+        print(f"noVNC is served at https://{u.netloc}/vnc.html; run this in a terminal to get the signed link")
 print("Sandbox deleted")
 ```
 
 ## What you'll see
 
 ```text
-Sandbox h-962faaabee08-d1314ec576cbfbdb is ready
+Sandbox h-ccedbe231a4c-bcd9608e84c2704d is ready
 Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080
 The preview URL serves noVNC: HTTP 200, page title "noVNC"
-Open the desktop in your browser:
-https://6080-h-962faaabee08-d1314ec576cbfbdb.blinkvm.dev/vnc.html?odr_preview=<token>&autoconnect=true&resize=scale
+noVNC is served at https://6080-h-ccedbe231a4c-bcd9608e84c2704d.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
 Sandbox deleted
 ```
 
@@ -169,12 +172,12 @@ Sandbox deleted
 
 - `Sandbox.create("desktop")` starts a microVM with Xfce, xdotool, x11vnc, noVNC, Chrome and Firefox; the recipe starts the virtual screen (`Xvfb`), the session and the stream with `commands.run(..., { background: true })`.
 - `ports.previewUrl(6080)` (Python: `ports.preview_url`) signs a URL for that one port. Its `vnc.html` page with `autoconnect=true` opens the live desktop in any browser, with no VNC client to install.
-- Run it in a terminal and the sandbox stays up until you press Enter; anywhere else it checks the page and deletes the sandbox at once.
+- Run it in a terminal and it prints the signed link and keeps the sandbox up until you press Enter. Anywhere else (CI, a log file) it prints only the host, because the link opens the desktop for anyone who has it, and deletes the sandbox at once.
 
 ## Next steps
 
-- [Let Claude fill out a form on a Linux desktop](../claude-computer-use/)
-- [Let an OpenAI computer-use model operate a Linux desktop](../openai-computer-use/)
+- [Let Claude or an OpenAI model fill out a form on a Linux desktop](../computer-use/)
+- [Screenshot and scrape a web page with Playwright, get PNG and JSON back](../browser-automation/)
 - [Preview URLs and ports](https://blinkvm.dev/docs/sandboxes/ports/)
 
 <details>
@@ -185,7 +188,7 @@ Run the BlinkVM cookbook recipe "Watch and control a sandbox desktop from your b
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/typescript
 3. npm install && node index.ts
-4. Done when: it prints `The preview URL serves noVNC: HTTP 200` and a link that opens the desktop in your browser.
+4. Done when: it prints `The preview URL serves noVNC: HTTP 200`; run in a terminal, it also prints a signed link that opens the desktop in your browser.
 Then explain how typescript/index.ts works and how I would use it in my project.
 ```
 

@@ -36,12 +36,14 @@ try {
   const res = await fetch(url);
   const title = (await res.text()).match(/<title>(.*?)<\/title>/)?.[1];
   console.log(`The preview URL serves noVNC: HTTP ${res.status}, page title "${title}"`);
-  console.log(`Open the desktop in your browser:\n${url}`);
-
-  if (process.stdin.isTTY) {
+  // The link works for anyone who has it until it expires, so it is printed only to a terminal, never to logs.
+  if (process.stdin.isTTY && process.stdout.isTTY) {
+    console.log(`Open the desktop in your browser:\n${url}`);
     const rl = createInterface({ input: process.stdin, output: process.stdout });
     await rl.question("Press Enter to delete the sandbox ");
     rl.close();
+  } else {
+    console.log(`noVNC is served at https://${url.host}/vnc.html; run this in a terminal to get the signed link`);
   }
 } finally {
   await sbx.kill();
