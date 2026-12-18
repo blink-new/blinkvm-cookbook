@@ -43,7 +43,7 @@
         "test/slugify.test.js"
       ],
       "needs": "a GitHub repository",
-      "run": "uv run --quiet ../../../tests/check_workflow.py .github/workflows/ci.yml && npm ci --no-audit --no-fund && npm test"
+      "run": "uv run --quiet ../../../tests/check_workflow.py .github/workflows/ci.yml --require \"runs-on: blink\" --require \"npm ci\" --require \"npm test\" && npm ci --no-audit --no-fund && npm test"
     }
   },
   "verifiedOn": {
@@ -57,5 +57,6 @@
     },
     "costUsdAtMost": 0.0003,
     "date": "2026-12-18"
-  }
+  },
+  "agentTask": "In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else."
 }

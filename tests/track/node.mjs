@@ -1,47 +1,59 @@
 // Loaded with `node --import` by tests/run.mjs. Writes one JSON line per sandbox, template, snapshot, volume or secret
 // a recipe creates, taken from the create call's own answer, to COOKBOOK_TRACK_FILE. The runner then checks each one
 // and deletes whatever the recipe left behind, by that id only. Recipes never see this file; it changes no behavior.
-import { appendFileSync, existsSync, readdirSync } from "node:fs";
-import { createRequire } from "node:module";
+//
+// Only answers from the BlinkVM API host count (BLINK_SANDBOX_URL, default https://api.blinkvm.dev). A record says
+// `created: true` only when the answer proves the call made something new (a sandbox create, or HTTP 201); anything
+// else (a template rebuild, a secret overwrite) is `created: false`, which the runner checks but never deletes.
+import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const file = process.env.COOKBOOK_TRACK_FILE;
+const apiHost = (() => {
+  try {
+    return new URL(process.env.BLINK_SANDBOX_URL ?? process.env.BLINKVM_API_URL ?? "https://api.blinkvm.dev").host;
+  } catch {
+    return "api.blinkvm.dev";
+  }
+})();
 let lastStarted;
 
-function record(kind, id, extra = {}) {
+function record(kind, id, { created = false, started } = {}) {
   // `started` is when the create call began, so cost counts the time a slow create takes.
   if (!file || !id || typeof id !== "string") return;
   try {
-    const started = extra.started ?? lastStarted ?? Date.now();
-    appendFileSync(file, `${JSON.stringify({ kind, id, pid: process.pid, at: Date.now(), ...extra, started })}\n`);
+    const at = Date.now();
+    appendFileSync(file, `${JSON.stringify({ kind, id, created, pid: process.pid, at, started: started ?? lastStarted ?? at })}\n`);
   } catch {}
 }
 
-/** Records what a create answer names, given the request's method and URL. Shared by the fetch wrapper. */
-export function recordAnswer(method, url, body, started) {
+/** Records what a create answer from the BlinkVM API names, given the request and the answer's status. */
+export function recordAnswer(method, url, status, body, started) {
   if (method !== "POST" && method !== "PUT") return;
-  let path;
+  let u;
   try {
-    path = new URL(url).pathname.replace(/\/+$/, "");
+    u = new URL(url);
   } catch {
     return;
   }
-  if (!body || typeof body !== "object") return;
-  lastStarted = started;
+  if (u.host !== apiHost || !body || typeof body !== "object") return;
+  const path = u.pathname.replace(/\/+$/, "");
   const pick = (...keys) => keys.map((k) => body[k]).find((v) => typeof v === "string" && v);
-  if (/\/sandboxes$/.test(path) || /\/sandboxes\/[^/]+\/(fork|resume-fork|clone)$/.test(path)) {
-    record("sandbox", pick("id", "sandboxId", "sandboxID", "sandbox_id"));
-    for (const s of Array.isArray(body.sandboxes) ? body.sandboxes : []) record("sandbox", s?.id ?? s?.sandboxId);
-  } else if (/\/sandboxes\/[^/]+\/snapshots?$/.test(path)) {
-    record("snapshot", pick("name", "snapshotId", "id"));
-  } else if (/\/templates(\/[^/]+\/builds?)?$/.test(path)) {
-    record("template", pick("templateId", "templateID", "id", "name"));
-    record("sandbox", pick("buildSandboxId"));
-  } else if (/\/volumes$/.test(path)) {
-    record("volume", pick("name", "id", "volumeId")); // volumes are deleted by name
-  } else if (/\/secrets(\/[^/]+)?$/.test(path)) {
-    record("secret", pick("name", "id"));
+  const isNew = status === 201;
+  // The native API (/v1/...) and the compatible API (/sandboxes, /templates at the root).
+  if (method === "POST" && (/^(\/v1)?\/sandboxes$/.test(path) || /^\/v1\/sandboxes\/[^/]+\/fork$/.test(path))) {
+    record("sandbox", pick("id", "sandboxId", "sandboxID", "sandbox_id"), { created: true, started });
+    for (const s of Array.isArray(body.sandboxes) ? body.sandboxes : []) record("sandbox", s?.id ?? s?.sandboxId, { created: true, started });
+  } else if (method === "POST" && /^\/v1\/sandboxes\/[^/]+\/snapshots?$/.test(path)) {
+    record("snapshot", pick("name", "snapshotId", "id"), { created: isNew, started });
+  } else if (method === "POST" && /^(\/v1)?\/templates$/.test(path)) {
+    record("template", pick("templateId", "templateID", "id", "name"), { created: isNew, started });
+    record("sandbox", pick("buildSandboxId"), { created: true, started });
+  } else if (method === "POST" && /^\/v1\/volumes$/.test(path)) {
+    record("volume", pick("name", "id", "volumeId"), { created: isNew, started }); // volumes are deleted by name
+  } else if (/^\/v1\/secrets(\/[^/]+)?$/.test(path)) {
+    record("secret", pick("name", "id"), { created: isNew, started }); // PUT overwrites an existing secret: 200, not 201
   }
 }
 
@@ -58,7 +70,7 @@ if (file && typeof globalThis.fetch === "function") {
         res
           .clone()
           .json()
-          .then((b) => recordAnswer(method, url, b, started))
+          .then((b) => recordAnswer(method, url, res.status, b, started))
           .catch(() => {});
       }
     } catch {}
@@ -66,32 +78,42 @@ if (file && typeof globalThis.fetch === "function") {
   };
 }
 
-// 2. The BlinkVM SDK, which talks over node:https by default. Patch every copy installed for this recipe.
-function sdkCopies(dir) {
-  const found = new Set();
-  try {
-    found.add(createRequire(join(dir, "noop.js")).resolve("@blinkdotnew/blinkvm"));
-  } catch {}
-  // Copies nested under other packages (an adapter with its own version).
+// 2. SDKs that don't use the global fetch: the BlinkVM SDK (node:https) and the E2B-compatible SDKs, which bring their
+// own fetch. Patch every copy installed for this recipe, loading each package's ES module entry, which is the copy a
+// recipe's `import` gets.
+function packageDirs(dir, name) {
+  const found = [];
   const walk = (nm, depth) => {
-    if (depth > 3 || !existsSync(nm)) return;
+    if (depth > 4 || !existsSync(nm)) return;
+    const pkg = join(nm, ...name.split("/"));
+    if (existsSync(join(pkg, "package.json"))) found.push(pkg);
     for (const e of readdirSync(nm, { withFileTypes: true })) {
-      if (!e.isDirectory()) continue;
+      if (!e.isDirectory() || e.name.startsWith(".")) continue;
       if (e.name.startsWith("@")) {
-        for (const s of readdirSync(join(nm, e.name), { withFileTypes: true })) {
-          const pkg = join(nm, e.name, s.name);
-          if (e.name === "@blinkdotnew" && s.name === "blinkvm") {
-            try {
-              found.add(createRequire(join(pkg, "..", "noop.js")).resolve("@blinkdotnew/blinkvm"));
-            } catch {}
-          }
-          walk(join(pkg, "node_modules"), depth + 1);
-        }
+        for (const s of readdirSync(join(nm, e.name), { withFileTypes: true }))
+          if (s.isDirectory()) walk(join(nm, e.name, s.name, "node_modules"), depth + 1);
       } else walk(join(nm, e.name, "node_modules"), depth + 1);
     }
   };
-  walk(join(dir, "node_modules"), 0);
-  return [...found];
+  for (let d = dir; ; d = join(d, "..")) {
+    walk(join(d, "node_modules"), 0);
+    if (join(d, "..") === d || found.length) break;
+  }
+  return [...new Set(found)];
+}
+
+/** The file a package's `import` resolves to: exports["."] with the import/node/default conditions, or module/main. */
+function esmEntry(pkgDir) {
+  const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
+  const pick = (e) => {
+    if (typeof e === "string") return e;
+    if (!e || typeof e !== "object") return null;
+    for (const k of ["import", "node", "default"]) if (k in e) return pick(e[k]);
+    return null;
+  };
+  const exp = pkg.exports;
+  const rel = pick(typeof exp === "object" && exp && "." in exp ? exp["."] : exp) ?? pkg.module ?? pkg.main ?? "index.js";
+  return join(pkgDir, rel);
 }
 
 function wrapStatic(cls, name, onResult) {
@@ -115,28 +137,41 @@ function wrapProto(cls, name, onResult) {
 }
 
 if (file) {
-  for (const entry of sdkCopies(process.cwd())) {
+  const created = { created: true };
+  for (const dir of packageDirs(process.cwd(), "@blinkdotnew/blinkvm")) {
     try {
-      const sdk = await import(pathToFileURL(entry).href);
-      const sbxId = (s) => record("sandbox", s?.sandboxId ?? s?.id);
+      const sdk = await import(pathToFileURL(esmEntry(dir)).href);
+      const sbxId = (s) => record("sandbox", s?.sandboxId ?? s?.id, created);
       for (const cls of [sdk.Sandbox, sdk.AsyncSandbox].filter(Boolean)) {
         wrapStatic(cls, "create", sbxId);
         wrapStatic(cls, "fork", sbxId);
         wrapProto(cls, "fork", sbxId);
-        wrapStatic(cls, "createSnapshot", (s) => record("snapshot", s?.snapshotId ?? s?.name ?? s?.id));
-        wrapProto(cls, "createSnapshot", (s) => record("snapshot", s?.snapshotId ?? s?.name ?? s?.id));
+        wrapStatic(cls, "createSnapshot", (s) => record("snapshot", s?.snapshotId ?? s?.name ?? s?.id, created));
+        wrapProto(cls, "createSnapshot", (s) => record("snapshot", s?.snapshotId ?? s?.name ?? s?.id, created));
       }
       // The native client: create, run (one-shot), and a handle's fork and snapshot.
-      wrapProto(sdk.SandboxClient, "create", (s) => record("sandbox", s?.id));
-      wrapProto(sdk.SandboxClient, "run", (r) => record("sandbox", r?.sandboxId));
-      wrapProto(sdk.NativeSandbox, "fork", (s) => record("sandbox", s?.id));
-      wrapProto(sdk.NativeSandbox, "snapshot", (s) => record("snapshot", s?.name ?? s?.id));
+      wrapProto(sdk.SandboxClient, "create", (s) => record("sandbox", s?.id, created));
+      wrapProto(sdk.SandboxClient, "run", (r) => record("sandbox", r?.sandboxId, created));
+      wrapProto(sdk.NativeSandbox, "fork", (s) => record("sandbox", s?.id, created));
+      wrapProto(sdk.NativeSandbox, "snapshot", (s) => record("snapshot", s?.name ?? s?.id, created));
+      // A build may replace an existing template, and Secret.create may overwrite one: checked, never deleted.
       wrapStatic(sdk.Template, "build", (b) => {
         record("template", b?.templateId ?? b?.name);
-        record("sandbox", b?.buildSandboxId);
+        record("sandbox", b?.buildSandboxId, created);
       });
       wrapStatic(sdk.Secret, "create", (s, args) => record("secret", s?.name ?? s?.secretId ?? args?.[0]));
-      wrapStatic(sdk.Volume, "create", (v) => record("volume", v?.name ?? v?.volumeId ?? v?.id));
+      wrapStatic(sdk.Volume, "create", (v) => record("volume", v?.name ?? v?.volumeId ?? v?.id, created));
     } catch {}
+  }
+  for (const name of ["e2b", "@e2b/code-interpreter", "@e2b/desktop"]) {
+    for (const dir of packageDirs(process.cwd(), name)) {
+      try {
+        const sdk = await import(pathToFileURL(esmEntry(dir)).href);
+        for (const cls of [sdk.Sandbox, sdk.default?.Sandbox].filter(Boolean)) {
+          wrapStatic(cls, "create", (s) => record("sandbox", s?.sandboxId ?? s?.id, created));
+          wrapStatic(cls, "betaCreate", (s) => record("sandbox", s?.sandboxId ?? s?.id, created));
+        }
+      } catch {}
+    }
   }
 }

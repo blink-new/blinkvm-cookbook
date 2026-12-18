@@ -2301,7 +2301,7 @@
             }
           ],
           "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Move a GitHub Actions job to a BlinkVM runner in one line\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/one-line-switch/project/.github/workflows/ci.yml as the reference.\n3. In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.\n4. Push a branch and open a pull request. Done when: the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.",
-          "runMarkdown": "1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.\n2. Copy [`project/.github/workflows/ci.yml`](project/.github/workflows/ci.yml) into the same path in that repository, or make the same change in your own workflow. To try the whole example, copy the [`project/`](project/) folder as the repository's root.\n3. Push. Done when the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.",
+          "runMarkdown": "1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.\n2. Copy [`.github/workflows/ci.yml`](project/.github/workflows/ci.yml) to `.github/workflows/ci.yml` at the root of that repository, or make the same change in your own workflow. To try the whole example, copy everything in [`project/`](project/) to the repository's root.\n3. Push. Done when the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.",
           "kind": "workflow",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/10-ci-runners/one-line-switch",
           "languages": [
@@ -2309,7 +2309,7 @@
               "id": "yaml",
               "label": "GitHub Actions",
               "dir": "project",
-              "run": "uv run ../../../tests/check_workflow.py .github/workflows/ci.yml && npm ci --no-audit --no-fund && npm test",
+              "run": "uv run ../../../tests/check_workflow.py .github/workflows/ci.yml --require \"runs-on: blink\" --require \"npm ci\" --require \"npm test\" && npm ci --no-audit --no-fund && npm test",
               "files": [
                 {
                   "name": ".github/workflows/ci.yml",
@@ -2360,8 +2360,8 @@
               "href": "https://blinkvm.dev/docs/runners/guides/docker-buildx-layer-cache/"
             }
           ],
-          "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Cache Docker layers between CI runs\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml as the reference.\n3. In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.\n4. Push a branch and open a pull request. Done when: the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.",
-          "runMarkdown": "1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.\n2. Copy [`project/.github/workflows/build.yml`](project/.github/workflows/build.yml) into the same path in that repository, or make the same change in your own workflow. To try the whole example, copy the [`project/`](project/) folder as the repository's root.\n3. Push. Done when the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.",
+          "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Cache Docker layers between CI runs\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml as the reference.\n3. In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source. Push twice and show me the second run's log with the dependency layer `CACHED`.\n4. Push a branch and open a pull request. Done when: the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.",
+          "runMarkdown": "1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.\n2. Copy [`.github/workflows/build.yml`](project/.github/workflows/build.yml) to `.github/workflows/build.yml` at the root of that repository, or make the same change in your own workflow. To try the whole example, copy everything in [`project/`](project/) to the repository's root.\n3. Push, then push again (an empty commit is enough): the second run starts on a fresh runner and reuses the cache. Done when the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.",
           "kind": "workflow",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/10-ci-runners/docker-layer-cache",
           "languages": [
@@ -2369,7 +2369,7 @@
               "id": "yaml",
               "label": "GitHub Actions",
               "dir": "project",
-              "run": "uv run ../../../tests/check_workflow.py .github/workflows/build.yml && docker build -t cookbook-cache-demo . 2>&1 | tail -3",
+              "run": "uv run ../../../tests/check_workflow.py .github/workflows/build.yml --require \"docker/build-push-action\" --require \"cache-from: type=gha\" --require \"cache-to: type=gha,mode=max\" && docker build -t cookbook-cache-demo . 2>&1 | tail -3",
               "files": [
                 {
                   "name": ".github/workflows/build.yml",

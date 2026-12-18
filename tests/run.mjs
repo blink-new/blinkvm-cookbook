@@ -44,10 +44,21 @@ const filters = argv.filter((a, i) => !a.startsWith("--") && !valueFlags.has(arg
 const onlySection = flag("--section");
 const onlyLang = flag("--lang");
 const concurrency = Number(flag("--concurrency") ?? process.env.COOKBOOK_CONCURRENCY ?? 4);
+if (!Number.isInteger(concurrency) || concurrency < 1) {
+  console.error(`--concurrency must be a positive whole number (got ${flag("--concurrency") ?? process.env.COOKBOOK_CONCURRENCY})`);
+  process.exit(2);
+}
 const listOnly = argv.includes("--list");
 const show = argv.includes("--show");
 
 const KEY = process.env.BLINK_SANDBOX_API_KEY ?? process.env.BLINKVM_API_KEY;
+const STRIPPED_ENV =
+  /^(BLINK_SANDBOX_API_KEY|BLINKVM_API_KEY|E2B_API_KEY|(ANTHROPIC|OPENAI|GEMINI|GOOGLE|GOOGLE_GENERATIVE_AI|OPENROUTER|MISTRAL|GROQ|XAI|TOGETHER|FIREWORKS|DEEPSEEK|COHERE)_(API_KEY|BASE_URL|API_BASE)|ANTHROPIC_AUTH_TOKEN)$/;
+// Track files live here; CI sweeps this folder after every job, even a cancelled one (tests/cleanup.mjs).
+const TRACK_DIR = process.env.COOKBOOK_TRACK_DIR ?? join(tmpdir(), "cookbook-track");
+mkdirSync(TRACK_DIR, { recursive: true });
+const trackFiles = new Set();
+const children = new Set();
 if (!KEY && !listOnly) {
   console.error("Set BLINK_SANDBOX_API_KEY to a BlinkVM key: https://blinkvm.dev/docs/api-keys/");
   process.exit(2);
@@ -79,6 +90,7 @@ export function discover(root = ROOT) {
 function sh(cmd, cwd, env, timeoutMs) {
   return new Promise((done) => {
     const child = spawn("bash", ["-o", "pipefail", "-c", cmd], { cwd, env, detached: true });
+    children.add(child.pid);
     let output = "";
     let timedOut = false;
     const take = (d) => {
@@ -95,13 +107,17 @@ function sh(cmd, cwd, env, timeoutMs) {
       } catch {}
     }, timeoutMs);
     child.on("close", (code) => {
+      children.delete(child.pid);
       clearTimeout(timer);
       done({ code: timedOut ? 124 : (code ?? 1), output });
     });
   });
 }
 
+/** One API call. GET and DELETE are retried on network errors and 5xx; a POST or PUT is sent once, so a lost answer
+ * never makes a second, untracked resource. */
 async function api(method, path, { body, headers, base = API } = {}) {
+  const retries = method === "GET" || method === "DELETE" ? 2 : 0;
   for (let attempt = 0; ; attempt++) {
     try {
       const res = await fetch(`${base}${path}`, {
@@ -115,7 +131,7 @@ async function api(method, path, { body, headers, base = API } = {}) {
         body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
         signal: AbortSignal.timeout(60_000),
       });
-      if (res.status >= 500 && attempt < 2) throw new Error(`HTTP ${res.status}`);
+      if (res.status >= 500 && attempt < retries) throw new Error(`HTTP ${res.status}`);
       const text = await res.text();
       let parsed = null;
       try {
@@ -123,7 +139,7 @@ async function api(method, path, { body, headers, base = API } = {}) {
       } catch {}
       return { status: res.status, body: parsed, text };
     } catch (e) {
-      if (attempt >= 2) return { status: 0, body: { error: String(e) }, text: String(e) };
+      if (attempt >= retries) return { status: 0, body: { error: String(e) }, text: String(e) };
       await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
     }
   }
@@ -136,7 +152,7 @@ export async function cleanUp(tracked) {
   const left = [];
   // Sandboxes first: a template or volume still in use by a sandbox cannot be deleted.
   const order = { sandbox: 0, snapshot: 1, volume: 2, secret: 3, template: 4 };
-  for (const { kind, id } of [...tracked].sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9))) {
+  for (const { kind, id, created } of [...tracked].sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9))) {
     const enc = encodeURIComponent(id);
     if (kind === "sandbox") {
       const info = await api("GET", `/v1/sandboxes/${enc}`);
@@ -149,7 +165,19 @@ export async function cleanUp(tracked) {
     } else {
       const path = { template: "templates", volume: "volumes", secret: "secrets", snapshot: "snapshots" }[kind];
       if (!path) continue;
-      const del = await api("DELETE", `/v1/${path}/${enc}`);
+      if (created !== true) {
+        // Not proven new (a template rebuild, a secret overwrite): never deleted, but still left behind if it exists.
+        const info = await api("GET", `/v1/${path}/${enc}`);
+        if (info.status !== 200) continue;
+        left.push(`${kind} ${id} still exists (not deleted: the runner can't prove the recipe created it)`);
+        continue;
+      }
+      // A volume or template is busy for a few seconds after its sandbox is deleted: retry 409s briefly.
+      let del = await api("DELETE", `/v1/${path}/${enc}`);
+      for (let i = 0; del.status === 409 && i < 10; i++) {
+        await new Promise((r) => setTimeout(r, 3000));
+        del = await api("DELETE", `/v1/${path}/${enc}`);
+      }
       if (del.status === 404 || del.status === 410) continue;
       left.push(`${kind} ${id} (delete answered ${del.status})`);
     }
@@ -165,7 +193,7 @@ export function readTracked(file) {
       try {
         const r = JSON.parse(line);
         const k = `${r.kind}:${r.id}`;
-        if (!seen.has(k)) seen.set(k, { kind: r.kind, id: r.id, at: Math.min(r.started ?? r.at, r.at), runner: r.runner === true });
+        if (!seen.has(k)) seen.set(k, { kind: r.kind, id: r.id, created: r.created === true, at: Math.min(r.started ?? r.at, r.at), runner: r.runner === true });
       } catch {}
     }
   }
@@ -176,16 +204,17 @@ export function readTracked(file) {
  * The scripted model in a sandbox of its own whose port anyone can reach, for agents that call the model from inside
  * a sandbox. The sandbox is made through the compatible create route, which is the one that offers public ports.
  */
-async function startPublicMock(script, trackFile) {
+async function startPublicMock(script, trackFile, lifetimeSeconds) {
+  // Sent once (no retry), and it deletes itself shortly after the job's own timeout even if the runner dies.
   const made = await api("POST", "/sandboxes", {
-    body: { templateID: "base", timeout: 1800, network: { allowPublicTraffic: true }, metadata: { purpose: "cookbook-scripted-model" } },
+    body: { templateID: "base", timeout: lifetimeSeconds, network: { allowPublicTraffic: true }, metadata: { purpose: "cookbook-scripted-model" } },
     headers: { "x-api-key": KEY, authorization: "" },
   });
   const id = made.body?.sandboxID;
   // A create answer carries access tokens, so name only its status and error fields, never the body.
   const why = [made.body?.code, made.body?.message ?? made.body?.error].filter((x) => typeof x === "string").join(": ");
   if (!id) throw new Error(`could not start the scripted model sandbox: HTTP ${made.status}${why ? ` (${why.slice(0, 200)})` : ""}`);
-  appendFileSync(trackFile, `${JSON.stringify({ kind: "sandbox", id, at: Date.now(), runner: true })}\n`);
+  appendFileSync(trackFile, `${JSON.stringify({ kind: "sandbox", id, created: true, at: Date.now(), runner: true })}\n`);
   const put = (path, content) => api("PUT", `/v1/sandboxes/${id}/files?path=${encodeURIComponent(path)}`, { body: content });
   await put("/tmp/model/mock-llm.mjs", readFileSync(join(ROOT, "tests", "mock-llm.mjs"), "utf8"));
   await put("/tmp/model/script.json", JSON.stringify(script));
@@ -217,8 +246,10 @@ async function runJob(job) {
   const id = `${job.section}/${job.name}/${job.lang}`;
   const logDir = join(ROOT, "results", "logs", job.section);
   mkdirSync(logDir, { recursive: true });
-  const trackFile = join(tmpdir(), `cookbook-track-${process.pid}-${job.name}-${job.lang}-${Date.now()}.jsonl`);
-  const { BLINK_SANDBOX_API_KEY: _k, BLINKVM_API_KEY: _k2, ...baseEnv } = process.env;
+  const trackFile = join(TRACK_DIR, `${job.section}-${job.name}-${job.lang}-${process.pid}-${Date.now()}.jsonl`);
+  trackFiles.add(trackFile);
+  // No BlinkVM key during installs, and no model keys or model URLs at all: the runner supplies the scripted model.
+  const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !STRIPPED_ENV.test(k)));
   const plain = { ...baseEnv, FORCE_COLOR: "0", NO_COLOR: "1", PYTHONUNBUFFERED: "1", ...(job.recipe.env ?? {}), ...(job.spec.env ?? {}) };
   const env = {
     ...plain,
@@ -234,7 +265,8 @@ async function runJob(job) {
   if (job.recipe.model) {
     const script = job.spec.mock ?? job.recipe.mock ?? [{ text: "Done." }];
     try {
-      mock = job.recipe.modelReach === "sandbox" ? await startPublicMock(script, trackFile) : await startMockModel(script);
+      const lifetime = Math.min(1800, (job.spec.timeout ?? job.recipe.timeout ?? 300) + 300);
+      mock = job.recipe.modelReach === "sandbox" ? await startPublicMock(script, trackFile, lifetime) : await startMockModel(script);
     } catch (e) {
       problems.push(String(e.message ?? e));
     }
@@ -334,8 +366,25 @@ async function main() {
       console.log(r.output.slice(-4000).replace(/^/gm, "    | "));
     }
   };
+  // On cancel (CI sends SIGINT/SIGTERM), stop every recipe's process group and delete what they made so far.
+  const stop = async (signal) => {
+    for (const pid of children) {
+      try {
+        process.kill(-pid, "SIGKILL");
+      } catch {}
+    }
+    console.error(`[runner] ${signal}: stopped ${children.size} recipe(s); deleting what they created`);
+    for (const f of trackFiles) await cleanUp(readTracked(f)).catch(() => {});
+    process.exit(130);
+  };
+  process.once("SIGINT", () => stop("SIGINT"));
+  process.once("SIGTERM", () => stop("SIGTERM"));
   await runQueue(parallel, concurrency);
   await runQueue(serial, 1);
+  if (results.length !== jobs.length) {
+    console.error(`[runner] only ${results.length} of ${jobs.length} recipe runs finished`);
+    process.exit(1);
+  }
   results.sort((a, b) => a.id.localeCompare(b.id));
   mkdirSync(join(ROOT, "results"), { recursive: true });
   const out = join(ROOT, "results", `results${onlySection ? `-${onlySection}` : ""}${filters.length ? "-some" : ""}.json`);

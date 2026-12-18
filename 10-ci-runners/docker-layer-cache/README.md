@@ -15,8 +15,8 @@ Verified on BlinkVM runners in a private repository on 2026-12-18: the first bui
 ## Run it
 
 1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.
-2. Copy [`project/.github/workflows/build.yml`](project/.github/workflows/build.yml) into the same path in that repository, or make the same change in your own workflow. To try the whole example, copy the [`project/`](project/) folder as the repository's root.
-3. Push. Done when the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.
+2. Copy [`.github/workflows/build.yml`](project/.github/workflows/build.yml) to `.github/workflows/build.yml` at the root of that repository, or make the same change in your own workflow. To try the whole example, copy everything in [`project/`](project/) to the repository's root.
+3. Push, then push again (an empty commit is enough): the second run starts on a fresh runner and reuses the cache. Done when the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.
 
 ## The code
 
@@ -94,10 +94,10 @@ Job build succeeded in 15 s on runs-on: blink-4vcpu (first run: 24 s)
 Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe "Cache Docker layers between CI runs".
 1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.
 2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml as the reference.
-3. In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.
+3. In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source. Push twice and show me the second run's log with the dependency layer `CACHED`.
 4. Push a branch and open a pull request. Done when: the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.
 ```
 
 </details>
 
-<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>This workflow is checked on every pull request and push, and runs on BlinkVM runners ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -15,7 +15,7 @@ Verified on BlinkVM runners in a private repository on 2026-12-18: the job ran o
 ## Run it
 
 1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.
-2. Copy [`project/.github/workflows/ci.yml`](project/.github/workflows/ci.yml) into the same path in that repository, or make the same change in your own workflow. To try the whole example, copy the [`project/`](project/) folder as the repository's root.
+2. Copy [`.github/workflows/ci.yml`](project/.github/workflows/ci.yml) to `.github/workflows/ci.yml` at the root of that repository, or make the same change in your own workflow. To try the whole example, copy everything in [`project/`](project/) to the repository's root.
 3. Push. Done when the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.
 
 ## The code
@@ -95,4 +95,4 @@ Move this repository's GitHub Actions jobs to BlinkVM runners, following the Bli
 
 </details>
 
-<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>This workflow is checked on every pull request and push, and runs on BlinkVM runners ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

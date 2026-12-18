@@ -61,12 +61,19 @@ jobs:
       - name: Run the section's recipes
         env:
           BLINK_SANDBOX_API_KEY: ${{ secrets.BLINKVM_API_KEY }}
+          COOKBOOK_TRACK_DIR: ${{ runner.temp }}/cookbook-track
         run: |
           if [ -z "$BLINK_SANDBOX_API_KEY" ]; then
             echo "::error::This run needs the BLINKVM_API_KEY secret, which GitHub does not give pull requests from forks. A maintainer runs them after review."
             exit 1
           fi
           node tests/run.mjs --section "${{ matrix.section }}"
+      # Runs even when the job is cancelled: deletes anything a stopped recipe left, by its own tracked ids.
+      - name: Delete anything left behind
+        if: always()
+        env:
+          BLINK_SANDBOX_API_KEY: ${{ secrets.BLINKVM_API_KEY }}
+        run: node tests/cleanup.mjs "${{ runner.temp }}/cookbook-track"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -87,8 +94,9 @@ jobs:
       - name: Run the README's first-sandbox commands and time them
         env:
           BLINK_SANDBOX_API_KEY: ${{ secrets.BLINKVM_API_KEY }}
-          COOKBOOK_TRACK_FILE: ${{ runner.temp }}/quickstart-track.jsonl
+          COOKBOOK_TRACK_FILE: ${{ runner.temp }}/cookbook-track/quickstart.jsonl
         run: |
+          mkdir -p "$RUNNER_TEMP/cookbook-track"
           export NODE_OPTIONS="--import=$GITHUB_WORKSPACE/tests/track/node.mjs" PYTHONPATH="$GITHUB_WORKSPACE/tests/track"
           cd 01-start-here/hello-sandbox
           start=$(date +%s)
@@ -103,7 +111,7 @@ jobs:
         if: always()
         env:
           BLINK_SANDBOX_API_KEY: ${{ secrets.BLINKVM_API_KEY }}
-        run: node tests/cleanup.mjs "${{ runner.temp }}/quickstart-track.jsonl"
+        run: node tests/cleanup.mjs "${{ runner.temp }}/cookbook-track"
 
   all:
     name: All recipes pass

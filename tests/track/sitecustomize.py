@@ -1,32 +1,38 @@
 # Put on PYTHONPATH by tests/run.mjs. Records one JSON line per sandbox, template, snapshot, volume or secret a recipe
 # creates, read from the create call's own answer, in COOKBOOK_TRACK_FILE. The runner then checks each one and deletes
 # whatever the recipe left behind, by that id only. It wraps httpx, which the BlinkVM SDK and the REST recipes use.
+#
+# Only answers from the BlinkVM API host count (BLINK_SANDBOX_URL, default https://api.blinkvm.dev). A record says
+# "created": true only when the answer proves the call made something new (a sandbox create, or HTTP 201); anything
+# else is "created": false, which the runner checks but never deletes.
 import json
 import os
 import re
 import time
+from urllib.parse import urlparse
 
 _FILE = os.environ.get("COOKBOOK_TRACK_FILE")
-
-
+_API_HOST = urlparse(os.environ.get("BLINK_SANDBOX_URL") or os.environ.get("BLINKVM_API_URL") or "https://api.blinkvm.dev").netloc
 _started = [None]  # when the current create call began, so cost counts a slow create's time
 
 
-def _record(kind, ident):
+def _record(kind, ident, created=False):
     if not _FILE or not isinstance(ident, str) or not ident:
         return
     now = int(time.time() * 1000)
+    line = {"kind": kind, "id": ident, "created": created, "pid": os.getpid(), "at": now, "started": _started[0] or now}
     try:
         with open(_FILE, "a", encoding="utf-8") as f:
-            f.write(json.dumps({"kind": kind, "id": ident, "pid": os.getpid(), "at": now, "started": _started[0] or now}) + "\n")
+            f.write(json.dumps(line) + "\n")
     except Exception:
         pass
 
 
-def _record_answer(method, path, body):
-    if method not in ("POST", "PUT") or not isinstance(body, dict):
+def _record_answer(method, host, path, status, body):
+    if method not in ("POST", "PUT") or host != _API_HOST or not isinstance(body, dict):
         return
     path = path.rstrip("/")
+    is_new = status == 201
 
     def pick(*keys):
         for k in keys:
@@ -35,20 +41,20 @@ def _record_answer(method, path, body):
                 return v
         return None
 
-    if re.search(r"/sandboxes$", path) or re.search(r"/sandboxes/[^/]+/(fork|resume-fork|clone)$", path):
-        _record("sandbox", pick("id", "sandboxId", "sandboxID", "sandbox_id"))
+    if method == "POST" and (re.fullmatch(r"(/v1)?/sandboxes", path) or re.fullmatch(r"/v1/sandboxes/[^/]+/fork", path)):
+        _record("sandbox", pick("id", "sandboxId", "sandboxID", "sandbox_id"), True)
         for s in body.get("sandboxes") or []:
             if isinstance(s, dict):
-                _record("sandbox", s.get("id") or s.get("sandboxId"))
-    elif re.search(r"/sandboxes/[^/]+/snapshots?$", path):
-        _record("snapshot", pick("name", "snapshotId", "id"))
-    elif re.search(r"/templates(/[^/]+/builds?)?$", path):
-        _record("template", pick("templateId", "templateID", "id", "name"))
-        _record("sandbox", pick("buildSandboxId"))
-    elif re.search(r"/volumes$", path):
-        _record("volume", pick("name", "id", "volumeId"))  # volumes are deleted by name
-    elif re.search(r"/secrets(/[^/]+)?$", path):
-        _record("secret", pick("name", "id"))
+                _record("sandbox", s.get("id") or s.get("sandboxId"), True)
+    elif method == "POST" and re.fullmatch(r"/v1/sandboxes/[^/]+/snapshots?", path):
+        _record("snapshot", pick("name", "snapshotId", "id"), is_new)
+    elif method == "POST" and re.fullmatch(r"(/v1)?/templates", path):
+        _record("template", pick("templateId", "templateID", "id", "name"), is_new)
+        _record("sandbox", pick("buildSandboxId"), True)
+    elif method == "POST" and re.fullmatch(r"/v1/volumes", path):
+        _record("volume", pick("name", "id", "volumeId"), is_new)  # volumes are deleted by name
+    elif re.fullmatch(r"/v1/secrets(/[^/]+)?", path):
+        _record("secret", pick("name", "id"), is_new)  # PUT overwrites an existing secret: 200, not 201
 
 
 def _inspect(request, response):
@@ -58,9 +64,8 @@ def _inspect(request, response):
             return
         if "json" not in response.headers.get("content-type", ""):
             return
-        if not getattr(response, "is_stream_consumed", True) and not hasattr(response, "_content"):
-            return  # a streamed answer the caller has not read; creates are never streamed
-        _record_answer(method, request.url.path, json.loads(response.content))
+        _record_answer(method, request.url.netloc.decode() if isinstance(request.url.netloc, bytes) else str(request.url.netloc),
+                       request.url.path, response.status_code, json.loads(response.content))
     except Exception:
         pass
 
