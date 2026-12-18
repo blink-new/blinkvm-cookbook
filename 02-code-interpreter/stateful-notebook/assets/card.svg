@@ -6,10 +6,9 @@
   <rect width="100%" height="100%" rx="16" fill="#0e1116"/>
   <circle cx="28" cy="28" r="7" fill="#ff5f57"/><circle cx="52" cy="28" r="7" fill="#febc2e"/><circle cx="76" cy="28" r="7" fill="#28c840"/>
   <text x="320" y="33" text-anchor="middle" class="title">stateful-notebook</text>
-  <text x="32" y="124" class="hl" xml:space="preserve">Sandbox h-1c0bf86ed9b0… is ready</text>
-  <text x="32" y="158" xml:space="preserve">  -&gt; 3 prices stored</text>
-  <text x="32" y="192" xml:space="preserve">  -&gt; Total: 41.75</text>
-  <text x="32" y="226" xml:space="preserve">  -&gt; 1.2 million</text>
-  <text x="32" y="260" xml:space="preserve">  -&gt; &quot;SANDBOX KERNEL CELL&quot;</text>
-  <text x="32" y="294" xml:space="preserve">  -&gt; 12.566</text>
+  <text x="32" y="141" class="hl" xml:space="preserve">Sandbox h-1c0bf86ed9b0… is ready</text>
+  <text x="32" y="175" xml:space="preserve">  -&gt; 12.566</text>
+  <text x="32" y="209" xml:space="preserve">  -&gt; Mean score: 79</text>
+  <text x="32" y="243" xml:space="preserve">  -&gt; Sum of 1..100: 5050</text>
+  <text x="32" y="277" xml:space="preserve">  -&gt; hello from Linux, 1024 bytes in a …</text>
 </svg>

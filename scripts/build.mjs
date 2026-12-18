@@ -501,7 +501,8 @@ function cardLines(text, r) {
   const patterns = [...(r.expect ?? []), ...langsOf(r).flatMap((l) => r.languages[l].expect ?? [])].map((p) => new RegExp(p));
   const proof = lines.filter((l, i) => i === 0 || patterns.some((re) => re.test(l)));
   const short = (l) => l.replace(/\b(h-[0-9a-f]{12})-[0-9a-f]{16}\b/g, "$1…").replace(/\b(sbx_[0-9a-z]{4})[0-9a-z]+/g, "$1…");
-  if (proof.length >= 3) return proof.slice(0, 6).map(short).join("\n");
+  // The first line (usually "Sandbox … is ready") and the last proof lines, which state the outcome.
+  if (proof.length >= 3) return [proof[0], ...proof.slice(1).slice(-4)].map(short).join("\n");
   if (lines.length <= 6) return lines.map(short).join("\n");
   return [...lines.slice(0, 3), "…", ...lines.slice(-2)].map(short).join("\n");
 }
