@@ -164,6 +164,13 @@ if (file) {
       });
       wrapStatic(sdk.Secret, "create", (s, args) => record("secret", s?.name ?? s?.secretId ?? args?.[0]));
       wrapStatic(sdk.Volume, "create", (v) => record("volume", v?.name ?? v?.volumeId ?? v?.id, created));
+      // The native client's other creates (client.volumes.create and friends) all go through its json() method.
+      wrapProto(sdk.SandboxClient, "json", (out, args) => {
+        const [url, opts] = args;
+        const method = String(opts?.method ?? (opts?.body !== undefined ? "POST" : "GET")).toUpperCase();
+        // json() resolves only on success; a POST create that succeeds made something new.
+        recordAnswer(method, new URL(String(url), `https://${apiHost}`).href, method === "POST" ? 201 : 200, out, lastStarted);
+      });
     } catch {}
   }
   for (const name of ["e2b", "@e2b/code-interpreter", "@e2b/desktop"]) {

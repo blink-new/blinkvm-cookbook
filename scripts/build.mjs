@@ -158,7 +158,8 @@ function pipLine(r, lang = "python") {
   if (!existsSync(p) || !/^uv run/.test(spec.run)) return null;
   const list = scriptDeps(read(p));
   if (!list?.length) return null;
-  return `pip install ${list.map((d) => (/[\[<>; ]/.test(d) ? `'${d}'` : d)).join(" ")} && python ${file}`;
+  const args = spec.run.split(/\s+/).slice(spec.run.split(/\s+/).indexOf(file) + 1).join(" "); // e.g. `opencode`
+  return `pip install ${list.map((d) => (/[\[<>; ]/.test(d) ? `'${d}'` : d)).join(" ")} && python ${file}${args ? ` ${args}` : ""}`;
 }
 
 /** A path relative to the recipe folder, for links: `python/../form_app.py` becomes `form_app.py`. */
@@ -166,8 +167,11 @@ const recipePath = (r, lang, f) => relative(r.dir, join(langDir(r, lang), f)).sp
 
 function codeBlocks(r) {
   const out = [];
+  const printed = new Set(); // variants that share a folder (agent-cli's per-agent runs) show its code once
   langsOf(r).forEach((lang, i) => {
-    const files = [mainFile(r, lang), ...(r.languages[lang].show ?? [])];
+    const files = [mainFile(r, lang), ...(r.languages[lang].show ?? [])].filter((f) => !printed.has(recipePath(r, lang, f)));
+    if (!files.length) return;
+    for (const f of files) printed.add(recipePath(r, lang, f));
     const block = [];
     for (const f of files) {
       const p = join(langDir(r, lang), f);
@@ -178,7 +182,7 @@ function codeBlocks(r) {
     const extra = r.languages[lang].files ?? [];
     if (extra.length) block.push(`Also used: ${extra.map((f) => `[\`${recipePath(r, lang, f)}\`](${recipePath(r, lang, f)})`).join(", ")}.`, "");
     // The first variant is shown in full; the others fold away so the page stays short.
-    if (i === 0) out.push(`### ${labelOf(r, lang)}: \`${recipePath(r, lang, mainFile(r, lang))}\``, "", ...block);
+    if (out.length === 0) out.push(`### ${labelOf(r, lang)}: \`${recipePath(r, lang, mainFile(r, lang))}\``, "", ...block);
     else out.push("<details>", `<summary><b>${labelOf(r, lang)}</b>: <code>${recipePath(r, lang, mainFile(r, lang))}</code></summary>`, "", ...block, "</details>", "");
   });
   return out.join("\n");
