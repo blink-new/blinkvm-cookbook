@@ -15,9 +15,6 @@
   "env": {
     "E2B_DOMAIN": "blinkvm.dev"
   },
-  "needs": [
-    "`E2B_API_KEY=$BLINK_SANDBOX_API_KEY` and `E2B_DOMAIN=blinkvm.dev` exported"
-  ],
   "expect": [
     "^Sandbox \\S+ is ready$",
     "^Hello from Linux$",
@@ -29,7 +26,7 @@
     "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. The E2B SDK then sends every call to BlinkVM; the code does not change.",
     "`Sandbox.create` starts the `code-interpreter-v1` template; `commands.run`, `files.write`, `files.read`, `runCode` (Python: `run_code`) and `kill` work as they do on E2B, and the kernel keeps `total` between cells.",
     "Pinned here: `e2b` 2.68.0 and `@e2b/code-interpreter` 2.9.1 (TypeScript), `e2b` 2.68.0 and `e2b-code-interpreter` 2.11.15 (Python).",
-    "Older SDKs: `e2b` Python 2.25.0–2.45.x and JavaScript 2.27.0–2.45.x reject a BlinkVM key before sending anything (set `E2B_VALIDATE_API_KEY=false` on Python 2.30–2.45; upgrade otherwise). Python `e2b-code-interpreter` 2.4.0 and older get 403 from `run_code`; use 2.4.1 or later."
+    "Older SDKs: `e2b` Python 2.25.0\u20132.45.x and JavaScript 2.27.0\u20132.45.x reject a BlinkVM key before sending anything (set `E2B_VALIDATE_API_KEY=false` on Python 2.30\u20132.45; upgrade otherwise). Python `e2b-code-interpreter` 2.4.0 and older get 403 from `run_code`; use 2.4.1 or later."
   ],
   "next": [
     {
@@ -62,5 +59,9 @@
     "costUsdAtMost": 1.7e-05,
     "sandboxes": 1,
     "date": "2026-12-18"
-  }
+  },
+  "exports": [
+    "E2B_API_KEY=$BLINK_SANDBOX_API_KEY",
+    "E2B_DOMAIN=blinkvm.dev"
+  ]
 }

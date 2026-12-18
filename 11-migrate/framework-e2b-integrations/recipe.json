@@ -16,9 +16,6 @@
   "env": {
     "E2B_DOMAIN": "blinkvm.dev"
   },
-  "needs": [
-    "`E2B_API_KEY=$BLINK_SANDBOX_API_KEY` and `E2B_DOMAIN=blinkvm.dev` exported (OpenAI Agents also `E2B_VALIDATE_API_KEY=false`)"
-  ],
   "expect": [],
   "how": [
     "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. Each framework's E2B integration then creates its sandboxes on BlinkVM, with the framework code unchanged.",
@@ -41,7 +38,7 @@
     }
   ],
   "languages": {
-    "python": {
+    "inspect-ai": {
       "dir": "inspect-ai",
       "label": "Inspect AI",
       "run": "uv run --quiet main.py",
@@ -108,5 +105,9 @@
     "costUsdAtMost": 3.6e-05,
     "sandboxes": 1,
     "date": "2026-12-18"
-  }
+  },
+  "exports": [
+    "E2B_API_KEY=$BLINK_SANDBOX_API_KEY",
+    "E2B_DOMAIN=blinkvm.dev"
+  ]
 }

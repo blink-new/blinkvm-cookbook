@@ -51,8 +51,11 @@
       "python": 5.3,
       "typescript": 5.4
     },
-    "costUsdAtMost": 0.000072,
+    "costUsdAtMost": 7.2e-05,
     "sandboxes": 1,
     "date": "2026-12-18"
+  },
+  "interactive": {
+    "what": "waits for you to press Enter before it deletes the sandbox, so you can watch and use the desktop"
   }
 }

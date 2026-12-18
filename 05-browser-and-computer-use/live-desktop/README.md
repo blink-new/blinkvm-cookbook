@@ -10,6 +10,8 @@ Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC 
 | --- | --- | --- | --- |
 | about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
+Time and cost are measured in CI, where nothing waits. In a terminal, the recipe waits for you to press Enter before it deletes the sandbox, so you can watch and use the desktop; the sandbox costs $0.0576 an hour while it waits.
+
 ## Run it
 
 1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).

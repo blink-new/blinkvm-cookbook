@@ -8,7 +8,7 @@ Inspect AI, smolagents, AG2, the OpenAI Agents SDK and NeMo Gym each ship an E2B
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 7 s | under $0.001 | Inspect AI, smolagents, AG2, OpenAI Agents, NeMo Gym | a BlinkVM key, `E2B_API_KEY=$BLINK_SANDBOX_API_KEY` and `E2B_DOMAIN=blinkvm.dev` exported (OpenAI Agents also `E2B_VALIDATE_API_KEY=false`) |
+| about 7 s | under $0.001 | Inspect AI, smolagents, AG2, OpenAI Agents, NeMo Gym | a BlinkVM key |
 
 ## Run it
 
@@ -18,7 +18,14 @@ Inspect AI, smolagents, AG2, the OpenAI Agents SDK and NeMo Gym each ship an E2B
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Run it:
+2. Also set:
+
+   ```sh
+   export E2B_API_KEY=$BLINK_SANDBOX_API_KEY
+   export E2B_DOMAIN=blinkvm.dev
+   ```
+
+3. Run it:
 
    **Inspect AI** (uv)
 

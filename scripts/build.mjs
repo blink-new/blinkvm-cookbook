@@ -239,6 +239,8 @@ export function recipeReadme(r) {
     "",
   );
   if (r.verifiedOn) out.push(`Verified on ${r.verifiedOn.where} on ${r.verifiedOn.date}: ${r.verifiedOn.what}.`, "");
+  if (r.interactive && !r.interactive.holdSeconds)
+    out.push(`Time and cost are measured in CI, where nothing waits. In a terminal, the recipe ${r.interactive.what}; the sandbox costs $0.0576 an hour while it waits.`, "");
   if (r.interactive?.holdSeconds) {
     const extra = r.interactive.holdSeconds * (r.measured?.sandboxes ?? 1) * ((r.sandboxShape?.vcpus ?? 2) * 0.000006 + (r.sandboxShape?.memoryGiB ?? 2) * 0.000002);
     out.push(

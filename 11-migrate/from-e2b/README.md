@@ -8,7 +8,7 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key, `E2B_API_KEY=$BLINK_SANDBOX_API_KEY` and `E2B_DOMAIN=blinkvm.dev` exported |
+| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -18,7 +18,14 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
    export BLINK_SANDBOX_API_KEY=odr_sk_...
    ```
 
-2. Run it:
+2. Also set:
+
+   ```sh
+   export E2B_API_KEY=$BLINK_SANDBOX_API_KEY
+   export E2B_DOMAIN=blinkvm.dev
+   ```
+
+3. Run it:
 
    **TypeScript** (Node 22.18 or later)
 
