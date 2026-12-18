@@ -8,7 +8,7 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key, `E2B_API_KEY=$BLINK_SANDBOX_API_KEY` and `E2B_DOMAIN=blinkvm.dev` exported |
 
 ## Run it
 
@@ -91,7 +91,7 @@ print("Sandbox killed")
 ## What you'll see
 
 ```text
-Sandbox 1c8v04byaah1n32mdmu8lrcs is ready
+Sandbox 1c4m38wv7kqjd46aoh5ou28f is ready
 Hello from Linux
 File says: written with files.write
 runCode result: 10100

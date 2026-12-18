@@ -127,7 +127,7 @@ print(f"Rewards: {rewards}")
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-9ae449aca2668b3e is ready
+Sandbox h-a1008e7c91e9-f998c54cf0408f8b is ready
 Completion 1: 4 of 4 tests passed, reward 1.0
 Completion 2: 2 of 4 tests passed, reward 0.5
 Completion 3: timed out after 5 s, reward 0.0
