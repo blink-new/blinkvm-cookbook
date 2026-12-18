@@ -358,6 +358,8 @@ function cookbookJson(sections) {
           tags: r.tags ?? [],
           model: r.model ?? null,
           image: `${rel(r)}/${heroImage(r)}`,
+          // The gallery card: the real picture when there is one, else the short output card.
+          cardImage: `${rel(r)}/${heroImage(r) === "assets/output.svg" && output(r) ? "assets/card.svg" : heroImage(r)}`,
           imageAlt: r.imageAlt ?? null,
           measured: r.measured ?? null,
           output: output(r),
@@ -389,9 +391,7 @@ function cookbookJson(sections) {
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function terminalSvg(text, title) {
-  const maxCols = 92;
-  const maxLines = 26;
+export function terminalSvg(text, title, { maxCols = 92, maxLines = 26 } = {}) {
   let lines = text.replace(/\t/g, "  ").split("\n");
   if (lines.length > maxLines) lines = [...lines.slice(0, maxLines - 1), `… ${lines.length - maxLines + 1} more lines`];
   lines = lines.map((l) => (l.length > maxCols ? `${l.slice(0, maxCols - 1)}…` : l));
@@ -417,6 +417,13 @@ export function terminalSvg(text, title) {
   ${body}
 </svg>
 `;
+}
+
+/** The lines worth showing on a small card: skip blank lines and long framework noise, keep the first and last. */
+function cardLines(text) {
+  const lines = text.split("\n").filter((l) => l.trim() && !/^\s*[{}\[\]],?$/.test(l));
+  if (lines.length <= 9) return lines.join("\n");
+  return [...lines.slice(0, 5), "…", ...lines.slice(-3)].join("\n");
 }
 
 // --- Rules ------------------------------------------------------------------------------------------------------
@@ -539,7 +546,11 @@ function main() {
     for (const r of s.recipes) {
       files.set(join(r.dir, "README.md"), recipeReadme(r));
       const o = output(r);
-      if (o) files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${labelOf(r, langsOf(r)[0])}`));
+      if (o) {
+        files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${labelOf(r, langsOf(r)[0])}`));
+        // A short, wide-type version for gallery thumbnails: the lines that say what happened, legible at card size.
+        files.set(join(r.dir, "assets", "card.svg"), terminalSvg(cardLines(o), r.slug, { maxCols: 56, maxLines: 9 }));
+      }
     }
     if (s.recipes.length) files.set(join(ROOT, s.id, "README.md"), sectionReadme(s));
   }

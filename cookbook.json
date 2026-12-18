@@ -19,6 +19,7 @@
           ],
           "model": null,
           "image": "01-start-here/hello-sandbox/assets/output.svg",
+          "cardImage": "01-start-here/hello-sandbox/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -94,6 +95,7 @@
           ],
           "model": null,
           "image": "01-start-here/run-local-project/assets/output.svg",
+          "cardImage": "01-start-here/run-local-project/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -164,6 +166,7 @@
           ],
           "model": null,
           "image": "01-start-here/preview-url/assets/result.png",
+          "cardImage": "01-start-here/preview-url/assets/result.png",
           "imageAlt": "A live page saying “Hello from port 3000” above a sunset over a mountain lake.",
           "measured": {
             "runSeconds": {
@@ -244,6 +247,7 @@
           ],
           "model": "anthropic",
           "image": "02-code-interpreter/claude-code-interpreter/assets/result.png",
+          "cardImage": "02-code-interpreter/claude-code-interpreter/assets/result.png",
           "imageAlt": "A line chart Claude's code drew in the sandbox: $10,000 growing at 7% a year to $76,122.55 after 30 years",
           "measured": {
             "runSeconds": {
@@ -319,6 +323,7 @@
           ],
           "model": "openai",
           "image": "02-code-interpreter/openai-code-interpreter/assets/result.png",
+          "cardImage": "02-code-interpreter/openai-code-interpreter/assets/result.png",
           "imageAlt": "A bar chart the model's code drew in the sandbox: primes in each block of 100,000 numbers, from 9,592 below 100,000 down to 7,224 in the last block",
           "measured": {
             "runSeconds": {
@@ -394,6 +399,7 @@
           ],
           "model": null,
           "image": "02-code-interpreter/stateful-notebook/assets/output.svg",
+          "cardImage": "02-code-interpreter/stateful-notebook/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -470,6 +476,7 @@
           ],
           "model": null,
           "image": "02-code-interpreter/csv-to-charts/assets/result.png",
+          "cardImage": "02-code-interpreter/csv-to-charts/assets/result.png",
           "imageAlt": "A line chart of 36 months of made-up sales: online in blue rises past in-store in grey in April 2025, marked with a dashed line",
           "measured": {
             "runSeconds": {
@@ -544,6 +551,7 @@
           ],
           "model": null,
           "image": "02-code-interpreter/duckdb-sql/assets/output.svg",
+          "cardImage": "02-code-interpreter/duckdb-sql/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -618,6 +626,7 @@
           ],
           "model": null,
           "image": "02-code-interpreter/untrusted-code/assets/output.svg",
+          "cardImage": "02-code-interpreter/untrusted-code/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -693,6 +702,7 @@
           ],
           "model": null,
           "image": "02-code-interpreter/secret-api-key/assets/output.svg",
+          "cardImage": "02-code-interpreter/secret-api-key/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -776,6 +786,7 @@
           ],
           "model": "anthropic",
           "image": "03-coding-agents/claude-code-headless/assets/output.svg",
+          "cardImage": "03-coding-agents/claude-code-headless/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -852,6 +863,7 @@
           ],
           "model": "openai",
           "image": "03-coding-agents/agent-cli/assets/output.svg",
+          "cardImage": "03-coding-agents/agent-cli/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -928,6 +940,7 @@
           ],
           "model": "anthropic",
           "image": "03-coding-agents/build-a-coding-agent/assets/output.svg",
+          "cardImage": "03-coding-agents/build-a-coding-agent/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -1004,6 +1017,7 @@
           ],
           "model": "anthropic",
           "image": "03-coding-agents/parallel-agents/assets/output.svg",
+          "cardImage": "03-coding-agents/parallel-agents/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -1086,6 +1100,7 @@
           ],
           "model": null,
           "image": "04-app-previews/live-app-preview/assets/result.png",
+          "cardImage": "04-app-previews/live-app-preview/assets/result.png",
           "imageAlt": "Coastal dusk shows five swatches from navy to coral, their hex codes and a Next palette button.",
           "measured": {
             "runSeconds": {
@@ -1162,6 +1177,7 @@
           ],
           "model": "anthropic",
           "image": "04-app-previews/prompt-to-app/assets/result.png",
+          "cardImage": "04-app-previews/prompt-to-app/assets/result.png",
           "imageAlt": "The React tip calculator splits a $96 bill with a 20% tip between three people at $38.40 each.",
           "measured": {
             "runSeconds": {
@@ -1237,6 +1253,7 @@
           ],
           "model": null,
           "image": "04-app-previews/streamlit-dashboard/assets/result.png",
+          "cardImage": "04-app-previews/streamlit-dashboard/assets/result.png",
           "imageAlt": "The Bike rentals dashboard shows 604 rides in the last week and a teal bar chart of daily rentals for June 1–14.",
           "measured": {
             "runSeconds": {
@@ -1313,6 +1330,7 @@
           ],
           "model": null,
           "image": "04-app-previews/expo-preview/assets/result.png",
+          "cardImage": "04-app-previews/expo-preview/assets/result.png",
           "imageAlt": "Water tracker shows five filled blue bars out of eight and a green Add a glass button.",
           "measured": {
             "runSeconds": {
@@ -1389,6 +1407,7 @@
           ],
           "model": "anthropic",
           "image": "04-app-previews/ai-data-analyst-app/assets/result.png",
+          "cardImage": "04-app-previews/ai-data-analyst-app/assets/result.png",
           "imageAlt": "A Next.js sales report shows Search leading five channels with $3,140 and offers the Python source and a chart download.",
           "measured": {
             "runSeconds": {
@@ -1468,6 +1487,7 @@
           ],
           "model": null,
           "image": "05-browser-and-computer-use/browser-automation/assets/result.png",
+          "cardImage": "05-browser-and-computer-use/browser-automation/assets/result.png",
           "imageAlt": "The Field Supply Co. shop page as headless Chromium rendered it in the sandbox: six product cards with names, prices and stock",
           "measured": {
             "runSeconds": {
@@ -1551,6 +1571,7 @@
           ],
           "model": "anthropic",
           "image": "05-browser-and-computer-use/claude-computer-use/assets/result.png",
+          "cardImage": "05-browser-and-computer-use/claude-computer-use/assets/result.png",
           "imageAlt": "The sandbox desktop after Claude sent the form: Chrome shows \"Thanks, Ada Lovelace!\" and the Team plan",
           "measured": {
             "runSeconds": {
@@ -1626,6 +1647,7 @@
           ],
           "model": "openai",
           "image": "05-browser-and-computer-use/openai-computer-use/assets/result.png",
+          "cardImage": "05-browser-and-computer-use/openai-computer-use/assets/result.png",
           "imageAlt": "The sandbox's Xfce desktop after the model's actions: Mousepad shows groceries.txt saved with milk, eggs and bread on separate lines",
           "measured": {
             "runSeconds": {
@@ -1700,6 +1722,7 @@
           ],
           "model": null,
           "image": "05-browser-and-computer-use/live-desktop/assets/result.png",
+          "cardImage": "05-browser-and-computer-use/live-desktop/assets/result.png",
           "imageAlt": "The sandbox's Xfce desktop in a browser tab through noVNC, with a Mousepad window showing a note about the desktop",
           "measured": {
             "runSeconds": {
@@ -1783,6 +1806,7 @@
           ],
           "model": "openai",
           "image": "06-frameworks/openai-agents/assets/output.svg",
+          "cardImage": "06-frameworks/openai-agents/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -1854,6 +1878,7 @@
           ],
           "model": "openai",
           "image": "06-frameworks/vercel-ai-sdk/assets/output.svg",
+          "cardImage": "06-frameworks/vercel-ai-sdk/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -1912,6 +1937,7 @@
           ],
           "model": "openai",
           "image": "06-frameworks/langchain/assets/output.svg",
+          "cardImage": "06-frameworks/langchain/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -1982,6 +2008,7 @@
           ],
           "model": "openai",
           "image": "06-frameworks/mastra/assets/output.svg",
+          "cardImage": "06-frameworks/mastra/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2040,6 +2067,7 @@
           ],
           "model": null,
           "image": "06-frameworks/mcp-server/assets/output.svg",
+          "cardImage": "06-frameworks/mcp-server/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2098,6 +2126,7 @@
           ],
           "model": "openai",
           "image": "06-frameworks/python-agent-frameworks/assets/output.svg",
+          "cardImage": "06-frameworks/python-agent-frameworks/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2203,6 +2232,7 @@
           ],
           "model": null,
           "image": "07-rl-and-evals/parallel-rollouts/assets/result.png",
+          "cardImage": "07-rl-and-evals/parallel-rollouts/assets/result.png",
           "imageAlt": "Step chart of rollouts finished over time: 24 rollouts, 8 sandboxes at a time, all finished in about 10 seconds",
           "measured": {
             "runSeconds": {
@@ -2279,6 +2309,7 @@
           ],
           "model": null,
           "image": "07-rl-and-evals/unit-test-rewards/assets/output.svg",
+          "cardImage": "07-rl-and-evals/unit-test-rewards/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2341,6 +2372,7 @@
           ],
           "model": null,
           "image": "07-rl-and-evals/harbor/assets/output.svg",
+          "cardImage": "07-rl-and-evals/harbor/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2412,6 +2444,7 @@
           ],
           "model": null,
           "image": "08-persistence/pause-resume/assets/output.svg",
+          "cardImage": "08-persistence/pause-resume/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2483,6 +2516,7 @@
           ],
           "model": null,
           "image": "08-persistence/snapshot-and-fork/assets/output.svg",
+          "cardImage": "08-persistence/snapshot-and-fork/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2554,6 +2588,7 @@
           ],
           "model": null,
           "image": "08-persistence/volumes/assets/output.svg",
+          "cardImage": "08-persistence/volumes/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2634,6 +2669,7 @@
           ],
           "model": null,
           "image": "09-templates/custom-template/assets/output.svg",
+          "cardImage": "09-templates/custom-template/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2705,6 +2741,7 @@
           ],
           "model": null,
           "image": "09-templates/any-docker-image/assets/output.svg",
+          "cardImage": "09-templates/any-docker-image/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2782,6 +2819,7 @@
           ],
           "model": null,
           "image": "10-ci-runners/one-line-switch/assets/output.svg",
+          "cardImage": "10-ci-runners/one-line-switch/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2846,6 +2884,7 @@
           ],
           "model": null,
           "image": "10-ci-runners/docker-layer-cache/assets/output.svg",
+          "cardImage": "10-ci-runners/docker-layer-cache/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2914,6 +2953,7 @@
           ],
           "model": null,
           "image": "11-migrate/from-e2b/assets/output.svg",
+          "cardImage": "11-migrate/from-e2b/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
@@ -2990,6 +3030,7 @@
           ],
           "model": null,
           "image": "11-migrate/framework-e2b-integrations/assets/output.svg",
+          "cardImage": "11-migrate/framework-e2b-integrations/assets/card.svg",
           "imageAlt": null,
           "measured": {
             "runSeconds": {
