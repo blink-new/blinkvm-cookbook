@@ -8,7 +8,7 @@ Claude writes Python, a sandbox runs it, and you get Claude's answer plus the ma
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -90,7 +90,7 @@ try {
       const run = await sbx.runCode(code, { timeoutMs: 30_000 });
       let output = run.error
         ? `${run.error.name}: ${run.error.value}`
-        : [...run.logs.stdout, run.text ?? ""].join("").trim();
+        : [...run.logs.stdout, run.results.find((r) => r.isMainResult)?.text ?? ""].join("").trim();
       console.log(`Sandbox prints: ${output}`);
       // A chart comes back as a base64 PNG result; save it here and tell Claude it was shown.
       for (const r of run.results) {
@@ -179,7 +179,7 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-a1008e7c91e9-167a29f2c29841db is ready
+Sandbox h-ccedbe231a4c-2d7c70bbd670973b is ready
 Claude runs:
 import matplotlib.pyplot as plt
 

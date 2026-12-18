@@ -1,0 +1,62 @@
+{
+  "title": "Run notebook cells that keep their state, in six languages",
+  "summary": "Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash kernels in one sandbox; each kernel keeps its variables between cells.",
+  "done": "it prints `Total: 41.75` from a list set in an earlier cell, `1.2 million` from a package installed at run time, and one result from each of the six languages.",
+  "order": 3,
+  "tags": [
+    "notebook",
+    "jupyter",
+    "pip",
+    "r"
+  ],
+  "model": null,
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^  -> 3 prices stored$",
+    "^  -> Total: 41\\.75$",
+    "^  -> 1\\.2 million$",
+    "^  -> \"SANDBOX KERNEL CELL\"$",
+    "^  -> 12\\.566$",
+    "^  -> Mean score: 79$",
+    "^  -> Sum of 1\\.\\.100: 5050$",
+    "^  -> hello from Linux, 1024 bytes in a KiB$"
+  ],
+  "how": [
+    "`runCode(code, { language })` (Python: `run_code(code, language=...)`) sends one cell to that language's kernel in a `code-interpreter-v1` sandbox: `python`, `javascript`, `typescript`, `r`, `java` or `bash`.",
+    "Each language has its own kernel, which keeps variables, functions and imports until the sandbox is deleted, so a later cell reads `prices`, `words`, `scores`, `total` and `GREETING` from an earlier one.",
+    "`%pip install` in a Python cell installs a package into the running kernel; the next cell imports it with no restart.",
+    "A cell's printed output is in `logs.stdout`, and the value of its last expression is the result marked `isMainResult` (Python: `run.text`)."
+  ],
+  "next": [
+    {
+      "title": "Turn a CSV into charts with pandas and matplotlib",
+      "href": "../csv-to-charts/"
+    },
+    {
+      "title": "Let Claude run Python to answer questions and draw charts",
+      "href": "../claude-code-interpreter/"
+    },
+    {
+      "title": "The code interpreter reference: languages, contexts and timeouts",
+      "href": "https://blinkvm.dev/docs/sandboxes/templates/code-interpreter/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 11.7,
+      "typescript": 11
+    },
+    "costUsdAtMost": 0.000173,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}

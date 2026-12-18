@@ -63,8 +63,8 @@
   "imageAlt": "A line chart Claude's code drew in the sandbox: $10,000 growing at 7% a year to $76,122.55 after 30 years",
   "measured": {
     "runSeconds": {
-      "python": 2.3,
-      "typescript": 1
+      "python": 2.9,
+      "typescript": 1.4
     },
     "costUsdAtMost": 0.000016,
     "sandboxes": 1,

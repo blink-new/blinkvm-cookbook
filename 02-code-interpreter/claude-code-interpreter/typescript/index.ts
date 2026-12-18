@@ -43,7 +43,7 @@ try {
       const run = await sbx.runCode(code, { timeoutMs: 30_000 });
       let output = run.error
         ? `${run.error.name}: ${run.error.value}`
-        : [...run.logs.stdout, run.text ?? ""].join("").trim();
+        : [...run.logs.stdout, run.results.find((r) => r.isMainResult)?.text ?? ""].join("").trim();
       console.log(`Sandbox prints: ${output}`);
       // A chart comes back as a base64 PNG result; save it here and tell Claude it was shown.
       for (const r of run.results) {
