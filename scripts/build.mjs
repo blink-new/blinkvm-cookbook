@@ -10,7 +10,7 @@
 //   node scripts/build.mjs                    write them
 //   node scripts/build.mjs --check            exit 1 if any is stale or a recipe breaks a rule (CI runs this)
 //   node scripts/build.mjs --measure results/results*.json   record run times, cost and output from a test run
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..");
@@ -60,9 +60,18 @@ const mainFile = (r, lang) =>
   r.languages[lang].main ?? LANGS[lang]?.main ?? (/^uv run|python/.test(r.languages[lang].run) ? "main.py" : "index.ts");
 const langDir = (r, lang) => join(r.dir, r.languages[lang].dir ?? lang);
 
+/** What the page's picture shows, for screen readers: the recipe's own words, else the result card's text. */
+function heroAlt(r) {
+  if (r.imageAlt) return r.imageAlt;
+  const t = heroImage(r) === "assets/card.svg" ? cardText(r, output(r)) : null;
+  return t ? [t.big, ...t.lines].map((x) => x.replace(/[.\s]+$/, "")).join(". ") : "What the recipe prints";
+}
+
+/** The page's picture: a real screenshot or chart when there is one, else the result card, else the printed output. */
 function heroImage(r) {
   if (r.image) return r.image;
-  return "assets/output.svg";
+  const o = output(r);
+  return o && r.card && cardText(r, o) ? "assets/card.svg" : "assets/output.svg";
 }
 
 function seconds(r) {
@@ -289,7 +298,7 @@ export function recipeReadme(r) {
   const models = modelsOf(r);
   const out = [];
   out.push(`# ${r.title}`, "", r.summary, "", `**Done when:** ${r.done}`, "");
-  out.push(`![${r.imageAlt ?? "What the recipe prints"}](${heroImage(r)})`, "");
+  out.push(`![${heroAlt(r).replace(/[[\]]/g, "\\$&")}](${heroImage(r)})`, "");
   const modelNeed = models.length ? [`${models.map((m) => `an ${m.vendor}`).join(" or ")} key (optional, see below)`] : [];
   const needs = [...(isWorkflow(r) ? [] : ["a BlinkVM key"]), ...modelNeed, ...(r.needs ?? [])];
   out.push(
@@ -423,7 +432,7 @@ function cookbookJson(sections) {
           image: `${rel(r)}/${heroImage(r)}`,
           // The gallery card: the real picture when there is one, else the short output card.
           cardImage: `${rel(r)}/${heroImage(r) === "assets/output.svg" && output(r) ? "assets/card.svg" : heroImage(r)}`,
-          imageAlt: r.imageAlt ?? null,
+          imageAlt: heroAlt(r),
           measured: r.measured ?? null,
           timeLabel: timeLabel(r),
           costLabel: fmtCost(r),
@@ -631,7 +640,7 @@ function lint(sections) {
         if (/\.\.\.|<[^>]*>/.test(e)) problems.push(`${at}: export "${e}" is a placeholder; exports must be real values (model keys come from \`model\`)`);
       if (!r.how?.length) problems.push(`${at}: recipe.json needs "how" bullets`);
       const img = join(r.dir, heroImage(r));
-      if (!existsSync(img) && !(heroImage(r) === "assets/output.svg" && output(r))) problems.push(`${at}: no picture: add ${heroImage(r)} or record assets/output.txt`);
+      if (!existsSync(img) && !(/^assets\/(output|card)\.svg$/.test(heroImage(r)) && output(r))) problems.push(`${at}: no picture: add ${heroImage(r)} or record assets/output.txt`);
       for (const lang of langsOf(r)) {
         const spec = r.languages[lang];
         if (!spec.run) problems.push(`${at}: ${lang} needs a "run" command`);
@@ -737,12 +746,15 @@ function main() {
     sections = loadSections();
   }
   const files = new Map();
+  const stale = []; // generated pictures nothing uses any more
   for (const s of sections) {
     for (const r of s.recipes) {
       files.set(join(r.dir, "README.md"), recipeReadme(r));
       const o = output(r);
       if (o) {
-        files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${labelOf(r, langsOf(r)[0])}`));
+        // The terminal picture is drawn only for recipes that show it; a result card replaces it everywhere else.
+        if (heroImage(r) === "assets/output.svg") files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${labelOf(r, langsOf(r)[0])}`));
+        else stale.push(join(r.dir, "assets", "output.svg"));
         // The gallery card: a designed result card when the recipe states its headline result, else its proof lines.
         const t = cardText(r, o);
         const footer = isWorkflow(r) && r.verifiedOn ? `Verified on BlinkVM runners · ${r.verifiedOn.date}` : `Real run on BlinkVM${r.measured?.date ? ` · ${r.measured.date}` : ""}`;
@@ -760,6 +772,7 @@ function main() {
   const problems = lint(sections);
   if (check) {
     for (const [p, text] of files) if (!existsSync(p) || read(p) !== text) problems.push(`${relative(ROOT, p)} is stale: run node scripts/build.mjs`);
+    for (const p of stale) if (existsSync(p)) problems.push(`${relative(ROOT, p)} is no longer used: run node scripts/build.mjs`);
     if (problems.length) {
       console.error(problems.map((p) => `- ${p}`).join("\n"));
       process.exit(1);
@@ -768,6 +781,7 @@ function main() {
     return;
   }
   for (const [p, text] of files) if (!existsSync(p) || read(p) !== text) writeFileSync(p, text);
+  for (const p of stale) if (existsSync(p)) rmSync(p);
   if (problems.length) console.warn(`Rules to fix:\n${problems.map((p) => `- ${p}`).join("\n")}`);
   console.log(`Wrote ${files.size} generated files.`);
 }

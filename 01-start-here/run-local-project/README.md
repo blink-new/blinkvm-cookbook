@@ -4,7 +4,7 @@ Upload a small Python package, watch each pytest result arrive and save the JUni
 
 **Done when:** pytest prints `5 passed` and the program saves `report.xml` with five test cases in the folder you ran it from.
 
-![What the recipe prints](assets/output.svg)
+![5 of 5 tests passed. Output streamed live from the sandbox. report.xml downloaded to your machine](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

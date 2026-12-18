@@ -4,7 +4,7 @@ Choose a Python framework and let its agent count duplicate order IDs in a file 
 
 **Done when:** the sandbox prints `2 A17 B04` and the agent identifies both repeated order IDs.
 
-![What the recipe prints](assets/output.svg)
+![Two order IDs repeat: A17 and B04. CrewAI · agno · Pydantic AI · smolagents. One sandbox tool for each framework](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

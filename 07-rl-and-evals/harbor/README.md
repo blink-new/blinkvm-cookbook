@@ -4,7 +4,7 @@ Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a Blin
 
 **Done when:** it prints `Oracle solution reward: 1.0` for the `fix-git` task, after deleting the template this run built (or reusing one an earlier run kept).
 
-![What the recipe prints](assets/output.svg)
+![Terminal-Bench task: reward 1.0. Harbor ran fix-git on BlinkVM. Setup 60.6 s, solution 0.6 s, tests 5.8 s](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

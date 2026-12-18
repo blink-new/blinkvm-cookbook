@@ -4,7 +4,7 @@ Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on
 
 **Done when:** each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.
 
-![What the recipe prints](assets/output.svg)
+![4 frameworks' E2B code, unchanged. Inspect AI · smolagents · OpenAI Agents · NeMo Gym. Pointed at BlinkVM with two settings](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

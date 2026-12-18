@@ -4,7 +4,7 @@ Point unchanged E2B SDK code at BlinkVM with two environment variables: it creat
 
 **Done when:** it prints `Hello from Linux`, the file it wrote, `runCode result: 10100` and `Sandbox killed`.
 
-![What the recipe prints](assets/output.svg)
+![Same E2B code, two settings changed. Commands, files, run_code and kill work. E2B_API_KEY and E2B_DOMAIN point at BlinkVM](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

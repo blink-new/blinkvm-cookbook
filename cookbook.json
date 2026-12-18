@@ -18,9 +18,9 @@
             "quickstart"
           ],
           "model": null,
-          "image": "01-start-here/hello-sandbox/assets/output.svg",
+          "image": "01-start-here/hello-sandbox/assets/card.svg",
           "cardImage": "01-start-here/hello-sandbox/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Sandbox up in 0.49 s. Ran a command, wrote and read a file. Deleted itself when the program ended",
           "measured": {
             "runSeconds": {
               "typescript": 1,
@@ -105,9 +105,9 @@
             "junit"
           ],
           "model": null,
-          "image": "01-start-here/run-local-project/assets/output.svg",
+          "image": "01-start-here/run-local-project/assets/card.svg",
           "cardImage": "01-start-here/run-local-project/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "5 of 5 tests passed. Output streamed live from the sandbox. report.xml downloaded to your machine",
           "measured": {
             "runSeconds": {
               "typescript": 3.4,
@@ -271,9 +271,9 @@
             "streaming"
           ],
           "model": null,
-          "image": "01-start-here/live-terminal/assets/output.svg",
+          "image": "01-start-here/live-terminal/assets/card.svg",
           "cardImage": "01-start-here/live-terminal/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "A live shell, driven from code. cd kept its state: /home/user/session. Resized to 40 × 120 rows and columns",
           "measured": {
             "runSeconds": {
               "typescript": 1,
@@ -485,9 +485,9 @@
             "r"
           ],
           "model": null,
-          "image": "02-code-interpreter/stateful-notebook/assets/output.svg",
+          "image": "02-code-interpreter/stateful-notebook/assets/card.svg",
           "cardImage": "02-code-interpreter/stateful-notebook/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "State kept across cells in 6 languages. Python, JavaScript, TypeScript, R, Java, Bash. Python total carried between cells: 41.75",
           "measured": {
             "runSeconds": {
               "typescript": 12.9,
@@ -747,9 +747,9 @@
             "timeout"
           ],
           "model": null,
-          "image": "02-code-interpreter/untrusted-code/assets/output.svg",
+          "image": "02-code-interpreter/untrusted-code/assets/card.svg",
           "cardImage": "02-code-interpreter/untrusted-code/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "No internet. Loop stopped at 3 s. DNS and direct connections both fail. The kernel still answers afterwards",
           "measured": {
             "runSeconds": {
               "typescript": 9.5,
@@ -834,9 +834,9 @@
             "network"
           ],
           "model": null,
-          "image": "02-code-interpreter/secret-api-key/assets/output.svg",
+          "image": "02-code-interpreter/secret-api-key/assets/card.svg",
           "cardImage": "02-code-interpreter/secret-api-key/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "The key never entered the sandbox. Authenticated API call worked: running. Placeholder sent elsewhere: HTTP 403",
           "measured": {
             "runSeconds": {
               "typescript": 2.7,
@@ -929,9 +929,9 @@
             "coding agent"
           ],
           "model": "anthropic",
-          "image": "03-coding-agents/agent-cli/assets/output.svg",
+          "image": "03-coding-agents/agent-cli/assets/card.svg",
           "cardImage": "03-coding-agents/agent-cli/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Failing tests: 1 → 0. Claude Code, Codex or OpenCode, run headless. The diff came back to your program",
           "measured": {
             "runSeconds": {
               "claude-typescript": 5.6,
@@ -1052,9 +1052,9 @@
             "tests"
           ],
           "model": "anthropic",
-          "image": "03-coding-agents/build-a-coding-agent/assets/output.svg",
+          "image": "03-coding-agents/build-a-coding-agent/assets/card.svg",
           "cardImage": "03-coding-agents/build-a-coding-agent/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Your own agent, under 100 lines. Tools: read_file, write_file, run_command. Failing tests: 1 → 0",
           "measured": {
             "runSeconds": {
               "typescript": 2.8,
@@ -1142,9 +1142,9 @@
             "coding agent"
           ],
           "model": "anthropic",
-          "image": "03-coding-agents/parallel-agents/assets/output.svg",
+          "image": "03-coding-agents/parallel-agents/assets/card.svg",
           "cardImage": "03-coding-agents/parallel-agents/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "3 agents raced, 1 patch kept. The others failed the original tests. Kept candidate 3's passing patch",
           "measured": {
             "runSeconds": {
               "typescript": 5.5,
@@ -1906,9 +1906,9 @@
             "csv"
           ],
           "model": "openai",
-          "image": "06-frameworks/openai-agents/assets/output.svg",
+          "image": "06-frameworks/openai-agents/assets/card.svg",
           "cardImage": "06-frameworks/openai-agents/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Net sales were $187.50. OpenAI Agents SDK tool ran in a sandbox. The sandbox printed 18750",
           "measured": {
             "runSeconds": {
               "python": 2.4,
@@ -1991,9 +1991,9 @@
             "python"
           ],
           "model": "openai",
-          "image": "06-frameworks/vercel-ai-sdk/assets/output.svg",
+          "image": "06-frameworks/vercel-ai-sdk/assets/card.svg",
           "cardImage": "06-frameworks/vercel-ai-sdk/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "The average fell from 300 ms to 125 ms, a drop of 175 ms. AI SDK tool calls ran in the sandbox",
           "measured": {
             "runSeconds": {
               "typescript": 1.1
@@ -2060,9 +2060,9 @@
             "python"
           ],
           "model": "openai",
-          "image": "06-frameworks/langchain/assets/output.svg",
+          "image": "06-frameworks/langchain/assets/card.svg",
           "cardImage": "06-frameworks/langchain/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Order 13 more notebooks to reach 40. LangChain agent ran Python in a sandbox. The sandbox printed 13",
           "measured": {
             "runSeconds": {
               "python": 2.9,
@@ -2145,9 +2145,9 @@
             "shell"
           ],
           "model": "openai",
-          "image": "06-frameworks/mastra/assets/output.svg",
+          "image": "06-frameworks/mastra/assets/card.svg",
           "cardImage": "06-frameworks/mastra/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Three requests failed. Two returned 404 and one returned 503. Mastra agent read logs in a BlinkVM workspace",
           "measured": {
             "runSeconds": {
               "typescript": 1.8
@@ -2214,9 +2214,9 @@
             "stdio"
           ],
           "model": null,
-          "image": "06-frameworks/mcp-server/assets/output.svg",
+          "image": "06-frameworks/mcp-server/assets/card.svg",
           "cardImage": "06-frameworks/mcp-server/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Any MCP client can run code. Code run over MCP printed: 12 unique routes. Python and TypeScript clients",
           "measured": {
             "runSeconds": {
               "typescript": 1.6,
@@ -2297,9 +2297,9 @@
             "smolagents"
           ],
           "model": "openai",
-          "image": "06-frameworks/python-agent-frameworks/assets/output.svg",
+          "image": "06-frameworks/python-agent-frameworks/assets/card.svg",
           "cardImage": "06-frameworks/python-agent-frameworks/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Two order IDs repeat: A17 and B04. CrewAI · agno · Pydantic AI · smolagents. One sandbox tool for each framework",
           "measured": {
             "runSeconds": {
               "crewai": 4.1,
@@ -2510,9 +2510,9 @@
             "unit tests"
           ],
           "model": null,
-          "image": "07-rl-and-evals/unit-test-rewards/assets/output.svg",
+          "image": "07-rl-and-evals/unit-test-rewards/assets/card.svg",
           "cardImage": "07-rl-and-evals/unit-test-rewards/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "5 completions graded. Rewards [1.0, 0.5, 0.0, 1.0, 0.0]. Each ran its tests in its own offline sandbox",
           "measured": {
             "runSeconds": {
               "python": 21.5
@@ -2581,9 +2581,9 @@
             "evals"
           ],
           "model": null,
-          "image": "07-rl-and-evals/harbor/assets/output.svg",
+          "image": "07-rl-and-evals/harbor/assets/card.svg",
           "cardImage": "07-rl-and-evals/harbor/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Terminal-Bench task: reward 1.0. Harbor ran fix-git on BlinkVM. Setup 60.6 s, solution 0.6 s, tests 5.8 s",
           "measured": {
             "runSeconds": {
               "python": 76.5
@@ -2665,9 +2665,9 @@
             "python"
           ],
           "model": null,
-          "image": "08-persistence/pause-resume/assets/output.svg",
+          "image": "08-persistence/pause-resume/assets/card.svg",
           "cardImage": "08-persistence/pause-resume/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Counter 40 → 41 after resume. Same process (PID 658) kept its memory. Auto-pause on timeout, resume on connect",
           "measured": {
             "runSeconds": {
               "typescript": 37.2,
@@ -2748,9 +2748,9 @@
             "files"
           ],
           "model": null,
-          "image": "08-persistence/snapshot-and-fork/assets/output.svg",
+          "image": "08-persistence/snapshot-and-fork/assets/card.svg",
           "cardImage": "08-persistence/snapshot-and-fork/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "1 snapshot, 2 forks, 3 timelines. A = blue, B = green, source = draft. The snapshot still restores the original",
           "measured": {
             "runSeconds": {
               "typescript": 16,
@@ -2831,9 +2831,9 @@
             "storage"
           ],
           "model": null,
-          "image": "08-persistence/volumes/assets/output.svg",
+          "image": "08-persistence/volumes/assets/card.svg",
           "cardImage": "08-persistence/volumes/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "epoch=12 outlived its sandbox. Written in one sandbox, read in the next. The volume was deleted at the end",
           "measured": {
             "runSeconds": {
               "typescript": 18,
@@ -2923,9 +2923,9 @@
             "jq"
           ],
           "model": null,
-          "image": "09-templates/custom-template/assets/output.svg",
+          "image": "09-templates/custom-template/assets/card.svg",
           "cardImage": "09-templates/custom-template/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Template answered HTTP 200. Built in 77.10 s, sandbox created in 6.57 s. {\"status\":\"ready\",\"tool\":\"jq\"}",
           "measured": {
             "runSeconds": {
               "typescript": 85.7,
@@ -3006,9 +3006,9 @@
             "ubuntu"
           ],
           "model": null,
-          "image": "09-templates/any-docker-image/assets/output.svg",
+          "image": "09-templates/any-docker-image/assets/card.svg",
           "cardImage": "09-templates/any-docker-image/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "ubuntu:24.04 booted as a sandbox. Ubuntu 24.04.5 LTS, first create 22.48 s",
           "measured": {
             "runSeconds": {
               "typescript": 24.2,
@@ -3088,9 +3088,9 @@
             "dockerfile"
           ],
           "model": null,
-          "image": "09-templates/docker-in-sandbox/assets/output.svg",
+          "image": "09-templates/docker-in-sandbox/assets/card.svg",
           "cardImage": "09-templates/docker-in-sandbox/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Docker inside a sandbox. Built and ran demo:v1: “Hello from my image”. Both containers exited 0",
           "measured": {
             "runSeconds": {
               "typescript": 5.1,
@@ -3178,9 +3178,9 @@
             "runners"
           ],
           "model": null,
-          "image": "10-ci-runners/one-line-switch/assets/output.svg",
+          "image": "10-ci-runners/one-line-switch/assets/card.svg",
           "cardImage": "10-ci-runners/one-line-switch/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "runs-on: blink. One-line change, same workflow. Verified on a BlinkVM runner: 3 tests pass",
           "measured": {
             "runSeconds": {
               "yaml": 7
@@ -3255,9 +3255,9 @@
             "cache"
           ],
           "model": null,
-          "image": "10-ci-runners/docker-layer-cache/assets/output.svg",
+          "image": "10-ci-runners/docker-layer-cache/assets/card.svg",
           "cardImage": "10-ci-runners/docker-layer-cache/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Every layer CACHED. Second build, on a fresh runner. npm ci layer: CACHED",
           "measured": {
             "runSeconds": {
               "yaml": 15
@@ -3336,9 +3336,9 @@
             "code interpreter"
           ],
           "model": null,
-          "image": "11-migrate/from-e2b/assets/output.svg",
+          "image": "11-migrate/from-e2b/assets/card.svg",
           "cardImage": "11-migrate/from-e2b/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "Same E2B code, two settings changed. Commands, files, run_code and kill work. E2B_API_KEY and E2B_DOMAIN point at BlinkVM",
           "measured": {
             "runSeconds": {
               "typescript": 1.7,
@@ -3424,9 +3424,9 @@
             "smolagents"
           ],
           "model": null,
-          "image": "11-migrate/framework-e2b-integrations/assets/output.svg",
+          "image": "11-migrate/framework-e2b-integrations/assets/card.svg",
           "cardImage": "11-migrate/framework-e2b-integrations/assets/card.svg",
-          "imageAlt": null,
+          "imageAlt": "4 frameworks' E2B code, unchanged. Inspect AI · smolagents · OpenAI Agents · NeMo Gym. Pointed at BlinkVM with two settings",
           "measured": {
             "runSeconds": {
               "inspect-ai": 6.2,

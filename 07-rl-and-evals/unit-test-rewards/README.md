@@ -4,7 +4,7 @@ A TRL reward function that grades each completion's code against unit tests in i
 
 **Done when:** it prints `Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]`: a correct, a half-right, a never-ending, a debug-printing and a score-faking completion.
 
-![What the recipe prints](assets/output.svg)
+![5 completions graded. Rewards \[1.0, 0.5, 0.0, 1.0, 0.0\]. Each ran its tests in its own offline sandbox](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

@@ -4,7 +4,7 @@ Build a Docker image on a BlinkVM runner and reuse unchanged layers from the Git
 
 **Done when:** the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.
 
-![What the recipe prints](assets/output.svg)
+![Every layer CACHED. Second build, on a fresh runner. npm ci layer: CACHED](assets/card.svg)
 
 | Runs in | Runner cost per run | Languages | You need |
 | --- | --- | --- | --- |

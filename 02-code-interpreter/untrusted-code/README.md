@@ -4,7 +4,7 @@ Run code you did not write in a sandbox with no network, stop an endless loop at
 
 **Done when:** it prints that a request by name and a connection by IP address both failed, `Endless loop stopped after 3 s: TimeoutError`, and that the kernel still answers.
 
-![What the recipe prints](assets/output.svg)
+![No internet. Loop stopped at 3 s. DNS and direct connections both fail. The kernel still answers afterwards](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

@@ -4,7 +4,7 @@ Use Vercel AI SDK 7 to run two Python cells in one sandbox and compare the avera
 
 **Done when:** the sandbox prints `300` and `125` and the agent reports a drop of `175 ms`.
 
-![What the recipe prints](assets/output.svg)
+![The average fell from 300 ms to 125 ms, a drop of 175 ms. AI SDK tool calls ran in the sandbox](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

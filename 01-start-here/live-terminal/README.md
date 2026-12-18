@@ -4,7 +4,7 @@ Send commands to one shell, stream its replies and check the working directory a
 
 **Done when:** the shell prints `/home/user`, then `/home/user/session` and a new size of `40 120` before exiting with code 0.
 
-![What the recipe prints](assets/output.svg)
+![A live shell, driven from code. cd kept its state: /home/user/session. Resized to 40 × 120 rows and columns](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

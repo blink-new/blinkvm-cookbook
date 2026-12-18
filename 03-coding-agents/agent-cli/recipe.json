@@ -199,7 +199,7 @@
     ],
     "big": "Failing tests: $2 → $4",
     "lines": [
-      "A coding agent CLI fixed the repo in a sandbox",
+      "Claude Code, Codex or OpenCode, run headless",
       "The diff came back to your program"
     ]
   }

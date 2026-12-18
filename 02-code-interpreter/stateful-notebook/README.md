@@ -4,7 +4,7 @@ Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash ker
 
 **Done when:** it prints `Total: 41.75` from a list set in an earlier cell, `1.2 million` from a package installed at run time, and one result from each of the six languages.
 
-![What the recipe prints](assets/output.svg)
+![State kept across cells in 6 languages. Python, JavaScript, TypeScript, R, Java, Bash. Python total carried between cells: 41.75](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

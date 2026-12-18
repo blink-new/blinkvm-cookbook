@@ -4,7 +4,7 @@ Save a file in a snapshot, try two different edits in live forks and recover the
 
 **Done when:** the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.
 
-![What the recipe prints](assets/output.svg)
+![1 snapshot, 2 forks, 3 timelines. A = blue, B = green, source = draft. The snapshot still restores the original](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

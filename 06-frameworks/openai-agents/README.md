@@ -4,7 +4,7 @@ Ask an agent to calculate net sales from a CSV file that only its Python tool ca
 
 **Done when:** the sandbox prints `18750` and the agent reports `$187.50` in net sales.
 
-![What the recipe prints](assets/output.svg)
+![Net sales were $187.50. OpenAI Agents SDK tool ran in a sandbox. The sandbox printed 18750](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

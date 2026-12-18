@@ -4,7 +4,7 @@ Run three Claude Code agents at once, one sandbox each, with a different approac
 
 **Done when:** it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.
 
-![What the recipe prints](assets/output.svg)
+![3 agents raced, 1 patch kept. The others failed the original tests. Kept candidate 3's passing patch](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

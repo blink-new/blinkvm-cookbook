@@ -4,7 +4,7 @@ Run Claude Code, Codex or OpenCode headless on a repo with a failing test, in a 
 
 **Done when:** it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.
 
-![What the recipe prints](assets/output.svg)
+![Failing tests: 1 → 0. Claude Code, Codex or OpenCode, run headless. The diff came back to your program](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

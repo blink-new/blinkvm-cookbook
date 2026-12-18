@@ -97,10 +97,10 @@
       "Tests before: (\\d+) passed, (\\d+) failed",
       "Tests after: (\\d+) passed, (\\d+) failed"
     ],
-    "big": "Failing tests: $2 → $4",
+    "big": "Your own agent, under 100 lines",
     "lines": [
-      "Your own agent loop: read, write, run",
-      "Every command ran in the sandbox"
+      "Tools: read_file, write_file, run_command",
+      "Failing tests: $2 → $4"
     ]
   }
 }

@@ -4,7 +4,7 @@ Have a Mastra agent count HTTP responses by status code in a sandbox, then read 
 
 **Done when:** the saved report shows `200 4`, `404 2` and `503 1` and the agent reports three failed requests.
 
-![What the recipe prints](assets/output.svg)
+![Three requests failed. Two returned 404 and one returned 503. Mastra agent read logs in a BlinkVM workspace](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

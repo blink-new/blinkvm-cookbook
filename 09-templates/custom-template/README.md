@@ -4,7 +4,7 @@ Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a
 
 **Done when:** it prints separate build and create times, then `HTTP 200 — {"status":"ready","tool":"jq"}` on the first request.
 
-![What the recipe prints](assets/output.svg)
+![Template answered HTTP 200. Built in 77.10 s, sandbox created in 6.57 s. {"status":"ready","tool":"jq"}](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

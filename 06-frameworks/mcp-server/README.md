@@ -4,7 +4,7 @@ Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools 
 
 **Done when:** the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.
 
-![What the recipe prints](assets/output.svg)
+![Any MCP client can run code. Code run over MCP printed: 12 unique routes. Python and TypeScript clients](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

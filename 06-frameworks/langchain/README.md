@@ -4,7 +4,7 @@ Have a LangChain agent read a JSON inventory file and calculate how many noteboo
 
 **Done when:** the sandbox prints `13` and the agent recommends ordering 13 notebooks.
 
-![What the recipe prints](assets/output.svg)
+![Order 13 more notebooks to reach 40. LangChain agent ran Python in a sandbox. The sandbox printed 13](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

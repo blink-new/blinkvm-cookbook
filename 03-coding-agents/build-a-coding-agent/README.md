@@ -4,7 +4,7 @@ Claude reads a repo, writes a fix and runs the tests through three tools you run
 
 **Done when:** it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.
 
-![What the recipe prints](assets/output.svg)
+![Your own agent, under 100 lines. Tools: read_file, write_file, run_command. Failing tests: 1 → 0](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

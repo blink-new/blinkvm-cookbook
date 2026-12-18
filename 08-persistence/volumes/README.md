@@ -4,7 +4,7 @@ Write a checkpoint to a 1 GiB volume, delete the writer and read the same file f
 
 **Done when:** the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.
 
-![What the recipe prints](assets/output.svg)
+![epoch=12 outlived its sandbox. Written in one sandbox, read in the next. The volume was deleted at the end](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

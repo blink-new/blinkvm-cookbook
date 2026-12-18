@@ -4,7 +4,7 @@ Run BusyBox, build a second image from a Dockerfile and check the exit status of
 
 **Done when:** the image prints `Hello from my image` and `docker ps -a` shows both `base` and `greeting` as `Exited (0)`.
 
-![What the recipe prints](assets/output.svg)
+![Docker inside a sandbox. Built and ran demo:v1: “Hello from my image”. Both containers exited 0](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

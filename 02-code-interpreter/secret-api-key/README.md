@@ -4,7 +4,7 @@ Give a sandbox an API key as a secret rule: requests to the allowed host are aut
 
 **Done when:** it prints that the sandbox read its own status (`running`) with no key, that sending the placeholder elsewhere got `HTTP 403`, and `the real key is not there`.
 
-![What the recipe prints](assets/output.svg)
+![The key never entered the sandbox. Authenticated API call worked: running. Placeholder sent elsewhere: HTTP 403](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

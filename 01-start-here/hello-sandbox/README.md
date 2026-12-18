@@ -4,7 +4,7 @@ Start a Linux microVM, run a command, write and read a file, then delete it, in 
 
 **Done when:** it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.
 
-![What the recipe prints](assets/output.svg)
+![Sandbox up in 0.49 s. Ran a command, wrote and read a file. Deleted itself when the program ended](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |

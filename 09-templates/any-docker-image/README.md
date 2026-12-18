@@ -4,7 +4,7 @@ Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu
 
 **Done when:** it prints the create time, `Ubuntu 24.04` with its release details and the architecture reported by `dpkg`.
 
-![What the recipe prints](assets/output.svg)
+![ubuntu:24.04 booted as a sandbox. Ubuntu 24.04.5 LTS, first create 22.48 s](assets/card.svg)
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
