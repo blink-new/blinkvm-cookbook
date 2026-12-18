@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { load } from "cheerio";
 import { readFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Sandbox, SandboxError } from "@blinkdotnew/blinkvm";
@@ -83,6 +84,17 @@ try {
     if (Date.now() >= deadline) throw new Error("Next.js did not serve /api/chart");
     await sleep(1000);
   }
+
+  const page = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
+  if (page.status !== 200) throw new Error(`GET / returned HTTP ${page.status}`);
+  // Read the rendered elements so Next.js's embedded JSON cannot satisfy the checks.
+  const $ = load(await page.text());
+  if ($("article p").text().trim() !== answer.trim()) throw new Error("The report is missing Claude's answer");
+  if ($("details pre").text().trim() !== code.trim()) throw new Error("The report is missing the Python source");
+  if (!$('a[href="/api/chart"][download="chart.png"]').text().includes("Download chart")) {
+    throw new Error("The report is missing the chart download link");
+  }
+  console.log("GET / returned HTTP 200 with the answer, Python source and chart download link");
   console.log("Preview host:", url.host);
   if (process.stdout.isTTY) {
     console.log("Open within 60 seconds:", url.href);

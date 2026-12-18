@@ -8,7 +8,7 @@ Edit an Expo Router screen and open a water tracker built with React Native at a
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 15 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -192,9 +192,9 @@ export default function Home() {
 ## What you'll see
 
 ```text
-Sandbox h-5a6e12405df8-065f6210174a82c4 is ready
+Sandbox h-5a6e12405df8-3f0a44cb5e474d16 is ready
 Expo served: Water tracker
-Preview host: 8081-h-5a6e12405df8-065f6210174a82c4.blinkvm.dev
+Preview host: 8081-h-5a6e12405df8-3f0a44cb5e474d16.blinkvm.dev
 ```
 
 ## How it works

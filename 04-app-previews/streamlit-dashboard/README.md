@@ -187,11 +187,11 @@ with sync_playwright() as p:
 ## What you'll see
 
 ```text
-Sandbox h-ccedbe231a4c-e64908c2875e566a is ready
-Browser sandbox h-6facc05f3187-1dd14498a87b56cc is ready
+Sandbox h-6d76fd5e24ee-0a940ec833d7a418 is ready
+Browser sandbox h-a249d984c2f5-b7edbaf3a48c7faa is ready
 Bike rentals
 Weekly rides: 604
-Preview host: 8501-h-ccedbe231a4c-e64908c2875e566a.blinkvm.dev
+Preview host: 8501-h-6d76fd5e24ee-0a940ec833d7a418.blinkvm.dev
 ```
 
 ## How it works
