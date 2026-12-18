@@ -1,7 +1,7 @@
 {
   "title": "Let Claude or an OpenAI model fill out a form on a Linux desktop",
   "summary": "A model sees a sandbox's desktop in screenshots, clicks and types until a sign-up form in Chrome is sent, and the recipe checks what the form saved.",
-  "done": "it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and keeps every screen the model saw in a new `screenshots/<time>/` folder.",
+  "done": "it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>/` folder.",
   "order": 2,
   "tags": [
     "computer use",
@@ -17,13 +17,13 @@
   "expect": [
     "^Sandbox \\S+ is ready$",
     "^Chrome shows a sign-up form on a 1024x768 desktop$",
-    "^submission\\.json: name=Ada Lovelace, email=ada@example\\.com, plan=Team$",
+    "^Form saved: name=Ada Lovelace, email=ada@example\\.com, plan=Team \\(all three match\\)$",
     "^Saved \\d+ screenshots in screenshots/\\d{4}-\\d\\d-\\d\\dT\\d\\d-\\d\\d-\\d\\d/$"
   ],
   "how": [
     "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, Chrome and xdotool; `commands.run(..., { background: true })` starts the screen, the session, a small form server ([`form_app.py`](form_app.py)) and Chrome showing the form.",
     "Claude gets the `computer_toolset_20260801` tool: each `tool_use` block names one action (`screenshot`, `left_click`, `type`, `key`, ...), and every `tool_result` echoes `toolset_name: \"computer\"`. An OpenAI model gets the Responses API's `computer` tool: each `computer_call` holds a batch of `actions`, answered with a `computer_call_output` screenshot.",
-    "Every action runs with `xdotool` through `commands.run`, and screenshots come from `scrot` through `files.read`. When the model stops asking for actions, the recipe reads the `submission.json` the form server wrote, so the check does not rely on the model's own report."
+    "Every action runs with `xdotool` through `commands.run`, and screenshots come from `scrot` through `files.read`. When the model stops asking for actions, the recipe reads the `submission.json` the form server wrote and checks each field against the expected values, failing on the first one that differs, so the check does not rely on the model's own report."
   ],
   "next": [
     {
@@ -343,12 +343,12 @@
   },
   "measured": {
     "runSeconds": {
-      "claude-python": 11.5,
-      "claude-typescript": 9.2,
-      "openai-python": 10.5,
-      "openai-typescript": 9.4
+      "claude-python": 10.4,
+      "claude-typescript": 9.1,
+      "openai-python": 10.4,
+      "openai-typescript": 9.6
     },
-    "costUsdAtMost": 0.00016,
+    "costUsdAtMost": 0.000156,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

@@ -2,7 +2,7 @@
 
 A model sees a sandbox's desktop in screenshots, clicks and types until a sign-up form in Chrome is sent, and the recipe checks what the form saved.
 
-**Done when:** it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and keeps every screen the model saw in a new `screenshots/<time>/` folder.
+**Done when:** it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>/` folder.
 
 ![Screenshots from a real run, in order: the blank sign-up form in Chrome, the name and email typed in, the Team plan picked, and the thank-you page for Ada Lovelace](assets/result.gif)
 
@@ -53,6 +53,7 @@ from blinkvm import Sandbox
 
 client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
 task = "Sign up for the beta with the form on the screen: name Ada Lovelace, email ada@example.com, Team plan."
+expected = {"name": "Ada Lovelace", "email": "ada@example.com", "plan": "Team"}
 CLICKS = {
     "left_click": "click 1",
     "right_click": "click 3",
@@ -169,9 +170,12 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     if not sbx.files.exists("/home/user/submission.json"):
         raise SystemExit("The form was not sent")
     saved = json.loads(sbx.files.read("/home/user/submission.json"))
-    print(f"submission.json: name={saved['name']}, email={saved['email']}, plan={saved['plan']}")
     screenshot()
     print(f"Saved {len(shots)} screenshots in {shot_dir}/")
+    for field, want in expected.items():
+        if saved.get(field) != want:
+            raise SystemExit(f"The form saved {field}={saved.get(field)!r}, expected {want!r}")
+    print(f"Form saved: name={saved['name']}, email={saved['email']}, plan={saved['plan']} (all three match)")
 ```
 
 <details>
@@ -184,6 +188,7 @@ import { Sandbox } from "@blinkdotnew/blinkvm";
 
 const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
 const task = "Sign up for the beta with the form on the screen: name Ada Lovelace, email ada@example.com, Team plan.";
+const expected: Record<string, string> = { name: "Ada Lovelace", email: "ada@example.com", plan: "Team" };
 const CLICKS: Record<string, string> = {
   left_click: "click 1",
   right_click: "click 3",
@@ -292,9 +297,12 @@ try {
   await sh("for i in $(seq 50); do test -f /home/user/submission.json && break; sleep 0.2; done");
   if (!(await sbx.files.exists("/home/user/submission.json"))) throw new Error("The form was not sent");
   const saved = JSON.parse(await sbx.files.read("/home/user/submission.json"));
-  console.log(`submission.json: name=${saved.name}, email=${saved.email}, plan=${saved.plan}`);
   await screenshot();
   console.log(`Saved ${shots} screenshots in ${shotDir}/`);
+  for (const [field, want] of Object.entries(expected)) {
+    if (saved[field] !== want) throw new Error(`The form saved ${field}=${JSON.stringify(saved[field])}, expected ${JSON.stringify(want)}`);
+  }
+  console.log(`Form saved: name=${saved.name}, email=${saved.email}, plan=${saved.plan} (all three match)`);
 } finally {
   await sbx.kill();
 }
@@ -320,6 +328,7 @@ from openai import OpenAI
 
 client = OpenAI()  # reads OPENAI_API_KEY
 task = "Sign up for the beta with the form on the screen: name Ada Lovelace, email ada@example.com, Team plan."
+expected = {"name": "Ada Lovelace", "email": "ada@example.com", "plan": "Team"}
 BUTTONS = {"left": 1, "wheel": 2, "right": 3, "back": 8, "forward": 9}
 # The model names keys like a keyboard (CTRL, ENTER); xdotool wants X key names.
 KEYS = {
@@ -428,9 +437,12 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     if not sbx.files.exists("/home/user/submission.json"):
         raise SystemExit("The form was not sent")
     saved = json.loads(sbx.files.read("/home/user/submission.json"))
-    print(f"submission.json: name={saved['name']}, email={saved['email']}, plan={saved['plan']}")
     screenshot()
     print(f"Saved {len(shots)} screenshots in {shot_dir}/")
+    for field, want in expected.items():
+        if saved.get(field) != want:
+            raise SystemExit(f"The form saved {field}={saved.get(field)!r}, expected {want!r}")
+    print(f"Form saved: name={saved['name']}, email={saved['email']}, plan={saved['plan']} (all three match)")
 ```
 
 </details>
@@ -445,6 +457,7 @@ import { Sandbox } from "@blinkdotnew/blinkvm";
 
 const openai = new OpenAI(); // reads OPENAI_API_KEY
 const task = "Sign up for the beta with the form on the screen: name Ada Lovelace, email ada@example.com, Team plan.";
+const expected: Record<string, string> = { name: "Ada Lovelace", email: "ada@example.com", plan: "Team" };
 const BUTTONS: Record<string, number> = { left: 1, wheel: 2, right: 3, back: 8, forward: 9 };
 // The model names keys like a keyboard (CTRL, ENTER); xdotool wants X key names.
 const KEYS: Record<string, string> = {
@@ -534,9 +547,12 @@ try {
   await sh("for i in $(seq 50); do test -f /home/user/submission.json && break; sleep 0.2; done");
   if (!(await sbx.files.exists("/home/user/submission.json"))) throw new Error("The form was not sent");
   const saved = JSON.parse(await sbx.files.read("/home/user/submission.json"));
-  console.log(`submission.json: name=${saved.name}, email=${saved.email}, plan=${saved.plan}`);
   await screenshot();
   console.log(`Saved ${shots} screenshots in ${shotDir}/`);
+  for (const [field, want] of Object.entries(expected)) {
+    if (saved[field] !== want) throw new Error(`The form saved ${field}=${JSON.stringify(saved[field])}, expected ${JSON.stringify(want)}`);
+  }
+  console.log(`Form saved: name=${saved.name}, email=${saved.email}, plan=${saved.plan} (all three match)`);
 } finally {
   await sbx.kill();
 }
@@ -549,7 +565,7 @@ Also in this recipe: [`form_app.py`](form_app.py).
 ## What you'll see
 
 ```text
-Sandbox h-a89d9e2ff1d1-114d9ed0eeb2420b is ready
+Sandbox h-ccedbe231a4c-6910a9487d0c75d1 is ready
 Chrome shows a sign-up form on a 1024x768 desktop
 Claude: screenshot {}
 Claude: left_click {"coordinate":[520,201]}
@@ -561,8 +577,8 @@ Claude: screenshot {}
 Claude: left_click {"coordinate":[520,493]}
 Claude: screenshot {}
 Claude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says "Thanks, Ada Lovelace!"
-submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team
-Saved 4 screenshots in screenshots/2026-12-18T09-52-11/
+Saved 4 screenshots in screenshots/2026-12-18T10-07-48/
+Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)
 ```
 
 In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.
@@ -571,7 +587,7 @@ In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.js
 
 - `Sandbox.create("desktop")` starts a microVM with Xfce, Chrome and xdotool; `commands.run(..., { background: true })` starts the screen, the session, a small form server ([`form_app.py`](form_app.py)) and Chrome showing the form.
 - Claude gets the `computer_toolset_20260801` tool: each `tool_use` block names one action (`screenshot`, `left_click`, `type`, `key`, ...), and every `tool_result` echoes `toolset_name: "computer"`. An OpenAI model gets the Responses API's `computer` tool: each `computer_call` holds a batch of `actions`, answered with a `computer_call_output` screenshot.
-- Every action runs with `xdotool` through `commands.run`, and screenshots come from `scrot` through `files.read`. When the model stops asking for actions, the recipe reads the `submission.json` the form server wrote, so the check does not rely on the model's own report.
+- Every action runs with `xdotool` through `commands.run`, and screenshots come from `scrot` through `files.read`. When the model stops asking for actions, the recipe reads the `submission.json` the form server wrote and checks each field against the expected values, failing on the first one that differs, so the check does not rely on the model's own report.
 
 ## Next steps
 
@@ -588,7 +604,7 @@ Run the BlinkVM cookbook recipe "Let Claude or an OpenAI model fill out a form o
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/computer-use/claude-python
 3. uv run main.py
    If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- computer-use
-4. Done when: it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and keeps every screen the model saw in a new `screenshots/<time>/` folder.
+4. Done when: it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>/` folder.
 Then explain how claude-python/main.py works and how I would use it in my project.
 ```
 
