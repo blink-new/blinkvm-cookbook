@@ -7,6 +7,7 @@
 - [Run code in a cloud sandbox and delete it automatically](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/01-start-here/hello-sandbox/README.md): Start a Linux microVM, run a command, write and read a file, then delete it, in about a second. TypeScript, Python. Needs a BlinkVM key.
 - [Run a local project's tests in a sandbox and stream the output](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/01-start-here/run-local-project/README.md): Upload a small Python package, watch each pytest result arrive and save the JUnit XML report on your computer. TypeScript, Python. Needs a BlinkVM key.
 - [Share a web server from a sandbox with an expiring HTTPS link](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/01-start-here/preview-url/README.md): Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed link expires. TypeScript, Python. Needs a BlinkVM key.
+- [Open a live terminal in a sandbox and drive it from code](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/01-start-here/live-terminal/README.md): Send commands to one shell, stream its replies and check the working directory and terminal size from inside the sandbox. TypeScript, Python. Needs a BlinkVM key.
 
 ## AI code interpreter and data
 
@@ -62,6 +63,7 @@
 
 - [Build a template with your tools and a ready-checked server](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/09-templates/custom-template/README.md): Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a sandbox starts. TypeScript, Python. Needs a BlinkVM key.
 - [Start a sandbox from any public Docker image](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/09-templates/any-docker-image/README.md): Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu which release and architecture it runs. TypeScript, Python. Needs a BlinkVM key.
+- [Run Docker containers inside a sandbox](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/09-templates/docker-in-sandbox/README.md): Run BusyBox, build a second image from a Dockerfile and check the exit status of both containers before removing them. TypeScript, Python. Needs a BlinkVM key.
 
 ## CI runners
 

@@ -251,6 +251,88 @@
               ]
             }
           ]
+        },
+        {
+          "slug": "live-terminal",
+          "path": "01-start-here/live-terminal",
+          "title": "Open a live terminal in a sandbox and drive it from code",
+          "summary": "Send commands to one shell, stream its replies and check the working directory and terminal size from inside the sandbox.",
+          "done": "the shell prints `/home/user`, then `/home/user/session` and a new size of `40 120` before exiting with code 0.",
+          "tags": [
+            "terminal",
+            "pty",
+            "shell",
+            "streaming"
+          ],
+          "model": null,
+          "image": "01-start-here/live-terminal/assets/output.svg",
+          "cardImage": "01-start-here/live-terminal/assets/card.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 0.9,
+              "typescript": 1.1
+            },
+            "costUsdAtMost": 0.000017,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "timeLabel": "about 1 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
+          "output": "Sandbox h-d23eb912a0d2-7a4fb78f786fea0a is ready\nInitial size: 24 80\nStarted in: /home/user\nNow in: /home/user/session\nNew size: 40 120\nShell exited with code 0",
+          "how": [
+            "`pty.create` opens an interactive shell with 24 rows and 80 columns. `stty -echo` keeps the terminal from printing each command back to you.",
+            "`onData` (Python `on_data`) receives bytes as the shell writes them. Wait for the initial size to arrive before resizing, since one line can span several callbacks.",
+            "`pty.write` sends each line to the same shell. A later `pwd` shows the directory selected by the earlier `cd`.",
+            "`pty.resize` changes the dimensions. `stty size` prints rows first, then columns. Send `exit` and call `wait()` to get the shell’s exit code."
+          ],
+          "next": [
+            {
+              "title": "Run a local project's tests and stream the output",
+              "href": "../run-local-project/"
+            },
+            {
+              "title": "Pause a sandbox and resume it later with memory intact",
+              "href": "../../08-persistence/pause-resume/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Open a live terminal in a sandbox and drive it from code\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/live-terminal/typescript\n3. npm install && node index.ts\n4. Done when: the shell prints `/home/user`, then `/home/user/session` and a new size of `40 120` before exiting with code 0.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/01-start-here/live-terminal\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "kind": "program",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/01-start-here/live-terminal",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst sbx = await Sandbox.create({ timeoutMs: 5 * 60_000 });\ntry {\n  console.log(`Sandbox ${sbx.sandboxId} is ready`);\n  const ready = Promise.withResolvers<void>();\n  const decoder = new TextDecoder();\n  const shell = await sbx.pty.create({\n    rows: 24,\n    cols: 80,\n    cwd: \"/home/user\",\n    cmd: \"stty -echo; printf 'Initial size: '; stty size; exec env PS1='' sh -i\",\n    timeoutMs: 30_000,\n    onData(bytes) {\n      const text = decoder.decode(bytes, { stream: true }).replaceAll(\"\\r\", \"\");\n      process.stdout.write(text);\n      if (text.includes(\"\\n\")) ready.resolve();\n    },\n  });\n\n  // Wait for the shell to report the original size before changing it.\n  await Promise.race([ready.promise, shell.wait()]);\n  await sbx.pty.write(shell.pid, \"printf 'Started in: '; pwd\\n\");\n  await sbx.pty.write(shell.pid, \"mkdir session && cd session\\n\");\n  await sbx.pty.resize(shell.pid, { rows: 40, cols: 120 });\n  await sbx.pty.write(shell.pid, \"printf 'Now in: '; pwd\\n\");\n  await sbx.pty.write(shell.pid, \"printf 'New size: '; stty size\\n\");\n  await sbx.pty.write(shell.pid, \"exit\\n\");\n\n  const result = await shell.wait();\n  console.log(`Shell exited with code ${result.exitCode}`);\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "runtime": "python",
+              "model": null,
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport sys\nfrom threading import Event\n\nfrom blinkvm import PtySize, Sandbox\n\nready = Event()\n\n\ndef on_data(chunk):\n    sys.stdout.buffer.write(chunk.replace(b\"\\r\", b\"\"))\n    sys.stdout.buffer.flush()\n    if b\"\\n\" in chunk:\n        ready.set()\n\n\nwith Sandbox.create(timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\", flush=True)\n    shell = sbx.pty.create(\n        PtySize(rows=24, cols=80),\n        cwd=\"/home/user\",\n        cmd=\"stty -echo; printf 'Initial size: '; stty size; exec env PS1='' sh -i\",\n        timeout=30,\n        on_data=on_data,\n    )\n\n    # Wait for the shell to report the original size before changing it.\n    if not ready.wait(timeout=15):\n        raise TimeoutError(\"The shell did not report its size\")\n    sbx.pty.write(shell.pid, \"printf 'Started in: '; pwd\\n\")\n    sbx.pty.write(shell.pid, \"mkdir session && cd session\\n\")\n    sbx.pty.resize(shell.pid, PtySize(rows=40, cols=120))\n    sbx.pty.write(shell.pid, \"printf 'Now in: '; pwd\\n\")\n    sbx.pty.write(shell.pid, \"printf 'New size: '; stty size\\n\")\n    sbx.pty.write(shell.pid, \"exit\\n\")\n\n    result = shell.wait()\n    print(f\"Shell exited with code {result.exit_code}\")\n"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -2998,6 +3080,87 @@
                 {
                   "name": "main.py",
                   "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport time\n\nfrom blinkvm import Sandbox\n\nimage = \"ubuntu:24.04\"\nstart = time.perf_counter()\nwith Sandbox.create(image=image, timeout=300) as sbx:\n    seconds = time.perf_counter() - start\n    print(f\"Sandbox {sbx.sandbox_id} created from {image} in {seconds:.2f} s\")\n\n    release = sbx.commands.run('. /etc/os-release && echo \"$PRETTY_NAME\"')\n    arch = sbx.commands.run(\"dpkg --print-architecture\")\n    print(release.stdout.strip())\n    print(f\"Architecture: {arch.stdout.strip()}\")\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "docker-in-sandbox",
+          "path": "09-templates/docker-in-sandbox",
+          "title": "Run Docker containers inside a sandbox",
+          "summary": "Run BusyBox, build a second image from a Dockerfile and check the exit status of both containers before removing them.",
+          "done": "the image prints `Hello from my image` and `docker ps -a` shows both `base` and `greeting` as `Exited (0)`.",
+          "tags": [
+            "docker",
+            "containers",
+            "dockerfile"
+          ],
+          "model": null,
+          "image": "09-templates/docker-in-sandbox/assets/output.svg",
+          "cardImage": "09-templates/docker-in-sandbox/assets/card.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 4.3,
+              "typescript": 3.9
+            },
+            "costUsdAtMost": 0.000067,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "timeLabel": "about 4 s",
+          "costLabel": "under $0.001",
+          "interactiveNote": null,
+          "models": [],
+          "verifiedOn": null,
+          "output": "Sandbox h-065f937bf707-1d42c32e9585f427 is ready\nHello from BusyBox\nHello from my image\ngreeting demo:v1 Exited (0) Less than a second ago\nbase busybox:1.37.0 Exited (0) 1 second ago",
+          "how": [
+            "`Sandbox.create` starts the `docker` template with its daemon running. A team’s first start can take a minute. If it returns HTTP 503, wait and retry.",
+            "`commands.run` starts BusyBox. `files.write` puts a Dockerfile and a message in a separate directory so the build sees only those files.",
+            "`docker build` copies the message into the image. `docker run` starts a container that reads it back.",
+            "`docker ps -a` includes stopped containers. Check both exit codes before removing the containers and image. Deleting the sandbox also removes its Docker data."
+          ],
+          "next": [
+            {
+              "title": "Start a sandbox from any public Docker image",
+              "href": "../any-docker-image/"
+            },
+            {
+              "title": "Browse ready-made templates",
+              "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Run Docker containers inside a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/docker-in-sandbox/typescript\n3. npm install && node index.ts\n4. Done when: the image prints `Hello from my image` and `docker ps -a` shows both `base` and `greeting` as `Exited (0)`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/09-templates/docker-in-sandbox\n   ```\n\n3. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "kind": "program",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/09-templates/docker-in-sandbox",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "runtime": "typescript",
+              "model": null,
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { setTimeout as sleep } from \"node:timers/promises\";\nimport { Sandbox, SandboxError } from \"@blinkdotnew/blinkvm\";\n\nasync function startDocker() {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await Sandbox.create(\"docker\", { timeoutMs: 5 * 60_000 });\n    } catch (error) {\n      // A team's first start can return 503 while the template is being prepared.\n      if (!(error instanceof SandboxError) || error.status !== 503 || attempt === 3) throw error;\n      await sleep((error.retryAfter ?? 5) * 1000);\n    }\n  }\n}\n\nconst sbx = await startDocker();\ntry {\n  console.log(`Sandbox ${sbx.sandboxId} is ready`);\n  const base = await sbx.commands.run(\"docker run --name base busybox:1.37.0 echo Hello from BusyBox\");\n  console.log(base.stdout.trim());\n\n  const dir = \"/home/user/greeting\";\n  await sbx.files.write(`${dir}/message.txt`, \"Hello from my image\\n\");\n  await sbx.files.write(`${dir}/Dockerfile`, `FROM busybox:1.37.0\nCOPY message.txt /message.txt\nCMD [\"cat\", \"/message.txt\"]\n`);\n  await sbx.commands.run(`docker build -t demo:v1 ${dir}`);\n  const greeting = await sbx.commands.run(\"docker run --name greeting demo:v1\");\n  console.log(greeting.stdout.trim());\n\n  const list = await sbx.commands.run(\"docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}'\");\n  console.log(list.stdout.trim());\n  await sbx.commands.run(\"docker rm base greeting && docker image rm demo:v1\");\n} finally {\n  await sbx.kill();\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "runtime": "python",
+              "model": null,
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport time\n\nfrom blinkvm import Sandbox, SandboxError\n\n\ndef start_docker():\n    for attempt in range(1, 4):\n        try:\n            return Sandbox.create(\"docker\", timeout=300)\n        except SandboxError as error:\n            # A team's first start can return 503 while the template is being prepared.\n            if error.status != 503 or attempt == 3:\n                raise\n            time.sleep(error.retry_after or 5)\n\n\nwith start_docker() as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    base = sbx.commands.run(\"docker run --name base busybox:1.37.0 echo Hello from BusyBox\")\n    print(base.stdout.strip())\n\n    directory = \"/home/user/greeting\"\n    sbx.files.write(f\"{directory}/message.txt\", \"Hello from my image\\n\")\n    sbx.files.write(\n        f\"{directory}/Dockerfile\",\n        \"\"\"FROM busybox:1.37.0\nCOPY message.txt /message.txt\nCMD [\"cat\", \"/message.txt\"]\n\"\"\",\n    )\n    sbx.commands.run(f\"docker build -t demo:v1 {directory}\")\n    greeting = sbx.commands.run(\"docker run --name greeting demo:v1\")\n    print(greeting.stdout.strip())\n\n    listing = sbx.commands.run(\"docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}'\")\n    print(listing.stdout.strip())\n    sbx.commands.run(\"docker rm base greeting && docker image rm demo:v1\")\n"
                 }
               ]
             }

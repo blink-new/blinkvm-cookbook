@@ -1,6 +1,6 @@
 # BlinkVM Cookbook
 
-Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 38 recipes: 35 TypeScript and 43 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request and push; the workflows are checked on every change and verified on BlinkVM runners.
+Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 40 recipes: 37 TypeScript and 45 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request and push; the workflows are checked on every change and verified on BlinkVM runners.
 
 **Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).**
 
@@ -37,6 +37,7 @@ Start a sandbox, run code in it, move files in and out, and share a web server, 
 - [Run code in a cloud sandbox and delete it automatically](01-start-here/hello-sandbox/): Start a Linux microVM, run a command, write and read a file, then delete it, in about a second. <sub>TypeScript, Python</sub>
 - [Run a local project's tests in a sandbox and stream the output](01-start-here/run-local-project/): Upload a small Python package, watch each pytest result arrive and save the JUnit XML report on your computer. <sub>TypeScript, Python</sub>
 - [Share a web server from a sandbox with an expiring HTTPS link](01-start-here/preview-url/): Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed link expires. <sub>TypeScript, Python</sub>
+- [Open a live terminal in a sandbox and drive it from code](01-start-here/live-terminal/): Send commands to one shell, stream its replies and check the working directory and terminal size from inside the sandbox. <sub>TypeScript, Python</sub>
 
 ### [AI code interpreter and data](02-code-interpreter/)
 
@@ -108,6 +109,7 @@ Package your tools and a ready-to-serve app into a template, or start from any p
 
 - [Build a template with your tools and a ready-checked server](09-templates/custom-template/): Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a sandbox starts. <sub>TypeScript, Python</sub>
 - [Start a sandbox from any public Docker image](09-templates/any-docker-image/): Start Ubuntu 24.04 directly from Docker Hub, time the create call and ask Ubuntu which release and architecture it runs. <sub>TypeScript, Python</sub>
+- [Run Docker containers inside a sandbox](09-templates/docker-in-sandbox/): Run BusyBox, build a second image from a Dockerfile and check the exit status of both containers before removing them. <sub>TypeScript, Python</sub>
 
 ### [CI runners](10-ci-runners/)
 
