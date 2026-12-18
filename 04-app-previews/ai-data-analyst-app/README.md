@@ -108,15 +108,25 @@ try {
   await sbx.files.write(app + "/api/chart/route.ts", await readFile(new URL("route.ts", import.meta.url)));
   await sbx.files.write(app + "/page.tsx", await readFile(new URL("page.tsx", import.meta.url)));
 
-  const url = new URL(await sbx.ports.previewUrl(3000));
+  let url: URL;
+  try {
+    url = new URL(await sbx.ports.previewUrl(3000));
+  } catch {
+    throw new Error("Could not create the Next.js preview link");
+  }
   const api = new URL(url);
   api.pathname = "/api/chart";
   // Next.js compiles new routes on the first request.
   const deadline = Date.now() + 60_000;
   for (;;) {
-    const response = await fetch(api, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
-    if (response?.ok) {
-      const png = Buffer.from(await response.arrayBuffer());
+    let png;
+    try {
+      const response = await fetch(api, { signal: AbortSignal.timeout(20_000) });
+      if (response.ok) png = Buffer.from(await response.arrayBuffer());
+    } catch {
+      // Retry without logging the signed URL from the network error.
+    }
+    if (png) {
       if (png.toString("hex", 0, 8) !== "89504e470d0a1a0a" || !chart.equals(png)) {
         throw new Error("The chart route did not return the original PNG");
       }
@@ -127,10 +137,17 @@ try {
     await sleep(1000);
   }
 
-  const page = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
+  // Fetch errors and their causes can include the signed URL.
+  let page, html;
+  try {
+    page = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(60_000) });
+    html = await page.text();
+  } catch {
+    throw new Error("Could not fetch the Next.js report");
+  }
   if (page.status !== 200) throw new Error(`GET / returned HTTP ${page.status}`);
   // Read the rendered elements so Next.js's embedded JSON cannot satisfy the checks.
-  const $ = load(await page.text());
+  const $ = load(html);
   if ($("article p").text().trim() !== answer.trim()) throw new Error("The report is missing Claude's answer");
   if ($("details pre").text().trim() !== code.trim()) throw new Error("The report is missing the Python source");
   if (!$('a[href="/api/chart"][download="chart.png"]').text().includes("Download chart")) {

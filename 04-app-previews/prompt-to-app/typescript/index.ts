@@ -42,7 +42,7 @@ const sbx = await start("vite-react");
 try {
   console.log(`Sandbox ${sbx.sandboxId} is ready`);
   await sbx.files.write("/home/user/app/src/App.tsx", (call.input as { code: string }).code);
-  const url = new URL(await sbx.ports.previewUrl(5173));
+  let url: URL;
 
   const browser = await start("playwright");
   let proof: string;
@@ -54,7 +54,10 @@ from playwright.sync_api import expect, sync_playwright
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page()
-    page.goto(os.environ["PREVIEW_URL"])
+    try:
+        page.goto(os.environ["PREVIEW_URL"])
+    except Exception:
+        raise RuntimeError("Preview navigation failed") from None
     print(page.get_by_role("heading", name="Tip calculator", exact=True, level=1).inner_text())
     people = page.get_by_label("People", exact=True)
     total = page.locator("output")
@@ -69,11 +72,15 @@ with sync_playwright() as p:
     print("4 people:", total.inner_text())
     browser.close()
 `);
+    url = new URL(await sbx.ports.previewUrl(5173));
     const result = await browser.commands.run("python3 /tmp/check.py", {
       envs: { PREVIEW_URL: url.href }, timeoutMs: 60_000,
     });
     proof = result.stdout.trim();
     console.log("Browser read:", proof);
+  } catch {
+    // The command error can include the signed URL in its stderr.
+    throw new Error("Chromium could not verify the tip calculator");
   } finally {
     await browser.kill();
   }

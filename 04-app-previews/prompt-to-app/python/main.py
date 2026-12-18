@@ -51,7 +51,6 @@ if not call:
 with start("vite-react") as sbx:
     print(f"Sandbox {sbx.sandbox_id} is ready")
     sbx.files.write("/home/user/app/src/App.tsx", call.input["code"])
-    url = urlsplit(sbx.ports.preview_url(5173))
 
     with start("playwright") as browser:
         print(f"Browser sandbox {browser.sandbox_id} is ready")
@@ -61,7 +60,10 @@ from playwright.sync_api import expect, sync_playwright
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page()
-    page.goto(os.environ["PREVIEW_URL"])
+    try:
+        page.goto(os.environ["PREVIEW_URL"])
+    except Exception:
+        raise RuntimeError("Preview navigation failed") from None
     print(page.get_by_role("heading", name="Tip calculator", exact=True, level=1).inner_text())
     people = page.get_by_label("People", exact=True)
     total = page.locator("output")
@@ -76,9 +78,14 @@ with sync_playwright() as p:
     print("4 people:", total.inner_text())
     browser.close()
 ''')
-        result = browser.commands.run(
-            "python3 /tmp/check.py", envs={"PREVIEW_URL": url.geturl()}, timeout=60
-        )
+        try:
+            url = urlsplit(sbx.ports.preview_url(5173))
+            result = browser.commands.run(
+                "python3 /tmp/check.py", envs={"PREVIEW_URL": url.geturl()}, timeout=60
+            )
+        except Exception:
+            # The command error can include the signed URL in its stderr.
+            raise RuntimeError("Chromium could not verify the tip calculator") from None
         proof = result.stdout.strip()
         print("Browser read:", proof)
 
@@ -91,7 +98,7 @@ with sync_playwright() as p:
     for block in answer.content:
         if block.type == "text":
             print("Claude:", block.text)
-    print("Preview host:", url.netloc)
+    print("Preview host:", url.hostname)
     if sys.stdout.isatty():
         print("Open within 60 seconds:", url.geturl())
         time.sleep(60)

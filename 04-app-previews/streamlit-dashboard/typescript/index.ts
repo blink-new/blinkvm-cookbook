@@ -32,7 +32,7 @@ st.subheader("Rentals by day")
 st.bar_chart({"June": list(range(1, 15)), "Rides": rides},
              x="June", y="Rides", color="#087F76", height=280)
 `);
-  const url = new URL(await sbx.ports.previewUrl(8501));
+  let url: URL;
 
   // Streamlit renders the chart after a browser connects.
   const browser = await start("playwright");
@@ -44,16 +44,23 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page()
-    page.goto(os.environ["PREVIEW_URL"])
-    print(page.get_by_role("heading", level=1).inner_text())
+    try:
+        page.goto(os.environ["PREVIEW_URL"])
+    except Exception:
+        raise RuntimeError("Preview navigation failed") from None
+    print(page.get_by_role("heading", name="Bike rentals", exact=True, level=1).inner_text())
     page.get_by_text("Rides", exact=True).wait_for()
     print("Weekly rides:", page.get_by_text("604", exact=True).inner_text())
     browser.close()
 `);
+    url = new URL(await sbx.ports.previewUrl(8501));
     const check = await browser.commands.run("python3 /tmp/check.py", {
       envs: { PREVIEW_URL: url.href }, timeoutMs: 60_000,
     });
     console.log(check.stdout.trim());
+  } catch {
+    // The command error can include the signed URL in its stderr.
+    throw new Error("Chromium could not verify the rental dashboard");
   } finally {
     await browser.kill();
   }

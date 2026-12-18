@@ -54,7 +54,6 @@ export default function Home() {
   </View>;
 }''')
 
-    url = urlsplit(sbx.ports.preview_url(8081))
     with start("playwright") as browser:
         print(f"Browser sandbox {browser.sandbox_id} is ready")
         browser.files.write("/tmp/check.py", '''import os
@@ -63,7 +62,10 @@ from playwright.sync_api import expect, sync_playwright
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page()
-    page.goto(os.environ["PREVIEW_URL"], timeout=90_000)
+    try:
+        page.goto(os.environ["PREVIEW_URL"], timeout=90_000)
+    except Exception:
+        raise RuntimeError("Preview navigation failed") from None
     count = page.get_by_text("of 8 glasses")
     expect(count).to_have_text("5 of 8 glasses", timeout=15_000)
     before = count.inner_text()
@@ -72,12 +74,17 @@ with sync_playwright() as p:
     print("Add a glass:", before, "→", count.inner_text())
     browser.close()
 ''')
-        check = browser.commands.run(
-            "python3 /tmp/check.py", envs={"PREVIEW_URL": url.geturl()}, timeout=150
-        )
+        try:
+            url = urlsplit(sbx.ports.preview_url(8081))
+            check = browser.commands.run(
+                "python3 /tmp/check.py", envs={"PREVIEW_URL": url.geturl()}, timeout=150
+            )
+        except Exception:
+            # The command error can include the signed URL in its stderr.
+            raise RuntimeError("Chromium could not verify the water tracker") from None
         print(check.stdout.strip())
 
-    print("Preview host:", url.netloc)
+    print("Preview host:", url.hostname)
     if sys.stdout.isatty():
         print("Open within 60 seconds:", url.geturl())
         time.sleep(60)
