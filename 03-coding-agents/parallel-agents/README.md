@@ -148,7 +148,7 @@ In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.js
 - [`repo/`](repo/) is a three-file Node.js project with one failing test. Each candidate gets its own `claude` sandbox, a copy of the repo through `files.write`, its own approach, and your key through `secrets`, masked as `[REDACTED]` in output.
 - `Promise.allSettled` (Python: a `ThreadPoolExecutor`) runs the three `Sandbox.create` and `claude -p` calls at once, so the race takes about as long as one agent.
 - After each agent finishes, the program puts the original test file back and runs `npm test`. It keeps the first patch where `npm test` exits 0, every original test passes and `git diff` is not empty; it rejects the others, and every sandbox is deleted.
-- With your own key, Claude writes each patch, so any candidate can win, or none (then the program exits with an error). In CI, a scripted model makes candidates 1 and 2 fail a test and candidate 3 pass both.
+- With your own key, Claude writes each patch, so any candidate may pass, or none may (then the program exits with an error). In CI, a scripted model makes candidates 1 and 2 fail a test and candidate 3 pass both.
 
 ## Next steps
 

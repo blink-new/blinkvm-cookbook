@@ -89,6 +89,9 @@ async def grade(i, text, function, cases):
     return passed / len(cases)
 
 
+TEST_SET_SHAPE = '{"function": name, "cases": [[args, expected], ...]}'
+
+
 async def unit_test_reward(completions, tests, **kwargs):
     """A TRL reward function: the share of unit tests each completion's code passes, from 0.0 to 1.0.
 
@@ -99,7 +102,7 @@ async def unit_test_reward(completions, tests, **kwargs):
     for i, t in enumerate(tests, 1):
         if not (isinstance(t, dict) and str(t.get("function", "")).isidentifier() and t.get("cases")
                 and all(isinstance(c, (list, tuple)) and len(c) == 2 and isinstance(c[0], list) for c in t["cases"])):
-            raise ValueError(f'test set {i} must be {{"function": name, "cases": [[args, expected], ...]}}, got {t!r}')
+            raise ValueError(f"test set {i} must be {TEST_SET_SHAPE}, got {t!r}")
     texts = [c[0]["content"] if isinstance(c, list) else c for c in completions]
     jobs = (grade(i, text, t["function"], t["cases"]) for i, (text, t) in enumerate(zip(texts, tests), 1))
     scores = await asyncio.gather(*jobs, return_exceptions=True)
