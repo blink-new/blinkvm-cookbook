@@ -2188,7 +2188,209 @@
       "slug": "rl-and-evals",
       "title": "RL training and evals",
       "intro": "Run rollouts in parallel sandboxes, score them with unit tests, and run benchmark tasks with Harbor.",
-      "recipes": []
+      "recipes": [
+        {
+          "slug": "parallel-rollouts",
+          "path": "07-rl-and-evals/parallel-rollouts",
+          "title": "Run RL rollouts in parallel sandboxes from one warm snapshot",
+          "summary": "Warm one sandbox with your grader's tools, snapshot it, start one sandbox per rollout from the snapshot, score each candidate with pytest, and get throughput and cost.",
+          "done": "it prints `Rollouts: 24 finished, 0 failed` and `Mean reward: 0.4375`, then the throughput, start p50 and sandbox cost.",
+          "tags": [
+            "rl",
+            "rollouts",
+            "snapshot",
+            "pytest"
+          ],
+          "model": null,
+          "image": "07-rl-and-evals/parallel-rollouts/assets/result.png",
+          "imageAlt": "Step chart of rollouts finished over time: 24 rollouts, 8 sandboxes at a time, all finished in about 10 seconds",
+          "measured": {
+            "runSeconds": {
+              "python": 19.9,
+              "typescript": 17.5
+            },
+            "costUsdAtMost": 0.002941,
+            "sandboxes": 25,
+            "date": "2026-12-18"
+          },
+          "output": "Warm sandbox h-a89d9e2ff1d1-c7669af89b95dec7 saved as a snapshot in 7.5 s\nRollouts: 24 finished, 0 failed, in 11.3 s (2.1 rollouts/s, 8 at a time)\nMean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)\nStart from snapshot p50: 1413 ms, p95: 1763 ms\nSandbox cost: $0.0014 for 87 sandbox-seconds\nSaved rollouts.png",
+          "how": [
+            "One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.",
+            "Each rollout calls `AsyncSandbox.create` (TypeScript: `Sandbox.create`) with `snapshot` set, writes its candidate with `files.write`, runs pytest with `commands.run`, and kills the sandbox. The reward is the share of the 4 tests that pass. The snapshot is deleted at the end.",
+            "`ROLLOUTS` and `CONCURRENCY` set the run size: 24 rollouts, 8 at a time, unless you set them. For 1,000 rollouts, 100 at a time: `ROLLOUTS=1000 CONCURRENCY=100 uv run main.py` (your team's sandbox limit must allow 100 running at once).",
+            "Cost counts each sandbox from its create call to its kill, at the 2 vCPU, 2 GiB list price. The Python version also saves `rollouts.png`, rollouts finished over time."
+          ],
+          "next": [
+            {
+              "title": "Score model-written Python with unit tests as a TRL GRPO reward",
+              "href": "../unit-test-rewards/"
+            },
+            {
+              "title": "Snapshot a sandbox and fork it into independent copies",
+              "href": "../../08-persistence/snapshot-and-fork/"
+            },
+            {
+              "title": "Pricing and sandbox limits",
+              "href": "https://blinkvm.dev/docs/billing/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Run RL rollouts in parallel sandboxes from one warm snapshot\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts/python\n3. uv run main.py\n4. Done when: it prints `Rollouts: 24 finished, 0 failed` and `Mean reward: 0.4375`, then the throughput, start p50 and sandbox cost.\nThen explain how python/main.py works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 matplotlib==3.11.2 && python main.py`\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts/typescript\n   npm install && node index.ts\n   ```",
+          "kind": "program",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/07-rl-and-evals/parallel-rollouts",
+          "languages": [
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\", \"matplotlib==3.11.2\"]\n# ///\nimport asyncio\nimport os\nimport re\nimport statistics\nimport time\n\nimport matplotlib.pyplot as plt\nfrom blinkvm import AsyncSandbox, CommandExitException\n\nROLLOUTS = int(os.environ.get(\"ROLLOUTS\", \"24\"))\nCONCURRENCY = int(os.environ.get(\"CONCURRENCY\", \"8\"))\nUSD_PER_SECOND = 2 * 0.000006 + 2 * 0.000002  # list price of the default 2 vCPU, 2 GiB sandbox\n\nTESTS = \"\"\"from solution import median\ndef test_odd(): assert median([3, 1, 2]) == 2\ndef test_one(): assert median([5]) == 5\ndef test_even(): assert median([4, 1, 3, 2]) == 2.5\ndef test_pair(): assert median([1, 3]) == 2\n\"\"\"\n# Stand-ins for what a policy samples: a correct answer and three flawed ones. Rollout i tries candidate i % 4.\nCANDIDATES = [\n    \"def median(xs):\\n    s = sorted(xs)\\n    m = len(s) // 2\\n    return s[m] if len(s) % 2 else (s[m - 1] + s[m]) / 2\\n\",\n    \"def median(xs):\\n    return sorted(xs)[len(xs) // 2]\\n\",\n    \"def median(xs):\\n    return xs[len(xs) // 2]\\n\",\n    \"def median(xs) return 0\\n\",\n]\n\n\nasync def main():\n    started = time.perf_counter()\n    # Warm once: install the grader's tools and the tests, then save it all as a snapshot.\n    async with await AsyncSandbox.create(timeout=300) as warm:\n        await warm.commands.run(\"python3 -m venv ~/venv && ~/venv/bin/pip install -q pytest==9.2.0 && mkdir -p ~/task\", timeout=120)\n        await warm.files.write(\"/home/user/task/test_solution.py\", TESTS)\n        snapshot = (await warm.create_snapshot()).snapshot_id\n        print(f\"Warm sandbox {warm.sandbox_id} saved as a snapshot in {time.perf_counter() - started:.1f} s\")\n    sandbox_seconds = time.perf_counter() - started\n\n    gate = asyncio.Semaphore(CONCURRENCY)\n    start_ms, rewards, finished, failed = [], [], [], []\n    begin = time.perf_counter()\n\n    async def rollout(i):\n        nonlocal sandbox_seconds\n        async with gate:\n            t0 = time.perf_counter()\n            try:\n                sbx = await AsyncSandbox.create(snapshot=snapshot, timeout=120)\n            except Exception as e:\n                failed.append(f\"rollout {i}: {e}\")\n                return\n            start_ms.append((time.perf_counter() - t0) * 1000)\n            try:\n                await sbx.files.write(\"/home/user/task/solution.py\", CANDIDATES[i % len(CANDIDATES)])\n                try:\n                    out = (await sbx.commands.run(\"cd ~/task && ~/venv/bin/python -m pytest -q -p no:cacheprovider\", timeout=60)).stdout\n                except CommandExitException as e:\n                    out = e.stdout  # some tests failed: still a score\n                passed = re.search(r\"(\\d+) passed\", out)\n                rewards.append((int(passed.group(1)) if passed else 0) / 4)\n                finished.append(time.perf_counter() - begin)\n            finally:\n                await sbx.kill()\n                sandbox_seconds += time.perf_counter() - t0\n\n    try:\n        await asyncio.gather(*(rollout(i) for i in range(ROLLOUTS)))\n    finally:\n        await AsyncSandbox.delete_snapshot(snapshot)  # drop this line to keep the snapshot for the next run\n    wall = time.perf_counter() - begin\n\n    counts = {r: rewards.count(r) for r in (1.0, 0.5, 0.25, 0.0)}\n    p95 = statistics.quantiles(start_ms, n=20)[18] if len(start_ms) > 1 else start_ms[0]\n    print(f\"Rollouts: {len(rewards)} finished, {len(failed)} failed, in {wall:.1f} s \"\n          f\"({len(rewards) / wall:.1f} rollouts/s, {CONCURRENCY} at a time)\")\n    print(f\"Mean reward: {statistics.mean(rewards):.4f} (\" + \", \".join(f\"{n} scored {r}\" for r, n in counts.items()) + \")\")\n    print(f\"Start from snapshot p50: {statistics.median(start_ms):.0f} ms, p95: {p95:.0f} ms\")\n    print(f\"Sandbox cost: ${sandbox_seconds * USD_PER_SECOND:.4f} for {sandbox_seconds:.0f} sandbox-seconds\")\n    for f in failed[:5]:\n        print(f)\n\n    plt.figure(figsize=(8, 4.5), dpi=150)\n    plt.step(sorted(finished), range(1, len(finished) + 1), where=\"post\", color=\"#2563eb\")\n    plt.xlabel(\"Seconds since the first rollout started\")\n    plt.ylabel(\"Rollouts finished\")\n    plt.title(f\"{len(rewards)} rollouts, {CONCURRENCY} sandboxes at a time\")\n    plt.grid(alpha=0.3)\n    plt.tight_layout()\n    plt.savefig(\"rollouts.png\")\n    print(\"Saved rollouts.png\")\n\n\nasyncio.run(main())\n"
+                }
+              ]
+            },
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "import { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\nconst ROLLOUTS = Number(process.env.ROLLOUTS ?? 24);\nconst CONCURRENCY = Number(process.env.CONCURRENCY ?? 8);\nconst USD_PER_SECOND = 2 * 0.000006 + 2 * 0.000002; // list price of the default 2 vCPU, 2 GiB sandbox\n\nconst TESTS = `from solution import median\ndef test_odd(): assert median([3, 1, 2]) == 2\ndef test_one(): assert median([5]) == 5\ndef test_even(): assert median([4, 1, 3, 2]) == 2.5\ndef test_pair(): assert median([1, 3]) == 2\n`;\n// Stand-ins for what a policy samples: a correct answer and three flawed ones. Rollout i tries candidate i % 4.\nconst CANDIDATES = [\n  \"def median(xs):\\n    s = sorted(xs)\\n    m = len(s) // 2\\n    return s[m] if len(s) % 2 else (s[m - 1] + s[m]) / 2\\n\",\n  \"def median(xs):\\n    return sorted(xs)[len(xs) // 2]\\n\",\n  \"def median(xs):\\n    return xs[len(xs) // 2]\\n\",\n  \"def median(xs) return 0\\n\",\n];\n\nconst started = performance.now();\n// Warm once: install the grader's tools and the tests, then save it all as a snapshot.\nconst warm = await Sandbox.create({ timeoutMs: 5 * 60_000 });\nlet snapshot: string;\ntry {\n  await warm.commands.run(\"python3 -m venv ~/venv && ~/venv/bin/pip install -q pytest==9.2.0 && mkdir -p ~/task\", { timeoutMs: 120_000 });\n  await warm.files.write(\"/home/user/task/test_solution.py\", TESTS);\n  snapshot = (await warm.createSnapshot()).snapshotId;\n  console.log(`Warm sandbox ${warm.sandboxId} saved as a snapshot in ${((performance.now() - started) / 1000).toFixed(1)} s`);\n} finally {\n  await warm.kill();\n}\nlet sandboxSeconds = (performance.now() - started) / 1000;\n\nconst startMs: number[] = [];\nconst rewards: number[] = [];\nconst failed: string[] = [];\nconst rollout = async (i: number) => {\n  const t0 = performance.now();\n  let sbx: Sandbox;\n  try {\n    sbx = await Sandbox.create({ snapshot, timeoutMs: 120_000 });\n  } catch (e) {\n    return void failed.push(`rollout ${i}: ${(e as Error).message}`);\n  }\n  startMs.push(performance.now() - t0);\n  try {\n    await sbx.files.write(\"/home/user/task/solution.py\", CANDIDATES[i % CANDIDATES.length]);\n    let out: string;\n    try {\n      out = (await sbx.commands.run(\"cd ~/task && ~/venv/bin/python -m pytest -q -p no:cacheprovider\", { timeoutMs: 60_000 })).stdout;\n    } catch (e) {\n      if (!(e instanceof CommandExitError)) throw e;\n      out = e.stdout; // some tests failed: still a score\n    }\n    rewards.push(Number(out.match(/(\\d+) passed/)?.[1] ?? 0) / 4);\n  } finally {\n    await sbx.kill();\n    sandboxSeconds += (performance.now() - t0) / 1000;\n  }\n};\n\nconst begin = performance.now();\nlet next = 0;\ntry {\n  await Promise.all(\n    Array.from({ length: CONCURRENCY }, async () => {\n      while (next < ROLLOUTS) await rollout(next++);\n    }),\n  );\n} finally {\n  await Sandbox.deleteSnapshot(snapshot); // drop this line to keep the snapshot for the next run\n}\nconst wall = (performance.now() - begin) / 1000;\n\nconst sorted = [...startMs].sort((a, b) => a - b);\nconst pct = (p: number) => sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];\nconst mean = rewards.reduce((a, b) => a + b, 0) / rewards.length;\nconst counts = [\"1.0\", \"0.5\", \"0.25\", \"0.0\"].map((r) => `${rewards.filter((x) => x === Number(r)).length} scored ${r}`);\nconsole.log(\n  `Rollouts: ${rewards.length} finished, ${failed.length} failed, in ${wall.toFixed(1)} s ` +\n    `(${(rewards.length / wall).toFixed(1)} rollouts/s, ${CONCURRENCY} at a time)`,\n);\nconsole.log(`Mean reward: ${mean.toFixed(4)} (${counts.join(\", \")})`);\nconsole.log(`Start from snapshot p50: ${pct(50).toFixed(0)} ms, p95: ${pct(95).toFixed(0)} ms`);\nconsole.log(`Sandbox cost: $${(sandboxSeconds * USD_PER_SECOND).toFixed(4)} for ${sandboxSeconds.toFixed(0)} sandbox-seconds`);\nfor (const f of failed.slice(0, 5)) console.log(f);\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "unit-test-rewards",
+          "path": "07-rl-and-evals/unit-test-rewards",
+          "title": "Score model-written Python with unit tests as a TRL GRPO reward",
+          "summary": "A TRL reward function that runs each completion's code against unit tests in a sandbox and returns the share of tests it passes.",
+          "done": "it prints `Rewards: [1.0, 0.5, 0.0]` for a correct, a half-right and a never-ending completion.",
+          "tags": [
+            "trl",
+            "grpo",
+            "reward function",
+            "unit tests"
+          ],
+          "model": null,
+          "image": "07-rl-and-evals/unit-test-rewards/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 6.2
+            },
+            "costUsdAtMost": 0.000094,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox h-a1008e7c91e9-f998c54cf0408f8b is ready\nCompletion 1: 4 of 4 tests passed, reward 1.0\nCompletion 2: 2 of 4 tests passed, reward 0.5\nCompletion 3: timed out after 5 s, reward 0.0\nRewards: [1.0, 0.5, 0.0]",
+          "how": [
+            "`unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`) as keyword arguments and expects one float per completion.",
+            "For each completion it takes the code out of the ```python block, writes it and its tests with `files.write`, and runs a small grader with `commands.run`. Each test runs on its own, so the reward is the share that pass.",
+            "Model code runs in the sandbox, never in your training process. `timeout 5` stops code that never returns, which then earns 0.0.",
+            "To train with it, pass it to TRL: `GRPOTrainer(model=..., reward_funcs=unit_test_reward, train_dataset=...)`, with a dataset that has `prompt` and `tests` columns. This recipe calls it the way GRPOTrainer does, without installing TRL."
+          ],
+          "next": [
+            {
+              "title": "Run 1,000 RL rollouts in parallel sandboxes and score them",
+              "href": "../parallel-rollouts/"
+            },
+            {
+              "title": "TRL's guide to custom reward functions",
+              "href": "https://huggingface.co/docs/trl/main/en/grpo_trainer#using-a-custom-reward-function"
+            },
+            {
+              "title": "Run untrusted AI code with no internet and a hard timeout",
+              "href": "../../02-code-interpreter/untrusted-code/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Score model-written Python with unit tests as a TRL GRPO reward\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/unit-test-rewards/python\n3. uv run main.py\n4. Done when: it prints `Rewards: [1.0, 0.5, 0.0]` for a correct, a half-right and a never-ending completion.\nThen explain how python/main.py works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/07-rl-and-evals/unit-test-rewards/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 && python main.py`",
+          "kind": "program",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/07-rl-and-evals/unit-test-rewards",
+          "languages": [
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport json\nimport re\n\nfrom blinkvm import CommandExitException, Sandbox\n\n# Runs the model's code, then each test on its own, and prints how many passed. Lives in the sandbox, never here.\nGRADER = \"\"\"\nimport json, sys\nsrc, tests = open(sys.argv[1]).read(), json.load(open(sys.argv[2]))\nscope, passed = {}, 0\ntry:\n    exec(src, scope)\n    for t in tests:\n        try:\n            exec(t, scope)\n            passed += 1\n        except Exception:\n            pass\nexcept Exception:\n    pass\nprint(json.dumps({\"passed\": passed, \"total\": len(tests)}))\n\"\"\"\n\n\ndef unit_test_reward(completions, tests, **kwargs):\n    \"\"\"A TRL reward function: the share of unit tests each completion's code passes, from 0.0 to 1.0.\"\"\"\n    rewards = []\n    with Sandbox.create(timeout=300) as sbx:\n        print(f\"Sandbox {sbx.sandbox_id} is ready\")\n        sbx.files.write(\"/home/user/grader.py\", GRADER)\n        for i, (completion, cases) in enumerate(zip(completions, tests), 1):\n            text = completion[0][\"content\"] if isinstance(completion, list) else completion\n            match = re.search(r\"```(?:python)?\\n(.*?)```\", text, re.S)\n            sbx.files.write(f\"/home/user/c{i}.py\", match.group(1) if match else text)\n            sbx.files.write(f\"/home/user/c{i}.json\", json.dumps(cases))\n            try:\n                # `timeout 5` stops code that never returns; it then earns 0.\n                run = sbx.commands.run(f\"cd ~ && timeout 5 python3 grader.py c{i}.py c{i}.json\")\n            except CommandExitException as e:\n                print(f\"Completion {i}: {'timed out after 5 s' if e.exit_code == 124 else 'crashed'}, reward 0.0\")\n                rewards.append(0.0)\n                continue\n            score = json.loads(run.stdout)\n            reward = score[\"passed\"] / score[\"total\"]\n            print(f\"Completion {i}: {score['passed']} of {score['total']} tests passed, reward {reward}\")\n            rewards.append(reward)\n    return rewards\n\n\nTESTS = [\n    \"assert fizzbuzz(3) == 'Fizz'\",\n    \"assert fizzbuzz(10) == 'Buzz'\",\n    \"assert fizzbuzz(7) == '7'\",\n    \"assert fizzbuzz(30) == 'FizzBuzz'\",\n]\ncorrect = \"\"\"```python\ndef fizzbuzz(n):\n    if n % 15 == 0:\n        return \"FizzBuzz\"\n    if n % 3 == 0:\n        return \"Fizz\"\n    if n % 5 == 0:\n        return \"Buzz\"\n    return str(n)\n```\"\"\"\npartial = \"\"\"Checking 3 first:\n```python\ndef fizzbuzz(n):\n    if n % 3 == 0:\n        return \"Fizz\"\n    if n % 5 == 0:\n        return \"Buzz\"\n    return n\n```\"\"\"\nwrong = \"\"\"```python\ndef fizzbuzz(n):\n    while n > 0:\n        n += 1\n```\"\"\"\n\n# What GRPOTrainer passes: one completion per sample, plus each dataset column (here `tests`) as a keyword argument.\nrewards = unit_test_reward(prompts=[\"Write fizzbuzz(n).\"] * 3, completions=[correct, partial, wrong], tests=[TESTS] * 3)\nprint(f\"Rewards: {rewards}\")\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "harbor",
+          "path": "07-rl-and-evals/harbor",
+          "title": "Run and grade a Terminal-Bench task with Harbor on BlinkVM",
+          "summary": "Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a BlinkVM sandbox and get its reward, with no model.",
+          "done": "it prints `Oracle solution reward: 1.0` for the `fix-git` task and deletes the template Harbor built.",
+          "tags": [
+            "harbor",
+            "terminal-bench",
+            "evals"
+          ],
+          "model": null,
+          "image": "07-rl-and-evals/harbor/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 74.8
+            },
+            "costUsdAtMost": 0.001316,
+            "sandboxes": 2,
+            "date": "2026-12-18"
+          },
+          "output": "Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM\nDeleted template cookbook-13cd3f-fix-git-c953bdd907df\nTask fix-git ran in BlinkVM sandbox h-962faaabee08-b19ab9ebf64a652e\nSetup 58.3 s (with the template build), solution 0.6 s, tests 5.5 s\nOracle solution reward: 1.0",
+          "how": [
+            "Harbor's BlinkVM environment is in review upstream ([harbor-framework/harbor#4890](https://github.com/harbor-framework/harbor/pull/4890)). Until it merges, the script header installs Harbor from that pull request's branch, pinned to commit `dd141fc9`.",
+            "`harbor run -d terminal-bench@2.0 -i fix-git -a oracle -e blinkvm` builds a BlinkVM template from the task's image (about a minute the first time), starts a sandbox from it, applies the task's reference solution, and runs the task's tests. The `oracle` agent calls no model.",
+            "The reward comes from the trial's `result.json`. Harbor keeps templates to reuse; this recipe names them with a fresh `template_prefix` and deletes them with `Template.delete` at the end.",
+            "To grade a real agent, swap `-a oracle` for an agent such as `-a claude-code -m <model>`, and raise `-n` to run many trials at once."
+          ],
+          "next": [
+            {
+              "title": "Run RL rollouts in parallel sandboxes from one warm snapshot",
+              "href": "../parallel-rollouts/"
+            },
+            {
+              "title": "Harbor's documentation",
+              "href": "https://harborframework.com/docs"
+            },
+            {
+              "title": "Build a template with your tools",
+              "href": "../../09-templates/custom-template/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Run and grade a Terminal-Bench task with Harbor on BlinkVM\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/harbor/python\n3. uv run main.py\n4. Done when: it prints `Oracle solution reward: 1.0` for the `fix-git` task and deletes the template Harbor built.\nThen explain how python/main.py works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/07-rl-and-evals/harbor/python\n   uv run main.py\n   ```\n\n   No uv? `pip install blinkvm==1.0.6 'harbor[blinkvm] @ git+https://github.com/blink-new/harbor@dd141fc940bd98e500ceb0739681455dda0d219b' && python main.py`",
+          "kind": "program",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/07-rl-and-evals/harbor",
+          "languages": [
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.12\"\n# dependencies = [\n#   \"blinkvm==1.0.6\",\n#   \"harbor[blinkvm] @ git+https://github.com/blink-new/harbor@dd141fc940bd98e500ceb0739681455dda0d219b\",\n# ]\n# ///\n# Harbor's BlinkVM environment is in review upstream (harbor-framework/harbor#4890), so this installs Harbor from\n# that pull request's branch, pinned to one commit.\nimport json\nimport secrets\nimport subprocess\nimport sys\nimport tempfile\nfrom datetime import datetime\nfrom pathlib import Path\n\nfrom blinkvm import Template\n\nTASK = \"fix-git\"\n# Harbor builds a template from the task's image and names it with this prefix; a fresh one per run lets us delete it.\nprefix = f\"cookbook-{secrets.token_hex(3)}\"\nharbor = Path(sys.executable).parent / \"harbor\"\njobs = Path(tempfile.mkdtemp())\nprint(f\"Running Terminal-Bench 2.0 task {TASK} with Harbor's oracle agent on BlinkVM\")\ntry:\n    run = subprocess.run(\n        [harbor, \"run\", \"-d\", \"terminal-bench@2.0\", \"-i\", TASK, \"-a\", \"oracle\", \"-e\", \"blinkvm\",\n         \"--ek\", f\"template_prefix={prefix}\", \"-n\", \"1\", \"-o\", jobs, \"--job-name\", \"fix-git\", \"-y\", \"-q\"],\n        capture_output=True, text=True,\n    )\n    if run.returncode != 0:\n        sys.exit(f\"harbor run failed:\\n{run.stdout}\\n{run.stderr}\")\nfinally:\n    # Drop this loop to keep the template: the next run of the same task then starts in about 2 s instead of a minute.\n    for t in Template.list():\n        if t.get(\"name\", \"\").startswith(f\"{prefix}-\"):\n            Template.delete(t[\"name\"])\n            print(f\"Deleted template {t['name']}\")\n\nfor trial in (jobs / \"fix-git\").glob(f\"{TASK}__*/result.json\"):\n    r = json.loads(trial.read_text())\n    log = (trial.parent / \"trial.log\").read_text()\n    sandbox = next(line.split()[3] for line in log.splitlines() if line.startswith(\"Started BlinkVM sandbox\"))\n    took = {k: datetime.fromisoformat(r[k][\"finished_at\"]) - datetime.fromisoformat(r[k][\"started_at\"])\n            for k in (\"environment_setup\", \"agent_execution\", \"verifier\")}\n    print(f\"Task {r['task_name']} ran in BlinkVM sandbox {sandbox}\")\n    print(f\"Setup {took['environment_setup'].total_seconds():.1f} s (with the template build), \"\n          f\"solution {took['agent_execution'].total_seconds():.1f} s, tests {took['verifier'].total_seconds():.1f} s\")\n    print(f\"Oracle solution reward: {r['verifier_result']['rewards']['reward']}\")\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "08-persistence",
@@ -2698,7 +2900,198 @@
       "slug": "migrate",
       "title": "Migrate",
       "intro": "Bring code written for another sandbox provider to BlinkVM. Step-by-step guides for each provider are at [blinkvm.dev/docs/migrate](https://blinkvm.dev/docs/migrate/).",
-      "recipes": []
+      "recipes": [
+        {
+          "slug": "from-e2b",
+          "path": "11-migrate/from-e2b",
+          "title": "Run your existing E2B code on BlinkVM by changing two settings",
+          "summary": "Point unchanged E2B SDK code at BlinkVM with two environment variables: it creates a sandbox, runs a command, writes a file, runs code and kills it.",
+          "done": "it prints `Hello from Linux`, the file it wrote, `runCode result: 10100` and `Sandbox killed`.",
+          "tags": [
+            "e2b",
+            "migrate",
+            "code interpreter"
+          ],
+          "model": null,
+          "image": "11-migrate/from-e2b/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "python": 1.7,
+              "typescript": 1.7
+            },
+            "costUsdAtMost": 0.000017,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox 1c4m38wv7kqjd46aoh5ou28f is ready\nHello from Linux\nFile says: written with files.write\nrunCode result: 10100\nSandbox killed",
+          "how": [
+            "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. The E2B SDK then sends every call to BlinkVM; the code does not change.",
+            "`Sandbox.create` starts the `code-interpreter-v1` template; `commands.run`, `files.write`, `files.read`, `runCode` (Python: `run_code`) and `kill` work as they do on E2B, and the kernel keeps `total` between cells.",
+            "Pinned here: `e2b` 2.68.0 and `@e2b/code-interpreter` 2.9.1 (TypeScript), `e2b` 2.68.0 and `e2b-code-interpreter` 2.11.15 (Python).",
+            "Older SDKs: `e2b` Python 2.25.0–2.45.x and JavaScript 2.27.0–2.45.x reject a BlinkVM key before sending anything (set `E2B_VALIDATE_API_KEY=false` on Python 2.30–2.45; upgrade otherwise). Python `e2b-code-interpreter` 2.4.0 and older get 403 from `run_code`; use 2.4.1 or later."
+          ],
+          "next": [
+            {
+              "title": "Keep your framework's E2B integration and run it on BlinkVM",
+              "href": "../framework-e2b-integrations/"
+            },
+            {
+              "title": "Migrate from E2B: what is the same and what differs",
+              "href": "https://blinkvm.dev/docs/migrate/e2b/"
+            },
+            {
+              "title": "Run code in a cloud sandbox with the BlinkVM SDK",
+              "href": "../../01-start-here/hello-sandbox/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Run your existing E2B code on BlinkVM by changing two settings\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/from-e2b/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Hello from Linux`, the file it wrote, `runCode result: 10100` and `Sandbox killed`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **TypeScript** (Node 22.18 or later)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/from-e2b/typescript\n   npm install && node index.ts\n   ```\n\n   **Python** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/from-e2b/python\n   uv run main.py\n   ```\n\n   No uv? `pip install e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`",
+          "kind": "program",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/11-migrate/from-e2b",
+          "languages": [
+            {
+              "id": "typescript",
+              "label": "TypeScript",
+              "dir": "typescript",
+              "run": "npm install && node index.ts",
+              "files": [
+                {
+                  "name": "index.ts",
+                  "code": "// Unchanged E2B code. Only the environment differs: E2B_API_KEY holds a BlinkVM key and E2B_DOMAIN=blinkvm.dev.\nimport { Sandbox } from \"@e2b/code-interpreter\";\n\nconst sbx = await Sandbox.create({ timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const cmd = await sbx.commands.run('echo \"Hello from $(uname -s)\"');\n  console.log(cmd.stdout.trim());\n\n  await sbx.files.write(\"/home/user/notes.txt\", \"written with files.write\");\n  console.log(`File says: ${await sbx.files.read(\"/home/user/notes.txt\")}`);\n\n  await sbx.runCode(\"total = sum(range(101))\");\n  const exec = await sbx.runCode(\"total * 2\");\n  console.log(`runCode result: ${exec.text}`);\n} finally {\n  await sbx.kill();\n  console.log(\"Sandbox killed\");\n}\n"
+                }
+              ]
+            },
+            {
+              "id": "python",
+              "label": "Python",
+              "dir": "python",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"e2b==2.68.0\", \"e2b-code-interpreter==2.11.15\"]\n# ///\n# Unchanged E2B code. Only the environment differs: E2B_API_KEY holds a BlinkVM key and E2B_DOMAIN=blinkvm.dev.\nfrom e2b_code_interpreter import Sandbox\n\nwith Sandbox.create(timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    cmd = sbx.commands.run('echo \"Hello from $(uname -s)\"')\n    print(cmd.stdout.strip())\n\n    sbx.files.write(\"/home/user/notes.txt\", \"written with files.write\")\n    print(f\"File says: {sbx.files.read('/home/user/notes.txt')}\")\n\n    sbx.run_code(\"total = sum(range(101))\")\n    execution = sbx.run_code(\"total * 2\")\n    print(f\"runCode result: {execution.text}\")\nprint(\"Sandbox killed\")\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "framework-e2b-integrations",
+          "path": "11-migrate/framework-e2b-integrations",
+          "title": "Keep your framework's E2B integration and run it on BlinkVM",
+          "summary": "Inspect AI, smolagents, AG2, the OpenAI Agents SDK and NeMo Gym each ship an E2B sandbox integration; two environment variables point it at BlinkVM with no code change.",
+          "done": "each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.",
+          "tags": [
+            "e2b",
+            "migrate",
+            "inspect ai",
+            "smolagents"
+          ],
+          "model": null,
+          "image": "11-migrate/framework-e2b-integrations/assets/output.svg",
+          "imageAlt": null,
+          "measured": {
+            "runSeconds": {
+              "ag2": 2.4,
+              "nemo-gym": 2.9,
+              "openai-agents": 3.3,
+              "python": 6.6,
+              "smolagents": 2.9
+            },
+            "costUsdAtMost": 0.000036,
+            "sandboxes": 1,
+            "date": "2026-12-18"
+          },
+          "output": "Sandbox printed: 42\nEval status: success, accuracy 1.0",
+          "how": [
+            "Set `E2B_API_KEY` to your BlinkVM sandbox key and `E2B_DOMAIN=blinkvm.dev`. Each framework's E2B integration then creates its sandboxes on BlinkVM, with the framework code unchanged.",
+            "Inspect AI runs a task with `sandbox=\"e2b\"` from `inspect-sandboxes` and the built-in `mockllm/model`. smolagents runs a `CodeAgent` with `executor_type=\"e2b\"` and a scripted model. AG2 runs code through `E2BEnvironment` and `CodeAdapter`, what its `SandboxCodeTool` calls.",
+            "The OpenAI Agents SDK's `E2BSandboxClient` makes the session a `SandboxAgent` works in, and NeMo Gym's `E2BProvider` is the provider its YAML config selects.",
+            "Two version pins matter. `openai-agents[e2b]` pins `e2b` 2.31.0, which rejects a BlinkVM key before sending it, so that tab sets `E2B_VALIDATE_API_KEY=false`. NeMo Gym 0.7.0 works with `e2b` up to 2.52.1 and needs Python 3.13.14 or later, below 3.14."
+          ],
+          "next": [
+            {
+              "title": "Run your existing E2B code on BlinkVM by changing two settings",
+              "href": "../from-e2b/"
+            },
+            {
+              "title": "Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool with the BlinkVM SDK",
+              "href": "../../06-frameworks/python-agent-frameworks/"
+            },
+            {
+              "title": "Migrate from E2B",
+              "href": "https://blinkvm.dev/docs/migrate/e2b/"
+            }
+          ],
+          "prompt": "Run the BlinkVM cookbook recipe \"Keep your framework's E2B integration and run it on BlinkVM\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/inspect-ai\n3. uv run main.py\n4. Done when: each tab prints the result its sandbox step computed, such as `Agent answer from the sandbox: 3628810` for smolagents.\nThen explain how inspect-ai/main.py works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Run it:\n\n   **Inspect AI** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/inspect-ai\n   uv run main.py\n   ```\n\n   No uv? `pip install inspect-ai==0.3.298 inspect-sandboxes==0.6.2 e2b==2.68.0 && python main.py`\n\n   **smolagents** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/smolagents\n   uv run main.py\n   ```\n\n   No uv? `pip install 'smolagents[e2b]==1.26.1' e2b==2.68.0 e2b-code-interpreter==2.11.15 && python main.py`\n\n   **AG2** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/ag2\n   uv run main.py\n   ```\n\n   No uv? `pip install ag2==1.4.3 e2b==2.68.0 && python main.py`\n\n   **OpenAI Agents** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/openai-agents\n   uv run main.py\n   ```\n\n   No uv? `pip install 'openai-agents[e2b]==0.27.0' && python main.py`\n\n   **NeMo Gym** (uv)\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/nemo-gym\n   uv run main.py\n   ```\n\n   No uv? `pip install 'nemo-gym[sandbox]==0.7.0' e2b==2.52.1 && python main.py`",
+          "kind": "program",
+          "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/11-migrate/framework-e2b-integrations",
+          "languages": [
+            {
+              "id": "python",
+              "label": "Inspect AI",
+              "dir": "inspect-ai",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.12\"\n# dependencies = [\"inspect-ai==0.3.298\", \"inspect-sandboxes==0.6.2\", \"e2b==2.68.0\"]\n# ///\n# Inspect AI's sandbox=\"e2b\" (from inspect-sandboxes), unchanged. E2B_API_KEY holds a BlinkVM key and\n# E2B_DOMAIN=blinkvm.dev. The built-in mockllm model stands in for a real one, so no model key is needed.\nimport tempfile\n\nfrom inspect_ai import Task, eval\nfrom inspect_ai.dataset import Sample\nfrom inspect_ai.scorer import includes\nfrom inspect_ai.solver import solver\nfrom inspect_ai.util import sandbox\n\n\n@solver\ndef run_in_sandbox():\n    async def solve(state, generate):\n        await sandbox().write_file(\"answer.py\", \"print(6 * 7)\")\n        result = await sandbox().exec([\"python3\", \"answer.py\"])\n        state.output.completion = result.stdout\n        return state\n\n    return solve\n\n\ntask = Task(dataset=[Sample(input=\"What is 6 * 7?\", target=\"42\")], solver=run_in_sandbox(), scorer=includes(), sandbox=\"e2b\")\n[log] = eval(task, model=\"mockllm/model\", log_dir=tempfile.mkdtemp(), display=\"none\")\nprint(f\"Sandbox printed: {log.samples[0].output.completion.strip()}\")\nprint(f\"Eval status: {log.status}, accuracy {log.results.scores[0].metrics['accuracy'].value}\")\n"
+                }
+              ]
+            },
+            {
+              "id": "smolagents",
+              "label": "smolagents",
+              "dir": "smolagents",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"smolagents[e2b]==1.26.1\", \"e2b==2.68.0\", \"e2b-code-interpreter==2.11.15\"]\n# ///\n# smolagents' own E2B executor, unchanged. E2B_API_KEY holds a BlinkVM key and E2B_DOMAIN=blinkvm.dev.\nfrom smolagents import CodeAgent\nfrom smolagents.models import ChatMessage, Model\n\nACTION = \"\"\"Thought: compute it in the sandbox.\n<code>\nimport math\nn = math.factorial(10) + sum(range(5))\nprint(\"computed\", n)\nfinal_answer(n)\n</code>\"\"\"\n\n\n# A stand-in model that always answers with the code above, so this runs with no model key.\nclass ScriptedModel(Model):\n    def generate(self, messages, stop_sequences=None, response_format=None, tools_to_call_from=None, **kwargs):\n        return ChatMessage(role=\"assistant\", content=ACTION)\n\n\nagent = CodeAgent(tools=[], model=ScriptedModel(model_id=\"scripted\"), executor_type=\"e2b\", max_steps=2, verbosity_level=-1)\ntry:\n    sbx = agent.python_executor.sandbox\n    print(f\"smolagents started sandbox {sbx.sandbox_id} at {sbx.connection_config.api_url}\")\n    answer = agent.run(\"What is 10! + sum(range(5))?\")\n    print(f\"Agent answer from the sandbox: {answer}\")\nfinally:\n    agent.cleanup()\n    print(\"Sandbox killed\")\n"
+                }
+              ]
+            },
+            {
+              "id": "ag2",
+              "label": "AG2",
+              "dir": "ag2",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.11\"\n# dependencies = [\"ag2==1.4.3\", \"e2b==2.68.0\"]\n# ///\n# AG2's own E2B environment, unchanged. E2B_API_KEY holds a BlinkVM key and E2B_DOMAIN=blinkvm.dev.\nimport asyncio\n\nfrom ag2.extensions.e2b import E2BEnvironment\nfrom ag2.tools import SandboxCodeTool\nfrom ag2.tools.sandbox.adapter.code import CodeAdapter\n\n\nasync def main():\n    env = E2BEnvironment(sandbox_timeout=300)\n    try:\n        # What an agent's SandboxCodeTool runs: CodeAdapter over the E2B environment.\n        SandboxCodeTool(env, languages=(\"python\", \"bash\"))\n        code = CodeAdapter(env, languages=(\"python\", \"bash\"))\n        py = await code.run(\"import math; print(math.factorial(10) + sum(range(5)))\", \"python\")\n        async with env.open() as sbx:\n            print(f\"AG2 started sandbox {sbx.sandbox_id} at {sbx._sandbox.connection_config.api_url}\")\n        print(f\"Python printed: {py.output.strip()}\")\n        sh = await code.run(\"echo $((6 * 7)) > answer.txt && cat answer.txt\", \"bash\")\n        print(f\"Bash printed: {sh.output.strip()}\")\n    finally:\n        await env.aclose()\n        print(\"Sandbox killed\")\n\n\nasyncio.run(main())\n"
+                }
+              ]
+            },
+            {
+              "id": "openai-agents",
+              "label": "OpenAI Agents",
+              "dir": "openai-agents",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"openai-agents[e2b]==0.27.0\"]\n# ///\n# The OpenAI Agents SDK's own E2B sandbox client, unchanged. E2B_API_KEY holds a BlinkVM key, E2B_DOMAIN=blinkvm.dev,\n# and E2B_VALIDATE_API_KEY=false because openai-agents[e2b] pins e2b 2.31.0, which checks the key's format locally.\nimport asyncio\nimport io\nfrom pathlib import Path\n\nfrom agents.extensions.sandbox.e2b import E2BSandboxClient, E2BSandboxClientOptions\nfrom agents.sandbox.manifest import Manifest\n\n\nasync def main():\n    client = E2BSandboxClient()\n    # The session a SandboxAgent works in when a run uses RunConfig(sandbox=SandboxRunConfig(client=client)).\n    session = await client.create(options=E2BSandboxClientOptions(sandbox_type=\"e2b\", timeout=300), manifest=Manifest())\n    await session.start()\n    try:\n        print(f\"OpenAI Agents started sandbox {session._inner.sandbox_id}\")\n        result = await session.exec(\"echo $((6 * 7))\")\n        print(f\"Shell printed: {result.stdout.decode().strip()}\")\n        await session.write(Path(\"notes/answer.txt\"), io.BytesIO(b\"written by the agent's sandbox\"))\n        print(f\"File says: {(await session.read(Path('notes/answer.txt'))).read().decode()}\")\n    finally:\n        await session.shutdown()\n        print(\"Sandbox killed\")\n\n\nasyncio.run(main())\n"
+                }
+              ]
+            },
+            {
+              "id": "nemo-gym",
+              "label": "NeMo Gym",
+              "dir": "nemo-gym",
+              "run": "uv run main.py",
+              "files": [
+                {
+                  "name": "main.py",
+                  "code": "# /// script\n# requires-python = \">=3.13.14,<3.14\"\n# dependencies = [\"nemo-gym[sandbox]==0.7.0\", \"e2b==2.52.1\"]\n# ///\n# NeMo Gym's own E2B sandbox provider, unchanged. E2B_API_KEY holds a BlinkVM key and E2B_DOMAIN=blinkvm.dev.\n# e2b 2.52.1 is the newest release NeMo Gym 0.7.0's transport hook accepts; 2.53.1 and later fail at create.\nimport asyncio\nimport logging\n\nfrom nemo_gym.sandbox.providers.base import SandboxSpec\nfrom nemo_gym.sandbox.providers.e2b import E2BProvider\n\n\nasync def main():\n    for name in (\"httpx\", \"nemo_gym\"):\n        logging.getLogger(name).setLevel(logging.WARNING)  # NeMo Gym's logging setup prints every request\n    # The same settings NeMo Gym reads from its e2b.yaml config; the connection falls back to the E2B_* variables.\n    provider = E2BProvider(create={\"template\": \"base\", \"timeout_s\": 300})\n    handle = await provider.create(SandboxSpec(ttl_s=300))\n    try:\n        print(f\"NeMo Gym started sandbox {handle.sandbox_id}\")\n        result = await provider.exec(handle, \"echo $((6 * 7))\", timeout_s=60)\n        print(f\"Shell printed: {result.stdout.strip()}\")\n        await provider.write_file(handle, \"/home/user/reward.txt\", \"1.0\")\n        print(f\"File says: {(await provider.read_file(handle, '/home/user/reward.txt')).decode()}\")\n    finally:\n        await provider.close(handle)\n        await provider.aclose()\n        print(\"Sandbox killed\")\n\n\nasyncio.run(main())\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

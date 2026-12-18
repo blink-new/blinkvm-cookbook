@@ -28,6 +28,8 @@ Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a Blin
    uv run main.py
    ```
 
+   No uv? `pip install blinkvm==1.0.6 'harbor[blinkvm] @ git+https://github.com/blink-new/harbor@dd141fc940bd98e500ceb0739681455dda0d219b' && python main.py`
+
 ## The code
 
 ### Python: `python/main.py`
@@ -122,4 +124,4 @@ Then explain how python/main.py works and how I would use it in my project.
 
 </details>
 
-<sub>Every recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>This recipe runs against production BlinkVM on every pull request and push ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
