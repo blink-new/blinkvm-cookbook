@@ -55,10 +55,10 @@
   "imageAlt": "Step chart of rollouts finished over time: 24 rollouts, 8 sandboxes at a time, all finished in about 10 seconds",
   "measured": {
     "runSeconds": {
-      "python": 21,
-      "typescript": 18.5
+      "python": 20.2,
+      "typescript": 18
     },
-    "costUsdAtMost": 0.003609,
+    "costUsdAtMost": 0.003566,
     "sandboxes": 25,
     "date": "2026-12-18"
   }

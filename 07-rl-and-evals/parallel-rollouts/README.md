@@ -133,7 +133,7 @@ async def paced(call):
 async def main():
     started = time.perf_counter()
     start_ms, rewards, finished, failed, left_behind = [], [], [], [], []  # left_behind: deletes not confirmed
-    assigned, sandbox_seconds, wall, snapshot = 0, 0.0, 0.0, None
+    assigned, sandbox_seconds, wall, snapshot, stopping = 0, 0.0, 0.0, None, False
 
     async def kill(sbx):
         try:
@@ -142,7 +142,7 @@ async def main():
             left_behind.append(f"sandbox {sbx.sandbox_id} ({e})")
 
     async def rollout(i):
-        nonlocal sandbox_seconds
+        nonlocal sandbox_seconds, stopping
         # One key for every try of this create: if a try's answer was lost after the sandbox was made, the next try
         # gets that same sandbox back instead of making a second one.
         key = str(uuid.uuid4())
@@ -164,6 +164,9 @@ async def main():
                 exit_code, stdout = e.exit_code, e.stdout
             rewards.append(reward(exit_code, stdout))
             finished.append(time.perf_counter() - begin)
+        except BaseException:
+            stopping = True  # no new rollout starts from here, even while this one's delete still waits out a 429
+            raise
         finally:
             await kill(sbx)
             sandbox_seconds += time.perf_counter() - t0
@@ -171,7 +174,7 @@ async def main():
     async def worker():
         # After any failure no worker takes a new rollout; the ones running finish and clean up.
         nonlocal assigned
-        while assigned < ROLLOUTS and not failed and not left_behind:
+        while assigned < ROLLOUTS and not stopping and not failed and not left_behind:
             i, assigned = assigned, assigned + 1
             try:
                 await rollout(i)
@@ -243,11 +246,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Warm sandbox h-b4d442872c61-0a90e7875c3fa0d2 saved as a snapshot in 7.6 s
-Rollouts: 24 finished, 0 failed, in 11.7 s (2.0 rollouts/s, 8 at a time)
+Warm sandbox h-fe73c71d4011-389bfd10fd4c9d12 saved as a snapshot in 7.2 s
+Rollouts: 24 finished, 0 failed, in 11.5 s (2.1 rollouts/s, 8 at a time)
 Mean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)
-Start from snapshot p50: 1533 ms, p95: 1922 ms
-Sandbox cost: $0.0009 for 58 sandbox-seconds
+Start from snapshot p50: 1450 ms, p95: 1703 ms
+Sandbox cost: $0.0009 for 57 sandbox-seconds
 Saved rollouts.png
 ```
 
