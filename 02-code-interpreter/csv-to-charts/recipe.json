@@ -52,10 +52,10 @@
   "imageAlt": "A line chart of 36 months of made-up sales: online in blue rises past in-store in grey in April 2025, marked with a dashed line",
   "measured": {
     "runSeconds": {
-      "python": 4.5,
-      "typescript": 4.6
+      "python": 1.5,
+      "typescript": 5.9
     },
-    "costUsdAtMost": 0.000071,
+    "costUsdAtMost": 0.000092,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

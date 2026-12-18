@@ -189,7 +189,7 @@ Also in this recipe: [`form_app.py`](form_app.py).
 ## What you'll see
 
 ```text
-Sandbox h-ccedbe231a4c-6910a9487d0c75d1 is ready
+Sandbox h-f1f4f3d671c1-def0ba55652f5abc is ready
 Chrome shows a sign-up form on a 1024x768 desktop
 Claude: screenshot {}
 Claude: left_click {"coordinate":[520,201]}
@@ -201,7 +201,7 @@ Claude: screenshot {}
 Claude: left_click {"coordinate":[520,493]}
 Claude: screenshot {}
 Claude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says "Thanks, Ada Lovelace!"
-Saved 4 screenshots in screenshots/2026-12-18T10-07-48/
+Saved 4 screenshots in screenshots/2026-12-18T10-27-44/
 Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)
 ```
 

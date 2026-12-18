@@ -60,7 +60,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-e0ade5eb6150-2603fdf792430ab2 started in 0.28 s
+Sandbox h-a249d984c2f5-8fd3ebc7e1c14b8b started in 0.49 s
 Linux 6.18.67 x86_64
 Python 3.12.16
 Hello from BlinkVM

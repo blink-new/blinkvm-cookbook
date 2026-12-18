@@ -8,7 +8,7 @@ Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 6 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the desktop up for you to watch and use until you press Enter, or for 5 minutes, when the sandbox deletes itself; that sandbox costs $0.0576 an hour while it waits.
 
@@ -97,10 +97,10 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-a249d984c2f5-2eb236d9e7c44806 is ready
+Sandbox h-b4d442872c61-aac4731a41156d79 is ready
 Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080
 The preview URL serves noVNC: HTTP 200, page title "noVNC"
-noVNC is served at https://6080-h-a249d984c2f5-2eb236d9e7c44806.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
+noVNC is served at https://6080-h-b4d442872c61-aac4731a41156d79.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
 Sandbox deleted
 ```
 

@@ -129,7 +129,7 @@ The other variants:
 ## What you'll see
 
 ```text
-Sandbox h-5a6e12405df8-ec2464fdce0f43b0 is ready
+Sandbox h-f1f4f3d671c1-7c81048270a93cbb is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 Running claude -p "$TASK" --model claude-opus-5-5 --dangerously-skip-permissions

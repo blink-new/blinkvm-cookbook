@@ -73,7 +73,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-e0ade5eb6150-f0e0c037f0368a20 is ready
+Sandbox h-962faaabee08-f0e0c02428e414e0 is ready
 Sandbox prints: 13
 Agent: Order 13 more notebooks to reach 40.
 ```

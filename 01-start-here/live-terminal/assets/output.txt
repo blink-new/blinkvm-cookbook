@@ -1,4 +1,4 @@
-Sandbox h-a249d984c2f5-62f84016d1d575d5 is ready
+Sandbox h-e0ade5eb6150-491506d046b8f0bc is ready
 Initial size: 24 80
 Started in: /home/user
 Now in: /home/user/session

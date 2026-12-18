@@ -116,7 +116,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-a89d9e2ff1d1-aef3410019a3cf2b is ready
+Sandbox h-685c32e59929-7b63b716c2dc015d is ready
 Wrote orders.parquet: 6.5 MB
 north   285,715 orders  $ 15,712,920.83  average $55.00
 east    285,714 orders  $ 15,712,786.68  average $54.99

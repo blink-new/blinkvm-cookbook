@@ -8,7 +8,7 @@ Run Terminal-Bench 2.0's fix-git task with Harbor's reference solution in a Blin
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 80 s | under $0.002 | Python | a BlinkVM key |
+| about 75 s | under $0.002 | Python | a BlinkVM key |
 
 ## Run it
 
@@ -134,8 +134,8 @@ class RecordingBlinkVMEnvironment(BlinkVMEnvironment):
 ```text
 Running Terminal-Bench 2.0 task fix-git with Harbor's oracle agent on BlinkVM
 Deleted template harbor-fix-git-c953bdd907df, which this run built
-Task fix-git ran in BlinkVM sandbox h-ccedbe231a4c-2623225db471f80b
-Setup 62.3 s, solution 0.6 s, tests 5.3 s
+Task fix-git ran in BlinkVM sandbox h-ccedbe231a4c-721b757e4cdfa382
+Setup 60.6 s, solution 0.6 s, tests 5.8 s
 Oracle solution reward: 1.0
 ```
 

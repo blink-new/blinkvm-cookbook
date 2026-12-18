@@ -71,7 +71,7 @@
     "runSeconds": {
       "typescript": 10.6
     },
-    "costUsdAtMost": 0.000309,
+    "costUsdAtMost": 0.000313,
     "sandboxes": 2,
     "date": "2026-12-18"
   }

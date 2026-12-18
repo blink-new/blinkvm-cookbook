@@ -8,7 +8,7 @@ Give a sandbox an API key as a secret rule: requests to the allowed host are aut
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 2 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -84,7 +84,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-a249d984c2f5-69363349f8a267c3 is ready
+Sandbox h-ccedbe231a4c-aa80b8b73058f47f is ready
 Inside the sandbox, BLINKVM_KEY is a placeholder: blink_sec_...
 The sandbox called the BlinkVM API with no key and read its own status: running
 Sending the placeholder to example.com: HTTP 403

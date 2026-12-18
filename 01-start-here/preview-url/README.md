@@ -73,10 +73,10 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-e0ade5eb6150-39d181bcabe87fdb is ready
-Preview host: 3000-h-e0ade5eb6150-39d181bcabe87fdb.blinkvm.dev
+Sandbox h-e0ade5eb6150-da65220f2f5568f7 is ready
+Preview host: 3000-h-e0ade5eb6150-da65220f2f5568f7.blinkvm.dev
 HTTP 200 — Hello from port 3000
-Link expires: 2026-12-18T09:58:31.000Z
+Link expires: 2026-12-18T10:27:44.000Z
 ```
 
 ## How it works

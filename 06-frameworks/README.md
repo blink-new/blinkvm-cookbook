@@ -4,7 +4,7 @@ Give agents built with the OpenAI Agents SDK, LangChain, the AI SDK, Mastra, Cre
 
 | Recipe | What you get | Languages | Runs in |
 | --- | --- | --- | --- |
-| [Give an OpenAI Agents SDK agent a sandbox tool](openai-agents/) | Ask an agent to calculate net sales from a CSV file that only its Python tool can read inside a BlinkVM sandbox. | Python, TypeScript | about 4 s with the fixed model reply |
+| [Give an OpenAI Agents SDK agent a sandbox tool](openai-agents/) | Ask an agent to calculate net sales from a CSV file that only its Python tool can read inside a BlinkVM sandbox. | Python, TypeScript | about 2 s with the fixed model reply |
 | [Give an AI SDK agent a sandbox tool](vercel-ai-sdk/) | Use Vercel AI SDK 7 to run two Python cells in one sandbox and compare the average request time before and after removing the slowest request. | TypeScript | about 1 s with the fixed model reply |
 | [Give a LangChain or LangGraph agent a Python sandbox](langchain/) | Have a LangChain agent read a JSON inventory file and calculate how many notebooks to order, using a Python tool or the Deep Agents sandbox backend. | Python, TypeScript | about 3 s with the fixed model reply |
 | [Give a Mastra agent a BlinkVM workspace](mastra/) | Have a Mastra agent count HTTP responses by status code in a sandbox, then read the report it saved before deleting the workspace. | TypeScript | about 2 s with the fixed model reply |

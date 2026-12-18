@@ -153,11 +153,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Warm sandbox h-685c32e59929-3e4c8546b5da4e19 saved as a snapshot in 8.9 s
-Rollouts: 24 finished, 0 failed, in 11.2 s (2.2 rollouts/s, 8 at a time)
+Warm sandbox h-29c989dd0335-068b8ab3170cd8e4 saved as a snapshot in 6.8 s
+Rollouts: 24 finished, 0 failed, in 10.7 s (2.2 rollouts/s, 8 at a time)
 Mean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)
-Start from snapshot p50: 1442 ms, p95: 1944 ms
-Sandbox cost: $0.0014 for 86 sandbox-seconds
+Start from snapshot p50: 1310 ms, p95: 1816 ms
+Sandbox cost: $0.0013 for 82 sandbox-seconds
 Saved rollouts.png
 ```
 

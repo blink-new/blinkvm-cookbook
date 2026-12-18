@@ -1,7 +1,7 @@
-Sandbox h-ccedbe231a4c-d76e1b2b8232de1d is ready
-Browser sandbox h-a1008e7c91e9-b554edf058a03f8d is ready
+Sandbox h-f1f4f3d671c1-e4647a713b6e2b42 is ready
+Browser sandbox h-e0ade5eb6150-779c1c4ae85ac1da is ready
 Browser read: Tip calculator
 3 people: $38.40
 4 people: $28.80
 Claude: Changing People from 3 to 4 reduced the cost per person from $38.40 to $28.80.
-Preview host: 5173-h-ccedbe231a4c-d76e1b2b8232de1d.blinkvm.dev
+Preview host: 5173-h-f1f4f3d671c1-e4647a713b6e2b42.blinkvm.dev

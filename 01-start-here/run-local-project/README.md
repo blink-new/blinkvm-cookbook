@@ -8,7 +8,7 @@ Upload a small Python package, watch each pytest result arrive and save the JUni
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -70,7 +70,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-e0ade5eb6150-a0f7848b94946516 is ready
+Sandbox h-a249d984c2f5-9ab2546992665010 is ready
 ============================= test session starts ==============================
 platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3
 cachedir: .pytest_cache
@@ -84,7 +84,7 @@ test_slug.py::test_punctuation PASSED                                    [ 80%]
 test_slug.py::test_mixed_case PASSED                                     [100%]
 
 --------------------- generated xml file: /work/report.xml ---------------------
-============================== 5 passed in 0.01s ===============================
+============================== 5 passed in 0.03s ===============================
 Saved report.xml locally (5 tests)
 ```
 

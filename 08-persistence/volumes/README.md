@@ -93,12 +93,12 @@ The other variant:
 ## What you'll see
 
 ```text
-Writer sandbox sbx_vpb3abdq4z2j
+Writer sandbox sbx_zls3r2gklb5q
 Wrote epoch=12
 Writer deleted
-Reader sandbox sbx_6ephffumywcf
+Reader sandbox sbx_33of6w5646aw
 Read /data/checkpoint.txt: epoch=12
-Volume vol-3b83b75231fa deleted
+Volume vol-a0ed0a029850 deleted
 ```
 
 ## How it works

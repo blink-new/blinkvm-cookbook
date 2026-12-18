@@ -59,7 +59,7 @@
   },
   "measured": {
     "runSeconds": {
-      "typescript": 1.2
+      "typescript": 1.1
     },
     "costUsdAtMost": 0.000016,
     "sandboxes": 1,

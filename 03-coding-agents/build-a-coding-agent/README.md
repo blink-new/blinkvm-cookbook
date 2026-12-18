@@ -130,7 +130,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-e0ade5eb6150-785c131d70871e6a is ready
+Sandbox h-685c32e59929-323dd4b6811d6d6a is ready
 Uploaded 3 files to /home/user/repo
 Tests before: 1 passed, 1 failed
 > read_file slugify.test.js

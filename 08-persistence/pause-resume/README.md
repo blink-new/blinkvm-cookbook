@@ -94,11 +94,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox h-a249d984c2f5-c9d76a157822e02a is ready
-Before pause (PID 659): counter = 40
-After reconnect (PID 659): counter = 41
+Sandbox h-f1f4f3d671c1-3f1a1a246c2adf66 is ready
+Before pause (PID 658): counter = 40
+After reconnect (PID 658): counter = 41
 After timeout: paused
-After second reconnect (PID 659): counter = 42
+After second reconnect (PID 658): counter = 42
 ```
 
 ## How it works

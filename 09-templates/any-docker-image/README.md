@@ -60,7 +60,7 @@ The other variant:
 ## What you'll see
 
 ```text
-Sandbox sbx_wwwfy5sogsp7 created from ubuntu:24.04 in 21.28 s
+Sandbox sbx_litthclz5hbw created from ubuntu:24.04 in 22.48 s
 Ubuntu 24.04.5 LTS
 Architecture: amd64
 ```

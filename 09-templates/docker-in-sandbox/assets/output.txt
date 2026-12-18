@@ -1,4 +1,4 @@
-Sandbox h-29c989dd0335-44883ca86cd5dd3f is ready
+Sandbox h-6facc05f3187-bd79583930e92766 is ready
 Hello from BusyBox
 Hello from my image
 greeting demo:v1 Exited (0) Less than a second ago
