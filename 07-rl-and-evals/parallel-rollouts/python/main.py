@@ -101,6 +101,9 @@ async def main():
     plt.tight_layout()
     plt.savefig("rollouts.png")
     print("Saved rollouts.png")
+    if failed:
+        unstarted = ROLLOUTS - len(rewards) - len(failed)
+        raise SystemExit(f"{len(failed)} rollout(s) failed and {unstarted} never started; everything is cleaned up.")
 
 
 asyncio.run(main())

@@ -138,6 +138,9 @@ async def main():
     plt.tight_layout()
     plt.savefig("rollouts.png")
     print("Saved rollouts.png")
+    if failed:
+        unstarted = ROLLOUTS - len(rewards) - len(failed)
+        raise SystemExit(f"{len(failed)} rollout(s) failed and {unstarted} never started; everything is cleaned up.")
 
 
 asyncio.run(main())
@@ -244,6 +247,11 @@ const counts = ["1.0", "0.5", "0.25", "0.0"].map((r) => `${rewards.filter((x) =>
 console.log(`Mean reward: ${mean.toFixed(4)} (${counts.join(", ")})`);
 console.log(`Start from snapshot p50: ${pct(50).toFixed(0)} ms, p95: ${pct(95).toFixed(0)} ms`);
 console.log(cost);
+if (failed.length) {
+  const unstarted = ROLLOUTS - rewards.length - failed.length;
+  console.error(`${failed.length} rollout(s) failed and ${unstarted} never started; everything is cleaned up.`);
+  process.exit(1);
+}
 ```
 
 </details>
@@ -251,11 +259,11 @@ console.log(cost);
 ## What you'll see
 
 ```text
-Warm sandbox h-f1f4f3d671c1-451b474cf022398b saved as a snapshot in 6.7 s
-Rollouts: 24 finished, 0 failed, in 10.3 s (2.3 rollouts/s, 8 at a time)
+Warm sandbox h-685c32e59929-3e4c8546b5da4e19 saved as a snapshot in 8.9 s
+Rollouts: 24 finished, 0 failed, in 11.2 s (2.2 rollouts/s, 8 at a time)
 Mean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)
-Start from snapshot p50: 1400 ms, p95: 1636 ms
-Sandbox cost: $0.0013 for 81 sandbox-seconds
+Start from snapshot p50: 1442 ms, p95: 1944 ms
+Sandbox cost: $0.0014 for 86 sandbox-seconds
 Saved rollouts.png
 ```
 
@@ -264,7 +272,7 @@ Saved rollouts.png
 - One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.
 - Each rollout calls `AsyncSandbox.create` (TypeScript: `Sandbox.create`) with `snapshot` set, writes its candidate with `files.write`, runs pytest with `commands.run`, and kills the sandbox. The reward is the share of the 4 tests that pass. The snapshot is deleted at the end.
 - `ROLLOUTS` and `CONCURRENCY` set the run size: 24 rollouts, 8 at a time, unless you set them. For 1,000 rollouts, 100 at a time: `ROLLOUTS=1000 CONCURRENCY=100 uv run main.py` (your team's sandbox limit must allow 100 running at once).
-- After any failure no new rollout starts; the running ones finish and delete their sandboxes before the snapshot is deleted, and the failure is printed. Cost counts each sandbox from its create call to its kill, at the 2 vCPU, 2 GiB list price. The Python version also saves `rollouts.png`.
+- After any failure no new rollout starts; the running ones finish and delete their sandboxes before the snapshot is deleted, and the run exits non-zero with the failure count. Cost counts each sandbox from its create call to its kill, at the 2 vCPU, 2 GiB list price. The Python version also saves `rollouts.png`.
 
 ## Next steps
 
