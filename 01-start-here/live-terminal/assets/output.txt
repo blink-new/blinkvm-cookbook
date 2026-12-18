@@ -1,0 +1,6 @@
+Sandbox h-d23eb912a0d2-7a4fb78f786fea0a is ready
+Initial size: 24 80
+Started in: /home/user
+Now in: /home/user/session
+New size: 40 120
+Shell exited with code 0

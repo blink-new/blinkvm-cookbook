@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="176" viewBox="0 0 560 176" role="img" aria-label="docker-in-sandbox · TypeScript">
+  <style>
+    text { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #d6dde6; }
+    .hl { fill: #7ee2a8; } .cmd { fill: #8fc3ff; } .title { font-size: 12px; fill: #8b96a5; }
+  </style>
+  <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
+  <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
+  <text x="280" y="24" text-anchor="middle" class="title">docker-in-sandbox · TypeScript</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-065f937bf707-1d42c32e9585f427 is ready</text>
+  <text x="24" y="84" xml:space="preserve">Hello from BusyBox</text>
+  <text x="24" y="104" xml:space="preserve">Hello from my image</text>
+  <text x="24" y="124" xml:space="preserve">greeting demo:v1 Exited (0) Less than a second ago</text>
+  <text x="24" y="144" xml:space="preserve">base busybox:1.37.0 Exited (0) 1 second ago</text>
+</svg>

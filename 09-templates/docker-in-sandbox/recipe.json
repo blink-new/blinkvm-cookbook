@@ -1,0 +1,54 @@
+{
+  "title": "Run Docker containers inside a sandbox",
+  "summary": "Run BusyBox, build a second image from a Dockerfile and check the exit status of both containers before removing them.",
+  "done": "the image prints `Hello from my image` and `docker ps -a` shows both `base` and `greeting` as `Exited (0)`.",
+  "order": 3,
+  "tags": [
+    "docker",
+    "containers",
+    "dockerfile"
+  ],
+  "serial": true,
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Hello from BusyBox$",
+    "^Hello from my image$",
+    "^base busybox:1\\.37\\.0 Exited \\(0\\)",
+    "^greeting demo:v1 Exited \\(0\\)"
+  ],
+  "how": [
+    "`Sandbox.create` starts the `docker` template with its daemon running. A team’s first start can take a minute. If it returns HTTP 503, wait and retry.",
+    "`commands.run` starts BusyBox. `files.write` puts a Dockerfile and a message in a separate directory so the build sees only those files.",
+    "`docker build` copies the message into the image. `docker run` starts a container that reads it back.",
+    "`docker ps -a` includes stopped containers. Check both exit codes before removing the containers and image. Deleting the sandbox also removes its Docker data."
+  ],
+  "next": [
+    {
+      "title": "Start a sandbox from any public Docker image",
+      "href": "../any-docker-image/"
+    },
+    {
+      "title": "Browse ready-made templates",
+      "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/"
+    }
+  ],
+  "model": null,
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 4.3,
+      "typescript": 3.9
+    },
+    "costUsdAtMost": 0.000067,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}
