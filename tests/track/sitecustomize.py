@@ -16,11 +16,13 @@ _API_HOST = urlparse(os.environ.get("BLINK_SANDBOX_URL") or os.environ.get("BLIN
 _started = [None]  # when the current create call began, so cost counts a slow create's time
 
 
-def _record(kind, ident, created=False):
+def _record(kind, ident, created=False, build_sandbox_id=None):
     if not _FILE or not isinstance(ident, str) or not ident:
         return
     now = int(time.time() * 1000)
     line = {"kind": kind, "id": ident, "created": created, "pid": os.getpid(), "at": now, "started": _started[0] or now}
+    if build_sandbox_id:
+        line["buildSandboxId"] = build_sandbox_id
     try:
         with open(_FILE, "a", encoding="utf-8") as f:
             f.write(json.dumps(line) + "\n")
@@ -41,15 +43,17 @@ def _record_answer(method, host, path, status, body):
                 return v
         return None
 
-    if method == "POST" and (re.fullmatch(r"(/v1)?/sandboxes", path) or re.fullmatch(r"/v1/sandboxes/[^/]+/fork", path)):
+    # The native API (/v1/...) and the compatible API (/sandboxes, /v2/sandboxes, /templates).
+    if method == "POST" and (re.fullmatch(r"(/v[12])?/sandboxes", path) or re.fullmatch(r"/v1/sandboxes/[^/]+/fork", path)):
         _record("sandbox", pick("id", "sandboxId", "sandboxID", "sandbox_id"), True)
         for s in body.get("sandboxes") or []:
             if isinstance(s, dict):
                 _record("sandbox", s.get("id") or s.get("sandboxId"), True)
     elif method == "POST" and re.fullmatch(r"/v1/sandboxes/[^/]+/snapshots?", path):
         _record("snapshot", pick("name", "snapshotId", "id"), is_new)
-    elif method == "POST" and re.fullmatch(r"(/v1)?/templates", path):
-        _record("template", pick("templateId", "templateID", "id", "name"), is_new)
+    elif method == "POST" and re.fullmatch(r"(/v[123])?/templates", path):
+        # 202 means a build started: a new template or a rebuild. The runner proves which from its createdAt.
+        _record("template", pick("name", "templateId", "templateID", "id"), is_new, pick("buildSandboxId"))
         _record("sandbox", pick("buildSandboxId"), True)
     elif method == "POST" and re.fullmatch(r"/v1/volumes", path):
         _record("volume", pick("name", "id", "volumeId"), is_new)  # volumes are deleted by name

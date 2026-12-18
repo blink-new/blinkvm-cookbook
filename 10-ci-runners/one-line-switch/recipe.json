@@ -43,7 +43,7 @@
         "test/slugify.test.js"
       ],
       "needs": "a GitHub repository",
-      "run": "uv run --quiet ../../../tests/check_workflow.py .github/workflows/ci.yml --require \"runs-on: blink\" --require \"npm ci\" --require \"npm test\" && npm ci --no-audit --no-fund && npm test"
+      "run": "uv run --quiet ../../../tests/check_workflow.py .github/workflows/ci.yml --runs-on blink --run \"npm ci\" --run \"npm test\" && npm ci --no-audit --no-fund && npm test"
     }
   },
   "verifiedOn": {

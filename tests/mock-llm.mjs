@@ -56,6 +56,34 @@ export function toolResultTexts(api, body) {
   return input.filter((i) => i?.type === "function_call_output" || i?.type === "custom_tool_call_output").map((i) => flat(i.output));
 }
 
+/**
+ * How many tool results in a request carry no real screenshot, for computer-use recipes: a computer action's result
+ * must include an image (Claude: an image block; OpenAI: a computer_screenshot), or the scripted clicks would run
+ * blind. "Real" means a base64 image of at least 1,000 characters.
+ */
+export function resultsWithoutImages(api, body) {
+  const big = (d) => typeof d === "string" && d.replace(/^data:image\/[a-z]+;base64,/, "").length >= 1000;
+  if (api === "anthropic") {
+    // Only results of a screenshot action must hold an image (other actions may answer in text).
+    const screenshotIds = new Set(
+      (body.messages ?? []).flatMap((m) =>
+        Array.isArray(m.content)
+          ? m.content.filter((c) => c?.type === "tool_use" && (c.name === "screenshot" || c.input?.action === "screenshot")).map((c) => c.id)
+          : [],
+      ),
+    );
+    const results = (body.messages ?? []).flatMap((m) => (Array.isArray(m.content) ? m.content.filter((c) => c?.type === "tool_result") : []));
+    return results.filter(
+      (r) => screenshotIds.has(r.tool_use_id) && !(Array.isArray(r.content) && r.content.some((c) => c?.type === "image" && big(c.source?.data))),
+    ).length;
+  }
+  if (api === "responses") {
+    const input = Array.isArray(body.input) ? body.input : [];
+    return input.filter((i) => i?.type === "computer_call_output" && !big(i.output?.image_url)).length;
+  }
+  return 0;
+}
+
 /** The tool names a request offers, in order. */
 function toolNames(api, body) {
   const tools = body.tools ?? [];
@@ -274,8 +302,9 @@ function sendEvents(res, events, { named = true, done = false } = {}) {
  * Starts the scripted model on 127.0.0.1 and an unused port. Resolves to { url, port, requests, close }.
  * `requests` records every call (api, path, model, turn) so a test can check what the recipe asked.
  */
-export function startMockModel(script, { host = "127.0.0.1", port = 0 } = {}) {
+export function startMockModel(script, { host = "127.0.0.1", port = 0, requireImages = false } = {}) {
   const requests = [];
+  const rejected = [];
   const server = createServer((req, res) => {
     let raw = "";
     req.setEncoding("utf8");
@@ -297,6 +326,10 @@ export function startMockModel(script, { host = "127.0.0.1", port = 0 } = {}) {
       const api = /\/messages$/.test(path) && !/chat/.test(path) ? "anthropic" : /\/chat\/completions$/.test(path) ? "chat" : /\/responses$/.test(path) ? "responses" : null;
       if (/\/messages\/count_tokens$/.test(path)) return sendJson(res, 200, { input_tokens: 12 });
       if (!api) return sendJson(res, 404, { error: { type: "not_found", message: `no route POST ${path}` } });
+      if (requireImages && resultsWithoutImages(api, body) > 0) {
+        rejected.push({ api, path });
+        return sendJson(res, 400, { error: { type: "invalid_request_error", message: "a computer-use tool result has no screenshot" } });
+      }
       const turn = pickTurn(script, api, body);
       requests.push({
         api,
@@ -326,6 +359,7 @@ export function startMockModel(script, { host = "127.0.0.1", port = 0 } = {}) {
         url: `http://${host}:${p}`,
         port: p,
         requests,
+        rejected,
         close: () => new Promise((r) => server.close(() => r())),
       });
     });

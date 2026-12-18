@@ -19,12 +19,13 @@ const apiHost = (() => {
 })();
 let lastStarted;
 
-function record(kind, id, { created = false, started } = {}) {
+function record(kind, id, { created = false, started, buildSandboxId } = {}) {
   // `started` is when the create call began, so cost counts the time a slow create takes.
   if (!file || !id || typeof id !== "string") return;
   try {
     const at = Date.now();
-    appendFileSync(file, `${JSON.stringify({ kind, id, created, pid: process.pid, at, started: started ?? lastStarted ?? at })}\n`);
+    const line = { kind, id, created, pid: process.pid, at, started: started ?? lastStarted ?? at, ...(buildSandboxId ? { buildSandboxId } : {}) };
+    appendFileSync(file, `${JSON.stringify(line)}\n`);
   } catch {}
 }
 
@@ -42,13 +43,15 @@ export function recordAnswer(method, url, status, body, started) {
   const pick = (...keys) => keys.map((k) => body[k]).find((v) => typeof v === "string" && v);
   const isNew = status === 201;
   // The native API (/v1/...) and the compatible API (/sandboxes, /templates at the root).
-  if (method === "POST" && (/^(\/v1)?\/sandboxes$/.test(path) || /^\/v1\/sandboxes\/[^/]+\/fork$/.test(path))) {
+  // The native API (/v1/...) and the compatible API (/sandboxes, /v2/sandboxes, /templates).
+  if (method === "POST" && (/^(\/v[12])?\/sandboxes$/.test(path) || /^\/v1\/sandboxes\/[^/]+\/fork$/.test(path))) {
     record("sandbox", pick("id", "sandboxId", "sandboxID", "sandbox_id"), { created: true, started });
     for (const s of Array.isArray(body.sandboxes) ? body.sandboxes : []) record("sandbox", s?.id ?? s?.sandboxId, { created: true, started });
   } else if (method === "POST" && /^\/v1\/sandboxes\/[^/]+\/snapshots?$/.test(path)) {
     record("snapshot", pick("name", "snapshotId", "id"), { created: isNew, started });
-  } else if (method === "POST" && /^(\/v1)?\/templates$/.test(path)) {
-    record("template", pick("templateId", "templateID", "id", "name"), { created: isNew, started });
+  } else if (method === "POST" && /^(\/v[123])?\/templates$/.test(path)) {
+    // 202 means a build started: a new template or a rebuild. The runner proves which from the template's createdAt.
+    record("template", pick("name", "templateId", "templateID", "id"), { created: isNew, started, buildSandboxId: pick("buildSandboxId") });
     record("sandbox", pick("buildSandboxId"), { created: true, started });
   } else if (method === "POST" && /^\/v1\/volumes$/.test(path)) {
     record("volume", pick("name", "id", "volumeId"), { created: isNew, started }); // volumes are deleted by name
@@ -156,7 +159,7 @@ if (file) {
       wrapProto(sdk.NativeSandbox, "snapshot", (s) => record("snapshot", s?.name ?? s?.id, created));
       // A build may replace an existing template, and Secret.create may overwrite one: checked, never deleted.
       wrapStatic(sdk.Template, "build", (b) => {
-        record("template", b?.templateId ?? b?.name);
+        record("template", b?.name ?? b?.templateId, { buildSandboxId: b?.buildSandboxId });
         record("sandbox", b?.buildSandboxId, created);
       });
       wrapStatic(sdk.Secret, "create", (s, args) => record("secret", s?.name ?? s?.secretId ?? args?.[0]));

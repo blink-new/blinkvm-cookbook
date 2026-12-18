@@ -11,6 +11,11 @@ const files = process.argv
   .filter((p) => existsSync(p))
   .flatMap((p) => (statSync(p).isDirectory() ? readdirSync(p).filter((f) => f.endsWith(".jsonl")).map((f) => join(p, f)) : [p]));
 let left = [];
-for (const f of files) left = left.concat(await cleanUp(readTracked(f)));
+// A track file's own first record is the cutoff: a template first created before it is never deleted.
+for (const f of files) {
+  const tracked = readTracked(f).filter((t) => t.kind !== "marker");
+  const since = Math.min(...tracked.map((t) => t.at ?? Number.POSITIVE_INFINITY));
+  left = left.concat(await cleanUp(tracked, { since: Number.isFinite(since) ? since : Number.POSITIVE_INFINITY }));
+}
 console.log(left.length ? `Left behind, now handled: ${left.join("; ")}` : `Nothing left behind (${files.length} track file(s) checked).`);
 process.exit(left.length ? 1 : 0);

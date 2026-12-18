@@ -2857,7 +2857,7 @@
               "id": "yaml",
               "label": "GitHub Actions",
               "dir": "project",
-              "run": "uv run ../../../tests/check_workflow.py .github/workflows/ci.yml --require \"runs-on: blink\" --require \"npm ci\" --require \"npm test\" && npm ci --no-audit --no-fund && npm test",
+              "run": "uv run ../../../tests/check_workflow.py .github/workflows/ci.yml --runs-on blink --run \"npm ci\" --run \"npm test\" && npm ci --no-audit --no-fund && npm test",
               "files": [
                 {
                   "name": ".github/workflows/ci.yml",
@@ -2918,7 +2918,7 @@
               "id": "yaml",
               "label": "GitHub Actions",
               "dir": "project",
-              "run": "uv run ../../../tests/check_workflow.py .github/workflows/build.yml --require \"docker/build-push-action\" --require \"cache-from: type=gha\" --require \"cache-to: type=gha,mode=max\" && docker build -t cookbook-cache-demo . 2>&1 | tail -3",
+              "run": "uv run ../../../tests/check_workflow.py .github/workflows/build.yml --runs-on blink-4vcpu --uses docker/setup-buildx-action --uses docker/build-push-action --with docker/build-push-action cache-from type=gha --with docker/build-push-action cache-to type=gha,mode=max && docker build -t cookbook-cache-demo . 2>&1 | tail -3",
               "files": [
                 {
                   "name": ".github/workflows/build.yml",

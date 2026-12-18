@@ -32,7 +32,8 @@ const DOMAIN = process.env.BLINKVM_DOMAIN ?? new URL(API).hostname.replace(/^api
 // List price (https://blinkvm.dev/pricing/): $0.000006 per vCPU-second plus $0.000002 per GiB-second, so the default
 // 2 vCPU, 2 GiB sandbox is $0.0576 an hour. A recipe on a bigger template states its shape in recipe.json.
 const usdPerSecond = (shape = {}) => (shape.vcpus ?? 2) * 0.000006 + (shape.memoryGiB ?? 2) * 0.000002;
-const ID_IN_OUTPUT = /\b(h-[0-9a-f]{12}-[0-9a-f]{16}|sbx_[0-9a-z]{8,})\b/g;
+// Sandbox ids: native ones, and the compatible API's short ids when a line names them as a sandbox.
+const ID_IN_OUTPUT = /\b(h-[0-9a-f]{12}-[0-9a-f]{16}|sbx_[0-9a-z]{8,})\b|(?<=\b[Ss]andbox:? )([0-9a-z]{20,24})\b/g;
 
 const argv = process.argv.slice(2);
 const flag = (name) => {
@@ -57,8 +58,10 @@ const STRIPPED_ENV =
 // Track files live here; CI sweeps this folder after every job, even a cancelled one (tests/cleanup.mjs).
 const TRACK_DIR = process.env.COOKBOOK_TRACK_DIR ?? join(tmpdir(), "cookbook-track");
 mkdirSync(TRACK_DIR, { recursive: true });
-const trackFiles = new Set();
+const trackFiles = new Map(); // track file -> when its recipe started (the ownership cutoff for templates)
 const children = new Set();
+// Set the moment the runner is told to stop: no job starts and no command spawns after that.
+let stopping = false;
 if (!KEY && !listOnly) {
   console.error("Set BLINK_SANDBOX_API_KEY to a BlinkVM key: https://blinkvm.dev/docs/api-keys/");
   process.exit(2);
@@ -88,6 +91,7 @@ export function discover(root = ROOT) {
 }
 
 function sh(cmd, cwd, env, timeoutMs) {
+  if (stopping) return Promise.resolve({ code: 130, output: "[runner] stopped before this command started\n" });
   return new Promise((done) => {
     const child = spawn("bash", ["-o", "pipefail", "-c", cmd], { cwd, env, detached: true });
     children.add(child.pid);
@@ -148,39 +152,58 @@ async function api(method, path, { body, headers, base = API } = {}) {
 const GONE = new Set(["killed", "deleted", "stopped", "terminated", "gone"]);
 
 /** Deletes what a recipe left behind, by the ids its own create calls answered with. Returns what it deleted. */
-export async function cleanUp(tracked) {
+/**
+ * Deletes what a recipe left behind, by the ids its own create calls answered with. Returns what was left (and what
+ * could not be checked). `since` is when the recipe started: a template counts as the recipe's own only when it was
+ * first created after that, so a rebuild of an older template is never deleted.
+ */
+export async function cleanUp(tracked, { since = Number.POSITIVE_INFINITY } = {}) {
   const left = [];
+  const gone = (status) => status === 404 || status === 410;
   // Sandboxes first: a template or volume still in use by a sandbox cannot be deleted.
   const order = { sandbox: 0, snapshot: 1, volume: 2, secret: 3, template: 4 };
-  for (const { kind, id, created } of [...tracked].sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9))) {
+  for (const t of [...tracked].sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9))) {
+    const { kind, id } = t;
     const enc = encodeURIComponent(id);
     if (kind === "sandbox") {
       const info = await api("GET", `/v1/sandboxes/${enc}`);
-      if (info.status === 404 || info.status === 410) continue;
+      if (gone(info.status)) continue;
       const status = String(info.body?.status ?? info.body?.state ?? "").toLowerCase();
       if (info.status === 200 && GONE.has(status)) continue;
-      const del = await api("DELETE", `/v1/sandboxes/${enc}`);
-      if (del.status === 404) continue;
-      left.push(`sandbox ${id} (${status || `HTTP ${info.status}`}; delete answered ${del.status})`);
-    } else {
-      const path = { template: "templates", volume: "volumes", secret: "secrets", snapshot: "snapshots" }[kind];
-      if (!path) continue;
-      if (created !== true) {
-        // Not proven new (a template rebuild, a secret overwrite): never deleted, but still left behind if it exists.
-        const info = await api("GET", `/v1/${path}/${enc}`);
-        if (info.status !== 200) continue;
-        left.push(`${kind} ${id} still exists (not deleted: the runner can't prove the recipe created it)`);
+      if (info.status !== 200) {
+        left.push(`sandbox ${id}: state unknown (HTTP ${info.status})`);
         continue;
       }
-      // A volume or template is busy for a few seconds after its sandbox is deleted: retry 409s briefly.
-      let del = await api("DELETE", `/v1/${path}/${enc}`);
-      for (let i = 0; del.status === 409 && i < 10; i++) {
-        await new Promise((r) => setTimeout(r, 3000));
-        del = await api("DELETE", `/v1/${path}/${enc}`);
-      }
-      if (del.status === 404 || del.status === 410) continue;
-      left.push(`${kind} ${id} (delete answered ${del.status})`);
+      const del = await api("DELETE", `/v1/sandboxes/${enc}`);
+      left.push(`sandbox ${id} (${status}; delete answered ${del.status})`);
+      continue;
     }
+    const path = { template: "templates", volume: "volumes", secret: "secrets", snapshot: "snapshots" }[kind];
+    if (!path) continue;
+    const info = await api("GET", `/v1/${path}/${enc}`);
+    if (gone(info.status)) continue;
+    if (info.status !== 200 && info.status !== 405) {
+      left.push(`${kind} ${id}: state unknown (HTTP ${info.status})`);
+      continue;
+    }
+    let owned = t.created === true;
+    if (kind === "template" && !owned && info.status === 200) {
+      // A build answers 202 for a new template and for a rebuild alike. It is ours only if it was first created
+      // after this recipe started, by the build this recipe started.
+      const created = Number(info.body?.createdAt ?? 0);
+      owned = created >= since - 5000 && (!t.buildSandboxId || info.body?.buildSandboxId === t.buildSandboxId);
+    }
+    if (!owned) {
+      left.push(`${kind} ${id} still exists (not deleted: the runner can't prove the recipe created it)`);
+      continue;
+    }
+    // A volume or template is busy for a few seconds after its sandbox is deleted: retry 409s briefly.
+    let del = await api("DELETE", `/v1/${path}/${enc}`);
+    for (let i = 0; del.status === 409 && i < 10; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      del = await api("DELETE", `/v1/${path}/${enc}`);
+    }
+    left.push(`${kind} ${id} (delete answered ${del.status})`);
   }
   return left;
 }
@@ -193,11 +216,31 @@ export function readTracked(file) {
       try {
         const r = JSON.parse(line);
         const k = `${r.kind}:${r.id}`;
-        if (!seen.has(k)) seen.set(k, { kind: r.kind, id: r.id, created: r.created === true, at: Math.min(r.started ?? r.at, r.at), runner: r.runner === true });
+        if (!seen.has(k))
+          seen.set(k, {
+            kind: r.kind,
+            id: r.id,
+            created: r.created === true,
+            buildSandboxId: r.buildSandboxId,
+            at: Math.min(r.started ?? r.at, r.at),
+            runner: r.runner === true,
+          });
       } catch {}
     }
   }
   return [...seen.values()];
+}
+
+/** Deletes the sandboxes whose metadata carries this exact, attempt-unique marker (for a create whose answer was lost). */
+async function reconcileMarker(marker) {
+  for (let i = 0; i < 5; i++) {
+    const list = await api("GET", `/v1/sandboxes?limit=100&labels=${encodeURIComponent(`cookbookMarker=${marker}`)}`);
+    const mine = (list.body?.sandboxes ?? []).filter((s) => (s.labels ?? s.metadata ?? {}).cookbookMarker === marker);
+    for (const s of mine) await api("DELETE", `/v1/sandboxes/${encodeURIComponent(s.id)}`);
+    if (list.status === 200) return mine.length;
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  return 0;
 }
 
 /**
@@ -205,11 +248,15 @@ export function readTracked(file) {
  * a sandbox. The sandbox is made through the compatible create route, which is the one that offers public ports.
  */
 async function startPublicMock(script, trackFile, lifetimeSeconds) {
-  // Sent once (no retry), and it deletes itself shortly after the job's own timeout even if the runner dies.
+  // Sent once (no retry), with a marker unique to this attempt, and it deletes itself shortly after the job's own
+  // timeout even if the runner dies. If the answer is lost, the marker finds the sandbox it may have made.
+  const marker = `cookbook-model-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  appendFileSync(trackFile, `${JSON.stringify({ kind: "marker", id: marker, at: Date.now(), runner: true })}\n`);
   const made = await api("POST", "/sandboxes", {
-    body: { templateID: "base", timeout: lifetimeSeconds, network: { allowPublicTraffic: true }, metadata: { purpose: "cookbook-scripted-model" } },
+    body: { templateID: "base", timeout: lifetimeSeconds, network: { allowPublicTraffic: true }, metadata: { cookbookMarker: marker } },
     headers: { "x-api-key": KEY, authorization: "" },
   });
+  if (!made.body?.sandboxID && (made.status === 0 || made.status >= 500)) await reconcileMarker(marker);
   const id = made.body?.sandboxID;
   // A create answer carries access tokens, so name only its status and error fields, never the body.
   const why = [made.body?.code, made.body?.message ?? made.body?.error].filter((x) => typeof x === "string").join(": ");
@@ -247,7 +294,7 @@ async function runJob(job) {
   const logDir = join(ROOT, "results", "logs", job.section);
   mkdirSync(logDir, { recursive: true });
   const trackFile = join(TRACK_DIR, `${job.section}-${job.name}-${job.lang}-${process.pid}-${Date.now()}.jsonl`);
-  trackFiles.add(trackFile);
+  trackFiles.set(trackFile, Date.now());
   // No BlinkVM key during installs, and no model keys or model URLs at all: the runner supplies the scripted model.
   const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !STRIPPED_ENV.test(k)));
   const plain = { ...baseEnv, FORCE_COLOR: "0", NO_COLOR: "1", PYTHONUNBUFFERED: "1", ...(job.recipe.env ?? {}), ...(job.spec.env ?? {}) };
@@ -262,11 +309,16 @@ async function runJob(job) {
   };
   const problems = [];
   let mock;
-  if (job.recipe.model) {
+  const model = job.spec.model ?? job.recipe.model;
+  if (model) {
     const script = job.spec.mock ?? job.recipe.mock ?? [{ text: "Done." }];
     try {
       const lifetime = Math.min(1800, (job.spec.timeout ?? job.recipe.timeout ?? 300) + 300);
-      mock = job.recipe.modelReach === "sandbox" ? await startPublicMock(script, trackFile, lifetime) : await startMockModel(script);
+      const requireImages = Boolean(job.spec.requireScreenshots ?? job.recipe.requireScreenshots);
+      mock =
+        (job.spec.modelReach ?? job.recipe.modelReach) === "sandbox"
+          ? await startPublicMock(script, trackFile, lifetime)
+          : await startMockModel(script, { requireImages });
     } catch (e) {
       problems.push(String(e.message ?? e));
     }
@@ -290,10 +342,10 @@ async function runJob(job) {
   const ended = Date.now();
   await mock?.close?.();
 
-  const tracked = readTracked(trackFile);
-  const leftovers = await cleanUp(tracked);
+  const tracked = readTracked(trackFile).filter((t) => t.kind !== "marker");
+  const leftovers = await cleanUp(tracked, { since: started });
   const known = new Set(tracked.map((t) => t.id));
-  const untracked = [...new Set([...res.output.matchAll(ID_IN_OUTPUT)].map((m) => m[1]))].filter((x) => !known.has(x));
+  const untracked = [...new Set([...res.output.matchAll(ID_IN_OUTPUT)].map((m) => m[1] ?? m[2]))].filter((x) => x && !known.has(x));
   const patterns = [...(job.recipe.expect ?? []), ...(job.spec.expect ?? [])];
   const missing = patterns.filter((p) => !new RegExp(p, "m").test(res.output));
   const modelCalls = mock?.requests.length ?? 0;
@@ -302,11 +354,15 @@ async function runJob(job) {
   if (install.code !== 0) problems.push(`install failed (exit ${install.code})`);
   else if (res.code !== 0) problems.push(`exit ${res.code}`);
   if (missing.length) problems.push(`output did not match: ${missing.map((p) => JSON.stringify(p)).join(", ")}`);
-  if (job.recipe.model && mock && modelCalls === 0) problems.push("never called the model");
+  if (model && mock && modelCalls === 0) problems.push("never called the model");
+  if (mock?.rejected?.length) problems.push(`the model got ${mock.rejected.length} tool result(s) without a screenshot`);
   if (missingToolResults.length)
     problems.push(`the model never received a tool result matching ${missingToolResults.map((p) => JSON.stringify(p)).join(", ")}`);
   if (leftovers.length) problems.push(`left behind: ${leftovers.join("; ")}`);
   if (untracked.length) problems.push(`printed sandbox ids the tracker never saw, so cleanup is unproven: ${untracked.join(", ")}`);
+  const ownSandboxes = tracked.filter((t) => t.kind === "sandbox" && !t.runner).length;
+  if (res.code === 0 && ownSandboxes === 0 && !(job.recipe.noSandbox || job.spec.noSandbox))
+    problems.push("the tracker saw no sandbox created, so cleanup is unproven");
   // The runner's own scripted-model sandbox is cleaned up the same way but is not part of the recipe's count or cost.
   const sandboxes = tracked.filter((t) => t.kind === "sandbox" && !t.runner);
   // An upper bound: each sandbox counted from its create to the end of the recipe, at the 2 vCPU, 2 GiB price.
@@ -347,11 +403,22 @@ async function main() {
   const serial = jobs.filter((j) => j.recipe.serial);
   console.log(`Running ${jobs.length} recipe runs (${parallel.length} up to ${concurrency} at a time, ${serial.length} one at a time) against ${API}`);
   const results = [];
+  const inFlight = new Set();
   const runQueue = async (queue, width) => {
     let next = 0;
-    await Promise.all(Array.from({ length: Math.min(width, queue.length) }, async () => {
-      while (next < queue.length) await report(await runJob(queue[next++]));
-    }));
+    await Promise.all(
+      Array.from({ length: Math.min(width, queue.length) }, async () => {
+        while (!stopping && next < queue.length) {
+          const p = runJob(queue[next++]);
+          inFlight.add(p);
+          try {
+            await report(await p);
+          } finally {
+            inFlight.delete(p);
+          }
+        }
+      }),
+    );
   };
   const report = async (r) => {
     results.push(r);
@@ -368,13 +435,23 @@ async function main() {
   };
   // On cancel (CI sends SIGINT/SIGTERM), stop every recipe's process group and delete what they made so far.
   const stop = async (signal) => {
-    for (const pid of children) {
-      try {
-        process.kill(-pid, "SIGKILL");
-      } catch {}
+    stopping = true;
+    const killAll = () => {
+      for (const pid of children) {
+        try {
+          process.kill(-pid, "SIGKILL");
+        } catch {}
+      }
+    };
+    killAll();
+    console.error(`[runner] ${signal}: stopping; waiting for running recipes to end, then deleting what they created`);
+    // Each running job ends quickly once its process group is gone, and runs its own cleanup on the way out.
+    const deadline = Date.now() + 60_000;
+    while (inFlight.size && Date.now() < deadline) {
+      killAll();
+      await Promise.race([Promise.allSettled([...inFlight]), new Promise((r) => setTimeout(r, 2000))]);
     }
-    console.error(`[runner] ${signal}: stopped ${children.size} recipe(s); deleting what they created`);
-    for (const f of trackFiles) await cleanUp(readTracked(f)).catch(() => {});
+    for (const [f, since] of trackFiles) await cleanUp(readTracked(f).filter((t) => t.kind !== "marker"), { since }).catch(() => {});
     process.exit(130);
   };
   process.once("SIGINT", () => stop("SIGINT"));

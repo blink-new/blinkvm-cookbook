@@ -29,7 +29,7 @@ const MODELS = {
   anthropic: { name: "Claude", key: "ANTHROPIC_API_KEY", vendor: "Anthropic" },
   openai: { name: "an OpenAI model", key: "OPENAI_API_KEY", vendor: "OpenAI" },
 };
-// Other sandbox vendors are named only in 12-migrate.
+// Other sandbox vendors are named only in 11-migrate.
 const VENDOR = /\bE2B\b|@e2b\/|\bE2B_[A-Z_]+|\be2b[-_.]|\bdaytona\b|\bVercel Sandbox\b|@vercel\/sandbox|\bCloudflare Sandbox\b|@cloudflare\/sandbox|\bModal\b|modal\.com|e2b\.dev/i;
 
 const args = process.argv.slice(2);
@@ -458,8 +458,11 @@ function lint(sections) {
       if (!langsOf(r).length) problems.push(`${at}: recipe.json lists no languages`);
       if (!r.expect?.length && !langsOf(r).every((l) => r.languages[l].expect?.length))
         problems.push(`${at}: recipe.json needs "expect" patterns that prove it worked`);
-      if (r.model && !MODELS[r.model]) problems.push(`${at}: model must be ${Object.keys(MODELS).join(" or ")}`);
-      if (r.model && !r.mock?.length) problems.push(`${at}: a recipe that calls a model needs a "mock" script for CI`);
+      for (const lang of langsOf(r)) {
+        const m = r.languages[lang].model ?? r.model;
+        if (m && !MODELS[m]) problems.push(`${at}: ${lang}: model must be ${Object.keys(MODELS).join(" or ")}`);
+        if (m && !(r.languages[lang].mock ?? r.mock)?.length) problems.push(`${at}: ${lang} calls a model, so it needs a "mock" script for CI`);
+      }
       if (!r.next?.length) problems.push(`${at}: recipe.json needs "next" steps`);
       if (!r.how?.length) problems.push(`${at}: recipe.json needs "how" bullets`);
       const img = join(r.dir, heroImage(r));
@@ -489,7 +492,7 @@ function lint(sections) {
           }
         }
       }
-      if (!s.id.endsWith("-migrate")) {
+      if (!s.id.endsWith("-migrate")) { // only 11-migrate may name other sandbox vendors
         const texts = [read(join(r.dir, "recipe.json"))];
         for (const lang of langsOf(r)) {
           const d = langDir(r, lang);
@@ -500,7 +503,7 @@ function lint(sections) {
         for (const t of texts) {
           const m = t.match(VENDOR);
           if (m) {
-            problems.push(`${at}: names another sandbox vendor ("${m[0]}"); only 12-migrate may`);
+            problems.push(`${at}: names another sandbox vendor ("${m[0]}"); only 11-migrate may`);
             break;
           }
         }
