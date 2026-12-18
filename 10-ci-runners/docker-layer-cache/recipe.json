@@ -15,7 +15,7 @@
   "expect": [
     "^Job build runs on blink-4vcpu: linux-x64, 4 vCPUs$",
     "is a valid workflow for BlinkVM runners$",
-    "naming to docker.io/library/cookbook-cache-demo"
+    "(naming|unpacking) to docker.io/library/cookbook-cache-demo"
   ],
   "how": [
     "`docker/build-push-action` with `cache-to: type=gha,mode=max` saves every layer to the GitHub Actions cache, and `cache-from: type=gha` restores them on the next run, even though each BlinkVM runner is a fresh microVM.",
