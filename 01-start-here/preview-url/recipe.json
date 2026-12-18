@@ -1,0 +1,54 @@
+{
+  "title": "Share a web server from a sandbox with an expiring HTTPS link",
+  "summary": "Serve a page on port 3000, fetch it over HTTPS and see exactly when the signed link expires.",
+  "done": "it prints `HTTP 200 — Hello from port 3000` and the link’s expiry time.",
+  "order": 3,
+  "tags": [
+    "ports",
+    "preview",
+    "https"
+  ],
+  "image": "assets/result.png",
+  "imageAlt": "A live page saying “Hello from port 3000” above a sunset over a mountain lake.",
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Preview host: 3000-\\S+\\.blinkvm\\.dev$",
+    "^HTTP 200 — Hello from port 3000$",
+    "^Link expires: \\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d.*Z$"
+  ],
+  "how": [
+    "`files.write` copies [the page](index.html) into a directory of its own. `commands.run` starts Python’s HTTP server in the background, then curl checks that it answers.",
+    "`native.ports.token` in TypeScript and `POST /preview-urls` in Python return both the signed URL and `expiresAt`. For the URL alone, use `ports.previewUrl(3000)` or `ports.preview_url(3000)`.",
+    "The program fetches the signed URL, prints the heading and closes the sandbox. It keeps the signature out of logs by default.",
+    "Run `node index.ts --share` or `uv run main.py --share` to print the full link and keep the server running for a minute. Anyone with the link can open it until it expires or you stop the sandbox."
+  ],
+  "next": [
+    {
+      "title": "Build a template with a ready-checked server",
+      "href": "../../09-templates/custom-template/"
+    },
+    {
+      "title": "Ports and preview URLs",
+      "href": "https://blinkvm.dev/docs/sandboxes/ports/"
+    }
+  ],
+  "model": null,
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 2.6,
+      "typescript": 2.6
+    },
+    "costUsdAtMost": 0.000033,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}

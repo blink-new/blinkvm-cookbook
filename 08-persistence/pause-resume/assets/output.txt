@@ -1,0 +1,5 @@
+Sandbox h-fe73c71d4011-d8645d15049c08d9 is ready
+Before pause (PID 658): counter = 40
+After reconnect (PID 658): counter = 41
+After timeout: paused
+After second reconnect (PID 658): counter = 42

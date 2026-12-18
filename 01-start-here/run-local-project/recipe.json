@@ -1,0 +1,56 @@
+{
+  "title": "Run a local project's tests in a sandbox and stream the output",
+  "summary": "Upload a small Python package, watch each pytest result arrive and save the JUnit XML report on your computer.",
+  "done": "pytest prints `5 passed` and the program saves `report.xml` with five test cases in the folder you ran it from.",
+  "order": 2,
+  "tags": [
+    "pytest",
+    "files",
+    "streaming",
+    "junit"
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^test_slug\\.py::test_empty PASSED",
+    "^test_slug\\.py::test_single_word PASSED",
+    "^test_slug\\.py::test_spaces PASSED",
+    "^test_slug\\.py::test_punctuation PASSED",
+    "^test_slug\\.py::test_mixed_case PASSED",
+    "\\b5 passed in ",
+    "^Saved report.xml locally \\(5 tests\\)$"
+  ],
+  "how": [
+    "`SandboxClient.create` starts a sandbox with a five-minute lifetime. `push` uploads the [sample project](project/) to `/work` in one archive.",
+    "`exec` runs pytest with verbose output. `onStdout` (Python `on_stdout`) forwards each chunk as it arrives.",
+    "`files.read` downloads the JUnit report before cleanup, even when a test fails. The program counts the test cases in the local copy."
+  ],
+  "next": [
+    {
+      "title": "Share a web server with an expiring link",
+      "href": "../preview-url/"
+    },
+    {
+      "title": "Upload and download files",
+      "href": "https://blinkvm.dev/docs/sandboxes/files/"
+    }
+  ],
+  "model": null,
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 3.5,
+      "typescript": 3.4
+    },
+    "costUsdAtMost": 0.000047,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}
