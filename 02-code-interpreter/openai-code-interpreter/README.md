@@ -8,7 +8,7 @@ An OpenAI model calls a run_python function through the Responses API, a sandbox
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -174,7 +174,7 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-a89d9e2ff1d1-9313d431ca99ac53 is ready
+Sandbox h-d23eb912a0d2-b4ec0deb75329faa is ready
 Model runs:
 import matplotlib.pyplot as plt
 import numpy as np

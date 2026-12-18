@@ -109,11 +109,11 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
 ## What you'll see
 
 ```text
-Sandbox h-0f262e917937-f0e0c028581397d0 is ready, with no internet access
+Sandbox h-6facc05f3187-f0e0c06e3648e520 is ready, with no internet access
 Request to example.com failed: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
 Connection to 1.1.1.1:443 failed: TimeoutError: timed out
 Endless loop stopped after 3 s: TimeoutError
-The kernel still answers; the loop counted to 102,422,940
+The kernel still answers; the loop counted to 92,736,571
 ```
 
 ## How it works

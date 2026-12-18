@@ -8,7 +8,7 @@ Send cells one at a time to Python, JavaScript, TypeScript, R, Java and Bash ker
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 15 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -122,7 +122,7 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-f4250268c85d9335 is ready
+Sandbox h-6facc05f3187-a0c10324de1df7fb is ready
 [python] print(len(prices), 'prices stored')
   -> 3 prices stored
 [python] print('Total:', sum(prices))

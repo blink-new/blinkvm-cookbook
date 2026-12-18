@@ -1,0 +1,57 @@
+{
+  "title": "Let an agent call an API with a key it can never read",
+  "summary": "Give a sandbox an API key as a secret rule: requests to the allowed host are authenticated on the way out, and code inside only ever sees a placeholder.",
+  "done": "it prints that the sandbox read its own status (`running`) with no key, that sending the placeholder elsewhere got `HTTP 403`, and `the real key is not there`.",
+  "order": 7,
+  "tags": [
+    "secrets",
+    "api keys",
+    "security",
+    "network"
+  ],
+  "model": null,
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Inside the sandbox, BLINKVM_KEY is a placeholder: blink_sec_\\.\\.\\.$",
+    "^The sandbox called the BlinkVM API with no key and read its own status: running$",
+    "^Sending the placeholder to example\\.com: HTTP 403$",
+    "^Searched \\d{2,} environment variables of every process, the placeholder among them: the real key is not there$"
+  ],
+  "how": [
+    "`secretRules` (Python: `secret_rules`) on `Sandbox.create` names each credential, its `value`, the `hosts` it may go to, and the `header` and `prefix` to send it in. The value stays in the host's memory and never enters the sandbox.",
+    "The egress proxy on the sandbox's host adds the header to HTTPS requests for those hosts, so code needs no key at all. Inside, `$BLINKVM_KEY` holds a `blink_sec_` placeholder, and a request that carries it to any other host is refused with 403.",
+    "`secrets` is the other option for a tool that must read the value itself: it is set in the environment, never returned by the API, and masked as `[REDACTED]` in command output."
+  ],
+  "next": [
+    {
+      "title": "Run untrusted AI code with no internet and a hard timeout",
+      "href": "../untrusted-code/"
+    },
+    {
+      "title": "Give OpenAI models a Python code interpreter with tool calling",
+      "href": "../openai-code-interpreter/"
+    },
+    {
+      "title": "API keys and their scopes",
+      "href": "https://blinkvm.dev/docs/api-keys/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    },
+    "python": {
+      "run": "uv run --quiet main.py"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 2.3,
+      "typescript": 2.4
+    },
+    "costUsdAtMost": 0.000018,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}
