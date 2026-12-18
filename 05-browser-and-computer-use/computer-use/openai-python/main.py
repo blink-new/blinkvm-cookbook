@@ -12,6 +12,7 @@ from openai import OpenAI
 
 client = OpenAI()  # reads OPENAI_API_KEY
 task = "Sign up for the beta with the form on the screen: name Ada Lovelace, email ada@example.com, Team plan."
+expected = {"name": "Ada Lovelace", "email": "ada@example.com", "plan": "Team"}
 BUTTONS = {"left": 1, "wheel": 2, "right": 3, "back": 8, "forward": 9}
 # The model names keys like a keyboard (CTRL, ENTER); xdotool wants X key names.
 KEYS = {
@@ -120,6 +121,9 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     if not sbx.files.exists("/home/user/submission.json"):
         raise SystemExit("The form was not sent")
     saved = json.loads(sbx.files.read("/home/user/submission.json"))
-    print(f"submission.json: name={saved['name']}, email={saved['email']}, plan={saved['plan']}")
     screenshot()
     print(f"Saved {len(shots)} screenshots in {shot_dir}/")
+    for field, want in expected.items():
+        if saved.get(field) != want:
+            raise SystemExit(f"The form saved {field}={saved.get(field)!r}, expected {want!r}")
+    print(f"Form saved: name={saved['name']}, email={saved['email']}, plan={saved['plan']} (all three match)")

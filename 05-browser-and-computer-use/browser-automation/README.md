@@ -198,7 +198,7 @@ Also used: [`shop/index.html`](shop/index.html), [`shop/products.json`](shop/pro
 ## What you'll see
 
 ```text
-Sandbox h-e0ade5eb6150-7c9bb7db1a780173 is ready
+Sandbox h-ccedbe231a4c-931cbac835288ccb is ready
 Serving the shop page on port 8000
 Chromium loaded "Field Supply Co." and found 6 products
 Saved page.png (88 KB) and rows.json

@@ -4,6 +4,7 @@ import { Sandbox } from "@blinkdotnew/blinkvm";
 
 const openai = new OpenAI(); // reads OPENAI_API_KEY
 const task = "Sign up for the beta with the form on the screen: name Ada Lovelace, email ada@example.com, Team plan.";
+const expected: Record<string, string> = { name: "Ada Lovelace", email: "ada@example.com", plan: "Team" };
 const BUTTONS: Record<string, number> = { left: 1, wheel: 2, right: 3, back: 8, forward: 9 };
 // The model names keys like a keyboard (CTRL, ENTER); xdotool wants X key names.
 const KEYS: Record<string, string> = {
@@ -93,9 +94,12 @@ try {
   await sh("for i in $(seq 50); do test -f /home/user/submission.json && break; sleep 0.2; done");
   if (!(await sbx.files.exists("/home/user/submission.json"))) throw new Error("The form was not sent");
   const saved = JSON.parse(await sbx.files.read("/home/user/submission.json"));
-  console.log(`submission.json: name=${saved.name}, email=${saved.email}, plan=${saved.plan}`);
   await screenshot();
   console.log(`Saved ${shots} screenshots in ${shotDir}/`);
+  for (const [field, want] of Object.entries(expected)) {
+    if (saved[field] !== want) throw new Error(`The form saved ${field}=${JSON.stringify(saved[field])}, expected ${JSON.stringify(want)}`);
+  }
+  console.log(`Form saved: name=${saved.name}, email=${saved.email}, plan=${saved.plan} (all three match)`);
 } finally {
   await sbx.kill();
 }
