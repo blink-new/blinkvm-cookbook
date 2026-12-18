@@ -6,9 +6,9 @@
   <rect width="100%" height="100%" rx="16" fill="#0e1116"/>
   <circle cx="28" cy="28" r="7" fill="#ff5f57"/><circle cx="52" cy="28" r="7" fill="#febc2e"/><circle cx="76" cy="28" r="7" fill="#28c840"/>
   <text x="320" y="33" text-anchor="middle" class="title">run-local-project</text>
-  <text x="32" y="141" class="hl" xml:space="preserve">Sandbox h-fe73c71d4011… is ready</text>
+  <text x="32" y="141" class="hl" xml:space="preserve">Sandbox h-e0ade5eb6150… is ready</text>
   <text x="32" y="175" xml:space="preserve">test_slug.py::test_punctuation PASSED  …</text>
   <text x="32" y="209" xml:space="preserve">test_slug.py::test_mixed_case PASSED  […</text>
-  <text x="32" y="243" class="hl" xml:space="preserve">== 5 passed in 0.02s ==</text>
+  <text x="32" y="243" class="hl" xml:space="preserve">== 5 passed in 0.01s ==</text>
   <text x="32" y="277" class="hl" xml:space="preserve">Saved report.xml locally (5 tests)</text>
 </svg>

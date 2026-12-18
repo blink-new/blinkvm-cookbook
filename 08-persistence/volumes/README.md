@@ -146,12 +146,12 @@ with ExitStack() as cleanup:
 ## What you'll see
 
 ```text
-Writer sandbox sbx_pzudaufc6da4
+Writer sandbox sbx_vpb3abdq4z2j
 Wrote epoch=12
 Writer deleted
-Reader sandbox sbx_yjay3wtp66ay
+Reader sandbox sbx_6ephffumywcf
 Read /data/checkpoint.txt: epoch=12
-Volume vol-c8c6c423e529 deleted
+Volume vol-3b83b75231fa deleted
 ```
 
 ## How it works

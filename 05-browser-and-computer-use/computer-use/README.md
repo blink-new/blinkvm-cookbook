@@ -549,7 +549,7 @@ Also in this recipe: [`form_app.py`](form_app.py).
 ## What you'll see
 
 ```text
-Sandbox h-a89d9e2ff1d1-114d9ed0eeb2420b is ready
+Sandbox h-a249d984c2f5-1a357fd27534389c is ready
 Chrome shows a sign-up form on a 1024x768 desktop
 Claude: screenshot {}
 Claude: left_click {"coordinate":[520,201]}
@@ -562,7 +562,7 @@ Claude: left_click {"coordinate":[520,493]}
 Claude: screenshot {}
 Claude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says "Thanks, Ada Lovelace!"
 submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team
-Saved 4 screenshots in screenshots/2026-12-18T09-52-11/
+Saved 4 screenshots in screenshots/2026-12-18T09-59-05/
 ```
 
 In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.

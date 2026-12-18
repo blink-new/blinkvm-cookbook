@@ -311,7 +311,7 @@ with Sandbox.create("code-interpreter-v1", timeout=300) as sbx:
 ## What you'll see
 
 ```text
-Sandbox h-e0ade5eb6150-778b5163f7b3a2b1 is ready
+Sandbox h-e67a09daf5ce-024c757fb62a590a is ready
 Claude runs:
 import matplotlib.pyplot as plt
 

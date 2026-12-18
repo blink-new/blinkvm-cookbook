@@ -152,8 +152,8 @@ print(f"Rewards: {rewards}")
 ## What you'll see
 
 ```text
-Completion 2: 2 of 4 tests passed, reward 0.5
 Completion 5: 0 of 4 tests passed, reward 0.0
+Completion 2: 2 of 4 tests passed, reward 0.5
 Completion 4: 4 of 4 tests passed, reward 1.0
 Completion 1: 4 of 4 tests passed, reward 1.0
 Completion 3: 0 of 4 tests passed (timeout), reward 0.0

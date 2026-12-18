@@ -6,8 +6,8 @@
   <rect width="100%" height="100%" rx="16" fill="#0e1116"/>
   <circle cx="28" cy="28" r="7" fill="#ff5f57"/><circle cx="52" cy="28" r="7" fill="#febc2e"/><circle cx="76" cy="28" r="7" fill="#28c840"/>
   <text x="320" y="33" text-anchor="middle" class="title">custom-template</text>
-  <text x="32" y="158" xml:space="preserve">Build sandbox sbx_uxxy…</text>
-  <text x="32" y="192" xml:space="preserve">Template status-39152d65-bae2-46b0-a9a8…</text>
-  <text x="32" y="226" class="hl" xml:space="preserve">Sandbox h-b4d442872c61… created in 6.12…</text>
+  <text x="32" y="158" xml:space="preserve">Build sandbox sbx_jyfb…</text>
+  <text x="32" y="192" xml:space="preserve">Template status-b31b72c3-7b69-4948-8b83…</text>
+  <text x="32" y="226" class="hl" xml:space="preserve">Sandbox h-a1008e7c91e9… created in 8.39…</text>
   <text x="32" y="260" xml:space="preserve">HTTP 200 — {&quot;status&quot;:&quot;ready&quot;,&quot;tool&quot;:&quot;jq…</text>
 </svg>

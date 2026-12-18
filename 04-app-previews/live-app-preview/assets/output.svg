@@ -6,8 +6,8 @@
   <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="284" y="24" text-anchor="middle" class="title">live-app-preview · TypeScript</text>
-  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-a89d9e2ff1d1-7dba14ed07389afd is ready</text>
-  <text x="24" y="84" xml:space="preserve">Browser sandbox h-6d76fd5e24ee-b4c6fac8a1737a9c is ready</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-e0ade5eb6150-57d8cf332e0dc3cd is ready</text>
+  <text x="24" y="84" xml:space="preserve">Browser sandbox h-f1f4f3d671c1-423a713f52f4dbd7 is ready</text>
   <text x="24" y="104" xml:space="preserve">Next palette: Coastal dusk → Alpine lake</text>
-  <text x="24" y="124" xml:space="preserve">Preview host: 5173-h-a89d9e2ff1d1-7dba14ed07389afd.blinkvm.dev</text>
+  <text x="24" y="124" xml:space="preserve">Preview host: 5173-h-e0ade5eb6150-57d8cf332e0dc3cd.blinkvm.dev</text>
 </svg>

@@ -8,7 +8,7 @@ Use Vercel AI SDK 7 to run two Python cells in one sandbox and compare the avera
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 2 s | under $0.001 | TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 1 s | under $0.001 | TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -77,7 +77,7 @@ try {
 ## What you'll see
 
 ```text
-Sandbox h-a249d984c2f5-f0e0c03436c3a510 is ready
+Sandbox h-f1f4f3d671c1-f0e0c0d498c40fb0 is ready
 Sandbox prints: 300
 Sandbox prints: 125
 Agent: The average fell from 300 ms to 125 ms, a drop of 175 ms.

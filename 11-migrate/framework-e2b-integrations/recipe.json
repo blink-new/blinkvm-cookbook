@@ -87,13 +87,11 @@
   "measured": {
     "runSeconds": {
       "inspect-ai": 6.6,
-      "nemo-gym": 2.9,
-      "openai-agents": 3.3,
-      "smolagents": 2.9,
-      "ag2": 2.4,
-      "python": 6.6
+      "nemo-gym": 2.5,
+      "openai-agents": 3.2,
+      "smolagents": 3.1
     },
-    "costUsdAtMost": 0.000041,
+    "costUsdAtMost": 0.000042,
     "sandboxes": 1,
     "date": "2026-12-18"
   },

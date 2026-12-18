@@ -207,11 +207,11 @@ with sync_playwright() as p:
 ## What you'll see
 
 ```text
-Sandbox h-6d76fd5e24ee-339366ed7f03abc3 is ready
-Browser sandbox h-f1f4f3d671c1-b54df16a53a99449 is ready
+Sandbox h-e0ade5eb6150-f42c40895bb77a84 is ready
+Browser sandbox h-a89d9e2ff1d1-b3873939e9b1027d is ready
 Browser read: Tip calculator
 Claude: The Tip calculator rendered with the requested heading.
-Preview host: 5173-h-6d76fd5e24ee-339366ed7f03abc3.blinkvm.dev
+Preview host: 5173-h-e0ade5eb6150-f42c40895bb77a84.blinkvm.dev
 ```
 
 In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.

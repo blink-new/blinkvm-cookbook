@@ -8,7 +8,7 @@ Replace a React component in a running Vite project and share a signed link to a
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 9 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 8 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.
 
@@ -212,10 +212,10 @@ with sync_playwright() as p:
 ## What you'll see
 
 ```text
-Sandbox h-a89d9e2ff1d1-7dba14ed07389afd is ready
-Browser sandbox h-6d76fd5e24ee-b4c6fac8a1737a9c is ready
+Sandbox h-e0ade5eb6150-57d8cf332e0dc3cd is ready
+Browser sandbox h-f1f4f3d671c1-423a713f52f4dbd7 is ready
 Next palette: Coastal dusk → Alpine lake
-Preview host: 5173-h-a89d9e2ff1d1-7dba14ed07389afd.blinkvm.dev
+Preview host: 5173-h-e0ade5eb6150-57d8cf332e0dc3cd.blinkvm.dev
 ```
 
 ## How it works

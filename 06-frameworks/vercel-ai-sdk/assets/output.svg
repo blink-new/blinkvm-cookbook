@@ -6,7 +6,7 @@
   <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="293" y="24" text-anchor="middle" class="title">vercel-ai-sdk · TypeScript</text>
-  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-a249d984c2f5-f0e0c03436c3a510 is ready</text>
+  <text x="24" y="64" class="hl" xml:space="preserve">Sandbox h-f1f4f3d671c1-f0e0c0d498c40fb0 is ready</text>
   <text x="24" y="84" class="hl" xml:space="preserve">Sandbox prints: 300</text>
   <text x="24" y="104" class="hl" xml:space="preserve">Sandbox prints: 125</text>
   <text x="24" y="124" class="hl" xml:space="preserve">Agent: The average fell from 300 ms to 125 ms, a drop of 175 ms.</text>

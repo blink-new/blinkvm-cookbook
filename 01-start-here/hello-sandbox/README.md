@@ -82,7 +82,7 @@ print("Sandbox deleted")
 ## What you'll see
 
 ```text
-Sandbox h-6facc05f3187-ee2814b9ccb8d79d started in 0.28 s
+Sandbox h-e0ade5eb6150-2603fdf792430ab2 started in 0.28 s
 Linux 6.18.67 x86_64
 Python 3.12.16
 Hello from BlinkVM

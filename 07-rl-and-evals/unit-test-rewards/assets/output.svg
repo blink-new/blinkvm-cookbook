@@ -6,8 +6,8 @@
   <rect width="100%" height="100%" rx="12" fill="#0e1116"/>
   <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
   <text x="280" y="24" text-anchor="middle" class="title">unit-test-rewards · Python</text>
-  <text x="24" y="64" xml:space="preserve">Completion 2: 2 of 4 tests passed, reward 0.5</text>
-  <text x="24" y="84" xml:space="preserve">Completion 5: 0 of 4 tests passed, reward 0.0</text>
+  <text x="24" y="64" xml:space="preserve">Completion 5: 0 of 4 tests passed, reward 0.0</text>
+  <text x="24" y="84" xml:space="preserve">Completion 2: 2 of 4 tests passed, reward 0.5</text>
   <text x="24" y="104" xml:space="preserve">Completion 4: 4 of 4 tests passed, reward 1.0</text>
   <text x="24" y="124" xml:space="preserve">Completion 1: 4 of 4 tests passed, reward 1.0</text>
   <text x="24" y="144" xml:space="preserve">Completion 3: 0 of 4 tests passed (timeout), reward 0.0</text>
