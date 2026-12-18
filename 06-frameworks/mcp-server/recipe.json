@@ -1,0 +1,49 @@
+{
+  "title": "Let Claude Desktop, Cursor or any MCP client run code in sandboxes",
+  "summary": "Connect a TypeScript MCP client to the BlinkVM server over stdio, list the tools and run Python in a fresh sandbox.",
+  "done": "the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.",
+  "order": 5,
+  "tags": [
+    "mcp",
+    "cursor",
+    "claude desktop",
+    "stdio"
+  ],
+  "model": null,
+  "expect": [
+    "^Available tools:$",
+    "^.*\\brun\\b.*$",
+    "^exit code 0$",
+    "^12 unique routes$",
+    "\\S+ deleted$"
+  ],
+  "how": [
+    "`StdioClientTransport` launches the local `blinkvm-mcp` executable installed by `npm install`. `listTools()` shows the tools available to your key.",
+    "`callTool()` asks `run` to execute one command. The server creates the sandbox, runs Python with a 30-second limit and deletes the sandbox. `client.close()` shuts down the server.",
+    "For Claude Desktop (`claude_desktop_config.json`) or Cursor (`~/.cursor/mcp.json`), replace the path and key in this local config. Keep the key out of version control.\n\n  ```json\n  {\n    \"mcpServers\": {\n      \"blinkvm\": {\n        \"command\": \"/absolute/path/to/typescript/node_modules/.bin/blinkvm-mcp\",\n        \"env\": { \"BLINK_SANDBOX_API_KEY\": \"odr_sk_...\" }\n      }\n    }\n  }\n  ```"
+  ],
+  "next": [
+    {
+      "title": "Give an OpenAI Agents SDK agent a sandbox tool",
+      "href": "../openai-agents/"
+    },
+    {
+      "title": "Read the BlinkVM SDK reference",
+      "href": "https://blinkvm.dev/docs/sdks/"
+    }
+  ],
+  "languages": {
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "typescript": 1.7
+    },
+    "costUsdAtMost": 0.000016,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}
