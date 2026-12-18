@@ -38,7 +38,7 @@ Write a checkpoint to a 1 GiB volume, delete the writer and read the same file f
 import { setTimeout as sleep } from "node:timers/promises";
 import { Sandbox, SandboxClient, SandboxError } from "@blinkdotnew/blinkvm";
 
-const client = new SandboxClient({ fetch });
+const client = new SandboxClient();
 const name = `vol-${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
 const path = "/data/checkpoint.txt";
 const options = { volumeMounts: { "/data": name }, timeoutMs: 5 * 60_000 };
@@ -146,12 +146,12 @@ with ExitStack() as cleanup:
 ## What you'll see
 
 ```text
-Writer sandbox sbx_w3u6llulvhlg
+Writer sandbox sbx_zldymzaqdm5f
 Wrote epoch=12
 Writer deleted
-Reader sandbox sbx_7c2qcomexvpe
+Reader sandbox sbx_ftl4kxormkeb
 Read /data/checkpoint.txt: epoch=12
-Volume vol-938a6ab2b227 deleted
+Volume vol-06b0560d13e4 deleted
 ```
 
 ## How it works

@@ -23,19 +23,19 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 1.1,
-              "typescript": 0.8
+              "python": 1.5,
+              "typescript": 0.7
             },
             "costUsdAtMost": 0.000016,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 1 s",
+          "timeLabel": "about 2 s",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-b4d442872c61-b130b0b9c69f3d7c started in 0.26 s\nLinux 6.18.67 x86_64\nPython 3.12.16\nHello from BlinkVM\nSandbox deleted",
+          "output": "Sandbox h-6d76fd5e24ee-5cf5a0b2130be074 started in 0.26 s\nLinux 6.18.67 x86_64\nPython 3.12.16\nHello from BlinkVM\nSandbox deleted",
           "how": [
             "`Sandbox.create()` starts a microVM from the default template (Debian with Python, Node and git) and answers once it is ready.",
             "`commands.run` runs a shell command and returns its exit code, stdout and stderr; `files.write` and `files.read` move text and bytes.",
@@ -108,10 +108,10 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 3.5,
-              "typescript": 3.1
+              "python": 3.6,
+              "typescript": 3.6
             },
-            "costUsdAtMost": 0.000048,
+            "costUsdAtMost": 0.000056,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
@@ -120,7 +120,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-d23eb912a0d2-377b002d3168ac65 is ready\n============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3\ncachedir: .pytest_cache\nrootdir: /work\ncollecting ... collected 5 items\n\ntest_slug.py::test_empty PASSED                                          [ 20%]\ntest_slug.py::test_single_word PASSED                                    [ 40%]\ntest_slug.py::test_spaces PASSED                                         [ 60%]\ntest_slug.py::test_punctuation PASSED                                    [ 80%]\ntest_slug.py::test_mixed_case PASSED                                     [100%]\n\n--------------------- generated xml file: /work/report.xml ---------------------\n============================== 5 passed in 0.02s ===============================\nSaved report.xml locally (5 tests)",
+          "output": "Sandbox h-8640472b76d0-31d6bf32ffc6b2b0 is ready\n============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3\ncachedir: .pytest_cache\nrootdir: /work\ncollecting ... collected 5 items\n\ntest_slug.py::test_empty PASSED                                          [ 20%]\ntest_slug.py::test_single_word PASSED                                    [ 40%]\ntest_slug.py::test_spaces PASSED                                         [ 60%]\ntest_slug.py::test_punctuation PASSED                                    [ 80%]\ntest_slug.py::test_mixed_case PASSED                                     [100%]\n\n--------------------- generated xml file: /work/report.xml ---------------------\n============================== 5 passed in 0.02s ===============================\nSaved report.xml locally (5 tests)",
           "how": [
             "`SandboxClient.create` starts a sandbox with a five-minute lifetime. `push` uploads the [sample project](project/) to `/work` in one archive.",
             "`exec` runs pytest with verbose output. `onStdout` (Python `on_stdout`) forwards each chunk as it arrives.",
@@ -188,19 +188,19 @@
           "imageAlt": "A live page saying “Hello from port 3000” above a sunset over a mountain lake.",
           "measured": {
             "runSeconds": {
-              "python": 2.4,
-              "typescript": 2.4
+              "python": 3,
+              "typescript": 2.1
             },
-            "costUsdAtMost": 0.000037,
+            "costUsdAtMost": 0.000045,
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 2 s",
+          "timeLabel": "about 3 s",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-a1008e7c91e9-1bbf0ef3e130f760 is ready\nPreview host: 3000-h-a1008e7c91e9-1bbf0ef3e130f760.blinkvm.dev\nHTTP 200 — Hello from port 3000\nLink expires: 2026-12-18T08:37:35.000Z",
+          "output": "Sandbox h-8640472b76d0-4530f1f24fc2fc9a is ready\nPreview host: 3000-h-8640472b76d0-4530f1f24fc2fc9a.blinkvm.dev\nHTTP 200 — Hello from port 3000\nLink expires: 2026-12-18T09:12:29.000Z",
           "how": [
             "`files.write` copies [the page](index.html) into a directory of its own. `commands.run` starts Python’s HTTP server in the background, then curl checks that it answers.",
             "`native.ports.token` in TypeScript and `POST /preview-urls` in Python return both the signed URL and `expiresAt`. For the URL alone, use `ports.previewUrl(3000)` or `ports.preview_url(3000)`.",
@@ -2704,8 +2704,8 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 34.1,
-              "typescript": 34
+              "python": 34,
+              "typescript": 33.8
             },
             "costUsdAtMost": 0.000542,
             "sandboxes": 1,
@@ -2716,7 +2716,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox h-e67a09daf5ce-201814179e9b66fd is ready\nBefore pause (PID 657): counter = 40\nAfter reconnect (PID 657): counter = 41\nAfter timeout: paused\nAfter second reconnect (PID 657): counter = 42",
+          "output": "Sandbox h-0f262e917937-7c8a6f658401e2a1 is ready\nBefore pause (PID 659): counter = 40\nAfter reconnect (PID 659): counter = 41\nAfter timeout: paused\nAfter second reconnect (PID 659): counter = 42",
           "how": [
             "`runCode` (Python `run_code`) starts a Python kernel. Each call reads its process ID and updates a variable in memory.",
             "`pause()` saves memory and disk. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.",
@@ -2785,10 +2785,10 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 10.2,
-              "typescript": 10.6
+              "python": 9.9,
+              "typescript": 9.3
             },
-            "costUsdAtMost": 0.000422,
+            "costUsdAtMost": 0.000384,
             "sandboxes": 4,
             "date": "2026-12-18"
           },
@@ -2797,7 +2797,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Source sandbox h-fe73c71d4011-254f61d2167dc2f4\nSnapshot snap-5f6cb888f8ce4f96bd5a saved\nFork A sandbox h-fe73c71d4011-76e2948fff20c079\nFork A starts with draft\nFork B sandbox h-fe73c71d4011-c524fd116113d12a\nFork B starts with draft\nAfter edits: A = blue, B = green, source = draft\nSource now reads revised\nRestored sandbox h-fe73c71d4011-64f3d3db9e20105d\nRestored snapshot reads draft",
+          "output": "Source sandbox h-e67a09daf5ce-1e21b803e7055f57\nSnapshot snap-5b655b14faf848ffbe32 saved\nFork A sandbox h-e67a09daf5ce-e4e8b530a47e45dc\nFork A starts with draft\nFork B sandbox h-e67a09daf5ce-a973fa07f0834de7\nFork B starts with draft\nAfter edits: A = blue, B = green, source = draft\nSource now reads revised\nRestored sandbox h-e67a09daf5ce-00be8f3badc5dd06\nRestored snapshot reads draft",
           "how": [
             "`createSnapshot()` (Python `create_snapshot()`) saves a named copy. Keep the snapshot ID to restore it later.",
             "`fork()` makes a running copy of the current sandbox. Each call returns a list, with an error in place of any fork that failed.",
@@ -2866,10 +2866,10 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 37.7,
-              "typescript": 39.3
+              "python": 38.3,
+              "typescript": 39.2
             },
-            "costUsdAtMost": 0.001128,
+            "costUsdAtMost": 0.001111,
             "sandboxes": 2,
             "date": "2026-12-18"
           },
@@ -2878,7 +2878,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Writer sandbox sbx_w3u6llulvhlg\nWrote epoch=12\nWriter deleted\nReader sandbox sbx_7c2qcomexvpe\nRead /data/checkpoint.txt: epoch=12\nVolume vol-938a6ab2b227 deleted",
+          "output": "Writer sandbox sbx_zldymzaqdm5f\nWrote epoch=12\nWriter deleted\nReader sandbox sbx_ftl4kxormkeb\nRead /data/checkpoint.txt: epoch=12\nVolume vol-06b0560d13e4 deleted",
           "how": [
             "`SandboxClient` creates a named volume. `volumeMounts` (Python `volume_mounts`) maps `/data` to that name in each `Sandbox.create` call.",
             "`files.write` saves the checkpoint on the volume. After the writer closes, the reader mounts the volume and calls `files.read` on the same path.",
@@ -2910,7 +2910,7 @@
               "files": [
                 {
                   "name": "index.ts",
-                  "code": "import { setTimeout as sleep } from \"node:timers/promises\";\nimport { Sandbox, SandboxClient, SandboxError } from \"@blinkdotnew/blinkvm\";\n\nconst client = new SandboxClient({ fetch });\nconst name = `vol-${crypto.randomUUID().replaceAll(\"-\", \"\").slice(0, 12)}`;\nconst path = \"/data/checkpoint.txt\";\nconst options = { volumeMounts: { \"/data\": name }, timeoutMs: 5 * 60_000 };\n\n// Detaching the volume can finish a few seconds after the sandbox stops.\nasync function whenFree<T>(action: () => Promise<T>): Promise<T> {\n  const deadline = Date.now() + 60_000;\n  while (true) {\n    try {\n      return await action();\n    } catch (e) {\n      if (!(e instanceof SandboxError) || e.status !== 409 ||\n          e.code !== \"volume_in_use\" || Date.now() >= deadline) throw e;\n      await sleep(5000);\n    }\n  }\n}\n\nasync function deleteVolume() {\n  await whenFree(() => client.volumes.delete(name));\n  console.log(`Volume ${name} deleted`);\n}\n\nawait client.volumes.create({ name, sizeGb: 1 });\ntry {\n  const writer = await whenFree(() => Sandbox.create(options));\n  try {\n    console.log(`Writer sandbox ${writer.sandboxId}`);\n    await writer.files.write(path, \"epoch=12\", { user: \"root\" });\n    console.log(\"Wrote epoch=12\");\n  } finally {\n    await writer.kill();\n  }\n  console.log(\"Writer deleted\");\n\n  const reader = await whenFree(() => Sandbox.create(options));\n  try {\n    console.log(`Reader sandbox ${reader.sandboxId}`);\n    console.log(`Read ${path}: ${await reader.files.read(path, { user: \"root\" })}`);\n  } finally {\n    await reader.kill();\n  }\n} finally {\n  await deleteVolume(); // Drop this line to keep the volume.\n}\n"
+                  "code": "import { setTimeout as sleep } from \"node:timers/promises\";\nimport { Sandbox, SandboxClient, SandboxError } from \"@blinkdotnew/blinkvm\";\n\nconst client = new SandboxClient();\nconst name = `vol-${crypto.randomUUID().replaceAll(\"-\", \"\").slice(0, 12)}`;\nconst path = \"/data/checkpoint.txt\";\nconst options = { volumeMounts: { \"/data\": name }, timeoutMs: 5 * 60_000 };\n\n// Detaching the volume can finish a few seconds after the sandbox stops.\nasync function whenFree<T>(action: () => Promise<T>): Promise<T> {\n  const deadline = Date.now() + 60_000;\n  while (true) {\n    try {\n      return await action();\n    } catch (e) {\n      if (!(e instanceof SandboxError) || e.status !== 409 ||\n          e.code !== \"volume_in_use\" || Date.now() >= deadline) throw e;\n      await sleep(5000);\n    }\n  }\n}\n\nasync function deleteVolume() {\n  await whenFree(() => client.volumes.delete(name));\n  console.log(`Volume ${name} deleted`);\n}\n\nawait client.volumes.create({ name, sizeGb: 1 });\ntry {\n  const writer = await whenFree(() => Sandbox.create(options));\n  try {\n    console.log(`Writer sandbox ${writer.sandboxId}`);\n    await writer.files.write(path, \"epoch=12\", { user: \"root\" });\n    console.log(\"Wrote epoch=12\");\n  } finally {\n    await writer.kill();\n  }\n  console.log(\"Writer deleted\");\n\n  const reader = await whenFree(() => Sandbox.create(options));\n  try {\n    console.log(`Reader sandbox ${reader.sandboxId}`);\n    console.log(`Read ${path}: ${await reader.files.read(path, { user: \"root\" })}`);\n  } finally {\n    await reader.kill();\n  }\n} finally {\n  await deleteVolume(); // Drop this line to keep the volume.\n}\n"
                 }
               ]
             },
@@ -2956,19 +2956,19 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 85.2,
-              "typescript": 78.2
+              "python": 79.7,
+              "typescript": 76.7
             },
-            "costUsdAtMost": 0.001497,
+            "costUsdAtMost": 0.001442,
             "sandboxes": 2,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 85 s",
+          "timeLabel": "about 80 s",
           "costLabel": "under $0.002",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Build sandbox sbx_lbl3hzzz6fco\nTemplate status-fd436acf-7300-4b33-892d-f5e15e0a1173 built in 68.25 s\nSandbox h-685c32e59929-100fbd9cefd9a49e created in 7.93 s\nHTTP 200 — {\"status\":\"ready\",\"tool\":\"jq\"}",
+          "output": "Build sandbox sbx_hdtar27nq2ny\nTemplate status-7c0aba7a-15b9-4973-b7e4-4e43b28af1cd built in 68.29 s\nSandbox h-b4d442872c61-b9232ea732c00db3 created in 6.41 s\nHTTP 200 — {\"status\":\"ready\",\"tool\":\"jq\"}",
           "how": [
             "`Template().fromImage` selects Python. `aptInstall` adds jq and `runCmd` uses it to write a JSON file once at build time.",
             "`startCommand` launches the server in each sandbox. Its `waitForPort(8000)` check waits for a listener before the first request. Python uses `start_command` and `wait_for_port`.",
@@ -3000,7 +3000,7 @@
               "files": [
                 {
                   "name": "index.ts",
-                  "code": "import { Sandbox, Template, waitForPort } from \"@blinkdotnew/blinkvm\";\n\nconst name = `status-${crypto.randomUUID()}`;\nconst template = Template()\n  .fromImage(\"python:3.12-slim\")\n  .aptInstall([\"jq\"])\n  .runCmd(`mkdir /site && jq -nc '{status:\"ready\",tool:\"jq\"}' > /site/status.json`)\n  .startCommand(\"python -m http.server 8000 --directory /site\", waitForPort(8000));\n\ntry {\n  const start = performance.now();\n  try {\n    const build = await Template.build(template, name, { fetch, buildSize: \"small-x64\", timeoutMs: 360_000 });\n    const elapsed = (performance.now() - start) / 1000;\n    console.log(`Build sandbox ${build.buildSandboxId}`);\n    console.log(`Template ${name} built in ${elapsed.toFixed(2)} s`);\n  } catch (error) {\n    // A failed build can leave its build sandbox behind.\n    if (await Template.exists(name)) {\n      const info = await Template.getInfo(name);\n      if (\"buildSandboxId\" in info && typeof info.buildSandboxId === \"string\") {\n        await Sandbox.kill(info.buildSandboxId);\n      }\n    }\n    throw error;\n  }\n\n  const creating = performance.now();\n  const sbx = await Sandbox.create(name, { timeoutMs: 5 * 60_000 });\n  try {\n    const seconds = (performance.now() - creating) / 1000;\n    console.log(`Sandbox ${sbx.sandboxId} created in ${seconds.toFixed(2)} s`);\n    const response = await sbx.ports.fetch(8000, \"/status.json\");\n    if (!response.ok) throw new Error(`HTTP ${response.status}`);\n    console.log(`HTTP ${response.status} — ${(await response.text()).trim()}`);\n  } finally {\n    await sbx.kill();\n  }\n} finally {\n  await Template.delete(name); // Drop this line to keep the template.\n}\n"
+                  "code": "import { Sandbox, Template, waitForPort } from \"@blinkdotnew/blinkvm\";\n\nconst name = `status-${crypto.randomUUID()}`;\nconst template = Template()\n  .fromImage(\"python:3.12-slim\")\n  .aptInstall([\"jq\"])\n  .runCmd(`mkdir /site && jq -nc '{status:\"ready\",tool:\"jq\"}' > /site/status.json`)\n  .startCommand(\"python -m http.server 8000 --directory /site\", waitForPort(8000));\n\ntry {\n  const start = performance.now();\n  try {\n    const build = await Template.build(template, name, { buildSize: \"small-x64\", timeoutMs: 360_000 });\n    const elapsed = (performance.now() - start) / 1000;\n    console.log(`Build sandbox ${build.buildSandboxId}`);\n    console.log(`Template ${name} built in ${elapsed.toFixed(2)} s`);\n  } catch (error) {\n    // A failed build can leave its build sandbox behind.\n    if (await Template.exists(name)) {\n      const info = await Template.getInfo(name);\n      if (\"buildSandboxId\" in info && typeof info.buildSandboxId === \"string\") {\n        await Sandbox.kill(info.buildSandboxId);\n      }\n    }\n    throw error;\n  }\n\n  const creating = performance.now();\n  const sbx = await Sandbox.create(name, { timeoutMs: 5 * 60_000 });\n  try {\n    const seconds = (performance.now() - creating) / 1000;\n    console.log(`Sandbox ${sbx.sandboxId} created in ${seconds.toFixed(2)} s`);\n    const response = await sbx.ports.fetch(8000, \"/status.json\");\n    if (!response.ok) throw new Error(`HTTP ${response.status}`);\n    console.log(`HTTP ${response.status} — ${(await response.text()).trim()}`);\n  } finally {\n    await sbx.kill();\n  }\n} finally {\n  await Template.delete(name); // Drop this line to keep the template.\n}\n"
                 }
               ]
             },
@@ -3037,8 +3037,8 @@
           "imageAlt": null,
           "measured": {
             "runSeconds": {
-              "python": 24.9,
-              "typescript": 24.2
+              "python": 24.8,
+              "typescript": 22.8
             },
             "costUsdAtMost": 0.000394,
             "sandboxes": 1,
@@ -3049,7 +3049,7 @@
           "interactiveNote": null,
           "models": [],
           "verifiedOn": null,
-          "output": "Sandbox sbx_ay7fhho5tswa created from ubuntu:24.04 in 22.30 s\nUbuntu 24.04.5 LTS\nArchitecture: amd64",
+          "output": "Sandbox sbx_bhvac3hn6lzc created from ubuntu:24.04 in 21.07 s\nUbuntu 24.04.5 LTS\nArchitecture: amd64",
           "how": [
             "Pass the public image reference as `image` to `Sandbox.create`. Change `ubuntu:24.04` and the commands together to try another image.",
             "The timer measures one create call. The first run for an image digest can start on a dedicated machine. Later runs can use a prepared template, so your time may differ.",
