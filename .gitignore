@@ -6,4 +6,4 @@ __pycache__/
 *.pyc
 results/
 rig.json
-package-lock.json
+/package-lock.json
