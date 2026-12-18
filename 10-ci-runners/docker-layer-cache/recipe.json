@@ -46,14 +46,14 @@
   "verifiedOn": {
     "where": "BlinkVM runners in this repository",
     "date": "2026-12-18",
-    "what": "the first build took 27 s; the second, on a fresh runner, took 13 s with every layer `CACHED`",
+    "what": "in one run, the first build took 27 s, and a second build on a fresh runner took 13 s with every layer `CACHED`",
     "run": "https://github.com/blink-new/blinkvm-cookbook/actions/runs/50365511714"
   },
   "measured": {
     "runSeconds": {
-      "yaml": 13
+      "yaml": 27
     },
-    "costUsdAtMost": 0.0009,
+    "costUsdAtMost": 0.0018,
     "date": "2026-12-18"
   },
   "pushTwice": true,
@@ -62,37 +62,36 @@
     "kind": "rows",
     "style": "stack",
     "from": [
-      "^#\\d+ \\[(2/5)\\] (.+)\\n#\\d+ (CACHED)",
-      "^#\\d+ \\[(3/5)\\] (COPY package\\.json) package-lock\\.json",
-      "^#\\d+ \\[3/5\\] COPY package\\.json package-lock\\.json \\./\\n#\\d+ (CACHED)",
-      "^#\\d+ \\[(4/5)\\] (.+)\\n#\\d+ (CACHED)",
-      "^#\\d+ \\[(5/5)\\] (.+)\\n#\\d+ (CACHED)",
-      "succeeded in (\\d+) s on runs-on: (\\S+) \\(first run: (\\d+) s\\)"
+      "^#(\\d+) \\[(2/5)\\] (.+)\\n#\\1 (CACHED)",
+      "^#(\\d+) \\[(3/5)\\] (COPY package\\.json) package-lock\\.json \\./\\n#\\1 (CACHED)",
+      "^#(\\d+) \\[(4/5)\\] (.+)\\n#\\1 (CACHED)",
+      "^#(\\d+) \\[(5/5)\\] (.+)\\n#\\1 (CACHED)",
+      "succeeded in (\\d+) s on runs-on: (\\S+) \\(first build: (\\d+) s\\)"
     ],
-    "alt": "The second run, on a fresh BlinkVM runner, found every layer in the cache ($2: $3, $5: $6, $8: $9, ${11}: ${12}) and finished in ${13} s instead of ${15} s",
-    "title": "${13} s, first run ${15} s",
+    "alt": "In one run, a second build on a fresh BlinkVM runner found every layer the first build cached ($3: $4, $7: $8, ${11}: ${12}, ${15}: ${16}) and finished in ${17} s instead of ${19} s",
+    "title": "${17} s, first build ${19} s",
     "rows": [
       {
-        "key": "$1",
-        "value": "$2",
-        "badge": "$3"
+        "key": "$2",
+        "value": "$3",
+        "badge": "$4"
       },
       {
-        "key": "$4",
-        "value": "$5 + lockfile",
-        "badge": "$6"
-      },
-      {
-        "key": "$7",
-        "value": "$8",
-        "badge": "$9"
+        "key": "$6",
+        "value": "$7 + lockfile",
+        "badge": "$8"
       },
       {
         "key": "${10}",
         "value": "${11}",
         "badge": "${12}"
+      },
+      {
+        "key": "${14}",
+        "value": "${15}",
+        "badge": "${16}"
       }
     ],
-    "note": "Second run on a fresh runs-on: ${14} runner"
+    "note": "Second build on a fresh runs-on: ${18} runner"
   }
 }

@@ -71,7 +71,7 @@ Run npm test
 ℹ pass 3
 ```
 
-This is the log of the verified run on 2026-12-18. Every push to main runs this workflow on BlinkVM runners in this repository ([`runners.yml`](../../.github/workflows/runners.yml)), and every pull request from this repository checks its runner label and steps and runs the example project's own commands.
+This is the log of the verified run on 2026-12-18. Every push to main also runs the example project on BlinkVM runners in this repository ([`runners.yml`](../../.github/workflows/runners.yml)), and every pull request from this repository checks this workflow's runner label and steps and runs the example project's own commands.
 
 ## How it works
 
@@ -98,4 +98,4 @@ Move this repository's GitHub Actions jobs to BlinkVM runners, following the Bli
 
 </details>
 
-<sub>CI checks this workflow on pull requests from this repository and on every push to main, and every push to main runs it on BlinkVM runners; last verified there on 2026-12-18 ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI checks this workflow on pull requests from this repository and on every push to main, and every push to main runs the example project on BlinkVM runners; last verified there on 2026-12-18 ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -1,4 +1,4 @@
-Runner name: 'odr-155378884909-uwv7ur'    (second run, a fresh microVM)
+Runner name: 'odr-155378884909-uwv7ur'    (second build in the same run, a fresh microVM)
 #6 importing cache manifest from gha:12073120743129405656
 #6 DONE 0.3s
 #7 [4/5] RUN npm ci --omit=dev
@@ -10,4 +10,4 @@ Runner name: 'odr-155378884909-uwv7ur'    (second run, a fresh microVM)
 #10 [5/5] COPY src ./src
 #10 CACHED
 The npm ci layer came from the cache on odr-155378884909-uwv7ur
-Job build succeeded in 13 s on runs-on: blink-4vcpu (first run: 27 s)
+Second build succeeded in 13 s on runs-on: blink-4vcpu (first build: 27 s)
