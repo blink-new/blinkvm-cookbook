@@ -117,7 +117,7 @@ export function scriptDeps(src) {
   const block = src.match(/^# \/\/\/ script\s*$([\s\S]*?)^# \/\/\/\s*$/m)?.[1];
   if (block == null) return null;
   const toml = block.split("\n").map((l) => l.replace(/^#\s?/, "")).join("\n");
-  const list = toml.match(/^dependencies\s*=\s*\[([\s\S]*?)\]/m)?.[1] ?? "";
+  const list = toml.match(/^dependencies\s*=\s*\[([\s\S]*?)\]\s*$/m)?.[1] ?? "";
   return [...list.matchAll(/"([^"]+)"|'([^']+)'/g)].map((m) => (m[1] ?? m[2]).trim()).filter(Boolean);
 }
 
@@ -480,7 +480,7 @@ function main() {
     for (const r of s.recipes) {
       files.set(join(r.dir, "README.md"), recipeReadme(r));
       const o = output(r);
-      if (o) files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${LANGS[langsOf(r)[0]]?.label ?? ""}`));
+      if (o) files.set(join(r.dir, "assets", "output.svg"), terminalSvg(o, `${r.slug} · ${labelOf(r, langsOf(r)[0])}`));
     }
     if (s.recipes.length) files.set(join(ROOT, s.id, "README.md"), sectionReadme(s));
   }
