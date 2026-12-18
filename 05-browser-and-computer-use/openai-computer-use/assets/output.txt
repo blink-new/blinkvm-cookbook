@@ -1,0 +1,9 @@
+Sandbox h-d23eb912a0d2-b0a6cf84877be539 is ready
+Mousepad shows an empty groceries.txt on a 1024x768 desktop
+Model: {"type":"screenshot"}
+Model: {"button":"left","type":"click","x":320,"y":300}
+Model: {"text":"milk\neggs\nbread\n","type":"type"}
+Model: {"keys":["CTRL","S"],"type":"keypress"}
+Model: I wrote milk, eggs and bread on separate lines in groceries.txt and saved it.
+groceries.txt: milk, eggs, bread
+Saved desktop.png

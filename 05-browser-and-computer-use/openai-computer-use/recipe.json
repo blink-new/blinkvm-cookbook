@@ -1,0 +1,93 @@
+{
+  "title": "Let an OpenAI computer-use model operate a Linux desktop",
+  "summary": "An OpenAI model with the computer tool sees a sandbox's Xfce desktop in screenshots, writes a shopping list in a text editor and saves it.",
+  "done": "it prints `groceries.txt: milk, eggs, bread`, read from the file the editor saved, and saves `desktop.png`.",
+  "order": 3,
+  "tags": [
+    "openai",
+    "computer use",
+    "desktop",
+    "xdotool"
+  ],
+  "model": "openai",
+  "mock": [
+    {
+      "computer": {
+        "type": "screenshot"
+      }
+    },
+    {
+      "computer": {
+        "type": "click",
+        "button": "left",
+        "x": 320,
+        "y": 300
+      }
+    },
+    {
+      "computer": {
+        "type": "type",
+        "text": "milk\neggs\nbread\n"
+      }
+    },
+    {
+      "computer": {
+        "type": "keypress",
+        "keys": [
+          "CTRL",
+          "S"
+        ]
+      }
+    },
+    {
+      "text": "I wrote milk, eggs and bread on separate lines in groceries.txt and saved it."
+    }
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Mousepad shows an empty groceries\\.txt on a 1024x768 desktop$",
+    "^Model: \\{.*\"keys\":\\[\"CTRL\",\"S\"\\]",
+    "^Model: I wrote milk, eggs and bread",
+    "^groceries\\.txt: milk, eggs, bread$",
+    "^Saved desktop\\.png$"
+  ],
+  "how": [
+    "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, xdotool and scrot; `commands.run(..., { background: true })` starts the screen, the session and Mousepad on an empty `groceries.txt`.",
+    "The Responses API's `computer` tool returns `computer_call` items with a batch of `actions` (`click`, `type`, `keypress`, `scroll`, ...). The recipe runs each one with `xdotool` through `commands.run` and answers with a `computer_call_output` holding a fresh `scrot` screenshot, read back with `files.read`.",
+    "The loop ends when the model answers without a `computer_call`. The recipe then reads `groceries.txt` from the sandbox, so the check is the saved file, not the model's report."
+  ],
+  "next": [
+    {
+      "title": "Let Claude fill out a form on a Linux desktop",
+      "href": "../claude-computer-use/"
+    },
+    {
+      "title": "Watch and control a sandbox desktop from your browser",
+      "href": "../live-desktop/"
+    },
+    {
+      "title": "OpenAI's computer use guide",
+      "href": "https://developers.openai.com/api/docs/guides/tools-computer-use"
+    }
+  ],
+  "image": "assets/result.png",
+  "imageAlt": "The sandbox's Xfce desktop after the model's actions: Mousepad shows groceries.txt saved with milk, eggs and bread on separate lines",
+  "languages": {
+    "python": {
+      "run": "uv run --quiet main.py"
+    },
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts"
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 9.5,
+      "typescript": 6.1
+    },
+    "costUsdAtMost": 0.000084,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}

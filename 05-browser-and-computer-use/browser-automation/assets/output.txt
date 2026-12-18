@@ -1,0 +1,11 @@
+Sandbox h-685c32e59929-d9a15a7ae3dff620 is ready
+Serving the shop page on port 8000
+Chromium loaded "Field Supply Co." and found 6 products
+Saved page.png (88 KB) and rows.json
+  Trail coffee mug     $ 14.00  In stock
+  Canvas tote bag      $ 22.50  In stock
+  Wool beanie          $ 28.00  Only 3 left
+  Steel water bottle   $ 31.99  In stock
+  Notebook, dot grid   $  9.75  Sold out
+  Desk lamp            $ 64.00  In stock
+All 6 rows equal shop/products.json

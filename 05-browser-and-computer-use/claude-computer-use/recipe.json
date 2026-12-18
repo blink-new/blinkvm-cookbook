@@ -1,0 +1,135 @@
+{
+  "title": "Let Claude fill out a form on a Linux desktop",
+  "summary": "Claude sees a sandbox's desktop in screenshots and clicks and types through its computer use tools until a sign-up form in Chrome is filled in and sent.",
+  "done": "it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and saves `desktop.png`.",
+  "order": 2,
+  "tags": [
+    "claude",
+    "computer use",
+    "desktop",
+    "xdotool"
+  ],
+  "model": "anthropic",
+  "mock": [
+    {
+      "tool": "screenshot",
+      "toolset": "computer",
+      "input": {}
+    },
+    {
+      "tool": "left_click",
+      "toolset": "computer",
+      "input": {
+        "coordinate": [
+          520,
+          201
+        ]
+      }
+    },
+    {
+      "tool": "type",
+      "toolset": "computer",
+      "input": {
+        "text": "Ada Lovelace"
+      }
+    },
+    {
+      "tool": "left_click",
+      "toolset": "computer",
+      "input": {
+        "coordinate": [
+          520,
+          303
+        ]
+      }
+    },
+    {
+      "tool": "type",
+      "toolset": "computer",
+      "input": {
+        "text": "ada@example.com"
+      }
+    },
+    {
+      "tool": "left_click",
+      "toolset": "computer",
+      "input": {
+        "coordinate": [
+          712,
+          407
+        ]
+      }
+    },
+    {
+      "tool": "left_click",
+      "toolset": "computer",
+      "input": {
+        "coordinate": [
+          520,
+          493
+        ]
+      }
+    },
+    {
+      "tool": "screenshot",
+      "toolset": "computer",
+      "input": {}
+    },
+    {
+      "text": "I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says \"Thanks, Ada Lovelace!\""
+    }
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Chrome shows a sign-up form on a 1024x768 desktop$",
+    "^Claude: type \\{\"text\":\"Ada Lovelace\"\\}$",
+    "^Claude: I signed Ada Lovelace up for the Team plan",
+    "^submission\\.json: name=Ada Lovelace, email=ada@example\\.com, plan=Team$",
+    "^Saved desktop\\.png$"
+  ],
+  "how": [
+    "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, Chrome and xdotool; `commands.run(..., { background: true })` starts the screen, the session, a small form server ([`form_app.py`](form_app.py)) and Chrome showing the form.",
+    "The `computer_toolset_20260801` tool lets Claude see and use a computer. Each `tool_use` block names one action (`screenshot`, `left_click`, `type`, `key`, ...), and the recipe runs it with `xdotool` through `commands.run`; a screenshot comes back from `scrot` through `files.read` as an image block.",
+    "Every `tool_result` echoes `toolset_name: \"computer\"`. The loop ends when Claude answers in text, and the recipe then reads the `submission.json` the form server wrote, so the check does not rely on Claude's own report."
+  ],
+  "next": [
+    {
+      "title": "Watch and control a sandbox desktop from your browser",
+      "href": "../live-desktop/"
+    },
+    {
+      "title": "Let an OpenAI computer-use model operate a Linux desktop",
+      "href": "../openai-computer-use/"
+    },
+    {
+      "title": "Claude's computer use tool",
+      "href": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool"
+    }
+  ],
+  "image": "assets/result.png",
+  "imageAlt": "The sandbox desktop after Claude sent the form: Chrome shows \"Thanks, Ada Lovelace!\" and the Team plan",
+  "languages": {
+    "python": {
+      "run": "uv run --quiet main.py",
+      "files": [
+        "../form_app.py"
+      ]
+    },
+    "typescript": {
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts",
+      "files": [
+        "../form_app.py"
+      ]
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "python": 10.6,
+      "typescript": 8.8
+    },
+    "costUsdAtMost": 0.000137,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}
