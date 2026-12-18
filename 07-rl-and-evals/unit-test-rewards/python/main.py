@@ -10,31 +10,51 @@ from blinkvm import AsyncSandbox
 
 # Runs as root. Calls the model's function once per input, each call in its own process as `user`, which cannot write
 # /opt/grade. Only a call's return value counts: it comes back on a private pipe, never stdout, and lands in
-# /opt/grade/result.json. The expected outputs never enter the sandbox.
+# /opt/grade/result.json. The pipe is read while the call runs, for up to 5 seconds and 1 MiB of JSON; more is
+# "oversized", not a wrong answer. The expected outputs never enter the sandbox.
 GRADER = r"""
-import json, os, subprocess, sys
-func, inputs = sys.argv[1], json.load(open("/opt/grade/inputs.json"))
-CALL = "import json, os, sys; sys.path.insert(0, '/home/user/work'); import solution; " \
-       "os.write(int(sys.argv[1]), json.dumps(getattr(solution, sys.argv[2])(*json.loads(sys.argv[3]))).encode())"
-results = []
-for args in inputs:
-    r, w = os.pipe()
-    p = subprocess.Popen([sys.executable, "-c", CALL, str(w), func, json.dumps(args)], pass_fds=(w,), user="user",
-                         group="user", cwd="/home/user/work", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    os.close(w)
-    try:
-        p.wait(timeout=5)
-    except subprocess.TimeoutExpired:
-        p.kill(); p.wait(); os.close(r)
-        results.append({"status": "timeout"}); continue
-    data = os.read(r, 65536); os.close(r)
-    try:
-        results.append({"status": "ok", "value": json.loads(data)} if p.returncode == 0 else {"status": "error"})
-    except ValueError:
-        results.append({"status": "malformed"})
-json.dump(results, open("/opt/grade/result.json", "w"))
-"""
+import json, os, select, subprocess, sys, time
+GRADE, WORK, SECONDS, MAX_BYTES = "/opt/grade", "/home/user/work", 5, 1 << 20
+func, inputs = sys.argv[1], json.load(open(f"{GRADE}/inputs.json"))
+CALL = "import json, os, sys; sys.path.insert(0, sys.argv[4]); import solution; " \
+       "out = open(int(sys.argv[1]), 'wb'); out.write(json.dumps(getattr(solution, sys.argv[2])(*json.loads(sys.argv[3]))).encode()); out.close()"
 
+
+def call(args):
+    r, w = os.pipe()
+    p = subprocess.Popen([sys.executable, "-c", CALL, str(w), func, json.dumps(args), WORK], pass_fds=(w,),
+                         user="user", group="user", cwd=WORK, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.close(w)
+    deadline, data, status = time.monotonic() + SECONDS, b"", None
+    while status is None:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            status = "timeout"
+        elif select.select([r], [], [], left)[0]:
+            chunk = os.read(r, 65536)
+            if not chunk:
+                break  # the call closed the pipe: it returned, or died
+            data += chunk
+            if len(data) > MAX_BYTES:
+                status = "oversized"
+    os.close(r)
+    try:
+        p.wait(timeout=0 if status else max(0.0, deadline - time.monotonic()))
+    except subprocess.TimeoutExpired:
+        status = status or "timeout"
+    if status:
+        p.kill(); p.wait()
+        return {"status": status}
+    if p.returncode != 0:
+        return {"status": "error"}
+    try:
+        return {"status": "ok", "value": json.loads(data)}
+    except ValueError:
+        return {"status": "malformed"}
+
+
+json.dump([call(args) for args in inputs], open(f"{GRADE}/result.json", "w"))
+"""
 
 async def grade(i, text, function, cases):
     match = re.search(r"```(?:python)?\n(.*?)```", text, re.S)
@@ -44,7 +64,7 @@ async def grade(i, text, function, cases):
         await sbx.files.write("/opt/grade/grade.py", GRADER, user="root")
         await sbx.files.write("/opt/grade/inputs.json", json.dumps([args for args, _ in cases]), user="root")
         await sbx.commands.run("chmod 700 /opt/grade", user="root")
-        await sbx.commands.run(f"python3 /opt/grade/grade.py {function}", user="root", timeout=60)
+        await sbx.commands.run(f"python3 /opt/grade/grade.py {function}", user="root", timeout=10 + 6 * len(cases))
         results = json.loads(await sbx.files.read("/opt/grade/result.json", user="root"))
     passed = sum(r["status"] == "ok" and r["value"] == want for r, (_, want) in zip(results, cases))
     statuses = sorted({r["status"] for r in results} - {"ok"})

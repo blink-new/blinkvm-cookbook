@@ -18,85 +18,108 @@ const CANDIDATES = [
   "def median(xs) return 0\n",
 ];
 
-const started = performance.now();
-// Warm once: install the grader's tools and the tests, then save it all as a snapshot.
-const warm = await Sandbox.create({ timeoutMs: 5 * 60_000 });
-let snapshot: string;
-try {
-  await warm.commands.run("python3 -m venv ~/venv && ~/venv/bin/pip install -q pytest==9.2.0 && mkdir -p ~/task", { timeoutMs: 120_000 });
-  await warm.files.write("/home/user/task/test_solution.py", TESTS);
-  snapshot = (await warm.createSnapshot()).snapshotId;
-  console.log(`Warm sandbox ${warm.sandboxId} saved as a snapshot in ${((performance.now() - started) / 1000).toFixed(1)} s`);
-} finally {
-  await warm.kill();
+// A reward only from a real pytest outcome: all 4 tests ran (exit 0 or 1), or the candidate's own file failed to
+// import (exit 2, a collection error in solution.py). Anything else is the grader failing, not a score of zero.
+function reward(exitCode: number, stdout: string): number {
+  const last = stdout.trim().split("\n").at(-1) ?? "";
+  const count = (word: string) => Number(last.match(new RegExp(`(\\d+) ${word}`))?.[1] ?? 0);
+  if ((exitCode === 0 || exitCode === 1) && !/error/.test(last) && count("passed") + count("failed") === 4)
+    return count("passed") / 4;
+  if (exitCode === 2 && stdout.includes("error during collection") && stdout.includes("solution.py")) return 0;
+  throw new Error(`the grader failed: exit ${exitCode}, ${last ? `"${last}"` : "no pytest summary"}`);
 }
-let sandboxSeconds = (performance.now() - started) / 1000;
 
+const started = performance.now();
 const startMs: number[] = [];
 const rewards: number[] = [];
 const failed: string[] = [];
-const rollout = async (i: number) => {
-  const t0 = performance.now();
-  const sbx = await Sandbox.create({ snapshot, timeoutMs: 120_000 });
-  startMs.push(performance.now() - t0);
+const leftBehind: string[] = []; // anything a delete call did not confirm
+let assigned = 0;
+let sandboxSeconds = 0;
+let wall = 0;
+let snapshot: string | undefined;
+const kill = async (sbx: Sandbox) => {
   try {
-    await sbx.files.write("/home/user/task/solution.py", CANDIDATES[i % CANDIDATES.length]);
-    let out: string;
-    try {
-      out = (await sbx.commands.run("cd ~/task && ~/venv/bin/python -m pytest -q -p no:cacheprovider", { timeoutMs: 60_000 })).stdout;
-    } catch (e) {
-      if (!(e instanceof CommandExitError)) throw e;
-      out = e.stdout; // some tests failed: still a score
-    }
-    rewards.push(Number(out.match(/(\d+) passed/)?.[1] ?? 0) / 4);
-  } finally {
     await sbx.kill();
-    sandboxSeconds += (performance.now() - t0) / 1000;
+  } catch (e) {
+    leftBehind.push(`sandbox ${sbx.sandboxId} (${(e as Error).message})`);
   }
 };
 
-const begin = performance.now();
-let next = 0;
-// After any failure no worker takes a new rollout; the ones running finish and clean up. Workers never throw, so
-// Promise.all waits for every one of them.
-const worker = async () => {
-  while (next < ROLLOUTS && !failed.length) {
-    const i = next++;
-    try {
-      await rollout(i);
-    } catch (e) {
-      failed.push(`rollout ${i}: ${(e as Error).message}`);
-    }
-  }
-};
 try {
+  // Warm once: install the grader's tools and the tests, then save it all as a snapshot.
+  const warm = await Sandbox.create({ timeoutMs: 5 * 60_000 });
+  try {
+    await warm.commands.run("python3 -m venv ~/venv && ~/venv/bin/pip install -q pytest==9.2.0 && mkdir -p ~/task", { timeoutMs: 120_000 });
+    await warm.files.write("/home/user/task/test_solution.py", TESTS);
+    snapshot = (await warm.createSnapshot()).snapshotId; // from here on, the outer finally deletes it
+    console.log(`Warm sandbox ${warm.sandboxId} saved as a snapshot in ${((performance.now() - started) / 1000).toFixed(1)} s`);
+  } finally {
+    await kill(warm);
+    sandboxSeconds += (performance.now() - started) / 1000;
+  }
+
+  const rollout = async (i: number) => {
+    const t0 = performance.now();
+    const sbx = await Sandbox.create({ snapshot, timeoutMs: 120_000 });
+    startMs.push(performance.now() - t0);
+    try {
+      await sbx.files.write("/home/user/task/solution.py", CANDIDATES[i % CANDIDATES.length]);
+      let exitCode = 0;
+      let stdout: string;
+      try {
+        stdout = (await sbx.commands.run("cd ~/task && ~/venv/bin/python -m pytest -q -p no:cacheprovider", { timeoutMs: 60_000 })).stdout;
+      } catch (e) {
+        if (!(e instanceof CommandExitError)) throw e;
+        ({ exitCode, stdout } = e);
+      }
+      rewards.push(reward(exitCode, stdout));
+    } finally {
+      await kill(sbx);
+      sandboxSeconds += (performance.now() - t0) / 1000;
+    }
+  };
+
+  // After any failure no worker takes a new rollout; the ones running finish and clean up. Workers never throw, so
+  // Promise.all waits for every one of them before the snapshot is deleted.
+  const begin = performance.now();
+  const worker = async () => {
+    while (assigned < ROLLOUTS && !failed.length && !leftBehind.length) {
+      const i = assigned++;
+      try {
+        await rollout(i);
+      } catch (e) {
+        failed.push(`rollout ${i}: ${(e as Error).message}`);
+      }
+    }
+  };
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  wall = (performance.now() - begin) / 1000;
+} catch (e) {
+  failed.push(`setup: ${(e as Error).message}`);
 } finally {
-  // Every worker has deleted its sandbox by now, so nothing still starts from the snapshot.
-  await Sandbox.deleteSnapshot(snapshot); // drop this line to keep the snapshot for the next run
+  // drop this delete to keep the snapshot for the next run
+  if (snapshot) await Sandbox.deleteSnapshot(snapshot).catch((e) => leftBehind.push(`snapshot ${snapshot} (${e.message})`));
 }
-const wall = (performance.now() - begin) / 1000;
 
 console.log(
   `Rollouts: ${rewards.length} finished, ${failed.length} failed, in ${wall.toFixed(1)} s ` +
-    `(${(rewards.length / wall).toFixed(1)} rollouts/s, ${CONCURRENCY} at a time)`,
+    `(${(rewards.length / (wall || 1)).toFixed(1)} rollouts/s, ${CONCURRENCY} at a time)`,
 );
-for (const f of failed) console.log(`Stopped after a failure: ${f}`);
-const cost = `Sandbox cost: $${(sandboxSeconds * USD_PER_SECOND).toFixed(4)} for ${sandboxSeconds.toFixed(0)} sandbox-seconds`;
-if (!rewards.length) {
-  console.log(cost);
-  console.error("No rollout finished, so there is nothing to score.");
-  process.exit(1);
+if (rewards.length) {
+  const sorted = [...startMs].sort((a, b) => a - b);
+  const pct = (p: number) => sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
+  const mean = rewards.reduce((a, b) => a + b, 0) / rewards.length;
+  const counts = ["1.0", "0.5", "0.25", "0.0"].map((r) => `${rewards.filter((x) => x === Number(r)).length} scored ${r}`);
+  console.log(`Mean reward: ${mean.toFixed(4)} (${counts.join(", ")})`);
+  console.log(`Start from snapshot p50: ${pct(50).toFixed(0)} ms, p95: ${pct(95).toFixed(0)} ms`);
 }
-const sorted = [...startMs].sort((a, b) => a - b);
-const pct = (p: number) => sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
-const mean = rewards.reduce((a, b) => a + b, 0) / rewards.length;
-const counts = ["1.0", "0.5", "0.25", "0.0"].map((r) => `${rewards.filter((x) => x === Number(r)).length} scored ${r}`);
-console.log(`Mean reward: ${mean.toFixed(4)} (${counts.join(", ")})`);
-console.log(`Start from snapshot p50: ${pct(50).toFixed(0)} ms, p95: ${pct(95).toFixed(0)} ms`);
-console.log(cost);
-if (failed.length) {
-  const unstarted = ROLLOUTS - rewards.length - failed.length;
-  console.error(`${failed.length} rollout(s) failed and ${unstarted} never started; everything is cleaned up.`);
+console.log(`Sandbox cost: $${(sandboxSeconds * USD_PER_SECOND).toFixed(4)} for ${sandboxSeconds.toFixed(0)} sandbox-seconds`);
+for (const f of failed) console.log(`Failed: ${f}`);
+for (const l of leftBehind) console.log(`Not deleted, delete it yourself: ${l}`);
+if (failed.length || leftBehind.length || rewards.length < ROLLOUTS) {
+  console.error(
+    `${failed.length} rollout(s) failed, ${ROLLOUTS - assigned} never started, ${leftBehind.length} resource(s) not deleted.`,
+  );
   process.exit(1);
 }
