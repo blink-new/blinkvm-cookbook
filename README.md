@@ -114,7 +114,7 @@ Package your tools and a ready-to-serve app into a template, or start from any p
 
 Run GitHub Actions jobs on BlinkVM runners by changing one line, and keep Docker layers cached between runs.
 
-- [Move a GitHub Actions job to a BlinkVM runner in one line](10-ci-runners/one-line-switch/): Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM microVM. <sub>GitHub Actions</sub>
+- [Move a GitHub Actions job to a BlinkVM runner in one line](10-ci-runners/one-line-switch/): Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM runner. <sub>GitHub Actions</sub>
 - [Cache Docker layers between CI runs](10-ci-runners/docker-layer-cache/): Build a Docker image on a BlinkVM runner and reuse unchanged layers from the GitHub Actions cache on the next run. <sub>GitHub Actions</sub>
 
 ### [Migrate](11-migrate/)

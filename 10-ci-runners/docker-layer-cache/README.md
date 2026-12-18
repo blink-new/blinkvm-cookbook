@@ -4,13 +4,13 @@ Build a Docker image on a BlinkVM runner and reuse unchanged layers from the Git
 
 **Done when:** the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.
 
-![The second run, on a fresh BlinkVM runner, found every layer in the cache (WORKDIR /app: CACHED, COPY package.json: CACHED, RUN npm ci --omit=dev: CACHED, COPY src ./src: CACHED) and finished in 15 s instead of 24 s](assets/card.svg)
+![In one run, a second build on a fresh BlinkVM runner found every layer the first build cached (WORKDIR /app: CACHED, COPY package.json: CACHED, RUN npm ci --omit=dev: CACHED, COPY src ./src: CACHED) and finished in 13 s instead of 27 s](assets/card.svg)
 
 | Job takes | Runner cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s | under $0.002 | GitHub Actions | a private GitHub repository with the BlinkVM GitHub App installed |
+| about 25 s | under $0.002 | GitHub Actions | a private GitHub repository with the BlinkVM GitHub App installed |
 
-Verified on BlinkVM runners in a private repository on 2026-12-18: the first build took 24 s; the second, on a fresh runner, took 15 s with every layer `CACHED`.
+Verified on BlinkVM runners in this repository on 2026-12-18 ([run](https://github.com/blink-new/blinkvm-cookbook/actions/runs/50365511714)): in one run, the first build took 27 s, and a second build on a fresh runner took 13 s with every layer `CACHED`.
 
 ## Run it
 
@@ -63,26 +63,26 @@ CMD ["node", "src/server.js"]
 ## What you'll see on a BlinkVM runner
 
 ```text
-Runner name: 'odr-154998509783-68ag5j'    (second run, a fresh microVM)
-#6 importing cache manifest from gha:5001303260856988252
-#6 DONE 0.7s
-#7 [2/5] WORKDIR /app
+Runner name: 'odr-155378884909-uwv7ur'    (second build in the same run, a fresh runner)
+#6 importing cache manifest from gha:12073120743129405656
+#6 DONE 0.3s
+#7 [4/5] RUN npm ci --omit=dev
 #7 CACHED
-#8 [3/5] COPY package.json package-lock.json ./
+#8 [2/5] WORKDIR /app
 #8 CACHED
-#9 [4/5] RUN npm ci --omit=dev
+#9 [3/5] COPY package.json package-lock.json ./
 #9 CACHED
 #10 [5/5] COPY src ./src
 #10 CACHED
-#11 exporting to GitHub Actions Cache
-Job build succeeded in 15 s on runs-on: blink-4vcpu (first run: 24 s)
+The npm ci layer came from the cache on odr-155378884909-uwv7ur
+Second build succeeded in 13 s on runs-on: blink-4vcpu (first build: 27 s)
 ```
 
-This is the log of the verified run on 2026-12-18. On every pull request from this repository and every push to main, CI checks the workflow's runner label and steps and runs the example project's own commands.
+This is the log of the verified run on 2026-12-18. Every push to main also runs the example project on BlinkVM runners in this repository ([`runners.yml`](../../.github/workflows/runners.yml)), and every pull request from this repository checks this workflow's runner label and steps and runs the example project's own commands.
 
 ## How it works
 
-- `docker/build-push-action` with `cache-to: type=gha,mode=max` saves every layer to the GitHub Actions cache, and `cache-from: type=gha` restores them on the next run, even though each BlinkVM runner is a fresh microVM.
+- `docker/build-push-action` with `cache-to: type=gha,mode=max` saves every layer to the GitHub Actions cache, and `cache-from: type=gha` restores them on the next run, even though each job gets a fresh BlinkVM runner.
 - The Dockerfile copies `package.json` and `package-lock.json` before the source, so the `npm ci` layer is reused until either of them changes.
 - `blink-4vcpu` gives Buildx four vCPUs; the same workflow runs on `blink` (2 vCPUs) or `blink-8vcpu`.
 
@@ -105,4 +105,4 @@ Move this repository's GitHub Actions jobs to BlinkVM runners, following the Bli
 
 </details>
 
-<sub>CI checks this workflow on pull requests from this repository and on every push to main; it last ran on BlinkVM runners on 2026-12-18 ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI checks this workflow on pull requests from this repository and on every push to main, and every push to main runs the example project on BlinkVM runners; last verified there on 2026-12-18 ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

@@ -1,6 +1,6 @@
 # Move a GitHub Actions job to a BlinkVM runner in one line
 
-Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM microVM.
+Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM runner.
 
 **Done when:** the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.
 
@@ -8,9 +8,9 @@ Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fre
 
 | Job takes | Runner cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 7 s | under $0.001 | GitHub Actions | a private GitHub repository with the BlinkVM GitHub App installed |
+| about 9 s | under $0.001 | GitHub Actions | a private GitHub repository with the BlinkVM GitHub App installed |
 
-Verified on BlinkVM runners in a private repository on 2026-12-18: the job ran on runner `odr-154996002053-5ncjgu` and took 7 s, 21 s from push to green.
+Verified on BlinkVM runners in this repository on 2026-12-18 ([run](https://github.com/blink-new/blinkvm-cookbook/actions/runs/50365511714)): the job ran on runner `odr-155378457541-alcg5t` and took 9 s, 28 s from `workflow_dispatch` to green.
 
 ## Run it
 
@@ -59,24 +59,24 @@ test("trims leading and trailing dashes", () => assert.equal(slugify("  --Ship i
 ## What you'll see on a BlinkVM runner
 
 ```text
-Runner name: 'odr-154996002053-5ncjgu'
+Runner name: 'odr-155378457541-alcg5t'
 Run actions/checkout@v7
 Run actions/setup-node@v7
 Run npm ci
 Run npm test
-✔ lower-cases and joins words with dashes (1.8ms)
-✔ drops accents (0.2ms)
-✔ trims leading and trailing dashes (0.1ms)
+✔ lower-cases and joins words with dashes (1.674131ms)
+✔ drops accents (0.559427ms)
+✔ trims leading and trailing dashes (0.128596ms)
 ℹ tests 3
 ℹ pass 3
 ```
 
-This is the log of the verified run on 2026-12-18. On every pull request from this repository and every push to main, CI checks the workflow's runner label and steps and runs the example project's own commands.
+This is the log of the verified run on 2026-12-18. Every push to main also runs the example project on BlinkVM runners in this repository ([`runners.yml`](../../.github/workflows/runners.yml)), and every pull request from this repository checks this workflow's runner label and steps and runs the example project's own commands.
 
 ## How it works
 
 - Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository, then change one line: `runs-on: blink`. Nothing else in the workflow changes.
-- Each job gets its own fresh microVM with the tools GitHub's Ubuntu runner has, and it is deleted when the job ends. Bigger labels: `blink-4vcpu`, `blink-8vcpu`, `blink-16vcpu`, and `blink-arm64` for Arm.
+- Each job runs on its own fresh EC2 instance with the tools GitHub's Ubuntu runner has, used for that job only. Bigger labels: `blink-4vcpu`, `blink-8vcpu`, `blink-16vcpu`, and `blink-arm64` for Arm.
 - Billing is per second while the job runs. To go back, change the line back to `ubuntu-latest`.
 
 ## Next steps
@@ -98,4 +98,4 @@ Move this repository's GitHub Actions jobs to BlinkVM runners, following the Bli
 
 </details>
 
-<sub>CI checks this workflow on pull requests from this repository and on every push to main; it last ran on BlinkVM runners on 2026-12-18 ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>
+<sub>CI checks this workflow on pull requests from this repository and on every push to main, and every push to main runs the example project on BlinkVM runners; last verified there on 2026-12-18 ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

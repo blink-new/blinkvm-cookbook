@@ -1,10 +1,10 @@
-Runner name: 'odr-154996002053-5ncjgu'
+Runner name: 'odr-155378457541-alcg5t'
 Run actions/checkout@v7
 Run actions/setup-node@v7
 Run npm ci
 Run npm test
-✔ lower-cases and joins words with dashes (1.8ms)
-✔ drops accents (0.2ms)
-✔ trims leading and trailing dashes (0.1ms)
+✔ lower-cases and joins words with dashes (1.674131ms)
+✔ drops accents (0.559427ms)
+✔ trims leading and trailing dashes (0.128596ms)
 ℹ tests 3
 ℹ pass 3

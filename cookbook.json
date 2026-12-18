@@ -3251,7 +3251,7 @@
           "slug": "one-line-switch",
           "path": "10-ci-runners/one-line-switch",
           "title": "Move a GitHub Actions job to a BlinkVM runner in one line",
-          "summary": "Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM microVM.",
+          "summary": "Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM runner.",
           "done": "the job runs on a BlinkVM runner (its log shows `Runner name: 'odr-…'`) and `npm test` prints `pass 3`.",
           "tags": [
             "github actions",
@@ -3263,24 +3263,25 @@
           "imageAlt": "The workflow's only change: runs-on: ubuntu-latest became runs-on: blink. On the BlinkVM runner, 3 of 3 tests passed",
           "measured": {
             "runSeconds": {
-              "yaml": 7
+              "yaml": 9
             },
             "costUsdAtMost": 0.0003,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 7 s",
+          "timeLabel": "about 9 s",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": {
-            "where": "BlinkVM runners in a private repository",
+            "where": "BlinkVM runners in this repository",
             "date": "2026-12-18",
-            "what": "the job ran on runner `odr-154996002053-5ncjgu` and took 7 s, 21 s from push to green"
+            "what": "the job ran on runner `odr-155378457541-alcg5t` and took 9 s, 28 s from `workflow_dispatch` to green",
+            "run": "https://github.com/blink-new/blinkvm-cookbook/actions/runs/50365511714"
           },
-          "output": "Runner name: 'odr-154996002053-5ncjgu'\nRun actions/checkout@v7\nRun actions/setup-node@v7\nRun npm ci\nRun npm test\n✔ lower-cases and joins words with dashes (1.8ms)\n✔ drops accents (0.2ms)\n✔ trims leading and trailing dashes (0.1ms)\nℹ tests 3\nℹ pass 3",
+          "output": "Runner name: 'odr-155378457541-alcg5t'\nRun actions/checkout@v7\nRun actions/setup-node@v7\nRun npm ci\nRun npm test\n✔ lower-cases and joins words with dashes (1.674131ms)\n✔ drops accents (0.559427ms)\n✔ trims leading and trailing dashes (0.128596ms)\nℹ tests 3\nℹ pass 3",
           "how": [
             "Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository, then change one line: `runs-on: blink`. Nothing else in the workflow changes.",
-            "Each job gets its own fresh microVM with the tools GitHub's Ubuntu runner has, and it is deleted when the job ends. Bigger labels: `blink-4vcpu`, `blink-8vcpu`, `blink-16vcpu`, and `blink-arm64` for Arm.",
+            "Each job runs on its own fresh EC2 instance with the tools GitHub's Ubuntu runner has, used for that job only. Bigger labels: `blink-4vcpu`, `blink-8vcpu`, `blink-16vcpu`, and `blink-arm64` for Arm.",
             "Billing is per second while the job runs. To go back, change the line back to `ubuntu-latest`."
           ],
           "next": [
@@ -3310,7 +3311,7 @@
               "dir": "project",
               "run": "uv run ../../../tests/check_workflow.py .github/workflows/ci.yml --on push --on pull_request --runs-on blink --uses actions/checkout --run \"npm ci\" --run \"npm test\" --exec test",
               "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Move a GitHub Actions job to a BlinkVM runner in one line\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/one-line-switch/project/.github/workflows/ci.yml as the reference.\n3. In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.\n4. Push a branch and open a pull request. Done when: the jobs you changed pass on a BlinkVM runner (their logs show a runner name starting with `odr-`).",
-              "output": "Runner name: 'odr-154996002053-5ncjgu'\nRun actions/checkout@v7\nRun actions/setup-node@v7\nRun npm ci\nRun npm test\n✔ lower-cases and joins words with dashes (1.8ms)\n✔ drops accents (0.2ms)\n✔ trims leading and trailing dashes (0.1ms)\nℹ tests 3\nℹ pass 3",
+              "output": "Runner name: 'odr-155378457541-alcg5t'\nRun actions/checkout@v7\nRun actions/setup-node@v7\nRun npm ci\nRun npm test\n✔ lower-cases and joins words with dashes (1.674131ms)\n✔ drops accents (0.559427ms)\n✔ trims leading and trailing dashes (0.128596ms)\nℹ tests 3\nℹ pass 3",
               "files": [
                 {
                   "name": ".github/workflows/ci.yml",
@@ -3338,26 +3339,27 @@
           "model": null,
           "image": "10-ci-runners/docker-layer-cache/assets/card.svg",
           "cardImage": "10-ci-runners/docker-layer-cache/assets/card.svg",
-          "imageAlt": "The second run, on a fresh BlinkVM runner, found every layer in the cache (WORKDIR /app: CACHED, COPY package.json: CACHED, RUN npm ci --omit=dev: CACHED, COPY src ./src: CACHED) and finished in 15 s instead of 24 s",
+          "imageAlt": "In one run, a second build on a fresh BlinkVM runner found every layer the first build cached (WORKDIR /app: CACHED, COPY package.json: CACHED, RUN npm ci --omit=dev: CACHED, COPY src ./src: CACHED) and finished in 13 s instead of 27 s",
           "measured": {
             "runSeconds": {
-              "yaml": 15
+              "yaml": 27
             },
-            "costUsdAtMost": 0.0011,
+            "costUsdAtMost": 0.0018,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 15 s",
+          "timeLabel": "about 25 s",
           "costLabel": "under $0.002",
           "interactiveNote": null,
           "models": [],
           "verifiedOn": {
-            "where": "BlinkVM runners in a private repository",
+            "where": "BlinkVM runners in this repository",
             "date": "2026-12-18",
-            "what": "the first build took 24 s; the second, on a fresh runner, took 15 s with every layer `CACHED`"
+            "what": "in one run, the first build took 27 s, and a second build on a fresh runner took 13 s with every layer `CACHED`",
+            "run": "https://github.com/blink-new/blinkvm-cookbook/actions/runs/50365511714"
           },
-          "output": "Runner name: 'odr-154998509783-68ag5j'    (second run, a fresh microVM)\n#6 importing cache manifest from gha:5001303260856988252\n#6 DONE 0.7s\n#7 [2/5] WORKDIR /app\n#7 CACHED\n#8 [3/5] COPY package.json package-lock.json ./\n#8 CACHED\n#9 [4/5] RUN npm ci --omit=dev\n#9 CACHED\n#10 [5/5] COPY src ./src\n#10 CACHED\n#11 exporting to GitHub Actions Cache\nJob build succeeded in 15 s on runs-on: blink-4vcpu (first run: 24 s)",
+          "output": "Runner name: 'odr-155378884909-uwv7ur'    (second build in the same run, a fresh runner)\n#6 importing cache manifest from gha:12073120743129405656\n#6 DONE 0.3s\n#7 [4/5] RUN npm ci --omit=dev\n#7 CACHED\n#8 [2/5] WORKDIR /app\n#8 CACHED\n#9 [3/5] COPY package.json package-lock.json ./\n#9 CACHED\n#10 [5/5] COPY src ./src\n#10 CACHED\nThe npm ci layer came from the cache on odr-155378884909-uwv7ur\nSecond build succeeded in 13 s on runs-on: blink-4vcpu (first build: 27 s)",
           "how": [
-            "`docker/build-push-action` with `cache-to: type=gha,mode=max` saves every layer to the GitHub Actions cache, and `cache-from: type=gha` restores them on the next run, even though each BlinkVM runner is a fresh microVM.",
+            "`docker/build-push-action` with `cache-to: type=gha,mode=max` saves every layer to the GitHub Actions cache, and `cache-from: type=gha` restores them on the next run, even though each job gets a fresh BlinkVM runner.",
             "The Dockerfile copies `package.json` and `package-lock.json` before the source, so the `npm ci` layer is reused until either of them changes.",
             "`blink-4vcpu` gives Buildx four vCPUs; the same workflow runs on `blink` (2 vCPUs) or `blink-8vcpu`."
           ],
@@ -3384,7 +3386,7 @@
               "dir": "project",
               "run": "uv run ../../../tests/check_workflow.py .github/workflows/build.yml --on push --on pull_request --runs-on blink-4vcpu --job build --uses actions/checkout --uses docker/setup-buildx-action --with docker/build-push-action context . --with docker/build-push-action cache-from type=gha --with docker/build-push-action cache-to type=gha,mode=max --docker-build docker/build-push-action cookbook-cache-demo",
               "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Cache Docker layers between CI runs\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml as the reference.\n3. In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source.\n4. Push a branch and open a pull request. Wait for the first run to finish: it builds every layer and saves them to the cache.\n5. Push a second commit to the branch (an empty commit is enough) and wait for that run. Done when: the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.",
-              "output": "Runner name: 'odr-154998509783-68ag5j'    (second run, a fresh microVM)\n#6 importing cache manifest from gha:5001303260856988252\n#6 DONE 0.7s\n#7 [2/5] WORKDIR /app\n#7 CACHED\n#8 [3/5] COPY package.json package-lock.json ./\n#8 CACHED\n#9 [4/5] RUN npm ci --omit=dev\n#9 CACHED\n#10 [5/5] COPY src ./src\n#10 CACHED\n#11 exporting to GitHub Actions Cache\nJob build succeeded in 15 s on runs-on: blink-4vcpu (first run: 24 s)",
+              "output": "Runner name: 'odr-155378884909-uwv7ur'    (second build in the same run, a fresh runner)\n#6 importing cache manifest from gha:12073120743129405656\n#6 DONE 0.3s\n#7 [4/5] RUN npm ci --omit=dev\n#7 CACHED\n#8 [2/5] WORKDIR /app\n#8 CACHED\n#9 [3/5] COPY package.json package-lock.json ./\n#9 CACHED\n#10 [5/5] COPY src ./src\n#10 CACHED\nThe npm ci layer came from the cache on odr-155378884909-uwv7ur\nSecond build succeeded in 13 s on runs-on: blink-4vcpu (first build: 27 s)",
               "files": [
                 {
                   "name": ".github/workflows/build.yml",

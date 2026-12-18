@@ -62,7 +62,7 @@
 
 ## CI runners
 
-- [Move a GitHub Actions job to a BlinkVM runner in one line](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/10-ci-runners/one-line-switch/README.md): Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM microVM. GitHub Actions. Needs the BlinkVM GitHub App. Code: [GitHub Actions](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/10-ci-runners/one-line-switch/project/.github/workflows/ci.yml).
+- [Move a GitHub Actions job to a BlinkVM runner in one line](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/10-ci-runners/one-line-switch/README.md): Change `runs-on` from `ubuntu-latest` to `blink`, and the same job runs on a fresh BlinkVM runner. GitHub Actions. Needs the BlinkVM GitHub App. Code: [GitHub Actions](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/10-ci-runners/one-line-switch/project/.github/workflows/ci.yml).
 - [Cache Docker layers between CI runs](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/10-ci-runners/docker-layer-cache/README.md): Build a Docker image on a BlinkVM runner and reuse unchanged layers from the GitHub Actions cache on the next run. GitHub Actions. Needs the BlinkVM GitHub App. Code: [GitHub Actions](https://raw.githubusercontent.com/blink-new/blinkvm-cookbook/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml).
 
 ## Migrate
