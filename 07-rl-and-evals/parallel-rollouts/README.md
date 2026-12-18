@@ -181,6 +181,7 @@ async def main():
     try:
         # Warm once: install the grader's tools and the tests, then save it all as a snapshot.
         warm = await AsyncSandbox.create(timeout=300)
+        warm_t0 = time.perf_counter()  # sandbox time runs from the create's answer, as for every rollout
         try:
             await warm.commands.run("python3 -m venv ~/venv && ~/venv/bin/pip install -q pytest==9.2.0 && mkdir -p ~/task", timeout=120)
             await warm.files.write("/home/user/task/test_solution.py", TESTS)
@@ -188,7 +189,7 @@ async def main():
             print(f"Warm sandbox {warm.sandbox_id} saved as a snapshot in {time.perf_counter() - started:.1f} s")
         finally:
             await kill(warm)
-            sandbox_seconds += time.perf_counter() - started
+            sandbox_seconds += time.perf_counter() - warm_t0
         begin = time.perf_counter()
         # Workers never raise, so gather waits for every one of them before the snapshot is deleted.
         await asyncio.gather(*(worker() for _ in range(CONCURRENCY)))
@@ -242,11 +243,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Warm sandbox h-685c32e59929-de6fce177aa64294 saved as a snapshot in 7.2 s
-Rollouts: 24 finished, 0 failed, in 12.2 s (2.0 rollouts/s, 8 at a time)
+Warm sandbox h-b4d442872c61-0a90e7875c3fa0d2 saved as a snapshot in 7.6 s
+Rollouts: 24 finished, 0 failed, in 11.7 s (2.0 rollouts/s, 8 at a time)
 Mean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)
-Start from snapshot p50: 1457 ms, p95: 2329 ms
-Sandbox cost: $0.0009 for 59 sandbox-seconds
+Start from snapshot p50: 1533 ms, p95: 1922 ms
+Sandbox cost: $0.0009 for 58 sandbox-seconds
 Saved rollouts.png
 ```
 
