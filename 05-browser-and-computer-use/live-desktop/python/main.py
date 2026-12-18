@@ -46,8 +46,10 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     res = httpx.get(url, timeout=30)
     title = re.search(r"<title>(.*?)</title>", res.text)
     print(f'The preview URL serves noVNC: HTTP {res.status_code}, page title "{title and title[1]}"')
-    print(f"Open the desktop in your browser:\n{url}")
-
-    if sys.stdin.isatty():
+    # The link works for anyone who has it until it expires, so it is printed only to a terminal, never to logs.
+    if sys.stdin.isatty() and sys.stdout.isatty():
+        print(f"Open the desktop in your browser:\n{url}")
         input("Press Enter to delete the sandbox ")
+    else:
+        print(f"noVNC is served at https://{u.netloc}/vnc.html; run this in a terminal to get the signed link")
 print("Sandbox deleted")

@@ -4,13 +4,14 @@
 # ///
 import base64
 import json
+import shutil
 from pathlib import Path
 
 from blinkvm import Sandbox
 from openai import OpenAI
 
 client = OpenAI()  # reads OPENAI_API_KEY
-task = "In the text editor on the screen, write a shopping list with milk, eggs and bread, one per line, and save it."
+task = "Sign up for the beta with the form on the screen: name Ada Lovelace, email ada@example.com, Team plan."
 BUTTONS = {"left": 1, "wheel": 2, "right": 3, "back": 8, "forward": 9}
 # The model names keys like a keyboard (CTRL, ENTER); xdotool wants X key names.
 KEYS = {
@@ -24,7 +25,7 @@ def x_key(k):
     return KEYS.get(k.upper(), k.lower() if len(k) == 1 else k)
 
 
-# An Xfce desktop with xdotool; it deletes itself after 5 minutes even if this program crashes.
+# An Xfce desktop with Chrome and xdotool; it deletes itself after 5 minutes even if this program crashes.
 with Sandbox.create("desktop", timeout=300) as sbx:
     print(f"Sandbox {sbx.sandbox_id} is ready")
 
@@ -37,15 +38,24 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     start("Xvfb :0 -screen 0 1024x768x24 -nolisten tcp")
     sh("until xdpyinfo > /dev/null 2>&1; do sleep 0.2; done")
     start("startxfce4")
-    sh("until pgrep -x xfdesktop > /dev/null; do sleep 0.2; done")
-    sbx.files.write("/home/user/Desktop/groceries.txt", "")
-    start("mousepad /home/user/Desktop/groceries.txt")
-    sh("until xdotool search --onlyvisible --name 'groceries.txt' > /dev/null; do sleep 0.2; done")
-    print("Mousepad shows an empty groceries.txt on a 1024x768 desktop")
+    sbx.files.write("/home/user/form_app.py", (Path(__file__).parent.parent / "form_app.py").read_text())
+    start("python3 /home/user/form_app.py")
+    sh("until pgrep -x xfdesktop > /dev/null && curl -sf localhost:8000 > /dev/null; do sleep 0.2; done")
+    start("google-chrome --kiosk --no-first-run --disable-gpu --password-store=basic http://localhost:8000/")
+    sh("until xdotool search --onlyvisible --name 'Sign up' > /dev/null; do sleep 0.2; done")
+    print("Chrome shows a sign-up form on a 1024x768 desktop")
+
+    # Every screen the model sees is also kept in screenshots/, with the mouse pointer drawn in.
+    shutil.rmtree("screenshots", ignore_errors=True)
+    Path("screenshots").mkdir()
+    shots = []
 
     def screenshot():
-        sh("scrot -o /tmp/screen.png")
-        return sbx.files.read("/tmp/screen.png", format="bytes")
+        sh("scrot --pointer -o /tmp/screen.png")
+        png = sbx.files.read("/tmp/screen.png", format="bytes")
+        shots.append(png)
+        Path(f"screenshots/{len(shots):02d}.png").write_bytes(png)
+        return png
 
     def act(a):
         """Runs one computer action with xdotool. Coordinates are screen pixels, as the screenshots are."""
@@ -105,8 +115,11 @@ with Sandbox.create("desktop", timeout=300) as sbx:
             "output": {"type": "computer_screenshot", "image_url": f"data:image/png;base64,{image}", "detail": "original"},
         })  # fmt: skip
 
-    # Check the file on disk, not the model's own report.
-    lines = [line for line in sbx.files.read("/home/user/Desktop/groceries.txt").split("\n") if line]
-    print(f"groceries.txt: {', '.join(lines)}")
-    Path("desktop.png").write_bytes(screenshot())
-    print("Saved desktop.png")
+    # The form's server wrote what the browser posted; check it.
+    sh("for i in $(seq 50); do test -f /home/user/submission.json && break; sleep 0.2; done")
+    if not sbx.files.exists("/home/user/submission.json"):
+        raise SystemExit("The form was not sent")
+    saved = json.loads(sbx.files.read("/home/user/submission.json"))
+    print(f"submission.json: name={saved['name']}, email={saved['email']}, plan={saved['plan']}")
+    screenshot()
+    print(f"Saved {len(shots)} screenshots in screenshots/")

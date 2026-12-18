@@ -1,6 +1,6 @@
 # BlinkVM Cookbook
 
-Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 39 recipes: 35 TypeScript and 43 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request and push; the workflows are checked on every change and verified on BlinkVM runners.
+Runnable recipes for [BlinkVM](https://blinkvm.dev): sandboxes (Linux microVMs for AI agents) and GitHub Actions runners. 38 recipes: 35 TypeScript and 43 Python programs and 2 GitHub Actions workflows. Every program runs against production BlinkVM on every pull request and push; the workflows are checked on every change and verified on BlinkVM runners.
 
 **Browse them with pictures and search at [blinkvm.dev/cookbook](https://blinkvm.dev/cookbook/).**
 
@@ -72,8 +72,7 @@ Run AI-written apps in a sandbox and share them at a live HTTPS preview URL: Rea
 Drive a headless browser, or give a model a full Linux desktop to see, click and type on.
 
 - [Screenshot and scrape a web page with Playwright, get PNG and JSON back](05-browser-and-computer-use/browser-automation/): Headless Chromium in a sandbox loads a page that renders with JavaScript, saves a screenshot and extracts every product into JSON. <sub>TypeScript, Python</sub>
-- [Let Claude fill out a form on a Linux desktop](05-browser-and-computer-use/claude-computer-use/): Claude sees a sandbox's desktop in screenshots and clicks and types through its computer use tools until a sign-up form in Chrome is filled in and sent. <sub>Python, TypeScript · Anthropic key optional</sub>
-- [Let an OpenAI computer-use model operate a Linux desktop](05-browser-and-computer-use/openai-computer-use/): An OpenAI model with the computer tool sees a sandbox's Xfce desktop in screenshots, writes a shopping list in a text editor and saves it. <sub>Python, TypeScript · OpenAI key optional</sub>
+- [Let Claude or an OpenAI model fill out a form on a Linux desktop](05-browser-and-computer-use/computer-use/): A model sees a sandbox's desktop in screenshots, clicks and types until a sign-up form in Chrome is sent, and the recipe checks what the form saved. <sub>Claude · Python, Claude · TypeScript, OpenAI · Python, OpenAI · TypeScript</sub>
 - [Watch and control a sandbox desktop from your browser](05-browser-and-computer-use/live-desktop/): Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC link, to watch an agent work or take over the mouse and keyboard. <sub>TypeScript, Python</sub>
 
 ### [Agent frameworks and MCP](06-frameworks/)

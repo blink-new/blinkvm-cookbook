@@ -1,9 +1,9 @@
 import OpenAI from "openai";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { Sandbox } from "@blinkdotnew/blinkvm";
 
 const openai = new OpenAI(); // reads OPENAI_API_KEY
-const task = "In the text editor on the screen, write a shopping list with milk, eggs and bread, one per line, and save it.";
+const task = "Sign up for the beta with the form on the screen: name Ada Lovelace, email ada@example.com, Team plan.";
 const BUTTONS: Record<string, number> = { left: 1, wheel: 2, right: 3, back: 8, forward: 9 };
 // The model names keys like a keyboard (CTRL, ENTER); xdotool wants X key names.
 const KEYS: Record<string, string> = {
@@ -13,7 +13,7 @@ const KEYS: Record<string, string> = {
 };
 const xKey = (k: string) => KEYS[k.toUpperCase()] ?? (k.length === 1 ? k.toLowerCase() : k);
 
-// An Xfce desktop with xdotool; it deletes itself after 5 minutes even if this program crashes.
+// An Xfce desktop with Chrome and xdotool; it deletes itself after 5 minutes even if this program crashes.
 const sbx = await Sandbox.create("desktop", { timeoutMs: 5 * 60_000 });
 console.log(`Sandbox ${sbx.sandboxId} is ready`);
 try {
@@ -23,15 +23,22 @@ try {
   await start("Xvfb :0 -screen 0 1024x768x24 -nolisten tcp");
   await sh("until xdpyinfo > /dev/null 2>&1; do sleep 0.2; done");
   await start("startxfce4");
-  await sh("until pgrep -x xfdesktop > /dev/null; do sleep 0.2; done");
-  await sbx.files.write("/home/user/Desktop/groceries.txt", "");
-  await start("mousepad /home/user/Desktop/groceries.txt");
-  await sh("until xdotool search --onlyvisible --name 'groceries.txt' > /dev/null; do sleep 0.2; done");
-  console.log("Mousepad shows an empty groceries.txt on a 1024x768 desktop");
+  await sbx.files.write("/home/user/form_app.py", readFileSync(new URL("../form_app.py", import.meta.url)));
+  await start("python3 /home/user/form_app.py");
+  await sh("until pgrep -x xfdesktop > /dev/null && curl -sf localhost:8000 > /dev/null; do sleep 0.2; done");
+  await start("google-chrome --kiosk --no-first-run --disable-gpu --password-store=basic http://localhost:8000/");
+  await sh("until xdotool search --onlyvisible --name 'Sign up' > /dev/null; do sleep 0.2; done");
+  console.log("Chrome shows a sign-up form on a 1024x768 desktop");
 
+  // Every screen the model sees is also kept in screenshots/, with the mouse pointer drawn in.
+  rmSync("screenshots", { recursive: true, force: true });
+  mkdirSync("screenshots");
+  let shots = 0;
   const screenshot = async () => {
-    await sh("scrot -o /tmp/screen.png");
-    return Buffer.from(await sbx.files.read("/tmp/screen.png", { format: "bytes" }));
+    await sh("scrot --pointer -o /tmp/screen.png");
+    const png = Buffer.from(await sbx.files.read("/tmp/screen.png", { format: "bytes" }));
+    writeFileSync(`screenshots/${String(++shots).padStart(2, "0")}.png`, png);
+    return png;
   };
   // Runs one computer action with xdotool. Coordinates are screen pixels, as the screenshots are.
   const act = async (a: any) => {
@@ -82,11 +89,13 @@ try {
     });
   }
 
-  // Check the file on disk, not the model's own report.
-  const lines = (await sbx.files.read("/home/user/Desktop/groceries.txt")).split("\n").filter(Boolean);
-  console.log(`groceries.txt: ${lines.join(", ")}`);
-  writeFileSync("desktop.png", await screenshot());
-  console.log("Saved desktop.png");
+  // The form's server wrote what the browser posted; check it.
+  await sh("for i in $(seq 50); do test -f /home/user/submission.json && break; sleep 0.2; done");
+  if (!(await sbx.files.exists("/home/user/submission.json"))) throw new Error("The form was not sent");
+  const saved = JSON.parse(await sbx.files.read("/home/user/submission.json"));
+  console.log(`submission.json: name=${saved.name}, email=${saved.email}, plan=${saved.plan}`);
+  await screenshot();
+  console.log(`Saved ${shots} screenshots in screenshots/`);
 } finally {
   await sbx.kill();
 }

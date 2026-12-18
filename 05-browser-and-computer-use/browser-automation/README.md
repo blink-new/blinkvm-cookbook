@@ -198,7 +198,7 @@ Also used: [`shop/index.html`](shop/index.html), [`shop/products.json`](shop/pro
 ## What you'll see
 
 ```text
-Sandbox h-6facc05f3187-6eb16d7396596ae0 is ready
+Sandbox h-b4d442872c61-4e0fa40d54e42971 is ready
 Serving the shop page on port 8000
 Chromium loaded "Field Supply Co." and found 6 products
 Saved page.png (88 KB) and rows.json
@@ -219,7 +219,7 @@ All 6 rows equal shop/products.json
 
 ## Next steps
 
-- [Let Claude fill out a form on a Linux desktop](../claude-computer-use/)
+- [Let Claude or an OpenAI model fill out a form on a Linux desktop](../computer-use/)
 - [Watch and control a sandbox desktop from your browser](../live-desktop/)
 - [The template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/)
 

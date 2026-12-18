@@ -1,0 +1,358 @@
+{
+  "title": "Let Claude or an OpenAI model fill out a form on a Linux desktop",
+  "summary": "A model sees a sandbox's desktop in screenshots, clicks and types until a sign-up form in Chrome is sent, and the recipe checks what the form saved.",
+  "done": "it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and keeps every screen the model saw in `screenshots/`.",
+  "order": 2,
+  "tags": [
+    "computer use",
+    "claude",
+    "openai",
+    "desktop"
+  ],
+  "model": null,
+  "needs": [
+    "an Anthropic or OpenAI key (optional: CI uses a fixed model reply)"
+  ],
+  "requireScreenshots": true,
+  "files": [
+    "form_app.py"
+  ],
+  "expect": [
+    "^Sandbox \\S+ is ready$",
+    "^Chrome shows a sign-up form on a 1024x768 desktop$",
+    "^submission\\.json: name=Ada Lovelace, email=ada@example\\.com, plan=Team$",
+    "^Saved \\d+ screenshots in screenshots/$"
+  ],
+  "how": [
+    "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, Chrome and xdotool; `commands.run(..., { background: true })` starts the screen, the session, a small form server ([`form_app.py`](form_app.py)) and Chrome showing the form.",
+    "Claude gets the `computer_toolset_20260801` tool: each `tool_use` block names one action (`screenshot`, `left_click`, `type`, `key`, ...), and every `tool_result` echoes `toolset_name: \"computer\"`. An OpenAI model gets the Responses API's `computer` tool: each `computer_call` holds a batch of `actions`, answered with a `computer_call_output` screenshot.",
+    "Every action runs with `xdotool` through `commands.run`, and screenshots come from `scrot` through `files.read`. When the model stops asking for actions, the recipe reads the `submission.json` the form server wrote, so the check does not rely on the model's own report."
+  ],
+  "next": [
+    {
+      "title": "Watch and control a sandbox desktop from your browser",
+      "href": "../live-desktop/"
+    },
+    {
+      "title": "Claude's computer use tool",
+      "href": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool"
+    },
+    {
+      "title": "OpenAI's computer use guide",
+      "href": "https://developers.openai.com/api/docs/guides/tools-computer-use"
+    }
+  ],
+  "image": "assets/result.gif",
+  "imageAlt": "Screenshots from a real run, in order: the blank sign-up form in Chrome, the name and email typed in, the Team plan picked, and the thank-you page for Ada Lovelace",
+  "languages": {
+    "claude-python": {
+      "dir": "claude-python",
+      "label": "Claude · Python",
+      "model": "anthropic",
+      "run": "uv run --quiet main.py",
+      "mock": [
+        {
+          "tool": "screenshot",
+          "toolset": "computer",
+          "input": {}
+        },
+        {
+          "tool": "left_click",
+          "toolset": "computer",
+          "input": {
+            "coordinate": [
+              520,
+              201
+            ]
+          }
+        },
+        {
+          "tool": "type",
+          "toolset": "computer",
+          "input": {
+            "text": "Ada Lovelace"
+          }
+        },
+        {
+          "tool": "left_click",
+          "toolset": "computer",
+          "input": {
+            "coordinate": [
+              520,
+              303
+            ]
+          }
+        },
+        {
+          "tool": "type",
+          "toolset": "computer",
+          "input": {
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "tool": "left_click",
+          "toolset": "computer",
+          "input": {
+            "coordinate": [
+              712,
+              407
+            ]
+          }
+        },
+        {
+          "tool": "screenshot",
+          "toolset": "computer",
+          "input": {}
+        },
+        {
+          "tool": "left_click",
+          "toolset": "computer",
+          "input": {
+            "coordinate": [
+              520,
+              493
+            ]
+          }
+        },
+        {
+          "tool": "screenshot",
+          "toolset": "computer",
+          "input": {}
+        },
+        {
+          "text": "I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says \"Thanks, Ada Lovelace!\""
+        }
+      ],
+      "expect": [
+        "^Claude: type \\{\"text\":\"Ada Lovelace\"\\}$",
+        "^Claude: I signed Ada Lovelace up for the Team plan"
+      ]
+    },
+    "claude-typescript": {
+      "dir": "claude-typescript",
+      "label": "Claude · TypeScript",
+      "model": "anthropic",
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts",
+      "mock": [
+        {
+          "tool": "screenshot",
+          "toolset": "computer",
+          "input": {}
+        },
+        {
+          "tool": "left_click",
+          "toolset": "computer",
+          "input": {
+            "coordinate": [
+              520,
+              201
+            ]
+          }
+        },
+        {
+          "tool": "type",
+          "toolset": "computer",
+          "input": {
+            "text": "Ada Lovelace"
+          }
+        },
+        {
+          "tool": "left_click",
+          "toolset": "computer",
+          "input": {
+            "coordinate": [
+              520,
+              303
+            ]
+          }
+        },
+        {
+          "tool": "type",
+          "toolset": "computer",
+          "input": {
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "tool": "left_click",
+          "toolset": "computer",
+          "input": {
+            "coordinate": [
+              712,
+              407
+            ]
+          }
+        },
+        {
+          "tool": "screenshot",
+          "toolset": "computer",
+          "input": {}
+        },
+        {
+          "tool": "left_click",
+          "toolset": "computer",
+          "input": {
+            "coordinate": [
+              520,
+              493
+            ]
+          }
+        },
+        {
+          "tool": "screenshot",
+          "toolset": "computer",
+          "input": {}
+        },
+        {
+          "text": "I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says \"Thanks, Ada Lovelace!\""
+        }
+      ],
+      "expect": [
+        "^Claude: type \\{\"text\":\"Ada Lovelace\"\\}$",
+        "^Claude: I signed Ada Lovelace up for the Team plan"
+      ]
+    },
+    "openai-python": {
+      "dir": "openai-python",
+      "label": "OpenAI · Python",
+      "model": "openai",
+      "run": "uv run --quiet main.py",
+      "mock": [
+        {
+          "computer": {
+            "type": "screenshot"
+          }
+        },
+        {
+          "computer": {
+            "type": "click",
+            "button": "left",
+            "x": 520,
+            "y": 201
+          }
+        },
+        {
+          "computer": {
+            "type": "type",
+            "text": "Ada Lovelace"
+          }
+        },
+        {
+          "computer": {
+            "type": "click",
+            "button": "left",
+            "x": 520,
+            "y": 303
+          }
+        },
+        {
+          "computer": {
+            "type": "type",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "computer": {
+            "type": "click",
+            "button": "left",
+            "x": 712,
+            "y": 407
+          }
+        },
+        {
+          "computer": {
+            "type": "click",
+            "button": "left",
+            "x": 520,
+            "y": 493
+          }
+        },
+        {
+          "text": "I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says \"Thanks, Ada Lovelace!\""
+        }
+      ],
+      "expect": [
+        "^Model: \\{.*\"text\":\"Ada Lovelace\"",
+        "^Model: I signed Ada Lovelace up for the Team plan"
+      ]
+    },
+    "openai-typescript": {
+      "dir": "openai-typescript",
+      "label": "OpenAI · TypeScript",
+      "model": "openai",
+      "install": "npm install --no-audit --no-fund --silent",
+      "run": "node index.ts",
+      "mock": [
+        {
+          "computer": {
+            "type": "screenshot"
+          }
+        },
+        {
+          "computer": {
+            "type": "click",
+            "button": "left",
+            "x": 520,
+            "y": 201
+          }
+        },
+        {
+          "computer": {
+            "type": "type",
+            "text": "Ada Lovelace"
+          }
+        },
+        {
+          "computer": {
+            "type": "click",
+            "button": "left",
+            "x": 520,
+            "y": 303
+          }
+        },
+        {
+          "computer": {
+            "type": "type",
+            "text": "ada@example.com"
+          }
+        },
+        {
+          "computer": {
+            "type": "click",
+            "button": "left",
+            "x": 712,
+            "y": 407
+          }
+        },
+        {
+          "computer": {
+            "type": "click",
+            "button": "left",
+            "x": 520,
+            "y": 493
+          }
+        },
+        {
+          "text": "I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says \"Thanks, Ada Lovelace!\""
+        }
+      ],
+      "expect": [
+        "^Model: \\{.*\"text\":\"Ada Lovelace\"",
+        "^Model: I signed Ada Lovelace up for the Team plan"
+      ]
+    }
+  },
+  "measured": {
+    "runSeconds": {
+      "claude-python": 12.9,
+      "claude-typescript": 8.8,
+      "openai-python": 12.2,
+      "openai-typescript": 8.9
+    },
+    "costUsdAtMost": 0.000168,
+    "sandboxes": 1,
+    "date": "2026-12-18"
+  }
+}

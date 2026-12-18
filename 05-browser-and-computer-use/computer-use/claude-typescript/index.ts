@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { Sandbox } from "@blinkdotnew/blinkvm";
 
 const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
@@ -29,9 +29,15 @@ try {
   await sh("until xdotool search --onlyvisible --name 'Sign up' > /dev/null; do sleep 0.2; done");
   console.log("Chrome shows a sign-up form on a 1024x768 desktop");
 
+  // Every screen the model sees is also kept in screenshots/, with the mouse pointer drawn in.
+  rmSync("screenshots", { recursive: true, force: true });
+  mkdirSync("screenshots");
+  let shots = 0;
   const screenshot = async () => {
-    await sh("scrot -o /tmp/screen.png");
-    return Buffer.from(await sbx.files.read("/tmp/screen.png", { format: "bytes" }));
+    await sh("scrot --pointer -o /tmp/screen.png");
+    const png = Buffer.from(await sbx.files.read("/tmp/screen.png", { format: "bytes" }));
+    writeFileSync(`screenshots/${String(++shots).padStart(2, "0")}.png`, png);
+    return png;
   };
   // Runs one member of Claude's computer toolset with xdotool. Coordinates are screen pixels, as the screenshots are.
   const act = async (name: string, input: any): Promise<string | Anthropic.ImageBlockParam[]> => {
@@ -107,8 +113,8 @@ try {
   if (!(await sbx.files.exists("/home/user/submission.json"))) throw new Error("The form was not sent");
   const saved = JSON.parse(await sbx.files.read("/home/user/submission.json"));
   console.log(`submission.json: name=${saved.name}, email=${saved.email}, plan=${saved.plan}`);
-  writeFileSync("desktop.png", await screenshot());
-  console.log("Saved desktop.png");
+  await screenshot();
+  console.log(`Saved ${shots} screenshots in screenshots/`);
 } finally {
   await sbx.kill();
 }
