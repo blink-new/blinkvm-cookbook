@@ -1,0 +1,17 @@
+{
+  "name": "blinkvm-cookbook-mastra",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "4.0.140",
+    "@blinkdotnew/blinkvm": "1.0.6",
+    "@blinkdotnew/blinkvm-mastra": "0.1.0",
+    "@mastra/core": "1.91.0"
+  }
+}
