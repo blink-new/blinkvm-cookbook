@@ -10,6 +10,8 @@ Ask Claude for a React tip calculator, render it in Chromium and send the headin
 | --- | --- | --- | --- |
 | about 9 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
+Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0019.
+
 ## Run it
 
 1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).

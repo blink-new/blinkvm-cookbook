@@ -51,7 +51,7 @@ Let a model run the code it writes, keep notebook state between runs, turn data 
 Run Claude Code, Codex and other agent CLIs on a repo in a sandbox, or build your own agent that edits, runs and tests code.
 
 - [Run Claude Code on a repo in a sandbox and get the diff back](03-coding-agents/claude-code-headless/): Upload a repo with a failing test, run Claude Code headless in a `claude` sandbox, then rerun the tests and print the diff it made. <sub>TypeScript, Python · Anthropic key optional</sub>
-- [Run Codex, Gemini CLI, OpenCode or any of 20 agent CLIs on a repo](03-coding-agents/agent-cli/): Run an agent CLI headless on a repo with a failing test, in a sandbox made from that agent's template; swap agents by changing one word. <sub>TypeScript, Python · OpenAI key optional</sub>
+- [Run Codex, Claude Code, Gemini CLI or OpenCode on a repo in a sandbox](03-coding-agents/agent-cli/): Run Codex, Claude Code, Gemini CLI or OpenCode headless on a repo with a failing test, in a sandbox made from that agent's template. <sub>TypeScript, Python · OpenAI key optional</sub>
 - [Build a coding agent that edits, runs and tests code](03-coding-agents/build-a-coding-agent/): Claude reads a repo, writes a fix and runs the tests through three tools you run in a sandbox; then you rerun the tests and print the diff. <sub>TypeScript, Python · Anthropic key optional</sub>
 - [Race coding agents in parallel sandboxes and keep the patch that passes](03-coding-agents/parallel-agents/): Run three Claude Code agents at once, one sandbox each, with a different approach each; run the tests on every patch and keep the one that passes. <sub>TypeScript, Python · Anthropic key optional</sub>
 
