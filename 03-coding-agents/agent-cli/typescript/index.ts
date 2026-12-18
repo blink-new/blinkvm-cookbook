@@ -26,8 +26,10 @@ if (!spec) throw new Error(`Unknown agent "${agent}"; choose one of: ${Object.ke
 
 const task = "The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.";
 const repo = "/home/user/repo";
+const key = process.env[spec.key];
+if (!key) throw new Error(`Set ${spec.key} for ${agent}. No key? From the cookbook root, npm run recipe -- agent-cli runs it with a fixed model reply.`);
 // Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.
-const secrets = { [spec.key]: process.env[spec.key] ?? "" };
+const secrets = { [spec.key]: key };
 const envs: Record<string, string> = {};
 const baseUrl = process.env[spec.baseUrl];
 // OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.

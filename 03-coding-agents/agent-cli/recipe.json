@@ -43,7 +43,7 @@
   ],
   "languages": {
     "claude-typescript": {
-      "label": "TypeScript",
+      "label": "Claude Code · TypeScript",
       "dir": "typescript",
       "needs": "Node 22.18 or later",
       "install": "npm install --no-audit --no-fund --silent",
@@ -81,7 +81,7 @@
       ]
     },
     "claude-python": {
-      "label": "Python",
+      "label": "Claude Code · Python",
       "dir": "python",
       "run": "uv run --quiet main.py",
       "model": "anthropic",
@@ -117,7 +117,7 @@
       ]
     },
     "codex-typescript": {
-      "label": "TypeScript, Codex",
+      "label": "Codex · TypeScript",
       "dir": "typescript",
       "needs": "Node 22.18 or later",
       "install": "npm install --no-audit --no-fund --silent",
@@ -146,7 +146,7 @@
       ]
     },
     "opencode-python": {
-      "label": "Python, OpenCode",
+      "label": "OpenCode · Python",
       "dir": "python",
       "run": "uv run --quiet main.py opencode",
       "model": "anthropic",

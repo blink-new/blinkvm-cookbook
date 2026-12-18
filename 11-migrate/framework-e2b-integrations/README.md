@@ -8,7 +8,7 @@ Inspect AI, smolagents, OpenAI Agents and NeMo Gym run their E2B integrations on
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 6 s | under $0.001 | Inspect AI, smolagents, OpenAI Agents, NeMo Gym | a BlinkVM key |
+| about 6 s | under $0.001 | Python | a BlinkVM key |
 
 ## Run it
 
@@ -71,127 +71,11 @@ print(f"Sandbox printed: {log.samples[0].output.completion.strip()}")
 print(f"Eval status: {log.status}, accuracy {log.results.scores[0].metrics['accuracy'].value}")
 ```
 
-<details>
-<summary><b>smolagents</b>: <code>smolagents/main.py</code></summary>
+The other variants:
 
-```python
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["smolagents[e2b]==1.26.1", "e2b==2.68.0", "e2b-code-interpreter==2.11.15"]
-# ///
-# smolagents' own E2B executor, unchanged. E2B_API_KEY holds a BlinkVM key and E2B_DOMAIN=blinkvm.dev.
-from smolagents import CodeAgent
-from smolagents.models import ChatMessage, Model
-
-ACTION = """Thought: compute it in the sandbox.
-<code>
-import math
-n = math.factorial(10) + sum(range(5))
-print("computed", n)
-final_answer(n)
-</code>"""
-
-
-# A stand-in model that always answers with the code above, so this runs with no model key.
-class ScriptedModel(Model):
-    def generate(self, messages, stop_sequences=None, response_format=None, tools_to_call_from=None, **kwargs):
-        return ChatMessage(role="assistant", content=ACTION)
-
-
-agent = CodeAgent(tools=[], model=ScriptedModel(model_id="scripted"), executor_type="e2b", max_steps=2, verbosity_level=-1)
-try:
-    sbx = agent.python_executor.sandbox
-    print(f"smolagents started sandbox {sbx.sandbox_id} at {sbx.connection_config.api_url}")
-    answer = agent.run("What is 10! + sum(range(5))?")
-    print(f"Agent answer from the sandbox: {answer}")
-finally:
-    agent.cleanup()
-    print("Sandbox killed")
-```
-
-</details>
-
-<details>
-<summary><b>OpenAI Agents</b>: <code>openai-agents/main.py</code></summary>
-
-```python
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["openai-agents[e2b]==0.27.0"]
-# ///
-# The OpenAI Agents SDK's own E2B sandbox client, unchanged. E2B_API_KEY holds a BlinkVM key and E2B_DOMAIN=blinkvm.dev.
-import asyncio
-import io
-import os
-from pathlib import Path
-
-# openai-agents[e2b] pins e2b 2.31.0, which rejects any key not shaped like an E2B key before sending it.
-os.environ["E2B_VALIDATE_API_KEY"] = "false"
-
-from agents.extensions.sandbox.e2b import E2BSandboxClient, E2BSandboxClientOptions
-from agents.sandbox.manifest import Manifest
-
-
-async def main():
-    client = E2BSandboxClient()
-    # The session a SandboxAgent works in when a run uses RunConfig(sandbox=SandboxRunConfig(client=client)).
-    session = await client.create(options=E2BSandboxClientOptions(sandbox_type="e2b", timeout=300), manifest=Manifest())
-    await session.start()
-    try:
-        print(f"OpenAI Agents started sandbox {session._inner.sandbox_id}")
-        result = await session.exec("echo $((6 * 7))")
-        print(f"Shell printed: {result.stdout.decode().strip()}")
-        await session.write(Path("notes/answer.txt"), io.BytesIO(b"written by the agent's sandbox"))
-        print(f"File says: {(await session.read(Path('notes/answer.txt'))).read().decode()}")
-    finally:
-        await session.shutdown()
-        print("Sandbox killed")
-
-
-asyncio.run(main())
-```
-
-</details>
-
-<details>
-<summary><b>NeMo Gym</b>: <code>nemo-gym/main.py</code></summary>
-
-```python
-# /// script
-# requires-python = ">=3.13.14,<3.14"
-# dependencies = ["nemo-gym[sandbox]==0.7.0", "e2b==2.52.1"]
-# ///
-# NeMo Gym's own E2B sandbox provider, unchanged. E2B_API_KEY holds a BlinkVM key and E2B_DOMAIN=blinkvm.dev.
-# e2b 2.52.1 is the newest release NeMo Gym 0.7.0's transport hook accepts; 2.53.1 and later fail at create.
-import asyncio
-import logging
-
-from nemo_gym.sandbox.providers.base import SandboxSpec
-from nemo_gym.sandbox.providers.e2b import E2BProvider
-
-
-async def main():
-    for name in ("httpx", "nemo_gym"):
-        logging.getLogger(name).setLevel(logging.WARNING)  # NeMo Gym's logging setup prints every request
-    # The same settings NeMo Gym reads from its e2b.yaml config; the connection falls back to the E2B_* variables.
-    provider = E2BProvider(create={"template": "base", "timeout_s": 300})
-    handle = await provider.create(SandboxSpec(ttl_s=300))
-    try:
-        print(f"NeMo Gym started sandbox {handle.sandbox_id}")
-        result = await provider.exec(handle, "echo $((6 * 7))", timeout_s=60)
-        print(f"Shell printed: {result.stdout.strip()}")
-        await provider.write_file(handle, "/home/user/reward.txt", "1.0")
-        print(f"File says: {(await provider.read_file(handle, '/home/user/reward.txt')).decode()}")
-    finally:
-        await provider.close(handle)
-        await provider.aclose()
-        print("Sandbox killed")
-
-
-asyncio.run(main())
-```
-
-</details>
+- **smolagents**: [`smolagents/main.py`](smolagents/main.py)
+- **OpenAI Agents**: [`openai-agents/main.py`](openai-agents/main.py)
+- **NeMo Gym**: [`nemo-gym/main.py`](nemo-gym/main.py)
 
 ## What you'll see
 

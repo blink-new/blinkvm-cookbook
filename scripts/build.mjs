@@ -100,8 +100,15 @@ export const runtimeOf = (r, lang) => {
   const f = mainFile(r, lang);
   return f.endsWith(".py") ? "python" : f.endsWith(".ts") || f.endsWith(".js") || f.endsWith(".mjs") ? "typescript" : lang;
 };
+const RUNTIME_LABELS = { typescript: "TypeScript", python: "Python", yaml: "GitHub Actions" };
+/** The languages a recipe is written in, each once: agent-cli's four agent tabs are "TypeScript, Python". */
+const runtimesOf = (r) => [...new Set(langsOf(r).map((l) => RUNTIME_LABELS[runtimeOf(r, l)] ?? labelOf(r, l)))];
 const modelOf = (r, lang) => MODELS[r.languages[lang].model ?? r.model] ?? null;
 const modelsOf = (r) => [...new Map(langsOf(r).map((l) => modelOf(r, l)).filter(Boolean).map((m) => [m.key, m])).values()];
+/** The measured run time, saying when a model's part was the fixed reply CI uses (a real model adds its own time). */
+const timeLabel = (r) => `${fmtSeconds(seconds(r))}${seconds(r) != null && modelsOf(r).length ? " with the fixed model reply" : ""}`;
+/** What a sandbox of the recipe's shape costs an hour (default 2 vCPUs and 2 GiB). */
+const hourly = (r) => ((r.sandboxShape?.vcpus ?? 2) * 0.000006 + (r.sandboxShape?.memoryGiB ?? 2) * 0.000002) * 3600;
 const exportsOf = (r, lang) => [...(r.exports ?? []), ...(lang ? (r.languages[lang].exports ?? []) : [])];
 const dirOf = (r, lang) => r.languages[lang].dir ?? lang;
 
@@ -113,19 +120,24 @@ function fenceFor(file) {
   return { py: "python", ts: "ts", tsx: "tsx", js: "js", mjs: "js", cjs: "js", json: "json", yml: "yaml", yaml: "yaml", sh: "sh", toml: "toml", csv: "csv", html: "html", css: "css", md: "markdown", txt: "text" }[ext] ?? "text";
 }
 
-export function agentPrompt(r) {
+/** The copy-paste prompt for a coding agent, for one variant (the first by default). */
+export function agentPrompt(r, lang = langsOf(r)[0]) {
   if (isWorkflow(r)) {
-    const lang = langsOf(r)[0];
     const wf = mainFile(r, lang);
+    const done = r.agentDone ?? (r.pushTwice ? r.done : "the jobs you changed pass on a BlinkVM runner (their logs show a runner name starting with `odr-`).");
     return [
       `Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe "${r.title}".`,
       "1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.",
       `2. Use ${GITHUB}/blob/main/${rel(r)}/${dirOf(r, lang)}/${wf} as the reference.`,
       `3. ${r.agentTask ?? "In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else."}`,
-      `4. Push a branch and open a pull request. Done when: ${r.agentDone ?? "the jobs you changed pass on a BlinkVM runner (their logs show a runner name starting with `odr-`)."}`,
+      ...(r.pushTwice
+        ? [
+            "4. Push a branch and open a pull request. Wait for the first run to finish: it builds every layer and saves them to the cache.",
+            `5. Push a second commit to the branch (an empty commit is enough) and wait for that run. Done when: ${done}`,
+          ]
+        : [`4. Push a branch and open a pull request. Done when: ${done}`]),
     ].join("\n");
   }
-  const lang = langsOf(r)[0];
   const model = modelOf(r, lang);
   const lines = [
     `Run the BlinkVM cookbook recipe "${r.title}" and show me the result.`,
@@ -135,7 +147,7 @@ export function agentPrompt(r) {
     `3. ${runSteps(r, lang)}`,
   ];
   if (model)
-    lines.push(`   If ${model.key} is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- ${r.slug}`);
+    lines.push(`   If ${model.key} is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- ${r.slug}${langsOf(r).length > 1 ? `:${lang}` : ""}`);
   lines.push(`4. Done when: ${r.languages[lang].done ?? r.done}`);
   lines.push(`Then explain how ${dirOf(r, lang)}/${mainFile(r, lang)} works and how I would use it in my project.`);
   return lines.join("\n");
@@ -168,26 +180,34 @@ function pipLine(r, lang = "python") {
 /** A path relative to the recipe folder, for links: `python/../form_app.py` becomes `form_app.py`. */
 const recipePath = (r, lang, f) => relative(r.dir, join(langDir(r, lang), f)).split("\\").join("/");
 
+/** The first variant's code in full; every other variant as a link to its own files, so the page stays short. */
 function codeBlocks(r) {
-  const out = [];
-  const printed = new Set(); // variants that share a folder (agent-cli's per-agent runs) show its code once
-  langsOf(r).forEach((lang, i) => {
-    const files = [mainFile(r, lang), ...(r.languages[lang].show ?? [])].filter((f) => !printed.has(recipePath(r, lang, f)));
-    if (!files.length) return;
-    for (const f of files) printed.add(recipePath(r, lang, f));
-    const block = [];
-    for (const f of files) {
-      const p = join(langDir(r, lang), f);
-      if (!existsSync(p)) throw new Error(`${rel(r)}: ${lang} file ${f} is missing`);
-      if (files.length > 1) block.push(`\`${recipePath(r, lang, f)}\``, "");
-      block.push("```" + fenceFor(f), read(p).trimEnd(), "```", "");
-    }
-    const extra = r.languages[lang].files ?? [];
-    if (extra.length) block.push(`Also used: ${extra.map((f) => `[\`${recipePath(r, lang, f)}\`](${recipePath(r, lang, f)})`).join(", ")}.`, "");
-    // The first variant is shown in full; the others fold away so the page stays short.
-    if (out.length === 0) out.push(`### ${labelOf(r, lang)}: \`${recipePath(r, lang, mainFile(r, lang))}\``, "", ...block);
-    else out.push("<details>", `<summary><b>${labelOf(r, lang)}</b>: <code>${recipePath(r, lang, mainFile(r, lang))}</code></summary>`, "", ...block, "</details>", "");
-  });
+  const [first, ...rest] = langsOf(r);
+  const files = [mainFile(r, first), ...(r.languages[first].show ?? [])];
+  const out = [`### ${labelOf(r, first)}: \`${recipePath(r, first, mainFile(r, first))}\``, ""];
+  for (const f of files) {
+    const p = join(langDir(r, first), f);
+    if (!existsSync(p)) throw new Error(`${rel(r)}: ${first} file ${f} is missing`);
+    if (files.length > 1) out.push(`\`${recipePath(r, first, f)}\``, "");
+    out.push("```" + fenceFor(f), read(p).trimEnd(), "```", "");
+  }
+  const extra = r.languages[first].files ?? [];
+  if (extra.length) out.push(`Also used: ${extra.map((f) => `[\`${recipePath(r, first, f)}\`](${recipePath(r, first, f)})`).join(", ")}.`, "");
+  // Variants that share files (agent-cli runs one program per language for several agents) get one line per file set.
+  const shown = new Set(files.map((f) => recipePath(r, first, f)));
+  const others = new Map();
+  for (const lang of rest) {
+    const paths = [mainFile(r, lang), ...(r.languages[lang].show ?? [])].map((f) => recipePath(r, lang, f)).filter((p) => !shown.has(p));
+    if (!paths.length) continue;
+    const key = paths.join("|");
+    others.set(key, { paths, labels: [...(others.get(key)?.labels ?? []), labelOf(r, lang)] });
+  }
+  if (others.size) {
+    out.push(rest.length === 1 ? "The other variant:" : "The other variants:", "");
+    for (const { paths, labels } of others.values())
+      out.push(`- ${labels.map((l) => `**${l}**`).join(", ")}: ${paths.map((p) => `[\`${p}\`](${p})`).join(", ")}`);
+    out.push("");
+  }
   return out.join("\n");
 }
 
@@ -258,9 +278,9 @@ export function runItMarkdown(r) {
 function interactiveNote(r) {
   if (!r.interactive) return null;
   if (!r.interactive.holdSeconds)
-    return `Time and cost are measured in CI, where nothing waits. In a terminal, the recipe ${r.interactive.what}; that sandbox costs $0.0576 an hour while it waits.`;
+    return `Time and cost are measured in CI, where nothing waits. In a terminal, the recipe ${r.interactive.what}; that sandbox costs $${hourly(r).toFixed(4)} an hour while it waits.`;
   const live = r.interactive.sandboxes ?? 1; // only the sandboxes still running during the wait
-  const extra = r.interactive.holdSeconds * live * ((r.sandboxShape?.vcpus ?? 2) * 0.000006 + (r.sandboxShape?.memoryGiB ?? 2) * 0.000002);
+  const extra = (r.interactive.holdSeconds * live * hourly(r)) / 3600;
   return `Time and cost are measured in CI, where nothing waits. In a terminal, the recipe ${r.interactive.what ?? "waits for you"} for ${r.interactive.holdSeconds} s, which adds ${r.interactive.holdSeconds} s and about $${extra.toFixed(4)}.`;
 }
 
@@ -275,7 +295,7 @@ export function recipeReadme(r) {
   out.push(
     `| Runs in | ${isWorkflow(r) ? "Runner cost per run" : "Sandbox cost per run"} | Languages | You need |`,
     "| --- | --- | --- | --- |",
-    `| ${fmtSeconds(seconds(r))} | ${fmtCost(r)} | ${langs.map((l) => labelOf(r, l)).join(", ")} | ${needs.join(", ")} |`,
+    `| ${timeLabel(r)} | ${fmtCost(r)} | ${runtimesOf(r).join(", ")} | ${needs.join(", ")} |`,
     "",
   );
   if (r.verifiedOn) out.push(`Verified on ${r.verifiedOn.where} on ${r.verifiedOn.date}: ${r.verifiedOn.what}.`, "");
@@ -292,7 +312,7 @@ export function recipeReadme(r) {
     out.push(`This is the log of the verified run on ${r.verifiedOn.date}. On every change, CI checks the workflow's runner label and steps and runs the example project's own commands.`, "");
   if (models.length)
     out.push(
-      `In CI, the model is replaced by a fixed reply (\`mock\` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.`,
+      `In CI, the model is replaced by a fixed reply (\`mock\` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.`,
       "",
     );
   if (r.how?.length) out.push("## How it works", "", ...r.how.map((h) => `- ${h}`), "");
@@ -326,7 +346,7 @@ function sectionReadme(s) {
   out.push("| Recipe | What you get | Languages | Runs in |", "| --- | --- | --- | --- |");
   for (const r of s.recipes)
     out.push(
-      `| [${r.title}](${r.slug}/) | ${r.summary} | ${langsOf(r).map((l) => labelOf(r, l)).join(", ")} | ${fmtSeconds(seconds(r))} |`,
+      `| [${r.title}](${r.slug}/) | ${r.summary} | ${runtimesOf(r).join(", ")} | ${timeLabel(r)} |`,
     );
   out.push("", `[All sections](../README.md)`, "");
   return out.join("\n");
@@ -335,10 +355,11 @@ function sectionReadme(s) {
 function rootReadme(sections) {
   const head = read(join(ROOT, "scripts", "readme-head.md")).trimEnd();
   const all = sections.flatMap((s) => s.recipes);
-  const variants = all.flatMap((r) => langsOf(r).map((l) => ({ r, l, file: mainFile(r, l) })));
-  const ts = variants.filter((v) => v.file.endsWith(".ts")).length;
-  const py = variants.filter((v) => v.file.endsWith(".py")).length;
-  const wf = variants.filter((v) => v.l === "yaml").length;
+  // Programs, not tabs: variants that run the same file (agent-cli's agents) count once.
+  const files = [...new Set(all.flatMap((r) => langsOf(r).map((l) => join(langDir(r, l), mainFile(r, l)))))];
+  const ts = files.filter((f) => f.endsWith(".ts")).length;
+  const py = files.filter((f) => f.endsWith(".py")).length;
+  const wf = files.filter((f) => /\.ya?ml$/.test(f)).length;
   const out = [
     head
       .replace("{{RECIPES}}", String(all.length))
@@ -350,7 +371,7 @@ function rootReadme(sections) {
     if (!s.recipes.length) continue;
     out.push(`### [${s.title}](${s.id}/)`, "", s.intro, "");
     for (const r of s.recipes) {
-      const tags = [langsOf(r).map((l) => labelOf(r, l)).join(", "), MODELS[r.model] ? `${MODELS[r.model].vendor} key optional` : null]
+      const tags = [runtimesOf(r).join(", "), modelsOf(r).length ? `${modelsOf(r).map((m) => m.vendor).join(" or ")} key optional` : null]
         .filter(Boolean)
         .join(" · ");
       out.push(`- [${r.title}](${rel(r)}/): ${r.summary} <sub>${tags}</sub>`);
@@ -365,14 +386,14 @@ function llmsTxt(sections) {
   const out = [
     "# BlinkVM Cookbook",
     "",
-    "> Runnable, tested recipes for BlinkVM sandboxes (Linux microVMs for AI agents) and BlinkVM GitHub Actions runners, in TypeScript and Python. Every TypeScript and Python program runs against production on every pull request and push. SDKs: npm `@blinkdotnew/blinkvm`, PyPI `blinkvm`. Key: `BLINK_SANDBOX_API_KEY`; an agent can get one with https://blinkvm.dev/agents.txt.",
+    "> Runnable, tested recipes for BlinkVM sandboxes (Linux microVMs for AI agents) and BlinkVM GitHub Actions runners, in TypeScript and Python. Every TypeScript and Python program runs against production on every pull request from this repository and every push to main. SDKs: npm `@blinkdotnew/blinkvm`, PyPI `blinkvm`. Key: `BLINK_SANDBOX_API_KEY`; an agent can get one with https://blinkvm.dev/agents.txt.",
     "",
   ];
   for (const s of sections) {
     if (!s.recipes.length) continue;
     out.push(`## ${s.title}`, "");
     for (const r of s.recipes) {
-      const langs = [...new Set(langsOf(r).map((l) => ({ typescript: "TypeScript", python: "Python", yaml: "GitHub Actions" })[runtimeOf(r, l)] ?? labelOf(r, l)))].join(", ");
+      const langs = runtimesOf(r).join(", ");
       const keys = isWorkflow(r) ? "the BlinkVM GitHub App" : `a BlinkVM key${modelsOf(r).length ? ` (${modelsOf(r).map((m) => m.vendor).join(" or ")} key optional: CI uses a fixed reply)` : ""}`;
       out.push(`- [${r.title}](${RAW}/${rel(r)}/README.md): ${r.summary} ${langs}. Needs ${keys}.`);
     }
@@ -404,7 +425,7 @@ function cookbookJson(sections) {
           cardImage: `${rel(r)}/${heroImage(r) === "assets/output.svg" && output(r) ? "assets/card.svg" : heroImage(r)}`,
           imageAlt: r.imageAlt ?? null,
           measured: r.measured ?? null,
-          timeLabel: fmtSeconds(seconds(r)),
+          timeLabel: timeLabel(r),
           costLabel: fmtCost(r),
           interactiveNote: interactiveNote(r),
           models: modelsOf(r).map((m) => m.vendor),
@@ -423,6 +444,7 @@ function cookbookJson(sections) {
             model: r.languages[lang].model ?? r.model ?? null,
             dir: r.languages[lang].dir ?? lang,
             run: runSteps(r, lang),
+            prompt: agentPrompt(r, lang),
             files: [mainFile(r, lang), ...(r.languages[lang].show ?? [])].map((f) => ({
               name: f,
               code: read(join(langDir(r, lang), f)),
@@ -602,6 +624,8 @@ function lint(sections) {
         if (m && !(r.languages[lang].mock ?? r.mock)?.length) problems.push(`${at}: ${lang} calls a model, so it needs a "mock" script for CI`);
       }
       if (!r.next?.length) problems.push(`${at}: recipe.json needs "next" steps`);
+      for (const k of Object.keys(r.measured?.runSeconds ?? {}))
+        if (!r.languages?.[k]) problems.push(`${at}: measured.runSeconds has "${k}", which is not one of its languages; remeasure or delete it`);
       if (r.card && output(r) && !cardText(r, output(r))) problems.push(`${at}: a card.from pattern doesn't match the recorded output, so the card would state something the run didn't print`);
       for (const e of [...(r.exports ?? []), ...langsOf(r).flatMap((l) => r.languages[l].exports ?? [])])
         if (/\.\.\.|<[^>]*>/.test(e)) problems.push(`${at}: export "${e}" is a placeholder; exports must be real values (model keys come from \`model\`)`);
@@ -666,14 +690,24 @@ function cleanOutput(text) {
 }
 
 function measure(files, sections) {
+  // The last result for each variant wins, so later files override earlier ones.
   const byId = new Map();
-  for (const f of files) for (const r of json(f)) byId.set(`${r.section}/${r.recipe}`, [...(byId.get(`${r.section}/${r.recipe}`) ?? []), r]);
+  for (const f of files)
+    for (const x of json(f)) byId.set(`${x.section}/${x.recipe}`, { ...byId.get(`${x.section}/${x.recipe}`), [x.lang]: x });
   const date = new Date().toISOString().slice(0, 10);
   let n = 0;
+  const partial = [];
   for (const s of sections)
     for (const r of s.recipes) {
-      const runs = byId.get(rel(r));
-      if (!runs?.length || runs.some((x) => !x.ok) || r.verifiedOn) continue; // verifiedOn: measured on real runners, not here
+      const found = byId.get(rel(r));
+      if (!found || r.verifiedOn) continue; // verifiedOn: measured on real runners, not here
+      // Only a run of every current variant replaces a recipe's numbers; results for variants it no longer has are ignored.
+      const runs = langsOf(r).map((l) => found[l]).filter(Boolean);
+      if (runs.length < langsOf(r).length) {
+        partial.push(rel(r));
+        continue;
+      }
+      if (runs.some((x) => !x.ok)) continue;
       const manifest = join(r.dir, "recipe.json");
       const data = json(manifest);
       data.measured = {
@@ -691,6 +725,7 @@ function measure(files, sections) {
       n++;
     }
   console.log(`Recorded ${n} recipes from ${files.length} result file(s).`);
+  if (partial.length) console.log(`Left unchanged, because the results don't cover every variant: ${partial.join(", ")}`);
 }
 
 // --- Main -------------------------------------------------------------------------------------------------------

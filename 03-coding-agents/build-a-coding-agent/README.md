@@ -8,7 +8,7 @@ Claude reads a repo, writes a fix and runs the tests through three tools you run
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 4 s with the fixed model reply | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -123,103 +123,9 @@ try {
 }
 ```
 
-<details>
-<summary><b>Python</b>: <code>python/main.py</code></summary>
+The other variant:
 
-```python
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["anthropic==2.22.0", "blinkvm==1.0.6"]
-# ///
-import re
-from pathlib import Path
-
-import anthropic
-from blinkvm import CommandExitException, Sandbox
-
-client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
-path_input = {"path": {"type": "string", "description": "Path relative to the repository root"}}
-tools = [
-    {
-        "name": "read_file",
-        "description": "Read a file in the repository.",
-        "input_schema": {"type": "object", "properties": path_input, "required": ["path"]},
-    },
-    {
-        "name": "write_file",
-        "description": "Replace a file in the repository with new content.",
-        "input_schema": {
-            "type": "object",
-            "properties": {**path_input, "content": {"type": "string", "description": "The whole new file"}},
-            "required": ["path", "content"],
-        },
-    },
-    {
-        "name": "run_command",
-        "description": "Run a shell command in the repository folder. Returns its exit code and output.",
-        "input_schema": {"type": "object", "properties": {"command": {"type": "string"}}, "required": ["command"]},
-    },
-]
-task = "The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check."
-repo = "/home/user/repo"
-
-
-def run(sbx, command):
-    """Runs a command and returns its result even when it exits non-zero, since failing tests are useful output."""
-    try:
-        return sbx.commands.run(command, cwd=repo, timeout=60)
-    except CommandExitException as e:
-        return e
-
-
-def count(out, word):
-    m = re.search(rf"^# {word} (\d+)$", out, re.M)
-    return m and m.group(1)
-
-
-with Sandbox.create(timeout=300) as sbx:
-    print(f"Sandbox {sbx.sandbox_id} is ready")
-    local = Path(__file__).parent.parent / "repo"
-    files = sorted(p for p in local.iterdir() if p.is_file())
-    for f in files:
-        sbx.files.write(f"{repo}/{f.name}", f.read_text())
-    run(sbx, "git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start")
-    print(f"Uploaded {len(files)} files to {repo}")
-    before = run(sbx, "npm test").stdout
-    print(f"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed")
-
-    messages = [{"role": "user", "content": task}]
-    for _ in range(20):
-        reply = client.messages.create(model="claude-opus-5-5", max_tokens=4096, tools=tools, messages=messages)
-        messages.append({"role": "assistant", "content": reply.content})
-        calls = [b for b in reply.content if b.type == "tool_use"]
-        if not calls:
-            for b in reply.content:
-                if b.type == "text":
-                    print(f"Claude: {b.text}")
-            break
-        results = []
-        for call in calls:
-            args = call.input
-            print(f"> {call.name} {args.get('path') or args.get('command')}")
-            if call.name == "read_file":
-                output = sbx.files.read(f"{repo}/{args['path']}")
-            elif call.name == "write_file":
-                sbx.files.write(f"{repo}/{args['path']}", args["content"])
-                output = "written"
-            else:
-                r = run(sbx, args["command"])
-                output = f"exit code {r.exit_code}\n{r.stdout}{r.stderr}"
-            results.append({"type": "tool_result", "tool_use_id": call.id, "content": output})
-        messages.append({"role": "user", "content": results})
-
-    # Check the agent's work yourself instead of trusting its last message.
-    after = run(sbx, "npm test").stdout
-    print(f"Tests after: {count(after, 'pass')} passed, {count(after, 'fail')} failed")
-    print(run(sbx, "git diff").stdout)
-```
-
-</details>
+- **Python**: [`python/main.py`](python/main.py)
 
 ## What you'll see
 
@@ -245,7 +151,7 @@ index 4874ae3..b0443f9 100644
  }
 ```
 
-In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.
+In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
 
 ## How it works
 
@@ -268,7 +174,7 @@ Run the BlinkVM cookbook recipe "Build a coding agent that edits, runs and tests
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent/typescript
 3. npm install && node index.ts
-   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- build-a-coding-agent
+   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- build-a-coding-agent:typescript
 4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.
 Then explain how typescript/index.ts works and how I would use it in my project.
 ```

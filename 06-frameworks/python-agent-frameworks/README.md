@@ -8,7 +8,7 @@ Choose a Python framework and let its agent count duplicate order IDs in a file 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | Python · CrewAI, Python · Agno, Python · Pydantic AI, Python · smolagents | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 4 s with the fixed model reply | under $0.001 | Python | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -84,120 +84,11 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
     print(f"Agent: {agent.kickoff(question).raw}")
 ```
 
-<details>
-<summary><b>Python · Agno</b>: <code>agno/main.py</code></summary>
+The other variants:
 
-```python
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["blinkvm==1.0.6", "agno==3.3.4", "openai==3.73.0"]
-# ///
-from blinkvm import Sandbox
-from agno.agent import Agent
-from agno.models.openai import OpenAIChat
-
-question = "Use run_python to open /tmp/orders.txt. Print the count and names of the IDs that repeat, sorted by ID."
-
-with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=300) as sbx:
-    print(f"Sandbox {sbx.sandbox_id} is ready")
-    sbx.files.write("/tmp/orders.txt", "A17\nB04\nA17\nC23\nB04\nB04\n")
-
-    def run_python(code: str) -> str:
-        """Run Python in the sandbox and return what it prints.
-
-        Args:
-            code: Python source to execute.
-        """
-        run = sbx.run_code(code, timeout=30)
-        if run.error:
-            return f"{run.error.name}: {run.error.value}"
-        output = "".join(run.logs.stdout).strip()
-        print(f"Sandbox prints: {output}")
-        return output
-
-    agent = Agent(model=OpenAIChat(id="gpt-6.3-astra"), tools=[run_python], tool_call_limit=4)
-    print(f"Agent: {agent.run(question).content}")
-```
-
-</details>
-
-<details>
-<summary><b>Python · Pydantic AI</b>: <code>pydantic-ai/main.py</code></summary>
-
-```python
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["blinkvm==1.0.6", "pydantic-ai-slim[openai]==2.82.0"]
-# ///
-from blinkvm import Sandbox
-from pydantic_ai import Agent
-
-question = "Use run_python to open /tmp/orders.txt. Print the count and names of the IDs that repeat, sorted by ID."
-
-with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=300) as sbx:
-    print(f"Sandbox {sbx.sandbox_id} is ready")
-    sbx.files.write("/tmp/orders.txt", "A17\nB04\nA17\nC23\nB04\nB04\n")
-
-    agent = Agent("openai:gpt-6.3-astra")
-
-    @agent.tool_plain
-    def run_python(code: str) -> str:
-        """Run Python in the sandbox and return what it prints.
-
-        Args:
-            code: Python source to execute.
-        """
-        run = sbx.run_code(code, timeout=30)
-        if run.error:
-            return f"{run.error.name}: {run.error.value}"
-        output = "".join(run.logs.stdout).strip()
-        print(f"Sandbox prints: {output}")
-        return output
-
-    print(f"Agent: {agent.run_sync(question).output}")
-```
-
-</details>
-
-<details>
-<summary><b>Python · smolagents</b>: <code>smolagents/main.py</code></summary>
-
-```python
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["blinkvm==1.0.6", "smolagents[openai]==1.26.1"]
-# ///
-from blinkvm import Sandbox
-from smolagents import OpenAIModel, ToolCallingAgent, tool
-from smolagents.models import REMOVE_PARAMETER
-
-question = "Use run_python to open /tmp/orders.txt. Print the count and names of the IDs that repeat, sorted by ID."
-
-with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=300) as sbx:
-    print(f"Sandbox {sbx.sandbox_id} is ready")
-    sbx.files.write("/tmp/orders.txt", "A17\nB04\nA17\nC23\nB04\nB04\n")
-
-    @tool
-    def run_python(code: str) -> str:
-        """Run Python in the sandbox and return what it prints.
-
-        Args:
-            code: Python source to execute.
-        """
-        run = sbx.run_code(code, timeout=30)
-        if run.error:
-            return f"{run.error.name}: {run.error.value}"
-        output = "".join(run.logs.stdout).strip()
-        print(f"Sandbox prints: {output}")
-        return output
-
-    # The agent uses final_answer to stop, so omit the optional stop sequences.
-    model = OpenAIModel(model_id="gpt-6.3-astra", stop=REMOVE_PARAMETER)
-    agent = ToolCallingAgent(tools=[run_python], model=model, max_steps=4, verbosity_level=0)
-    print(f"Agent: {agent.run(question)}")
-```
-
-</details>
+- **Python · Agno**: [`agno/main.py`](agno/main.py)
+- **Python · Pydantic AI**: [`pydantic-ai/main.py`](pydantic-ai/main.py)
+- **Python · smolagents**: [`smolagents/main.py`](smolagents/main.py)
 
 ## What you'll see
 
@@ -207,7 +98,7 @@ Sandbox prints: 2 A17 B04
 Agent: Two order IDs repeat: A17 and B04.
 ```
 
-In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.
+In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
 
 ## How it works
 
@@ -228,7 +119,7 @@ Run the BlinkVM cookbook recipe "Give a CrewAI, agno, pydantic-ai or smolagents 
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/crewai
 3. uv run main.py
-   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- python-agent-frameworks
+   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- python-agent-frameworks:crewai
 4. Done when: the sandbox prints `2 A17 B04` and the agent identifies both repeated order IDs.
 Then explain how crewai/main.py works and how I would use it in my project.
 ```

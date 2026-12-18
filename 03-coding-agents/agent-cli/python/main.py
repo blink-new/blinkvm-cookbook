@@ -35,8 +35,11 @@ spec = agents[agent]
 
 task = "The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check."
 repo = "/home/user/repo"
+key = os.environ.get(spec["key"])
+if not key:
+    raise SystemExit(f"Set {spec['key']} for {agent}. No key? From the cookbook root, npm run recipe -- agent-cli runs it with a fixed model reply.")
 # Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.
-secrets = {spec["key"]: os.environ.get(spec["key"], "")}
+secrets = {spec["key"]: key}
 envs = {}
 base_url = os.environ.get(spec["base_url"])
 if base_url:

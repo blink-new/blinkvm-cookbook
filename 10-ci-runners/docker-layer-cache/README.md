@@ -98,8 +98,9 @@ This is the log of the verified run on 2026-12-18. On every change, CI checks th
 Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe "Cache Docker layers between CI runs".
 1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.
 2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml as the reference.
-3. In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source. Push twice and show me the second run's log with the dependency layer `CACHED`.
-4. Push a branch and open a pull request. Done when: the jobs you changed pass on a BlinkVM runner (their logs show a runner name starting with `odr-`).
+3. In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source.
+4. Push a branch and open a pull request. Wait for the first run to finish: it builds every layer and saves them to the cache.
+5. Push a second commit to the branch (an empty commit is enough) and wait for that run. Done when: the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.
 ```
 
 </details>

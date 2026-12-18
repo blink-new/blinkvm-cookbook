@@ -8,7 +8,7 @@ Ask an agent to calculate net sales from a CSV file that only its Python tool ca
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 4 s | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 4 s with the fixed model reply | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -67,46 +67,9 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
     print(f"Agent: {result.final_output}")
 ```
 
-<details>
-<summary><b>TypeScript</b>: <code>typescript/index.ts</code></summary>
+The other variant:
 
-```ts
-import { Sandbox } from "@blinkdotnew/blinkvm";
-import { Agent, Runner, tool } from "@openai/agents";
-import { z } from "zod";
-
-const sbx = await Sandbox.create("code-interpreter-v1", {
-  allowInternetAccess: false,
-  timeoutMs: 5 * 60_000,
-});
-try {
-  console.log(`Sandbox ${sbx.sandboxId} is ready`);
-  await sbx.files.write("/tmp/sales.csv", "cents\n12000\n4500\n3750\n-1500\n");
-
-  const runPython = tool({
-    name: "run_python",
-    description: "Run Python in a sandbox and return what it prints.",
-    parameters: z.object({ code: z.string() }),
-    async execute({ code }) {
-      const run = await sbx.runCode(code, { timeoutMs: 30_000 });
-      if (run.error) return `${run.error.name}: ${run.error.value}`;
-      const output = run.logs.stdout.join("").trim();
-      console.log(`Sandbox prints: ${output}`);
-      return output;
-    },
-  });
-
-  const agent = new Agent({ name: "Analyst", model: "gpt-6.3-astra", tools: [runPython] });
-  const runner = new Runner({ tracingDisabled: true });
-  const question = "Use run_python to print the sum of the cents column in /tmp/sales.csv. Report net sales in dollars.";
-  const result = await runner.run(agent, question, { maxTurns: 5 });
-  console.log(`Agent: ${result.finalOutput}`);
-} finally {
-  await sbx.kill();
-}
-```
-
-</details>
+- **TypeScript**: [`typescript/index.ts`](typescript/index.ts)
 
 ## What you'll see
 
@@ -116,7 +79,7 @@ Sandbox prints: 18750
 Agent: Net sales were $187.50.
 ```
 
-In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.
+In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
 
 ## How it works
 
@@ -137,7 +100,7 @@ Run the BlinkVM cookbook recipe "Give an OpenAI Agents SDK agent a sandbox tool"
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/openai-agents/python
 3. uv run main.py
-   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- openai-agents
+   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- openai-agents:python
 4. Done when: the sandbox prints `18750` and the agent reports `$187.50` in net sales.
 Then explain how python/main.py works and how I would use it in my project.
 ```

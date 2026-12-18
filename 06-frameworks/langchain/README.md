@@ -8,7 +8,7 @@ Have a LangChain agent read a JSON inventory file and calculate how many noteboo
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 3 s | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
+| about 3 s with the fixed model reply | under $0.001 | Python, TypeScript | a BlinkVM key, an OpenAI key (optional, see below) |
 
 ## Run it
 
@@ -66,41 +66,9 @@ with Sandbox.create("code-interpreter-v1", allow_internet_access=False, timeout=
     print(f"Agent: {result['messages'][-1].text}")
 ```
 
-<details>
-<summary><b>TypeScript</b>: <code>typescript/index.ts</code></summary>
+The other variant:
 
-```ts
-import { BlinkVMSandbox } from "@blinkdotnew/langchain-blinkvm";
-import { ChatOpenAI } from "@langchain/openai";
-import { createDeepAgent } from "deepagents";
-
-const sandbox = await BlinkVMSandbox.create({
-  initialFiles: { "/tmp/stock.json": '{"notebooks": 27, "pens": 80}' },
-  lifetime: 300,
-  timeout: 30,
-  allowInternetAccess: false,
-});
-try {
-  console.log(`Sandbox ${sandbox.id} is ready`);
-  const agent = createDeepAgent({
-    model: new ChatOpenAI({ model: "gpt-6.3-astra" }),
-    backend: sandbox,
-    systemPrompt: "Run Python with the execute tool and python3.",
-  });
-  const question = "Use Python to read /tmp/stock.json. Print the number of notebooks to order to reach 40 in stock.";
-  const result = await agent.invoke({ messages: [{ role: "user", content: question }] });
-  for (const message of result.messages) {
-    if (message.type === "tool" && message.name === "execute") {
-      console.log(`Sandbox prints: ${message.text.trim()}`);
-    }
-  }
-  console.log(`Agent: ${result.messages.at(-1)?.text}`);
-} finally {
-  await sandbox.close();
-}
-```
-
-</details>
+- **TypeScript**: [`typescript/index.ts`](typescript/index.ts)
 
 ## What you'll see
 
@@ -110,7 +78,7 @@ Sandbox prints: 13
 Agent: Order 13 more notebooks to reach 40.
 ```
 
-In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.
+In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model decides each step, so its words and actions will differ.
 
 ## How it works
 
@@ -132,7 +100,7 @@ Run the BlinkVM cookbook recipe "Give a LangChain or LangGraph agent a Python sa
 1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/langchain/python
 3. uv run main.py
-   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- langchain
+   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- langchain:python
 4. Done when: the sandbox prints `13` and the agent recommends ordering 13 notebooks.
 Then explain how python/main.py works and how I would use it in my project.
 ```

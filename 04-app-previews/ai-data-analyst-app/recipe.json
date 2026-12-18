@@ -65,7 +65,7 @@
   },
   "interactive": {
     "holdSeconds": 60,
-    "what": "keeps the preview open so you can open it"
+    "what": "keeps the preview running for you to try"
   },
   "measured": {
     "runSeconds": {

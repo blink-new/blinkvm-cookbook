@@ -1,6 +1,6 @@
 # BlinkVM Cookbook
 
-> Runnable, tested recipes for BlinkVM sandboxes (Linux microVMs for AI agents) and BlinkVM GitHub Actions runners, in TypeScript and Python. Every TypeScript and Python program runs against production on every pull request and push. SDKs: npm `@blinkdotnew/blinkvm`, PyPI `blinkvm`. Key: `BLINK_SANDBOX_API_KEY`; an agent can get one with https://blinkvm.dev/agents.txt.
+> Runnable, tested recipes for BlinkVM sandboxes (Linux microVMs for AI agents) and BlinkVM GitHub Actions runners, in TypeScript and Python. Every TypeScript and Python program runs against production on every pull request from this repository and every push to main. SDKs: npm `@blinkdotnew/blinkvm`, PyPI `blinkvm`. Key: `BLINK_SANDBOX_API_KEY`; an agent can get one with https://blinkvm.dev/agents.txt.
 
 ## Start here
 

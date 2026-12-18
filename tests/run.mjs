@@ -2,8 +2,9 @@
 // Runs cookbook recipes against production BlinkVM and fails on any error.
 //
 //   node tests/run.mjs                          every recipe, every language
-//   node tests/run.mjs hello-sandbox            recipes whose folder name matches
-//   node tests/run.mjs --section 02-code-interpreter --lang python
+//   node tests/run.mjs hello-sandbox            one recipe, by its folder name (or section/folder)
+//   node tests/run.mjs agent-cli:codex-typescript   one variant of a recipe
+//   node tests/run.mjs --section 02-code-interpreter --lang python   variants written in Python, whatever their tab is called
 //   node tests/run.mjs --show hello-sandbox     print each run's output as well
 //   node tests/run.mjs --list                   what would run
 //
@@ -24,6 +25,7 @@ import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { runtimeOf } from "../scripts/build.mjs";
 import { startMockModel } from "./mock-llm.mjs";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
@@ -74,18 +76,31 @@ export function discover(root = ROOT) {
     .filter((d) => d.isDirectory() && /^\d\d-/.test(d.name))
     .map((d) => d.name)
     .sort();
+  // A filter names a recipe exactly, by folder or section/folder, optionally with :variant.
+  const wanted = filters.map((f) => {
+    const [recipe, variant] = f.split(":");
+    return { f, recipe: recipe.replace(/\/+$/, ""), variant, hit: false };
+  });
   for (const section of sections) {
     if (onlySection && section !== onlySection && !section.endsWith(`-${onlySection}`)) continue;
     for (const name of readdirSync(join(root, section)).sort()) {
       const manifest = join(root, section, name, "recipe.json");
       if (!existsSync(manifest)) continue;
-      if (filters.length && !filters.some((f) => name === f || name.includes(f) || `${section}/${name}`.includes(f))) continue;
+      const matches = wanted.filter((w) => w.recipe === name || w.recipe === `${section}/${name}`);
+      if (wanted.length && !matches.length) continue;
       const recipe = JSON.parse(readFileSync(manifest, "utf8"));
       for (const [lang, spec] of Object.entries(recipe.languages ?? {})) {
-        if (onlyLang && lang !== onlyLang && !lang.startsWith(onlyLang)) continue;
+        if (matches.length && !matches.some((w) => !w.variant || w.variant === lang)) continue;
+        if (onlyLang && lang !== onlyLang && runtimeOf(recipe, lang) !== onlyLang) continue;
+        for (const w of matches) if (!w.variant || w.variant === lang) w.hit = true;
         jobs.push({ section, name, lang, spec, recipe, dir: join(root, section, name, spec.dir ?? lang) });
       }
     }
+  }
+  const missed = wanted.filter((w) => !w.hit);
+  if (missed.length) {
+    console.error(`No recipe or variant matches ${missed.map((w) => `"${w.f}"`).join(", ")}. See them all with: npm run recipe -- --list`);
+    process.exit(2);
   }
   return jobs;
 }
@@ -306,12 +321,16 @@ async function startPublicMock(script, trackFile, lifetimeSeconds) {
     body: { cmd: "cd /tmp/model && (nohup node mock-llm.mjs @script.json 4010 0.0.0.0 > mock.log 2>&1 </dev/null &) && sleep 1", timeoutSeconds: 30 },
   });
   const url = `https://4010-${id}.${DOMAIN}`;
-  for (let i = 0; i < 30; i++) {
+  let ready = false;
+  for (let i = 0; i < 30 && !ready; i++) {
     try {
-      const r = await fetch(`${url}/__requests`, { signal: AbortSignal.timeout(5000) });
-      if (r.ok) break;
+      ready = (await fetch(`${url}/__requests`, { signal: AbortSignal.timeout(5000) })).ok;
     } catch {}
-    await new Promise((r) => setTimeout(r, 1000));
+    if (!ready) await new Promise((r) => setTimeout(r, 1000));
+  }
+  if (!ready) {
+    await api("DELETE", `/v1/sandboxes/${encodeURIComponent(id)}`);
+    throw new Error("the scripted model sandbox never answered on its public port");
   }
   return {
     url,
@@ -363,10 +382,10 @@ async function runJob(job) {
     try {
       const lifetime = Math.min(1800, (job.spec.timeout ?? job.recipe.timeout ?? 300) + 300);
       const requireImages = Boolean(job.spec.requireScreenshots ?? job.recipe.requireScreenshots);
-      mock =
-        (job.spec.modelReach ?? job.recipe.modelReach) === "sandbox"
-          ? await startPublicMock(script, trackFile, lifetime)
-          : await startMockModel(script, { requireImages });
+      const inSandbox = (job.spec.modelReach ?? job.recipe.modelReach) === "sandbox";
+      // The public stand-in can't check screenshots, so a recipe can't ask for both.
+      if (inSandbox && requireImages) throw new Error('requireScreenshots needs the model on the host, not "modelReach": "sandbox"');
+      mock = inSandbox ? await startPublicMock(script, trackFile, lifetime) : await startMockModel(script, { requireImages });
     } catch (e) {
       problems.push(String(e.message ?? e));
     }

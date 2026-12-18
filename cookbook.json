@@ -67,6 +67,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run code in a cloud sandbox and delete it automatically\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/hello-sandbox/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -81,6 +82,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run code in a cloud sandbox and delete it automatically\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/hello-sandbox/python\n3. uv run main.py\n4. Done when: it prints `Sandbox deleted` after showing the sandbox's Linux and Python versions and the file it wrote.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -148,6 +150,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run a local project's tests in a sandbox and stream the output\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/run-local-project/typescript\n3. npm install && node index.ts\n4. Done when: pytest prints `5 passed` and the program saves `report.xml` with five test cases in the folder you ran it from.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -162,6 +165,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run a local project's tests in a sandbox and stream the output\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/run-local-project/python\n3. uv run main.py\n4. Done when: pytest prints `5 passed` and the program saves `report.xml` with five test cases in the folder you ran it from.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -229,6 +233,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Share a web server from a sandbox with an expiring HTTPS link\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/preview-url/typescript\n3. npm install && node index.ts\n4. Done when: it prints `HTTP 200 — Hello from port 3000` and the link’s expiry time.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -243,6 +248,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Share a web server from a sandbox with an expiring HTTPS link\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/preview-url/python\n3. uv run main.py\n4. Done when: it prints `HTTP 200 — Hello from port 3000` and the link’s expiry time.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -311,6 +317,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Open a live terminal in a sandbox and drive it from code\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/live-terminal/typescript\n3. npm install && node index.ts\n4. Done when: the shell prints `/home/user`, then `/home/user/session` and a new size of `40 120` before exiting with code 0.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -325,6 +332,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Open a live terminal in a sandbox and drive it from code\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/01-start-here/live-terminal/python\n3. uv run main.py\n4. Done when: the shell prints `/home/user`, then `/home/user/session` and a new size of `40 120` before exiting with code 0.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -369,7 +377,7 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 2 s",
+          "timeLabel": "about 2 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
@@ -397,7 +405,7 @@
               "href": "../csv-to-charts/"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Let Claude or GPT run Python to answer questions and draw charts\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter/claude/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- model-code-interpreter\n4. Done when: it prints what the sandbox's code printed (`Sandbox prints: ...`), saves the chart as `chart.png`, and prints the model's answer.\nThen explain how claude/typescript/index.ts works and how I would use it in my project.",
+          "prompt": "Run the BlinkVM cookbook recipe \"Let Claude or GPT run Python to answer questions and draw charts\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter/claude/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- model-code-interpreter:claude-typescript\n4. Done when: it prints what the sandbox's code printed (`Sandbox prints: ...`), saves the chart as `chart.png`, and prints the model's answer.\nThen explain how claude/typescript/index.ts works and how I would use it in my project.",
           "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- model-code-interpreter` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter\n   ```\n\n4. Run any variant:\n\n   - **Claude · TypeScript** (Node 22.18 or later): `cd claude/typescript && npm install && node index.ts`\n   - **Claude · Python** (uv): `cd claude/python && uv run main.py`. No uv? `cd claude/python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`\n   - **GPT · TypeScript** (Node 22.18 or later): `cd openai/typescript && npm install && node index.ts`\n   - **GPT · Python** (uv): `cd openai/python && uv run main.py`. No uv? `cd openai/python && pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/02-code-interpreter/model-code-interpreter",
@@ -409,6 +417,7 @@
               "model": "anthropic",
               "dir": "claude/typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Let Claude or GPT run Python to answer questions and draw charts\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter/claude/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- model-code-interpreter:claude-typescript\n4. Done when: it prints what the sandbox's code printed (`Sandbox prints: ...`), saves the chart as `chart.png`, and prints the model's answer.\nThen explain how claude/typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -423,6 +432,7 @@
               "model": "anthropic",
               "dir": "claude/python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Let Claude or GPT run Python to answer questions and draw charts\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter/claude/python\n3. uv run main.py\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- model-code-interpreter:claude-python\n4. Done when: it prints what the sandbox's code printed (`Sandbox prints: ...`), saves the chart as `chart.png`, and prints the model's answer.\nThen explain how claude/python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -437,6 +447,7 @@
               "model": "openai",
               "dir": "openai/typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Let Claude or GPT run Python to answer questions and draw charts\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter/openai/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- model-code-interpreter:openai-typescript\n4. Done when: it prints what the sandbox's code printed (`Sandbox prints: ...`), saves the chart as `chart.png`, and prints the model's answer.\nThen explain how openai/typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -451,6 +462,7 @@
               "model": "openai",
               "dir": "openai/python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Let Claude or GPT run Python to answer questions and draw charts\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/model-code-interpreter/openai/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- model-code-interpreter:openai-python\n4. Done when: it prints what the sandbox's code printed (`Sandbox prints: ...`), saves the chart as `chart.png`, and prints the model's answer.\nThen explain how openai/python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -523,6 +535,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run notebook cells that keep their state, in six languages\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/stateful-notebook/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Total: 41.75` from a list set in an earlier cell, `1.2 million` from a package installed at run time, and one result from each of the six languages.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -537,6 +550,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run notebook cells that keep their state, in six languages\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/stateful-notebook/python\n3. uv run main.py\n4. Done when: it prints `Total: 41.75` from a list set in an earlier cell, `1.2 million` from a package installed at run time, and one result from each of the six languages.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -608,6 +622,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Turn a CSV into charts with pandas and matplotlib\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/csv-to-charts/python\n3. uv run main.py\n4. Done when: it prints sales for each year (`2026: $1,835,910 in sales, 57.0% online`), the best month, and saves `sales.png`.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -622,6 +637,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Turn a CSV into charts with pandas and matplotlib\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/csv-to-charts/typescript\n3. npm install && node index.ts\n4. Done when: it prints sales for each year (`2026: $1,835,910 in sales, 57.0% online`), the best month, and saves `sales.png`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -694,6 +710,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Query a million-row Parquet file with DuckDB in a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/duckdb-sql/python\n3. uv run main.py\n4. Done when: it prints revenue for each region, `Total  1,000,000 orders  $ 54,995,000.00`, how long the query took, and saves `revenue.png`.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -708,6 +725,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Query a million-row Parquet file with DuckDB in a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/duckdb-sql/typescript\n3. npm install && node index.ts\n4. Done when: it prints revenue for each region, `Total  1,000,000 orders  $ 54,995,000.00`, how long the query took, and saves `revenue.png`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -778,6 +796,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run untrusted AI code with no internet and a hard timeout\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/untrusted-code/typescript\n3. npm install && node index.ts\n4. Done when: it prints that a request by name and a connection by IP address both failed, `Endless loop stopped after 3 s: TimeoutError`, and that the kernel still answers.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -792,6 +811,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run untrusted AI code with no internet and a hard timeout\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/untrusted-code/python\n3. uv run main.py\n4. Done when: it prints that a request by name and a connection by IP address both failed, `Endless loop stopped after 3 s: TimeoutError`, and that the kernel still answers.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -863,6 +883,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Let an agent call an API with a key it can never read\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/secret-api-key/typescript\n3. npm install && node index.ts\n4. Done when: it prints that the sandbox read its own status (`running`) with no key, that sending the placeholder elsewhere got `HTTP 403`, and `the real key is not there`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -877,6 +898,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Let an agent call an API with a key it can never read\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/02-code-interpreter/secret-api-key/python\n3. uv run main.py\n4. Done when: it prints that the sandbox read its own status (`running`) with no key, that sending the placeholder elsewhere got `HTTP 403`, and `the real key is not there`.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -921,7 +943,7 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 9 s",
+          "timeLabel": "about 9 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
@@ -950,64 +972,68 @@
               "href": "https://blinkvm.dev/docs/sandboxes/templates/gallery/#coding-agents"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Run Claude Code, Codex or OpenCode on a repo in a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- agent-cli` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/agent-cli\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`\n   - **TypeScript, Codex** (Node 22.18 or later): `cd typescript && npm install && node index.ts codex`\n   - **Python, OpenCode** (uv): `cd python && uv run main.py opencode`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py opencode`",
+          "prompt": "Run the BlinkVM cookbook recipe \"Run Claude Code, Codex or OpenCode on a repo in a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli:claude-typescript\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- agent-cli` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/agent-cli\n   ```\n\n4. Run any variant:\n\n   - **Claude Code · TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Claude Code · Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`\n   - **Codex · TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts codex`\n   - **OpenCode · Python** (uv): `cd python && uv run main.py opencode`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py opencode`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/agent-cli",
           "languages": [
             {
               "id": "claude-typescript",
-              "label": "TypeScript",
+              "label": "Claude Code · TypeScript",
               "runtime": "typescript",
               "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run Claude Code, Codex or OpenCode on a repo in a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli:claude-typescript\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
-                  "code": "import { readdirSync, readFileSync } from \"node:fs\";\nimport { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\n// Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n// credential that agent needs, and `baseUrl` the variable a gateway's URL goes in.\nconst agents: Record<string, { command: string; key: string; baseUrl: string }> = {\n  claude: {\n    command: `claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n  codex: {\n    command: `codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"`,\n    key: \"OPENAI_API_KEY\",\n    baseUrl: \"OPENAI_BASE_URL\",\n  },\n  opencode: {\n    command: `opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n};\nconst agent = process.argv[2] ?? \"claude\"; // node index.ts codex or node index.ts opencode runs another agent\nconst spec = agents[agent];\nif (!spec) throw new Error(`Unknown agent \"${agent}\"; choose one of: ${Object.keys(agents).join(\", \")}`);\n\nconst task = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\";\nconst repo = \"/home/user/repo\";\n// Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nconst secrets = { [spec.key]: process.env[spec.key] ?? \"\" };\nconst envs: Record<string, string> = {};\nconst baseUrl = process.env[spec.baseUrl];\n// OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.\nif (baseUrl) envs[spec.baseUrl] = agent === \"opencode\" ? `${baseUrl.replace(/\\/$/, \"\")}/v1` : baseUrl;\n\n// Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even when\n// it exits non-zero, since failing tests are useful output.\nasync function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {\n  return sbx.commands.run(command, { cwd: repo, user: \"user\", envs: { TASK: task }, timeoutMs }).catch((e) => {\n    if (e instanceof CommandExitError) return e;\n    throw e;\n  });\n}\nconst count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\\\d+)$`, \"m\"))?.[1];\n\nconst sbx = await Sandbox.create(agent, { envs, secrets, timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const local = new URL(\"../repo/\", import.meta.url);\n  const files = readdirSync(local);\n  for (const name of files) {\n    await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), \"utf8\"), { user: \"user\" });\n  }\n  await run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\");\n  console.log(`Uploaded ${files.length} files to ${repo}`);\n  const before = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests before: ${count(before, \"pass\")} passed, ${count(before, \"fail\")} failed`);\n\n  if (agent === \"codex\") {\n    // Codex takes its base URL from a model provider entry in its config file.\n    const url = baseUrl ?? \"https://api.openai.com/v1\";\n    const config = `model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\nbase_url = \"${url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n`;\n    await sbx.files.write(\"/home/user/.codex/config.toml\", config, { user: \"user\" });\n  }\n  console.log(`Running ${spec.command}`);\n  const result = await run(sbx, spec.command, 240_000);\n  if (result.exitCode !== 0) {\n    throw new Error(`${agent} exited with code ${result.exitCode}:\\n${(result.stderr || result.stdout).slice(-2000)}`);\n  }\n  console.log(`${agent} says: ${result.stdout.trim()}`);\n\n  // Check the agent's work yourself instead of trusting its last message.\n  const after = await run(sbx, \"npm test\");\n  console.log(`Tests after: ${count(after.stdout, \"pass\")} passed, ${count(after.stdout, \"fail\")} failed`);\n  console.log((await run(sbx, \"git diff\")).stdout);\n  if (after.exitCode !== 0) throw new Error(`npm test still fails after ${agent}'s change (exit code ${after.exitCode})`);\n} finally {\n  await sbx.kill();\n}\n"
+                  "code": "import { readdirSync, readFileSync } from \"node:fs\";\nimport { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\n// Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n// credential that agent needs, and `baseUrl` the variable a gateway's URL goes in.\nconst agents: Record<string, { command: string; key: string; baseUrl: string }> = {\n  claude: {\n    command: `claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n  codex: {\n    command: `codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"`,\n    key: \"OPENAI_API_KEY\",\n    baseUrl: \"OPENAI_BASE_URL\",\n  },\n  opencode: {\n    command: `opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n};\nconst agent = process.argv[2] ?? \"claude\"; // node index.ts codex or node index.ts opencode runs another agent\nconst spec = agents[agent];\nif (!spec) throw new Error(`Unknown agent \"${agent}\"; choose one of: ${Object.keys(agents).join(\", \")}`);\n\nconst task = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\";\nconst repo = \"/home/user/repo\";\nconst key = process.env[spec.key];\nif (!key) throw new Error(`Set ${spec.key} for ${agent}. No key? From the cookbook root, npm run recipe -- agent-cli runs it with a fixed model reply.`);\n// Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nconst secrets = { [spec.key]: key };\nconst envs: Record<string, string> = {};\nconst baseUrl = process.env[spec.baseUrl];\n// OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.\nif (baseUrl) envs[spec.baseUrl] = agent === \"opencode\" ? `${baseUrl.replace(/\\/$/, \"\")}/v1` : baseUrl;\n\n// Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even when\n// it exits non-zero, since failing tests are useful output.\nasync function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {\n  return sbx.commands.run(command, { cwd: repo, user: \"user\", envs: { TASK: task }, timeoutMs }).catch((e) => {\n    if (e instanceof CommandExitError) return e;\n    throw e;\n  });\n}\nconst count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\\\d+)$`, \"m\"))?.[1];\n\nconst sbx = await Sandbox.create(agent, { envs, secrets, timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const local = new URL(\"../repo/\", import.meta.url);\n  const files = readdirSync(local);\n  for (const name of files) {\n    await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), \"utf8\"), { user: \"user\" });\n  }\n  await run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\");\n  console.log(`Uploaded ${files.length} files to ${repo}`);\n  const before = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests before: ${count(before, \"pass\")} passed, ${count(before, \"fail\")} failed`);\n\n  if (agent === \"codex\") {\n    // Codex takes its base URL from a model provider entry in its config file.\n    const url = baseUrl ?? \"https://api.openai.com/v1\";\n    const config = `model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\nbase_url = \"${url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n`;\n    await sbx.files.write(\"/home/user/.codex/config.toml\", config, { user: \"user\" });\n  }\n  console.log(`Running ${spec.command}`);\n  const result = await run(sbx, spec.command, 240_000);\n  if (result.exitCode !== 0) {\n    throw new Error(`${agent} exited with code ${result.exitCode}:\\n${(result.stderr || result.stdout).slice(-2000)}`);\n  }\n  console.log(`${agent} says: ${result.stdout.trim()}`);\n\n  // Check the agent's work yourself instead of trusting its last message.\n  const after = await run(sbx, \"npm test\");\n  console.log(`Tests after: ${count(after.stdout, \"pass\")} passed, ${count(after.stdout, \"fail\")} failed`);\n  console.log((await run(sbx, \"git diff\")).stdout);\n  if (after.exitCode !== 0) throw new Error(`npm test still fails after ${agent}'s change (exit code ${after.exitCode})`);\n} finally {\n  await sbx.kill();\n}\n"
                 }
               ]
             },
             {
               "id": "claude-python",
-              "label": "Python",
+              "label": "Claude Code · Python",
               "runtime": "python",
               "model": "anthropic",
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run Claude Code, Codex or OpenCode on a repo in a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/python\n3. uv run main.py\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli:claude-python\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
-                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport os\nimport re\nimport sys\nfrom pathlib import Path\n\nfrom blinkvm import CommandExitException, Sandbox\n\n# Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n# credential that agent needs, and `base_url` the variable a gateway's URL goes in.\nagents = {\n    \"claude\": {\n        \"command\": 'claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n    \"codex\": {\n        \"command\": 'codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"',\n        \"key\": \"OPENAI_API_KEY\",\n        \"base_url\": \"OPENAI_BASE_URL\",\n    },\n    \"opencode\": {\n        \"command\": 'opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n}\nagent = sys.argv[1] if len(sys.argv) > 1 else \"claude\"  # uv run main.py codex or uv run main.py opencode\nif agent not in agents:\n    raise SystemExit(f'Unknown agent \"{agent}\"; choose one of: {\", \".join(agents)}')\nspec = agents[agent]\n\ntask = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\"\nrepo = \"/home/user/repo\"\n# Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nsecrets = {spec[\"key\"]: os.environ.get(spec[\"key\"], \"\")}\nenvs = {}\nbase_url = os.environ.get(spec[\"base_url\"])\nif base_url:\n    # OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.\n    envs[spec[\"base_url\"]] = base_url.rstrip(\"/\") + \"/v1\" if agent == \"opencode\" else base_url\n\n\ndef run(sbx, command, timeout=60):\n    \"\"\"Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even\n    when it exits non-zero, since failing tests are useful output.\"\"\"\n    try:\n        return sbx.commands.run(command, cwd=repo, user=\"user\", envs={\"TASK\": task}, timeout=timeout)\n    except CommandExitException as e:\n        return e\n\n\ndef count(out, word):\n    m = re.search(rf\"^# {word} (\\d+)$\", out, re.M)\n    return m and m.group(1)\n\n\nwith Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    local = Path(__file__).parent.parent / \"repo\"\n    files = sorted(p for p in local.iterdir() if p.is_file())\n    for f in files:\n        sbx.files.write(f\"{repo}/{f.name}\", f.read_text(), user=\"user\")\n    run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\")\n    print(f\"Uploaded {len(files)} files to {repo}\")\n    before = run(sbx, \"npm test\").stdout\n    print(f\"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed\")\n\n    if agent == \"codex\":\n        # Codex takes its base URL from a model provider entry in its config file.\n        url = base_url or \"https://api.openai.com/v1\"\n        config = (\n            'model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\n'\n            f'base_url = \"{url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n'\n        )\n        sbx.files.write(\"/home/user/.codex/config.toml\", config, user=\"user\")\n    print(f\"Running {spec['command']}\")\n    result = run(sbx, spec[\"command\"], timeout=240)\n    if result.exit_code != 0:\n        raise SystemExit(f\"{agent} exited with code {result.exit_code}:\\n{(result.stderr or result.stdout)[-2000:]}\")\n    print(f\"{agent} says: {result.stdout.strip()}\")\n\n    # Check the agent's work yourself instead of trusting its last message.\n    after = run(sbx, \"npm test\")\n    print(f\"Tests after: {count(after.stdout, 'pass')} passed, {count(after.stdout, 'fail')} failed\")\n    print(run(sbx, \"git diff\").stdout)\n    if after.exit_code != 0:\n        raise SystemExit(f\"npm test still fails after {agent}'s change (exit code {after.exit_code})\")\n"
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport os\nimport re\nimport sys\nfrom pathlib import Path\n\nfrom blinkvm import CommandExitException, Sandbox\n\n# Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n# credential that agent needs, and `base_url` the variable a gateway's URL goes in.\nagents = {\n    \"claude\": {\n        \"command\": 'claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n    \"codex\": {\n        \"command\": 'codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"',\n        \"key\": \"OPENAI_API_KEY\",\n        \"base_url\": \"OPENAI_BASE_URL\",\n    },\n    \"opencode\": {\n        \"command\": 'opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n}\nagent = sys.argv[1] if len(sys.argv) > 1 else \"claude\"  # uv run main.py codex or uv run main.py opencode\nif agent not in agents:\n    raise SystemExit(f'Unknown agent \"{agent}\"; choose one of: {\", \".join(agents)}')\nspec = agents[agent]\n\ntask = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\"\nrepo = \"/home/user/repo\"\nkey = os.environ.get(spec[\"key\"])\nif not key:\n    raise SystemExit(f\"Set {spec['key']} for {agent}. No key? From the cookbook root, npm run recipe -- agent-cli runs it with a fixed model reply.\")\n# Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nsecrets = {spec[\"key\"]: key}\nenvs = {}\nbase_url = os.environ.get(spec[\"base_url\"])\nif base_url:\n    # OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.\n    envs[spec[\"base_url\"]] = base_url.rstrip(\"/\") + \"/v1\" if agent == \"opencode\" else base_url\n\n\ndef run(sbx, command, timeout=60):\n    \"\"\"Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even\n    when it exits non-zero, since failing tests are useful output.\"\"\"\n    try:\n        return sbx.commands.run(command, cwd=repo, user=\"user\", envs={\"TASK\": task}, timeout=timeout)\n    except CommandExitException as e:\n        return e\n\n\ndef count(out, word):\n    m = re.search(rf\"^# {word} (\\d+)$\", out, re.M)\n    return m and m.group(1)\n\n\nwith Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    local = Path(__file__).parent.parent / \"repo\"\n    files = sorted(p for p in local.iterdir() if p.is_file())\n    for f in files:\n        sbx.files.write(f\"{repo}/{f.name}\", f.read_text(), user=\"user\")\n    run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\")\n    print(f\"Uploaded {len(files)} files to {repo}\")\n    before = run(sbx, \"npm test\").stdout\n    print(f\"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed\")\n\n    if agent == \"codex\":\n        # Codex takes its base URL from a model provider entry in its config file.\n        url = base_url or \"https://api.openai.com/v1\"\n        config = (\n            'model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\n'\n            f'base_url = \"{url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n'\n        )\n        sbx.files.write(\"/home/user/.codex/config.toml\", config, user=\"user\")\n    print(f\"Running {spec['command']}\")\n    result = run(sbx, spec[\"command\"], timeout=240)\n    if result.exit_code != 0:\n        raise SystemExit(f\"{agent} exited with code {result.exit_code}:\\n{(result.stderr or result.stdout)[-2000:]}\")\n    print(f\"{agent} says: {result.stdout.strip()}\")\n\n    # Check the agent's work yourself instead of trusting its last message.\n    after = run(sbx, \"npm test\")\n    print(f\"Tests after: {count(after.stdout, 'pass')} passed, {count(after.stdout, 'fail')} failed\")\n    print(run(sbx, \"git diff\").stdout)\n    if after.exit_code != 0:\n        raise SystemExit(f\"npm test still fails after {agent}'s change (exit code {after.exit_code})\")\n"
                 }
               ]
             },
             {
               "id": "codex-typescript",
-              "label": "TypeScript, Codex",
+              "label": "Codex · TypeScript",
               "runtime": "typescript",
               "model": "openai",
               "dir": "typescript",
               "run": "npm install && node index.ts codex",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run Claude Code, Codex or OpenCode on a repo in a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/typescript\n3. npm install && node index.ts codex\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli:codex-typescript\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
-                  "code": "import { readdirSync, readFileSync } from \"node:fs\";\nimport { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\n// Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n// credential that agent needs, and `baseUrl` the variable a gateway's URL goes in.\nconst agents: Record<string, { command: string; key: string; baseUrl: string }> = {\n  claude: {\n    command: `claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n  codex: {\n    command: `codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"`,\n    key: \"OPENAI_API_KEY\",\n    baseUrl: \"OPENAI_BASE_URL\",\n  },\n  opencode: {\n    command: `opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n};\nconst agent = process.argv[2] ?? \"claude\"; // node index.ts codex or node index.ts opencode runs another agent\nconst spec = agents[agent];\nif (!spec) throw new Error(`Unknown agent \"${agent}\"; choose one of: ${Object.keys(agents).join(\", \")}`);\n\nconst task = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\";\nconst repo = \"/home/user/repo\";\n// Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nconst secrets = { [spec.key]: process.env[spec.key] ?? \"\" };\nconst envs: Record<string, string> = {};\nconst baseUrl = process.env[spec.baseUrl];\n// OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.\nif (baseUrl) envs[spec.baseUrl] = agent === \"opencode\" ? `${baseUrl.replace(/\\/$/, \"\")}/v1` : baseUrl;\n\n// Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even when\n// it exits non-zero, since failing tests are useful output.\nasync function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {\n  return sbx.commands.run(command, { cwd: repo, user: \"user\", envs: { TASK: task }, timeoutMs }).catch((e) => {\n    if (e instanceof CommandExitError) return e;\n    throw e;\n  });\n}\nconst count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\\\d+)$`, \"m\"))?.[1];\n\nconst sbx = await Sandbox.create(agent, { envs, secrets, timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const local = new URL(\"../repo/\", import.meta.url);\n  const files = readdirSync(local);\n  for (const name of files) {\n    await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), \"utf8\"), { user: \"user\" });\n  }\n  await run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\");\n  console.log(`Uploaded ${files.length} files to ${repo}`);\n  const before = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests before: ${count(before, \"pass\")} passed, ${count(before, \"fail\")} failed`);\n\n  if (agent === \"codex\") {\n    // Codex takes its base URL from a model provider entry in its config file.\n    const url = baseUrl ?? \"https://api.openai.com/v1\";\n    const config = `model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\nbase_url = \"${url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n`;\n    await sbx.files.write(\"/home/user/.codex/config.toml\", config, { user: \"user\" });\n  }\n  console.log(`Running ${spec.command}`);\n  const result = await run(sbx, spec.command, 240_000);\n  if (result.exitCode !== 0) {\n    throw new Error(`${agent} exited with code ${result.exitCode}:\\n${(result.stderr || result.stdout).slice(-2000)}`);\n  }\n  console.log(`${agent} says: ${result.stdout.trim()}`);\n\n  // Check the agent's work yourself instead of trusting its last message.\n  const after = await run(sbx, \"npm test\");\n  console.log(`Tests after: ${count(after.stdout, \"pass\")} passed, ${count(after.stdout, \"fail\")} failed`);\n  console.log((await run(sbx, \"git diff\")).stdout);\n  if (after.exitCode !== 0) throw new Error(`npm test still fails after ${agent}'s change (exit code ${after.exitCode})`);\n} finally {\n  await sbx.kill();\n}\n"
+                  "code": "import { readdirSync, readFileSync } from \"node:fs\";\nimport { CommandExitError, Sandbox } from \"@blinkdotnew/blinkvm\";\n\n// Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n// credential that agent needs, and `baseUrl` the variable a gateway's URL goes in.\nconst agents: Record<string, { command: string; key: string; baseUrl: string }> = {\n  claude: {\n    command: `claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n  codex: {\n    command: `codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"`,\n    key: \"OPENAI_API_KEY\",\n    baseUrl: \"OPENAI_BASE_URL\",\n  },\n  opencode: {\n    command: `opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"`,\n    key: \"ANTHROPIC_API_KEY\",\n    baseUrl: \"ANTHROPIC_BASE_URL\",\n  },\n};\nconst agent = process.argv[2] ?? \"claude\"; // node index.ts codex or node index.ts opencode runs another agent\nconst spec = agents[agent];\nif (!spec) throw new Error(`Unknown agent \"${agent}\"; choose one of: ${Object.keys(agents).join(\", \")}`);\n\nconst task = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\";\nconst repo = \"/home/user/repo\";\nconst key = process.env[spec.key];\nif (!key) throw new Error(`Set ${spec.key} for ${agent}. No key? From the cookbook root, npm run recipe -- agent-cli runs it with a fixed model reply.`);\n// Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nconst secrets = { [spec.key]: key };\nconst envs: Record<string, string> = {};\nconst baseUrl = process.env[spec.baseUrl];\n// OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.\nif (baseUrl) envs[spec.baseUrl] = agent === \"opencode\" ? `${baseUrl.replace(/\\/$/, \"\")}/v1` : baseUrl;\n\n// Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even when\n// it exits non-zero, since failing tests are useful output.\nasync function run(sbx: Sandbox, command: string, timeoutMs = 60_000) {\n  return sbx.commands.run(command, { cwd: repo, user: \"user\", envs: { TASK: task }, timeoutMs }).catch((e) => {\n    if (e instanceof CommandExitError) return e;\n    throw e;\n  });\n}\nconst count = (out: string, word: string) => out.match(new RegExp(`^# ${word} (\\\\d+)$`, \"m\"))?.[1];\n\nconst sbx = await Sandbox.create(agent, { envs, secrets, timeoutMs: 5 * 60_000 });\nconsole.log(`Sandbox ${sbx.sandboxId} is ready`);\ntry {\n  const local = new URL(\"../repo/\", import.meta.url);\n  const files = readdirSync(local);\n  for (const name of files) {\n    await sbx.files.write(`${repo}/${name}`, readFileSync(new URL(name, local), \"utf8\"), { user: \"user\" });\n  }\n  await run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\");\n  console.log(`Uploaded ${files.length} files to ${repo}`);\n  const before = (await run(sbx, \"npm test\")).stdout;\n  console.log(`Tests before: ${count(before, \"pass\")} passed, ${count(before, \"fail\")} failed`);\n\n  if (agent === \"codex\") {\n    // Codex takes its base URL from a model provider entry in its config file.\n    const url = baseUrl ?? \"https://api.openai.com/v1\";\n    const config = `model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\nbase_url = \"${url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n`;\n    await sbx.files.write(\"/home/user/.codex/config.toml\", config, { user: \"user\" });\n  }\n  console.log(`Running ${spec.command}`);\n  const result = await run(sbx, spec.command, 240_000);\n  if (result.exitCode !== 0) {\n    throw new Error(`${agent} exited with code ${result.exitCode}:\\n${(result.stderr || result.stdout).slice(-2000)}`);\n  }\n  console.log(`${agent} says: ${result.stdout.trim()}`);\n\n  // Check the agent's work yourself instead of trusting its last message.\n  const after = await run(sbx, \"npm test\");\n  console.log(`Tests after: ${count(after.stdout, \"pass\")} passed, ${count(after.stdout, \"fail\")} failed`);\n  console.log((await run(sbx, \"git diff\")).stdout);\n  if (after.exitCode !== 0) throw new Error(`npm test still fails after ${agent}'s change (exit code ${after.exitCode})`);\n} finally {\n  await sbx.kill();\n}\n"
                 }
               ]
             },
             {
               "id": "opencode-python",
-              "label": "Python, OpenCode",
+              "label": "OpenCode · Python",
               "runtime": "python",
               "model": "anthropic",
               "dir": "python",
               "run": "uv run main.py opencode",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run Claude Code, Codex or OpenCode on a repo in a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/agent-cli/python\n3. uv run main.py opencode\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- agent-cli:opencode-python\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's answer, `Tests after: 2 passed, 0 failed` and the diff; a failed agent run or failing tests make it exit with an error.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
-                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport os\nimport re\nimport sys\nfrom pathlib import Path\n\nfrom blinkvm import CommandExitException, Sandbox\n\n# Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n# credential that agent needs, and `base_url` the variable a gateway's URL goes in.\nagents = {\n    \"claude\": {\n        \"command\": 'claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n    \"codex\": {\n        \"command\": 'codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"',\n        \"key\": \"OPENAI_API_KEY\",\n        \"base_url\": \"OPENAI_BASE_URL\",\n    },\n    \"opencode\": {\n        \"command\": 'opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n}\nagent = sys.argv[1] if len(sys.argv) > 1 else \"claude\"  # uv run main.py codex or uv run main.py opencode\nif agent not in agents:\n    raise SystemExit(f'Unknown agent \"{agent}\"; choose one of: {\", \".join(agents)}')\nspec = agents[agent]\n\ntask = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\"\nrepo = \"/home/user/repo\"\n# Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nsecrets = {spec[\"key\"]: os.environ.get(spec[\"key\"], \"\")}\nenvs = {}\nbase_url = os.environ.get(spec[\"base_url\"])\nif base_url:\n    # OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.\n    envs[spec[\"base_url\"]] = base_url.rstrip(\"/\") + \"/v1\" if agent == \"opencode\" else base_url\n\n\ndef run(sbx, command, timeout=60):\n    \"\"\"Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even\n    when it exits non-zero, since failing tests are useful output.\"\"\"\n    try:\n        return sbx.commands.run(command, cwd=repo, user=\"user\", envs={\"TASK\": task}, timeout=timeout)\n    except CommandExitException as e:\n        return e\n\n\ndef count(out, word):\n    m = re.search(rf\"^# {word} (\\d+)$\", out, re.M)\n    return m and m.group(1)\n\n\nwith Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    local = Path(__file__).parent.parent / \"repo\"\n    files = sorted(p for p in local.iterdir() if p.is_file())\n    for f in files:\n        sbx.files.write(f\"{repo}/{f.name}\", f.read_text(), user=\"user\")\n    run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\")\n    print(f\"Uploaded {len(files)} files to {repo}\")\n    before = run(sbx, \"npm test\").stdout\n    print(f\"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed\")\n\n    if agent == \"codex\":\n        # Codex takes its base URL from a model provider entry in its config file.\n        url = base_url or \"https://api.openai.com/v1\"\n        config = (\n            'model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\n'\n            f'base_url = \"{url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n'\n        )\n        sbx.files.write(\"/home/user/.codex/config.toml\", config, user=\"user\")\n    print(f\"Running {spec['command']}\")\n    result = run(sbx, spec[\"command\"], timeout=240)\n    if result.exit_code != 0:\n        raise SystemExit(f\"{agent} exited with code {result.exit_code}:\\n{(result.stderr or result.stdout)[-2000:]}\")\n    print(f\"{agent} says: {result.stdout.strip()}\")\n\n    # Check the agent's work yourself instead of trusting its last message.\n    after = run(sbx, \"npm test\")\n    print(f\"Tests after: {count(after.stdout, 'pass')} passed, {count(after.stdout, 'fail')} failed\")\n    print(run(sbx, \"git diff\").stdout)\n    if after.exit_code != 0:\n        raise SystemExit(f\"npm test still fails after {agent}'s change (exit code {after.exit_code})\")\n"
+                  "code": "# /// script\n# requires-python = \">=3.10\"\n# dependencies = [\"blinkvm==1.0.6\"]\n# ///\nimport os\nimport re\nimport sys\nfrom pathlib import Path\n\nfrom blinkvm import CommandExitException, Sandbox\n\n# Each key is a template with that agent's CLI installed. `command` runs one task with no prompts; `key` names the one\n# credential that agent needs, and `base_url` the variable a gateway's URL goes in.\nagents = {\n    \"claude\": {\n        \"command\": 'claude -p \"$TASK\" --model claude-opus-5-5 --dangerously-skip-permissions',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n    \"codex\": {\n        \"command\": 'codex exec --dangerously-bypass-approvals-and-sandbox \"$TASK\"',\n        \"key\": \"OPENAI_API_KEY\",\n        \"base_url\": \"OPENAI_BASE_URL\",\n    },\n    \"opencode\": {\n        \"command\": 'opencode run -m anthropic/claude-opus-5-5 --auto \"$TASK\"',\n        \"key\": \"ANTHROPIC_API_KEY\",\n        \"base_url\": \"ANTHROPIC_BASE_URL\",\n    },\n}\nagent = sys.argv[1] if len(sys.argv) > 1 else \"claude\"  # uv run main.py codex or uv run main.py opencode\nif agent not in agents:\n    raise SystemExit(f'Unknown agent \"{agent}\"; choose one of: {\", \".join(agents)}')\nspec = agents[agent]\n\ntask = \"The tests in this Node.js repository fail. Find the bug, fix it, and run `npm test` to check.\"\nrepo = \"/home/user/repo\"\nkey = os.environ.get(spec[\"key\"])\nif not key:\n    raise SystemExit(f\"Set {spec['key']} for {agent}. No key? From the cookbook root, npm run recipe -- agent-cli runs it with a fixed model reply.\")\n# Only the chosen agent's key goes in, as a secret: the sandbox masks its value as [REDACTED] in any output.\nsecrets = {spec[\"key\"]: key}\nenvs = {}\nbase_url = os.environ.get(spec[\"base_url\"])\nif base_url:\n    # OpenCode's Anthropic client takes the URL with /v1 at the end, as in https://api.anthropic.com/v1.\n    envs[spec[\"base_url\"]] = base_url.rstrip(\"/\") + \"/v1\" if agent == \"opencode\" else base_url\n\n\ndef run(sbx, command, timeout=60):\n    \"\"\"Runs a command as `user` (Claude Code refuses to skip permission prompts as root) and returns its result even\n    when it exits non-zero, since failing tests are useful output.\"\"\"\n    try:\n        return sbx.commands.run(command, cwd=repo, user=\"user\", envs={\"TASK\": task}, timeout=timeout)\n    except CommandExitException as e:\n        return e\n\n\ndef count(out, word):\n    m = re.search(rf\"^# {word} (\\d+)$\", out, re.M)\n    return m and m.group(1)\n\n\nwith Sandbox.create(agent, envs=envs, secrets=secrets, timeout=300) as sbx:\n    print(f\"Sandbox {sbx.sandbox_id} is ready\")\n    local = Path(__file__).parent.parent / \"repo\"\n    files = sorted(p for p in local.iterdir() if p.is_file())\n    for f in files:\n        sbx.files.write(f\"{repo}/{f.name}\", f.read_text(), user=\"user\")\n    run(sbx, \"git init -q && git add -A && git -c user.name=agent -c user.email=agent@example.com commit -qm start\")\n    print(f\"Uploaded {len(files)} files to {repo}\")\n    before = run(sbx, \"npm test\").stdout\n    print(f\"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed\")\n\n    if agent == \"codex\":\n        # Codex takes its base URL from a model provider entry in its config file.\n        url = base_url or \"https://api.openai.com/v1\"\n        config = (\n            'model_provider = \"api\"\\n\\n[model_providers.api]\\nname = \"OpenAI API\"\\n'\n            f'base_url = \"{url}\"\\nenv_key = \"OPENAI_API_KEY\"\\nwire_api = \"responses\"\\n'\n        )\n        sbx.files.write(\"/home/user/.codex/config.toml\", config, user=\"user\")\n    print(f\"Running {spec['command']}\")\n    result = run(sbx, spec[\"command\"], timeout=240)\n    if result.exit_code != 0:\n        raise SystemExit(f\"{agent} exited with code {result.exit_code}:\\n{(result.stderr or result.stdout)[-2000:]}\")\n    print(f\"{agent} says: {result.stdout.strip()}\")\n\n    # Check the agent's work yourself instead of trusting its last message.\n    after = run(sbx, \"npm test\")\n    print(f\"Tests after: {count(after.stdout, 'pass')} passed, {count(after.stdout, 'fail')} failed\")\n    print(run(sbx, \"git diff\").stdout)\n    if after.exit_code != 0:\n        raise SystemExit(f\"npm test still fails after {agent}'s change (exit code {after.exit_code})\")\n"
                 }
               ]
             }
@@ -1038,7 +1064,7 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 4 s",
+          "timeLabel": "about 4 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
@@ -1066,7 +1092,7 @@
               "href": "https://blinkvm.dev/docs/sandboxes/commands/"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Build a coding agent that edits, runs and tests code\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- build-a-coding-agent\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "prompt": "Run the BlinkVM cookbook recipe \"Build a coding agent that edits, runs and tests code\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- build-a-coding-agent:typescript\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.\nThen explain how typescript/index.ts works and how I would use it in my project.",
           "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- build-a-coding-agent` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/build-a-coding-agent",
@@ -1078,6 +1104,7 @@
               "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Build a coding agent that edits, runs and tests code\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- build-a-coding-agent:typescript\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -1092,6 +1119,7 @@
               "model": "anthropic",
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Build a coding agent that edits, runs and tests code\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/build-a-coding-agent/python\n3. uv run main.py\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- build-a-coding-agent:python\n4. Done when: it prints `Tests before: 1 passed, 1 failed`, the agent's steps, `Tests after: 2 passed, 0 failed` and the diff of its fix.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -1126,7 +1154,7 @@
             "sandboxes": 3,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 6 s",
+          "timeLabel": "about 6 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
@@ -1154,7 +1182,7 @@
               "href": "https://blinkvm.dev/docs/sandboxes/coding-agents/"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Race coding agents in parallel sandboxes and keep the patch that passes\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/parallel-agents/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- parallel-agents\n4. Done when: it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "prompt": "Run the BlinkVM cookbook recipe \"Race coding agents in parallel sandboxes and keep the patch that passes\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/parallel-agents/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- parallel-agents:typescript\n4. Done when: it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
           "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- parallel-agents` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/03-coding-agents/parallel-agents\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/03-coding-agents/parallel-agents",
@@ -1166,6 +1194,7 @@
               "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Race coding agents in parallel sandboxes and keep the patch that passes\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/parallel-agents/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- parallel-agents:typescript\n4. Done when: it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -1180,6 +1209,7 @@
               "model": "anthropic",
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Race coding agents in parallel sandboxes and keep the patch that passes\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/03-coding-agents/parallel-agents/python\n3. uv run main.py\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- parallel-agents:python\n4. Done when: it prints each candidate's test counts marked `kept` or `rejected`, then the kept patch's diff; in the scripted CI run, candidates 1 and 2 are rejected and `Candidate 3: 2 passed, 0 failed, kept`.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -1222,7 +1252,7 @@
             "sandboxes": 2,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 10 s",
+          "timeLabel": "about 10 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the signed preview link live for 60 s, which adds 60 s and about $0.0010.",
           "models": [
@@ -1250,7 +1280,7 @@
               "href": "https://blinkvm.dev/docs/sandboxes/ports/"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Turn a prompt into a running web app with a live preview\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/prompt-to-app/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- prompt-to-app\n4. Done when: Chromium changes **People** from 3 to 4 and the script prints `3 people: $38.40`, `4 people: $28.80` and the preview host.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "prompt": "Run the BlinkVM cookbook recipe \"Turn a prompt into a running web app with a live preview\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/prompt-to-app/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- prompt-to-app:typescript\n4. Done when: Chromium changes **People** from 3 to 4 and the script prints `3 people: $38.40`, `4 people: $28.80` and the preview host.\nThen explain how typescript/index.ts works and how I would use it in my project.",
           "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- prompt-to-app` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/04-app-previews/prompt-to-app\n   ```\n\n4. Run any variant:\n\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/04-app-previews/prompt-to-app",
@@ -1262,6 +1292,7 @@
               "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Turn a prompt into a running web app with a live preview\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/prompt-to-app/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- prompt-to-app:typescript\n4. Done when: Chromium changes **People** from 3 to 4 and the script prints `3 people: $38.40`, `4 people: $28.80` and the preview host.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -1276,6 +1307,7 @@
               "model": "anthropic",
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Turn a prompt into a running web app with a live preview\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/prompt-to-app/python\n3. uv run main.py\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- prompt-to-app:python\n4. Done when: Chromium changes **People** from 3 to 4 and the script prints `3 people: $38.40`, `4 people: $28.80` and the preview host.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -1311,7 +1343,7 @@
           },
           "timeLabel": "about 10 s",
           "costLabel": "under $0.001",
-          "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.",
+          "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0010.",
           "models": [],
           "verifiedOn": null,
           "output": "Sandbox h-a249d984c2f5-c99d4d5d14f84621 is ready\nBrowser sandbox h-d23eb912a0d2-0f3d450ec4ea7158 is ready\nBike rentals\nWeekly rides: 604\nPreview host: 8501-h-a249d984c2f5-c99d4d5d14f84621.blinkvm.dev",
@@ -1347,6 +1379,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Publish a Streamlit dashboard from a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/streamlit-dashboard/python\n3. uv run main.py\n4. Done when: the browser reads `Bike rentals` and `Weekly rides: 604` from the live dashboard.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -1361,6 +1394,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Publish a Streamlit dashboard from a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/streamlit-dashboard/typescript\n3. npm install && node index.ts\n4. Done when: the browser reads `Bike rentals` and `Weekly rides: 604` from the live dashboard.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -1397,7 +1431,7 @@
           },
           "timeLabel": "about 30 s",
           "costLabel": "under $0.001",
-          "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.",
+          "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0010.",
           "models": [],
           "verifiedOn": null,
           "output": "Sandbox h-ccedbe231a4c-0aa8fbba61946c1a is ready\nBrowser sandbox h-fe73c71d4011-2f0e82d1dcb79186 is ready\nAdd a glass: 5 of 8 glasses → 6 of 8 glasses\nPreview host: 8081-h-ccedbe231a4c-0aa8fbba61946c1a.blinkvm.dev",
@@ -1433,6 +1467,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Preview an Expo app in the browser\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/expo-preview/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Add a glass: 5 of 8 glasses → 6 of 8 glasses` and the preview host. Open the link and tap **Add a glass** to fill the next bar.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -1447,6 +1482,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Preview an Expo app in the browser\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/expo-preview/python\n3. uv run main.py\n4. Done when: it prints `Add a glass: 5 of 8 glasses → 6 of 8 glasses` and the preview host. Open the link and tap **Add a glass** to fill the next bar.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -1480,9 +1516,9 @@
             "sandboxes": 2,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 10 s",
+          "timeLabel": "about 10 s with the fixed model reply",
           "costLabel": "under $0.001",
-          "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview open so you can open it for 60 s, which adds 60 s and about $0.0010.",
+          "interactiveNote": "Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0010.",
           "models": [
             "Anthropic"
           ],
@@ -1516,6 +1552,7 @@
               "model": "anthropic",
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Build an AI data analyst web app with Next.js\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/04-app-previews/ai-data-analyst-app/typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- ai-data-analyst-app\n4. Done when: it prints `Search` with `3140` and verifies the answer, Python source, download link and original chart on the live report.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -1607,6 +1644,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Screenshot and scrape a web page with Playwright, get PNG and JSON back\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/typescript\n3. npm install && node index.ts\n4. Done when: it saves `page.png` and `rows.json` and prints `All 6 rows equal shop/products.json`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -1625,6 +1663,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Screenshot and scrape a web page with Playwright, get PNG and JSON back\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/browser-automation/python\n3. uv run main.py\n4. Done when: it saves `page.png` and `rows.json` and prints `All 6 rows equal shop/products.json`.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -1665,7 +1704,7 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 10 s",
+          "timeLabel": "about 10 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
@@ -1693,7 +1732,7 @@
               "href": "https://developers.openai.com/api/docs/guides/tools-computer-use"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Let Claude or an OpenAI model fill out a form on a Linux desktop\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/computer-use/claude-python\n3. uv run main.py\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- computer-use\n4. Done when: it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>/` folder.\nThen explain how claude-python/main.py works and how I would use it in my project.",
+          "prompt": "Run the BlinkVM cookbook recipe \"Let Claude or an OpenAI model fill out a form on a Linux desktop\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/computer-use/claude-python\n3. uv run main.py\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- computer-use:claude-python\n4. Done when: it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>/` folder.\nThen explain how claude-python/main.py works and how I would use it in my project.",
           "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your Anthropic key (`export ANTHROPIC_API_KEY=...`) or your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- computer-use` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/05-browser-and-computer-use/computer-use\n   ```\n\n4. Run any variant:\n\n   - **Claude · Python** (uv): `cd claude-python && uv run main.py`. No uv? `cd claude-python && pip install anthropic==2.22.0 blinkvm==1.0.6 && python main.py`\n   - **Claude · TypeScript** (Node 22.18 or later): `cd claude-typescript && npm install && node index.ts`\n   - **OpenAI · Python** (uv): `cd openai-python && uv run main.py`. No uv? `cd openai-python && pip install blinkvm==1.0.6 openai==3.73.0 && python main.py`\n   - **OpenAI · TypeScript** (Node 22.18 or later): `cd openai-typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/05-browser-and-computer-use/computer-use",
@@ -1705,6 +1744,7 @@
               "model": "anthropic",
               "dir": "claude-python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Let Claude or an OpenAI model fill out a form on a Linux desktop\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/computer-use/claude-python\n3. uv run main.py\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- computer-use:claude-python\n4. Done when: it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>/` folder.\nThen explain how claude-python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -1719,6 +1759,7 @@
               "model": "anthropic",
               "dir": "claude-typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Let Claude or an OpenAI model fill out a form on a Linux desktop\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/computer-use/claude-typescript\n3. npm install && node index.ts\n   If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- computer-use:claude-typescript\n4. Done when: it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>/` folder.\nThen explain how claude-typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -1733,6 +1774,7 @@
               "model": "openai",
               "dir": "openai-python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Let Claude or an OpenAI model fill out a form on a Linux desktop\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/computer-use/openai-python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- computer-use:openai-python\n4. Done when: it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>/` folder.\nThen explain how openai-python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -1747,6 +1789,7 @@
               "model": "openai",
               "dir": "openai-typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Let Claude or an OpenAI model fill out a form on a Linux desktop\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/computer-use/openai-typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- computer-use:openai-typescript\n4. Done when: it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>/` folder.\nThen explain how openai-typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -1817,6 +1860,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Watch and control a sandbox desktop from your browser\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/typescript\n3. npm install && node index.ts\n4. Done when: it prints `The preview URL serves noVNC: HTTP 200`; run in a terminal, it also prints a signed link that opens the desktop in your browser.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -1831,6 +1875,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Watch and control a sandbox desktop from your browser\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/live-desktop/python\n3. uv run main.py\n4. Done when: it prints `The preview URL serves noVNC: HTTP 200`; run in a terminal, it also prints a signed link that opens the desktop in your browser.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -1873,7 +1918,7 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 4 s",
+          "timeLabel": "about 4 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
@@ -1896,7 +1941,7 @@
               "href": "https://blinkvm.dev/docs/sandboxes/templates/code-interpreter/"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Give an OpenAI Agents SDK agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/openai-agents/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- openai-agents\n4. Done when: the sandbox prints `18750` and the agent reports `$187.50` in net sales.\nThen explain how python/main.py works and how I would use it in my project.",
+          "prompt": "Run the BlinkVM cookbook recipe \"Give an OpenAI Agents SDK agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/openai-agents/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- openai-agents:python\n4. Done when: the sandbox prints `18750` and the agent reports `$187.50` in net sales.\nThen explain how python/main.py works and how I would use it in my project.",
           "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- openai-agents` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/openai-agents\n   ```\n\n4. Run any variant:\n\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 openai-agents==0.27.0 && python main.py`\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/openai-agents",
@@ -1908,6 +1953,7 @@
               "model": "openai",
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Give an OpenAI Agents SDK agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/openai-agents/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- openai-agents:python\n4. Done when: the sandbox prints `18750` and the agent reports `$187.50` in net sales.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -1922,6 +1968,7 @@
               "model": "openai",
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Give an OpenAI Agents SDK agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/openai-agents/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- openai-agents:typescript\n4. Done when: the sandbox prints `18750` and the agent reports `$187.50` in net sales.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -1955,7 +2002,7 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 1 s",
+          "timeLabel": "about 1 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
@@ -1990,6 +2037,7 @@
               "model": "openai",
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Give an AI SDK agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/vercel-ai-sdk/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- vercel-ai-sdk\n4. Done when: the sandbox prints `300` and `125` and the agent reports a drop of `175 ms`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -2024,7 +2072,7 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 3 s",
+          "timeLabel": "about 3 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
@@ -2048,7 +2096,7 @@
               "href": "../python-agent-frameworks/"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Give a LangChain or LangGraph agent a Python sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/langchain/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- langchain\n4. Done when: the sandbox prints `13` and the agent recommends ordering 13 notebooks.\nThen explain how python/main.py works and how I would use it in my project.",
+          "prompt": "Run the BlinkVM cookbook recipe \"Give a LangChain or LangGraph agent a Python sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/langchain/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- langchain:python\n4. Done when: the sandbox prints `13` and the agent recommends ordering 13 notebooks.\nThen explain how python/main.py works and how I would use it in my project.",
           "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- langchain` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/langchain\n   ```\n\n4. Run any variant:\n\n   - **Python** (uv): `cd python && uv run main.py`. No uv? `cd python && pip install blinkvm==1.0.6 langchain==1.7.0 langchain-openai==1.8.11 && python main.py`\n   - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/langchain",
@@ -2060,6 +2108,7 @@
               "model": "openai",
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Give a LangChain or LangGraph agent a Python sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/langchain/python\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- langchain:python\n4. Done when: the sandbox prints `13` and the agent recommends ordering 13 notebooks.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2074,6 +2123,7 @@
               "model": "openai",
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Give a LangChain or LangGraph agent a Python sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/langchain/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- langchain:typescript\n4. Done when: the sandbox prints `13` and the agent recommends ordering 13 notebooks.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -2106,7 +2156,7 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 2 s",
+          "timeLabel": "about 2 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
@@ -2141,6 +2191,7 @@
               "model": "openai",
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Give a Mastra agent a BlinkVM workspace\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/mastra/typescript\n3. npm install && node index.ts\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- mastra\n4. Done when: the saved report shows `200 4`, `404 2` and `503 1` and the agent reports three failed requests.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -2208,6 +2259,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Let Claude Desktop, Cursor or any MCP client run code in sandboxes\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/mcp-server/typescript\n3. npm install && node index.ts\n4. Done when: the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -2222,6 +2274,7 @@
               "model": null,
               "dir": "python",
               "run": "npm install && uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Let Claude Desktop, Cursor or any MCP client run code in sandboxes\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/mcp-server/python\n3. npm install && uv run main.py\n4. Done when: the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2258,7 +2311,7 @@
             "sandboxes": 1,
             "date": "2026-12-18"
           },
-          "timeLabel": "about 4 s",
+          "timeLabel": "about 4 s with the fixed model reply",
           "costLabel": "under $0.001",
           "interactiveNote": null,
           "models": [
@@ -2281,7 +2334,7 @@
               "href": "../openai-agents/"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/crewai\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- python-agent-frameworks\n4. Done when: the sandbox prints `2 A17 B04` and the agent identifies both repeated order IDs.\nThen explain how crewai/main.py works and how I would use it in my project.",
+          "prompt": "Run the BlinkVM cookbook recipe \"Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/crewai\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- python-agent-frameworks:crewai\n4. Done when: the sandbox prints `2 A17 B04` and the agent identifies both repeated order IDs.\nThen explain how crewai/main.py works and how I would use it in my project.",
           "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Set your OpenAI key (`export OPENAI_API_KEY=...`). No key? From the cookbook root, `npm run recipe -- python-agent-frameworks` runs every variant with the same fixed model reply CI uses.\n\n3. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/06-frameworks/python-agent-frameworks\n   ```\n\n4. Run any variant:\n\n   - **Python · CrewAI** (uv): `cd crewai && uv run main.py`. No uv? `cd crewai && pip install blinkvm==1.0.6 crewai==1.15.52 && python main.py`\n   - **Python · Agno** (uv): `cd agno && uv run main.py`. No uv? `cd agno && pip install blinkvm==1.0.6 agno==3.3.4 openai==3.73.0 && python main.py`\n   - **Python · Pydantic AI** (uv): `cd pydantic-ai && uv run main.py`. No uv? `cd pydantic-ai && pip install blinkvm==1.0.6 'pydantic-ai-slim[openai]==2.82.0' && python main.py`\n   - **Python · smolagents** (uv): `cd smolagents && uv run main.py`. No uv? `cd smolagents && pip install blinkvm==1.0.6 'smolagents[openai]==1.26.1' && python main.py`",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/06-frameworks/python-agent-frameworks",
@@ -2293,6 +2346,7 @@
               "model": "openai",
               "dir": "crewai",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/crewai\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- python-agent-frameworks:crewai\n4. Done when: the sandbox prints `2 A17 B04` and the agent identifies both repeated order IDs.\nThen explain how crewai/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2307,6 +2361,7 @@
               "model": "openai",
               "dir": "agno",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/agno\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- python-agent-frameworks:agno\n4. Done when: the sandbox prints `2 A17 B04` and the agent identifies both repeated order IDs.\nThen explain how agno/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2321,6 +2376,7 @@
               "model": "openai",
               "dir": "pydantic-ai",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/pydantic-ai\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- python-agent-frameworks:pydantic-ai\n4. Done when: the sandbox prints `2 A17 B04` and the agent identifies both repeated order IDs.\nThen explain how pydantic-ai/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2335,6 +2391,7 @@
               "model": "openai",
               "dir": "smolagents",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Give a CrewAI, agno, pydantic-ai or smolagents agent a sandbox tool\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/06-frameworks/python-agent-frameworks/smolagents\n3. uv run main.py\n   If OPENAI_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- python-agent-frameworks:smolagents\n4. Done when: the sandbox prints `2 A17 B04` and the agent identifies both repeated order IDs.\nThen explain how smolagents/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2415,6 +2472,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run RL rollouts in parallel sandboxes from one warm snapshot\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts/python\n3. uv run main.py\n4. Done when: it prints `Rollouts: 24 finished, 0 failed` and `Mean reward: 0.4375`, then the throughput, start p50 and sandbox cost.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2429,6 +2487,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run RL rollouts in parallel sandboxes from one warm snapshot\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Rollouts: 24 finished, 0 failed` and `Mean reward: 0.4375`, then the throughput, start p50 and sandbox cost.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -2500,6 +2559,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Score model-written Python with unit tests as a TRL GRPO reward\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/unit-test-rewards/python\n3. uv run main.py\n4. Done when: it prints `Rewards: [1.0, 0.5, 0.0, 1.0, 0.0]`: a correct, a half-right, a never-ending, a debug-printing and a score-faking completion.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2570,6 +2630,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run and grade a Terminal-Bench task with Harbor on BlinkVM\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/07-rl-and-evals/harbor/python\n3. uv run main.py\n4. Done when: it prints `Oracle solution reward: 1.0` for the `fix-git` task, after deleting the template this run built (or reusing one an earlier run kept).\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2650,6 +2711,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Pause a sandbox and resume it later with memory intact\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/typescript\n3. npm install && node index.ts\n4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -2664,6 +2726,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Pause a sandbox and resume it later with memory intact\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/python\n3. uv run main.py\n4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2731,6 +2794,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Snapshot a sandbox and fork it into independent copies\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/snapshot-and-fork/typescript\n3. npm install && node index.ts\n4. Done when: the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -2745,6 +2809,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Snapshot a sandbox and fork it into independent copies\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/snapshot-and-fork/python\n3. uv run main.py\n4. Done when: the forks read back `blue` and `green`, the source stays at `draft` until you revise it, and restoring the snapshot brings back `draft`.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2812,6 +2877,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Keep files across sandboxes with a volume\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/volumes/typescript\n3. npm install && node index.ts\n4. Done when: the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -2826,6 +2892,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Keep files across sandboxes with a volume\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/volumes/python\n3. uv run main.py\n4. Done when: the reader prints `epoch=12` from `/data/checkpoint.txt` after the writer is gone, then the program deletes the volume.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2902,6 +2969,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Build a template with your tools and a ready-checked server\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/custom-template/typescript\n3. npm install && node index.ts\n4. Done when: it prints separate build and create times, then `HTTP 200 — {\"status\":\"ready\",\"tool\":\"jq\"}` on the first request.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -2916,6 +2984,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Build a template with your tools and a ready-checked server\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/custom-template/python\n3. uv run main.py\n4. Done when: it prints separate build and create times, then `HTTP 200 — {\"status\":\"ready\",\"tool\":\"jq\"}` on the first request.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -2982,6 +3051,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Start a sandbox from any public Docker image\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/any-docker-image/typescript\n3. npm install && node index.ts\n4. Done when: it prints the create time, `Ubuntu 24.04` with its release details and the architecture reported by `dpkg`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -2996,6 +3066,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Start a sandbox from any public Docker image\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/any-docker-image/python\n3. uv run main.py\n4. Done when: it prints the create time, `Ubuntu 24.04` with its release details and the architecture reported by `dpkg`.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -3063,6 +3134,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run Docker containers inside a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/docker-in-sandbox/typescript\n3. npm install && node index.ts\n4. Done when: the image prints `Hello from my image` and `docker ps -a` shows both `base` and `greeting` as `Exited (0)`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -3077,6 +3149,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run Docker containers inside a sandbox\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/09-templates/docker-in-sandbox/python\n3. uv run main.py\n4. Done when: the image prints `Hello from my image` and `docker ps -a` shows both `base` and `greeting` as `Exited (0)`.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -3156,6 +3229,7 @@
               "model": null,
               "dir": "project",
               "run": "uv run ../../../tests/check_workflow.py .github/workflows/ci.yml --runs-on blink --run \"npm ci\" --run \"npm test\" && npm ci --no-audit --no-fund && npm test",
+              "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Move a GitHub Actions job to a BlinkVM runner in one line\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/one-line-switch/project/.github/workflows/ci.yml as the reference.\n3. In my workflows, change `runs-on: ubuntu-latest` to `runs-on: blink` (or a bigger label from https://blinkvm.dev/docs/runners/labels/). Change nothing else.\n4. Push a branch and open a pull request. Done when: the jobs you changed pass on a BlinkVM runner (their logs show a runner name starting with `odr-`).",
               "files": [
                 {
                   "name": ".github/workflows/ci.yml",
@@ -3216,7 +3290,7 @@
               "href": "https://blinkvm.dev/docs/runners/guides/docker-buildx-layer-cache/"
             }
           ],
-          "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Cache Docker layers between CI runs\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml as the reference.\n3. In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source. Push twice and show me the second run's log with the dependency layer `CACHED`.\n4. Push a branch and open a pull request. Done when: the jobs you changed pass on a BlinkVM runner (their logs show a runner name starting with `odr-`).",
+          "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Cache Docker layers between CI runs\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml as the reference.\n3. In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source.\n4. Push a branch and open a pull request. Wait for the first run to finish: it builds every layer and saves them to the cache.\n5. Push a second commit to the branch (an empty commit is enough) and wait for that run. Done when: the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.",
           "runMarkdown": "1. Install the [BlinkVM GitHub App](https://blinkvm.dev/docs/runners/quickstart/) on a private repository.\n2. Copy [`.github/workflows/build.yml`](project/.github/workflows/build.yml) to `.github/workflows/build.yml` at the root of that repository, or make the same change in your own workflow. To try the whole example, copy everything in [`project/`](project/) to the repository's root.\n3. Push, then push again (an empty commit is enough): the second run starts on a fresh runner and reuses the cache. Done when the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.",
           "kind": "workflow",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/10-ci-runners/docker-layer-cache",
@@ -3228,6 +3302,7 @@
               "model": null,
               "dir": "project",
               "run": "uv run ../../../tests/check_workflow.py .github/workflows/build.yml --runs-on blink-4vcpu --uses docker/setup-buildx-action --uses docker/build-push-action --with docker/build-push-action cache-from type=gha --with docker/build-push-action cache-to type=gha,mode=max && docker build -t cookbook-cache-demo . 2>&1 | tail -3",
+              "prompt": "Move this repository's GitHub Actions jobs to BlinkVM runners, following the BlinkVM cookbook recipe \"Cache Docker layers between CI runs\".\n1. Check that the repository is private and that the BlinkVM GitHub App is installed on it (https://blinkvm.dev/docs/runners/quickstart/). If it is not, stop and tell me.\n2. Use https://github.com/blink-new/blinkvm-cookbook/blob/main/10-ci-runners/docker-layer-cache/project/.github/workflows/build.yml as the reference.\n3. In the workflow that builds my Docker image, run the job on `runs-on: blink-4vcpu`, build with `docker/setup-buildx-action` and `docker/build-push-action`, and add `cache-from: type=gha` and `cache-to: type=gha,mode=max`, exactly as in the reference workflow. Make sure the Dockerfile copies the dependency manifest and installs dependencies before copying the source.\n4. Push a branch and open a pull request. Wait for the first run to finish: it builds every layer and saves them to the cache.\n5. Push a second commit to the branch (an empty commit is enough) and wait for that run. Done when: the second run's log shows `[4/5] RUN npm ci --omit=dev` followed by `CACHED`.",
               "files": [
                 {
                   "name": ".github/workflows/build.yml",
@@ -3311,6 +3386,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run your existing E2B code on BlinkVM by changing two settings\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   Then: export E2B_DOMAIN=blinkvm.dev\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/from-e2b/typescript\n3. npm install && node index.ts\n4. Done when: it prints `Hello from Linux`, the file it wrote, `runCode result: 10100` and `Sandbox killed`.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "files": [
                 {
                   "name": "index.ts",
@@ -3325,6 +3401,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Run your existing E2B code on BlinkVM by changing two settings\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   Then: export E2B_DOMAIN=blinkvm.dev\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/from-e2b/python\n3. uv run main.py\n4. Done when: it prints `Hello from Linux`, the file it wrote, `runCode result: 10100` and `Sandbox killed`.\nThen explain how python/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -3399,6 +3476,7 @@
               "model": null,
               "dir": "inspect-ai",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Keep your framework's E2B integration and run it on BlinkVM\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   Then: export E2B_DOMAIN=blinkvm.dev\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/inspect-ai\n3. uv run main.py\n4. Done when: it prints `Sandbox printed: 42` and `Eval status: success, accuracy 1.0`.\nThen explain how inspect-ai/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -3413,6 +3491,7 @@
               "model": null,
               "dir": "smolagents",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Keep your framework's E2B integration and run it on BlinkVM\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   Then: export E2B_DOMAIN=blinkvm.dev\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/smolagents\n3. uv run main.py\n4. Done when: it prints `Agent answer from the sandbox: 3628810` and `Sandbox killed`.\nThen explain how smolagents/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -3427,6 +3506,7 @@
               "model": null,
               "dir": "openai-agents",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Keep your framework's E2B integration and run it on BlinkVM\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   Then: export E2B_DOMAIN=blinkvm.dev\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/openai-agents\n3. uv run main.py\n4. Done when: it prints `Shell printed: 42`, `File says: written by the agent's sandbox` and `Sandbox killed`.\nThen explain how openai-agents/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
@@ -3441,6 +3521,7 @@
               "model": null,
               "dir": "nemo-gym",
               "run": "uv run main.py",
+              "prompt": "Run the BlinkVM cookbook recipe \"Keep your framework's E2B integration and run it on BlinkVM\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   Then: export E2B_API_KEY=$BLINK_SANDBOX_API_KEY\n   Then: export E2B_DOMAIN=blinkvm.dev\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/11-migrate/framework-e2b-integrations/nemo-gym\n3. uv run main.py\n4. Done when: it prints `Shell printed: 42`, `File says: 1.0` and `Sandbox killed`.\nThen explain how nemo-gym/main.py works and how I would use it in my project.",
               "files": [
                 {
                   "name": "main.py",
