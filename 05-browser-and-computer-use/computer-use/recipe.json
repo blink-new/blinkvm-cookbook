@@ -1,7 +1,7 @@
 {
   "title": "Let Claude or an OpenAI model fill out a form on a Linux desktop",
   "summary": "A model sees a sandbox's desktop in screenshots, clicks and types until a sign-up form in Chrome is sent, and the recipe checks what the form saved.",
-  "done": "it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and keeps every screen the model saw in `screenshots/`.",
+  "done": "it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and keeps every screen the model saw in a new `screenshots/<time>/` folder.",
   "order": 2,
   "tags": [
     "computer use",
@@ -18,7 +18,7 @@
     "^Sandbox \\S+ is ready$",
     "^Chrome shows a sign-up form on a 1024x768 desktop$",
     "^submission\\.json: name=Ada Lovelace, email=ada@example\\.com, plan=Team$",
-    "^Saved \\d+ screenshots in screenshots/$"
+    "^Saved \\d+ screenshots in screenshots/\\d{4}-\\d\\d-\\d\\dT\\d\\d-\\d\\d-\\d\\d/$"
   ],
   "how": [
     "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, Chrome and xdotool; `commands.run(..., { background: true })` starts the screen, the session, a small form server ([`form_app.py`](form_app.py)) and Chrome showing the form.",
@@ -343,12 +343,12 @@
   },
   "measured": {
     "runSeconds": {
-      "claude-python": 10.4,
-      "claude-typescript": 9.1,
-      "openai-python": 9.9,
-      "openai-typescript": 9.3
+      "claude-python": 11.5,
+      "claude-typescript": 9.2,
+      "openai-python": 10.5,
+      "openai-typescript": 9.4
     },
-    "costUsdAtMost": 0.000147,
+    "costUsdAtMost": 0.00016,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

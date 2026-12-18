@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Sandbox } from "@blinkdotnew/blinkvm";
 
 const openai = new OpenAI(); // reads OPENAI_API_KEY
@@ -30,14 +30,14 @@ try {
   await sh("until xdotool search --onlyvisible --name 'Sign up' > /dev/null; do sleep 0.2; done");
   console.log("Chrome shows a sign-up form on a 1024x768 desktop");
 
-  // Every screen the model sees is also kept in screenshots/, with the mouse pointer drawn in.
-  rmSync("screenshots", { recursive: true, force: true });
-  mkdirSync("screenshots");
+  // Every screen the model sees is also kept, with the mouse pointer drawn in, in a new folder for this run.
+  const shotDir = `screenshots/${new Date().toISOString().slice(0, 19).replace(/:/g, "-")}`;
+  mkdirSync(shotDir, { recursive: true });
   let shots = 0;
   const screenshot = async () => {
     await sh("scrot --pointer -o /tmp/screen.png");
     const png = Buffer.from(await sbx.files.read("/tmp/screen.png", { format: "bytes" }));
-    writeFileSync(`screenshots/${String(++shots).padStart(2, "0")}.png`, png);
+    writeFileSync(`${shotDir}/${String(++shots).padStart(2, "0")}.png`, png);
     return png;
   };
   // Runs one computer action with xdotool. Coordinates are screen pixels, as the screenshots are.
@@ -95,7 +95,7 @@ try {
   const saved = JSON.parse(await sbx.files.read("/home/user/submission.json"));
   console.log(`submission.json: name=${saved.name}, email=${saved.email}, plan=${saved.plan}`);
   await screenshot();
-  console.log(`Saved ${shots} screenshots in screenshots/`);
+  console.log(`Saved ${shots} screenshots in ${shotDir}/`);
 } finally {
   await sbx.kill();
 }

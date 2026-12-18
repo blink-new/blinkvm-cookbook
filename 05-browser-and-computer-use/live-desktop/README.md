@@ -10,7 +10,7 @@ Start an Xfce desktop in a sandbox and open it in any browser at a signed noVNC 
 | --- | --- | --- | --- |
 | about 6 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
-Time and cost are measured in CI, where nothing waits. In a terminal, the recipe waits for you to press Enter before it deletes the sandbox, so you can watch and use the desktop; that sandbox costs $0.0576 an hour while it waits.
+Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the desktop up for you to watch and use until you press Enter, or for 5 minutes, when the sandbox deletes itself; that sandbox costs $0.0576 an hour while it waits.
 
 ## Run it
 
@@ -79,7 +79,7 @@ try {
   if (process.stdin.isTTY && process.stdout.isTTY) {
     console.log(`Open the desktop in your browser:\n${url}`);
     const rl = createInterface({ input: process.stdin, output: process.stdout });
-    await rl.question("Press Enter to delete the sandbox ");
+    await rl.question("The desktop deletes itself after 5 minutes; press Enter to delete it now ");
     rl.close();
   } else {
     console.log(`noVNC is served at https://${url.host}/vnc.html; run this in a terminal to get the signed link`);
@@ -145,7 +145,7 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     # The link works for anyone who has it until it expires, so it is printed only to a terminal, never to logs.
     if sys.stdin.isatty() and sys.stdout.isatty():
         print(f"Open the desktop in your browser:\n{url}")
-        input("Press Enter to delete the sandbox ")
+        input("The desktop deletes itself after 5 minutes; press Enter to delete it now ")
     else:
         print(f"noVNC is served at https://{u.netloc}/vnc.html; run this in a terminal to get the signed link")
 print("Sandbox deleted")
@@ -156,10 +156,10 @@ print("Sandbox deleted")
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-db66716c7f7f03e6 is ready
+Sandbox h-f1f4f3d671c1-6edbe4a2d7c58306 is ready
 Xfce runs on a 1280x800 screen, streamed by noVNC on port 6080
 The preview URL serves noVNC: HTTP 200, page title "noVNC"
-noVNC is served at https://6080-h-d23eb912a0d2-db66716c7f7f03e6.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
+noVNC is served at https://6080-h-f1f4f3d671c1-6edbe4a2d7c58306.blinkvm.dev/vnc.html; run this in a terminal to get the signed link
 Sandbox deleted
 ```
 
@@ -167,7 +167,7 @@ Sandbox deleted
 
 - `Sandbox.create("desktop")` starts a microVM with Xfce, xdotool, x11vnc, noVNC, Chrome and Firefox; the recipe starts the virtual screen (`Xvfb`), the session and the stream with `commands.run(..., { background: true })`.
 - `ports.previewUrl(6080)` (Python: `ports.preview_url`) signs a URL for that one port. Its `vnc.html` page with `autoconnect=true` opens the live desktop in any browser, with no VNC client to install.
-- Run it in a terminal and it prints the signed link and keeps the sandbox up until you press Enter. Anywhere else (CI, a log file) it prints only the host, because the link opens the desktop for anyone who has it, and deletes the sandbox at once.
+- Run it in a terminal and it prints the signed link and keeps the sandbox up until you press Enter, or for 5 minutes, when it deletes itself. Anywhere else (CI, a log file) it prints only the host, because the link opens the desktop for anyone who has it, and deletes the sandbox at once.
 
 ## Next steps
 

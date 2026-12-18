@@ -2,7 +2,7 @@
 
 A model sees a sandbox's desktop in screenshots, clicks and types until a sign-up form in Chrome is sent, and the recipe checks what the form saved.
 
-**Done when:** it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and keeps every screen the model saw in `screenshots/`.
+**Done when:** it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and keeps every screen the model saw in a new `screenshots/<time>/` folder.
 
 ![Screenshots from a real run, in order: the blank sign-up form in Chrome, the name and email typed in, the Team plan picked, and the thank-you page for Ada Lovelace](assets/result.gif)
 
@@ -45,7 +45,7 @@ A model sees a sandbox's desktop in screenshots, clicks and types until a sign-u
 # ///
 import base64
 import json
-import shutil
+from datetime import datetime, timezone
 from pathlib import Path
 
 import anthropic
@@ -81,16 +81,16 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     sh("until xdotool search --onlyvisible --name 'Sign up' > /dev/null; do sleep 0.2; done")
     print("Chrome shows a sign-up form on a 1024x768 desktop")
 
-    # Every screen the model sees is also kept in screenshots/, with the mouse pointer drawn in.
-    shutil.rmtree("screenshots", ignore_errors=True)
-    Path("screenshots").mkdir()
+    # Every screen the model sees is also kept, with the mouse pointer drawn in, in a new folder for this run.
+    shot_dir = Path("screenshots") / datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
+    shot_dir.mkdir(parents=True, exist_ok=True)
     shots = []
 
     def screenshot():
         sh("scrot --pointer -o /tmp/screen.png")
         png = sbx.files.read("/tmp/screen.png", format="bytes")
         shots.append(png)
-        Path(f"screenshots/{len(shots):02d}.png").write_bytes(png)
+        (shot_dir / f"{len(shots):02d}.png").write_bytes(png)
         return png
 
     def act(name, inp):
@@ -171,7 +171,7 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     saved = json.loads(sbx.files.read("/home/user/submission.json"))
     print(f"submission.json: name={saved['name']}, email={saved['email']}, plan={saved['plan']}")
     screenshot()
-    print(f"Saved {len(shots)} screenshots in screenshots/")
+    print(f"Saved {len(shots)} screenshots in {shot_dir}/")
 ```
 
 <details>
@@ -179,7 +179,7 @@ with Sandbox.create("desktop", timeout=300) as sbx:
 
 ```ts
 import Anthropic from "@anthropic-ai/sdk";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Sandbox } from "@blinkdotnew/blinkvm";
 
 const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
@@ -209,14 +209,14 @@ try {
   await sh("until xdotool search --onlyvisible --name 'Sign up' > /dev/null; do sleep 0.2; done");
   console.log("Chrome shows a sign-up form on a 1024x768 desktop");
 
-  // Every screen the model sees is also kept in screenshots/, with the mouse pointer drawn in.
-  rmSync("screenshots", { recursive: true, force: true });
-  mkdirSync("screenshots");
+  // Every screen the model sees is also kept, with the mouse pointer drawn in, in a new folder for this run.
+  const shotDir = `screenshots/${new Date().toISOString().slice(0, 19).replace(/:/g, "-")}`;
+  mkdirSync(shotDir, { recursive: true });
   let shots = 0;
   const screenshot = async () => {
     await sh("scrot --pointer -o /tmp/screen.png");
     const png = Buffer.from(await sbx.files.read("/tmp/screen.png", { format: "bytes" }));
-    writeFileSync(`screenshots/${String(++shots).padStart(2, "0")}.png`, png);
+    writeFileSync(`${shotDir}/${String(++shots).padStart(2, "0")}.png`, png);
     return png;
   };
   // Runs one member of Claude's computer toolset with xdotool. Coordinates are screen pixels, as the screenshots are.
@@ -294,7 +294,7 @@ try {
   const saved = JSON.parse(await sbx.files.read("/home/user/submission.json"));
   console.log(`submission.json: name=${saved.name}, email=${saved.email}, plan=${saved.plan}`);
   await screenshot();
-  console.log(`Saved ${shots} screenshots in screenshots/`);
+  console.log(`Saved ${shots} screenshots in ${shotDir}/`);
 } finally {
   await sbx.kill();
 }
@@ -312,7 +312,7 @@ try {
 # ///
 import base64
 import json
-import shutil
+from datetime import datetime, timezone
 from pathlib import Path
 
 from blinkvm import Sandbox
@@ -353,16 +353,16 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     sh("until xdotool search --onlyvisible --name 'Sign up' > /dev/null; do sleep 0.2; done")
     print("Chrome shows a sign-up form on a 1024x768 desktop")
 
-    # Every screen the model sees is also kept in screenshots/, with the mouse pointer drawn in.
-    shutil.rmtree("screenshots", ignore_errors=True)
-    Path("screenshots").mkdir()
+    # Every screen the model sees is also kept, with the mouse pointer drawn in, in a new folder for this run.
+    shot_dir = Path("screenshots") / datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
+    shot_dir.mkdir(parents=True, exist_ok=True)
     shots = []
 
     def screenshot():
         sh("scrot --pointer -o /tmp/screen.png")
         png = sbx.files.read("/tmp/screen.png", format="bytes")
         shots.append(png)
-        Path(f"screenshots/{len(shots):02d}.png").write_bytes(png)
+        (shot_dir / f"{len(shots):02d}.png").write_bytes(png)
         return png
 
     def act(a):
@@ -430,7 +430,7 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     saved = json.loads(sbx.files.read("/home/user/submission.json"))
     print(f"submission.json: name={saved['name']}, email={saved['email']}, plan={saved['plan']}")
     screenshot()
-    print(f"Saved {len(shots)} screenshots in screenshots/")
+    print(f"Saved {len(shots)} screenshots in {shot_dir}/")
 ```
 
 </details>
@@ -440,7 +440,7 @@ with Sandbox.create("desktop", timeout=300) as sbx:
 
 ```ts
 import OpenAI from "openai";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Sandbox } from "@blinkdotnew/blinkvm";
 
 const openai = new OpenAI(); // reads OPENAI_API_KEY
@@ -471,14 +471,14 @@ try {
   await sh("until xdotool search --onlyvisible --name 'Sign up' > /dev/null; do sleep 0.2; done");
   console.log("Chrome shows a sign-up form on a 1024x768 desktop");
 
-  // Every screen the model sees is also kept in screenshots/, with the mouse pointer drawn in.
-  rmSync("screenshots", { recursive: true, force: true });
-  mkdirSync("screenshots");
+  // Every screen the model sees is also kept, with the mouse pointer drawn in, in a new folder for this run.
+  const shotDir = `screenshots/${new Date().toISOString().slice(0, 19).replace(/:/g, "-")}`;
+  mkdirSync(shotDir, { recursive: true });
   let shots = 0;
   const screenshot = async () => {
     await sh("scrot --pointer -o /tmp/screen.png");
     const png = Buffer.from(await sbx.files.read("/tmp/screen.png", { format: "bytes" }));
-    writeFileSync(`screenshots/${String(++shots).padStart(2, "0")}.png`, png);
+    writeFileSync(`${shotDir}/${String(++shots).padStart(2, "0")}.png`, png);
     return png;
   };
   // Runs one computer action with xdotool. Coordinates are screen pixels, as the screenshots are.
@@ -536,7 +536,7 @@ try {
   const saved = JSON.parse(await sbx.files.read("/home/user/submission.json"));
   console.log(`submission.json: name=${saved.name}, email=${saved.email}, plan=${saved.plan}`);
   await screenshot();
-  console.log(`Saved ${shots} screenshots in screenshots/`);
+  console.log(`Saved ${shots} screenshots in ${shotDir}/`);
 } finally {
   await sbx.kill();
 }
@@ -549,7 +549,7 @@ Also in this recipe: [`form_app.py`](form_app.py).
 ## What you'll see
 
 ```text
-Sandbox h-fe73c71d4011-7079cc24146d6547 is ready
+Sandbox h-a89d9e2ff1d1-114d9ed0eeb2420b is ready
 Chrome shows a sign-up form on a 1024x768 desktop
 Claude: screenshot {}
 Claude: left_click {"coordinate":[520,201]}
@@ -562,7 +562,7 @@ Claude: left_click {"coordinate":[520,493]}
 Claude: screenshot {}
 Claude: I signed Ada Lovelace up for the Team plan with ada@example.com, and the page now says "Thanks, Ada Lovelace!"
 submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team
-Saved 4 screenshots in screenshots/
+Saved 4 screenshots in screenshots/2026-12-18T09-52-11/
 ```
 
 In CI, the model is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key, and CI checks that the sandbox's real output reached it. Everything that happens in the sandbox runs for real. With your own key, the model writes the code, so its words and code will differ.
@@ -588,7 +588,7 @@ Run the BlinkVM cookbook recipe "Let Claude or an OpenAI model fill out a form o
 2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/05-browser-and-computer-use/computer-use/claude-python
 3. uv run main.py
    If ANTHROPIC_API_KEY is not set, run it from the cookbook root with a fixed model reply instead: npm run recipe -- computer-use
-4. Done when: it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and keeps every screen the model saw in `screenshots/`.
+4. Done when: it prints `submission.json: name=Ada Lovelace, email=ada@example.com, plan=Team` and keeps every screen the model saw in a new `screenshots/<time>/` folder.
 Then explain how claude-python/main.py works and how I would use it in my project.
 ```
 

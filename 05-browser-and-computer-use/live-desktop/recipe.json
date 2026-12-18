@@ -19,7 +19,7 @@
   "how": [
     "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, xdotool, x11vnc, noVNC, Chrome and Firefox; the recipe starts the virtual screen (`Xvfb`), the session and the stream with `commands.run(..., { background: true })`.",
     "`ports.previewUrl(6080)` (Python: `ports.preview_url`) signs a URL for that one port. Its `vnc.html` page with `autoconnect=true` opens the live desktop in any browser, with no VNC client to install.",
-    "Run it in a terminal and it prints the signed link and keeps the sandbox up until you press Enter. Anywhere else (CI, a log file) it prints only the host, because the link opens the desktop for anyone who has it, and deletes the sandbox at once."
+    "Run it in a terminal and it prints the signed link and keeps the sandbox up until you press Enter, or for 5 minutes, when it deletes itself. Anywhere else (CI, a log file) it prints only the host, because the link opens the desktop for anyone who has it, and deletes the sandbox at once."
   ],
   "next": [
     {
@@ -48,14 +48,14 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 5.6,
-      "typescript": 5.9
+      "python": 6,
+      "typescript": 6.3
     },
-    "costUsdAtMost": 0.000093,
+    "costUsdAtMost": 0.000099,
     "sandboxes": 1,
     "date": "2026-12-18"
   },
   "interactive": {
-    "what": "waits for you to press Enter before it deletes the sandbox, so you can watch and use the desktop"
+    "what": "keeps the desktop up for you to watch and use until you press Enter, or for 5 minutes, when the sandbox deletes itself"
   }
 }

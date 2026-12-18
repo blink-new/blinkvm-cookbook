@@ -8,7 +8,7 @@ Headless Chromium in a sandbox loads a page that renders with JavaScript, saves 
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 5 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 6 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -198,7 +198,7 @@ Also used: [`shop/index.html`](shop/index.html), [`shop/products.json`](shop/pro
 ## What you'll see
 
 ```text
-Sandbox h-a89d9e2ff1d1-69edf2da23865594 is ready
+Sandbox h-a89d9e2ff1d1-5221553ae2067bf5 is ready
 Serving the shop page on port 8000
 Chromium loaded "Field Supply Co." and found 6 products
 Saved page.png (88 KB) and rows.json

@@ -40,7 +40,7 @@ try {
   if (process.stdin.isTTY && process.stdout.isTTY) {
     console.log(`Open the desktop in your browser:\n${url}`);
     const rl = createInterface({ input: process.stdin, output: process.stdout });
-    await rl.question("Press Enter to delete the sandbox ");
+    await rl.question("The desktop deletes itself after 5 minutes; press Enter to delete it now ");
     rl.close();
   } else {
     console.log(`noVNC is served at https://${url.host}/vnc.html; run this in a terminal to get the signed link`);
