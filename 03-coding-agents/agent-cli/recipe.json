@@ -44,7 +44,7 @@
   "how": [
     "[`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.",
     "`Sandbox.create(agent, { envs })` starts the agent's template with your model keys in its environment. The [template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/#coding-agents) lists 20 agent CLIs; `codex`, `claude`, `gemini` and `opencode` have their headless command in the code.",
-    "Codex reads a base URL only from a `[model_providers]` entry in `~/.codex/config.toml`, so the program writes one: it points at `OPENAI_BASE_URL` when you use a gateway, and at the OpenAI API otherwise.",
+    "Codex takes its base URL from a `[model_providers]` entry in `~/.codex/config.toml`, so the program writes one: it points at `OPENAI_BASE_URL` when you use a gateway, and at the OpenAI API otherwise.",
     "`commands.run` runs the agent as `user` with the task in `$TASK`; then the program reruns `npm test` itself and prints `git diff`."
   ],
   "next": [

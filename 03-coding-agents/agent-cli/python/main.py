@@ -49,7 +49,7 @@ with Sandbox.create(agent, envs=envs, timeout=300) as sbx:
     print(f"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed")
 
     if agent == "codex":
-        # Codex takes a base URL only from a model provider entry in its config file.
+        # Codex takes its base URL from a model provider entry in its config file.
         base_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
         config = (
             'model_provider = "api"\n\n[model_providers.api]\nname = "OpenAI API"\n'

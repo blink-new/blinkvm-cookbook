@@ -39,7 +39,7 @@ try {
   console.log(`Tests before: ${count(before, "pass")} passed, ${count(before, "fail")} failed`);
 
   if (agent === "codex") {
-    // Codex takes a base URL only from a model provider entry in its config file.
+    // Codex takes its base URL from a model provider entry in its config file.
     const baseUrl = process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1";
     const config = `model_provider = "api"\n\n[model_providers.api]\nname = "OpenAI API"\nbase_url = "${baseUrl}"\nenv_key = "OPENAI_API_KEY"\nwire_api = "responses"\n`;
     await sbx.files.write("/home/user/.codex/config.toml", config, { user: "user" });

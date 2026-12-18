@@ -86,7 +86,7 @@ try {
   console.log(`Tests before: ${count(before, "pass")} passed, ${count(before, "fail")} failed`);
 
   if (agent === "codex") {
-    // Codex takes a base URL only from a model provider entry in its config file.
+    // Codex takes its base URL from a model provider entry in its config file.
     const baseUrl = process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1";
     const config = `model_provider = "api"\n\n[model_providers.api]\nname = "OpenAI API"\nbase_url = "${baseUrl}"\nenv_key = "OPENAI_API_KEY"\nwire_api = "responses"\n`;
     await sbx.files.write("/home/user/.codex/config.toml", config, { user: "user" });
@@ -158,7 +158,7 @@ with Sandbox.create(agent, envs=envs, timeout=300) as sbx:
     print(f"Tests before: {count(before, 'pass')} passed, {count(before, 'fail')} failed")
 
     if agent == "codex":
-        # Codex takes a base URL only from a model provider entry in its config file.
+        # Codex takes its base URL from a model provider entry in its config file.
         base_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
         config = (
             'model_provider = "api"\n\n[model_providers.api]\nname = "OpenAI API"\n'
@@ -202,7 +202,7 @@ In CI, an OpenAI model is replaced by a fixed reply (`mock` in [recipe.json](rec
 
 - [`repo/`](repo/) is a three-file Node.js project with one failing test; the program uploads it with `files.write` and commits it with git, so the diff shows only the agent's change.
 - `Sandbox.create(agent, { envs })` starts the agent's template with your model keys in its environment. The [template gallery](https://blinkvm.dev/docs/sandboxes/templates/gallery/#coding-agents) lists 20 agent CLIs; `codex`, `claude`, `gemini` and `opencode` have their headless command in the code.
-- Codex reads a base URL only from a `[model_providers]` entry in `~/.codex/config.toml`, so the program writes one: it points at `OPENAI_BASE_URL` when you use a gateway, and at the OpenAI API otherwise.
+- Codex takes its base URL from a `[model_providers]` entry in `~/.codex/config.toml`, so the program writes one: it points at `OPENAI_BASE_URL` when you use a gateway, and at the OpenAI API otherwise.
 - `commands.run` runs the agent as `user` with the task in `$TASK`; then the program reruns `npm test` itself and prints `git diff`.
 
 ## Next steps
