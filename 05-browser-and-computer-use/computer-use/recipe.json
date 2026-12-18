@@ -1,7 +1,7 @@
 {
   "title": "Let Claude or an OpenAI model fill out a form on a Linux desktop",
   "summary": "A model sees a sandbox's desktop in screenshots, clicks and types until a sign-up form in Chrome is sent, and the recipe checks what the form saved.",
-  "done": "it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>/` folder.",
+  "done": "it prints `Form saved: name=Ada Lovelace, email=ada@example.com, plan=Team (all three match)` and keeps every screen the model saw in a new `screenshots/<time>-<random>/` folder.",
   "order": 2,
   "tags": [
     "computer use",
@@ -18,7 +18,7 @@
     "^Sandbox \\S+ is ready$",
     "^Chrome shows a sign-up form on a 1024x768 desktop$",
     "^Form saved: name=Ada Lovelace, email=ada@example\\.com, plan=Team \\(all three match\\)$",
-    "^Saved \\d+ screenshots in screenshots/\\d{4}-\\d\\d-\\d\\dT\\d\\d-\\d\\d-\\d\\d/$"
+    "^Saved \\d+ screenshots in screenshots/\\d{4}-\\d\\d-\\d\\dT\\d\\d-\\d\\d-\\d\\d-\\w+/$"
   ],
   "how": [
     "`Sandbox.create(\"desktop\")` starts a microVM with Xfce, Chrome and xdotool; `commands.run(..., { background: true })` starts the screen, the session, a small form server ([`form_app.py`](form_app.py)) and Chrome showing the form.",

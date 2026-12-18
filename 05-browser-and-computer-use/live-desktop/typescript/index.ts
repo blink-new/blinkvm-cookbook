@@ -36,6 +36,31 @@ try {
   const res = await fetch(url);
   const title = (await res.text()).match(/<title>(.*?)<\/title>/)?.[1];
   console.log(`The preview URL serves noVNC: HTTP ${res.status}, page title "${title}"`);
+
+  // The page alone does not prove the stream works, so open noVNC's WebSocket through the same signed link and read
+  // the VNC server's greeting. Errors never include the link, since it opens the desktop for anyone who has it.
+  const greeting = await new Promise<string>((resolve, reject) => {
+    const wsUrl = new URL(url);
+    wsUrl.protocol = "wss:";
+    wsUrl.pathname = "/websockify";
+    const ws = new WebSocket(wsUrl, ["binary"]);
+    ws.binaryType = "arraybuffer";
+    const fail = (why: string) => {
+      clearTimeout(timer);
+      ws.close();
+      reject(new Error(`VNC handshake failed: ${why}`));
+    };
+    const timer = setTimeout(() => fail("no greeting within 15 s"), 15_000);
+    ws.onmessage = (e) => {
+      clearTimeout(timer);
+      ws.close();
+      resolve(new TextDecoder().decode(e.data as ArrayBuffer));
+    };
+    ws.onerror = () => fail("the WebSocket did not open");
+    ws.onclose = (e) => fail(`the WebSocket closed with code ${e.code}`);
+  });
+  if (!/^RFB \d{3}\.\d{3}\n$/.test(greeting)) throw new Error("VNC handshake failed: the server did not send an RFB greeting");
+  console.log(`VNC handshake: ${greeting.trim()}`);
   // The link works for anyone who has it until it expires, so it is printed only to a terminal, never to logs.
   if (process.stdin.isTTY && process.stdout.isTTY) {
     console.log(`Open the desktop in your browser:\n${url}`);

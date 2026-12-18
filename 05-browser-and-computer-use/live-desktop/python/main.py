@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["blinkvm==1.0.6", "httpx==0.29.0"]
+# dependencies = ["blinkvm==1.0.6", "httpx==0.29.0", "websockets==17.4"]
 # ///
 import re
 import sys
@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import httpx
 from blinkvm import Sandbox
+from websockets.sync.client import connect
 
 note = """This Linux desktop runs in a BlinkVM sandbox.
 
@@ -46,6 +47,17 @@ with Sandbox.create("desktop", timeout=300) as sbx:
     res = httpx.get(url, timeout=30)
     title = re.search(r"<title>(.*?)</title>", res.text)
     print(f'The preview URL serves noVNC: HTTP {res.status_code}, page title "{title and title[1]}"')
+
+    # The page alone does not prove the stream works, so open noVNC's WebSocket through the same signed link and read
+    # the VNC server's greeting. Errors never include the link, since it opens the desktop for anyone who has it.
+    try:
+        with connect(urlunsplit(("wss", u.netloc, "/websockify", u.query, "")), subprotocols=["binary"], open_timeout=15) as ws:
+            greeting = ws.recv(timeout=15)
+    except Exception as e:
+        raise SystemExit(f"VNC handshake failed: {type(e).__name__}") from None
+    if not isinstance(greeting, bytes) or not re.fullmatch(rb"RFB \d{3}\.\d{3}\n", greeting):
+        raise SystemExit("VNC handshake failed: the server did not send an RFB greeting")
+    print(f"VNC handshake: {greeting.decode().strip()}")
     # The link works for anyone who has it until it expires, so it is printed only to a terminal, never to logs.
     if sys.stdin.isatty() and sys.stdout.isatty():
         print(f"Open the desktop in your browser:\n{url}")
