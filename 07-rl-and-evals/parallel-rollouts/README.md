@@ -8,7 +8,7 @@ Warm one sandbox with your grader's tools, snapshot it, start one sandbox per ro
 
 | Runs in (after installing) | Sandbox cost per run (estimate) | Languages | You need |
 | --- | --- | --- | --- |
-| about 20–25 s | under $0.004 | Python, TypeScript | a BlinkVM key |
+| about 20 s | under $0.004 | Python, TypeScript | a BlinkVM key |
 
 ## Run it
 
@@ -25,7 +25,7 @@ Warm one sandbox with your grader's tools, snapshot it, start one sandbox per ro
    cd blinkvm-cookbook/07-rl-and-evals/parallel-rollouts
    ```
 
-3. Run the Python variant (uv, runs in about 25 s):
+3. Run the Python variant (uv, runs in about 20 s):
 
    ```sh
    cd python && uv run main.py
@@ -65,12 +65,14 @@ Warm one sandbox with your grader's tools, snapshot it, start one sandbox per ro
 # ///
 import asyncio
 import os
+import random
 import re
 import statistics
 import time
+import uuid
 
 import matplotlib.pyplot as plt
-from blinkvm import AsyncSandbox, CommandExitException
+from blinkvm import AsyncSandbox, CommandExitException, RateLimitException
 
 ROLLOUTS = int(os.environ.get("ROLLOUTS", "24"))
 CONCURRENCY = int(os.environ.get("CONCURRENCY", "8"))
@@ -111,22 +113,48 @@ def reward(exit_code, stdout):
     raise RuntimeError(f"the grader failed: exit {exit_code}, " + (f'"{last}"' if last else "no pytest summary"))
 
 
+rate_limit_waits = 0
+
+
+async def paced(call):
+    """Your team's API request rate refills every second. A 429 `rate_limited` answer means the call did nothing and
+    may run after its Retry-After, so wait that long and try again. Any other answer, a cap included, stops the run."""
+    global rate_limit_waits
+    for attempt in range(60):
+        try:
+            return await call()
+        except RateLimitException as e:
+            if e.code != "rate_limited" or attempt == 59:
+                raise
+            rate_limit_waits += 1
+            await asyncio.sleep((e.retry_after or 1) * (1 + random.random()))
+
+
 async def main():
     started = time.perf_counter()
     start_ms, rewards, finished, failed, left_behind = [], [], [], [], []  # left_behind: deletes not confirmed
-    assigned, sandbox_seconds, wall, snapshot = 0, 0.0, 0.0, None
+    assigned, sandbox_seconds, wall, snapshot, stopping = 0, 0.0, 0.0, None, False
 
     async def kill(sbx):
         try:
-            await sbx.kill()
+            await paced(sbx.kill)
         except Exception as e:
             left_behind.append(f"sandbox {sbx.sandbox_id} ({e})")
 
     async def rollout(i):
-        nonlocal sandbox_seconds
-        t0 = time.perf_counter()
-        sbx = await AsyncSandbox.create(snapshot=snapshot, timeout=120)
-        start_ms.append((time.perf_counter() - t0) * 1000)
+        nonlocal sandbox_seconds, stopping
+        # One key for every try of this create: if a try's answer was lost after the sandbox was made, the next try
+        # gets that same sandbox back instead of making a second one.
+        key = str(uuid.uuid4())
+
+        async def create():
+            t = time.perf_counter()  # this call only: earlier rate-limited tries are waits, not start time
+            sbx = await AsyncSandbox.create(snapshot=snapshot, timeout=120, idempotency_key=key)
+            start_ms.append((time.perf_counter() - t) * 1000)
+            return sbx
+
+        sbx = await paced(create)
+        t0 = time.perf_counter()  # sandbox time runs from the create's answer to the delete's answer
         try:
             await sbx.files.write("/home/user/task/solution.py", CANDIDATES[i % len(CANDIDATES)])
             try:
@@ -136,6 +164,9 @@ async def main():
                 exit_code, stdout = e.exit_code, e.stdout
             rewards.append(reward(exit_code, stdout))
             finished.append(time.perf_counter() - begin)
+        except BaseException:
+            stopping = True  # no new rollout starts from here, even while this one's delete still waits out a 429
+            raise
         finally:
             await kill(sbx)
             sandbox_seconds += time.perf_counter() - t0
@@ -143,7 +174,7 @@ async def main():
     async def worker():
         # After any failure no worker takes a new rollout; the ones running finish and clean up.
         nonlocal assigned
-        while assigned < ROLLOUTS and not failed and not left_behind:
+        while assigned < ROLLOUTS and not stopping and not failed and not left_behind:
             i, assigned = assigned, assigned + 1
             try:
                 await rollout(i)
@@ -153,6 +184,7 @@ async def main():
     try:
         # Warm once: install the grader's tools and the tests, then save it all as a snapshot.
         warm = await AsyncSandbox.create(timeout=300)
+        warm_t0 = time.perf_counter()  # sandbox time runs from the create's answer, as for every rollout
         try:
             await warm.commands.run("python3 -m venv ~/venv && ~/venv/bin/pip install -q pytest==9.2.0 && mkdir -p ~/task", timeout=120)
             await warm.files.write("/home/user/task/test_solution.py", TESTS)
@@ -160,7 +192,7 @@ async def main():
             print(f"Warm sandbox {warm.sandbox_id} saved as a snapshot in {time.perf_counter() - started:.1f} s")
         finally:
             await kill(warm)
-            sandbox_seconds += time.perf_counter() - started
+            sandbox_seconds += time.perf_counter() - warm_t0
         begin = time.perf_counter()
         # Workers never raise, so gather waits for every one of them before the snapshot is deleted.
         await asyncio.gather(*(worker() for _ in range(CONCURRENCY)))
@@ -181,6 +213,8 @@ async def main():
         p95 = statistics.quantiles(start_ms, n=20)[18] if len(start_ms) > 1 else start_ms[0]
         print(f"Mean reward: {statistics.mean(rewards):.4f} (" + ", ".join(f"{n} scored {r}" for r, n in counts.items()) + ")")
         print(f"Start from snapshot p50: {statistics.median(start_ms):.0f} ms, p95: {p95:.0f} ms")
+    if rate_limit_waits:
+        print(f"Waited out {rate_limit_waits} rate-limit answers (429 rate_limited) for their Retry-After")
     print(f"Sandbox cost: ${sandbox_seconds * USD_PER_SECOND:.4f} for {sandbox_seconds:.0f} sandbox-seconds")
     for f in failed:
         print(f"Failed: {f}")
@@ -212,11 +246,11 @@ The other variant:
 ## What you'll see
 
 ```text
-Warm sandbox h-685c32e59929-4d86cdcbb2790831 saved as a snapshot in 7.1 s
-Rollouts: 24 finished, 0 failed, in 10.8 s (2.2 rollouts/s, 8 at a time)
+Warm sandbox h-fe73c71d4011-389bfd10fd4c9d12 saved as a snapshot in 7.2 s
+Rollouts: 24 finished, 0 failed, in 11.5 s (2.1 rollouts/s, 8 at a time)
 Mean reward: 0.4375 (6 scored 1.0, 6 scored 0.5, 6 scored 0.25, 6 scored 0.0)
-Start from snapshot p50: 1411 ms, p95: 1734 ms
-Sandbox cost: $0.0014 for 85 sandbox-seconds
+Start from snapshot p50: 1450 ms, p95: 1703 ms
+Sandbox cost: $0.0009 for 57 sandbox-seconds
 Saved rollouts.png
 ```
 
@@ -224,11 +258,11 @@ Saved rollouts.png
 
 - One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.
 - Each rollout calls `AsyncSandbox.create` (TypeScript: `Sandbox.create`) with `snapshot` set, writes its candidate with `files.write`, runs pytest with `commands.run`, and kills the sandbox. The reward is the share of the 4 tests that pass. Only a real pytest outcome scores: all 4 tests ran (exit 0 or 1), or the candidate's own file failed to import (exit 2). Any other exit, or no pytest summary, is a grader failure, not a zero.
-- `ROLLOUTS` and `CONCURRENCY` set the run size: 24 rollouts, 8 at a time, unless you set them. For 1,000 rollouts, 100 at a time: `ROLLOUTS=1000 CONCURRENCY=100 uv run main.py` (your team's sandbox limit must allow 100 running at once).
+- `ROLLOUTS` and `CONCURRENCY` set the run size: 24 rollouts, 8 at a time, unless you set them. For 1,000 rollouts, 100 at a time: `ROLLOUTS=1000 CONCURRENCY=100 uv run main.py`. Your team's sandbox limit must allow 100 running at once, and its API request rate (under Limits in the console) sets how fast creates and deletes go. `paced` handles that rate: a `429` answer with the code `rate_limited` means the call did nothing, so it waits for the answer's `Retry-After` and tries again. Each rollout's create keeps one idempotency key across its tries, so a try whose answer was lost gets its sandbox back instead of making a second one.
 
 <details><summary>More details</summary>
 
-- The snapshot's delete is armed as soon as it exists, so it runs even if shutting down the warm sandbox fails. After any failure no new rollout starts; the running ones finish and delete their sandboxes first. Any sandbox or snapshot whose delete fails is printed by ID, and the run exits non-zero with how many rollouts failed and never started. Cost counts each sandbox from its create call to its kill, at the 2 vCPU, 2 GiB list price. The Python version also saves `rollouts.png`.
+- The snapshot's delete is armed as soon as it exists, so it runs even if shutting down the warm sandbox fails. After any failure no new rollout starts; the running ones finish and delete their sandboxes first. Any sandbox or snapshot whose delete fails is printed by ID, and the run exits non-zero with how many rollouts failed and never started. Cost counts each sandbox from its create's answer to its delete's answer, at the 2 vCPU, 2 GiB list price, so waiting for a create to be accepted never counts as sandbox time. The start time is the create call that got the sandbox, the SDK's automatic retries of that call included. The Python version also saves `rollouts.png`.
 
 </details>
 

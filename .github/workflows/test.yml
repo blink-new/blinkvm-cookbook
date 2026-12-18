@@ -73,6 +73,10 @@ jobs:
         env:
           BLINK_SANDBOX_API_KEY: ${{ secrets.BLINKVM_API_KEY }}
           COOKBOOK_TRACK_DIR: ${{ runner.temp }}/cookbook-track
+          # One recipe run at a time per section: with every section running at once, the whole run holds at most
+          # 27 sandboxes (the largest single run holds 8), and it takes about as long as before, because the
+          # serial template builds set the pace.
+          COOKBOOK_CONCURRENCY: "1"
         run: |
           if [ -z "$BLINK_SANDBOX_API_KEY" ]; then
             echo "::error::This run needs the BLINKVM_API_KEY secret, which GitHub does not give pull requests from forks. A maintainer runs them after review."
