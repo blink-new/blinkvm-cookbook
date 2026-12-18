@@ -8,7 +8,7 @@ Install jq in a Python image, generate a JSON endpoint and fetch it as soon as a
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 85 s | under $0.002 | TypeScript, Python | a BlinkVM key |
+| about 80 s | under $0.002 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -55,7 +55,7 @@ const template = Template()
 try {
   const start = performance.now();
   try {
-    const build = await Template.build(template, name, { fetch, buildSize: "small-x64", timeoutMs: 360_000 });
+    const build = await Template.build(template, name, { buildSize: "small-x64", timeoutMs: 360_000 });
     const elapsed = (performance.now() - start) / 1000;
     console.log(`Build sandbox ${build.buildSandboxId}`);
     console.log(`Template ${name} built in ${elapsed.toFixed(2)} s`);
@@ -135,9 +135,9 @@ with ExitStack() as cleanup:
 ## What you'll see
 
 ```text
-Build sandbox sbx_lbl3hzzz6fco
-Template status-fd436acf-7300-4b33-892d-f5e15e0a1173 built in 68.25 s
-Sandbox h-685c32e59929-100fbd9cefd9a49e created in 7.93 s
+Build sandbox sbx_hdtar27nq2ny
+Template status-7c0aba7a-15b9-4973-b7e4-4e43b28af1cd built in 68.29 s
+Sandbox h-b4d442872c61-b9232ea732c00db3 created in 6.41 s
 HTTP 200 — {"status":"ready","tool":"jq"}
 ```
 

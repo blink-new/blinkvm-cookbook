@@ -10,7 +10,7 @@ const template = Template()
 try {
   const start = performance.now();
   try {
-    const build = await Template.build(template, name, { fetch, buildSize: "small-x64", timeoutMs: 360_000 });
+    const build = await Template.build(template, name, { buildSize: "small-x64", timeoutMs: 360_000 });
     const elapsed = (performance.now() - start) / 1000;
     console.log(`Build sandbox ${build.buildSandboxId}`);
     console.log(`Template ${name} built in ${elapsed.toFixed(2)} s`);

@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { Sandbox, SandboxClient, SandboxError } from "@blinkdotnew/blinkvm";
 
-const client = new SandboxClient({ fetch });
+const client = new SandboxClient();
 const name = `vol-${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
 const path = "/data/checkpoint.txt";
 const options = { volumeMounts: { "/data": name }, timeoutMs: 5 * 60_000 };
