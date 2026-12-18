@@ -1,5 +1,5 @@
-Sandbox h-f1f4f3d671c1-6f7b9cc43743d490 is ready
-Browser sandbox h-ccedbe231a4c-af872176fcfee3c1 is ready
+Sandbox h-0f262e917937-c0322b1cdf431450 is ready
+Browser sandbox h-d23eb912a0d2-5f655f8eb8ccce9f is ready
 Browser read: Tip calculator
 Claude: The Tip calculator rendered with the requested heading.
-Preview host: 5173-h-f1f4f3d671c1-6f7b9cc43743d490.blinkvm.dev
+Preview host: 5173-h-0f262e917937-c0322b1cdf431450.blinkvm.dev

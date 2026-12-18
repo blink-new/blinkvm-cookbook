@@ -17,7 +17,7 @@
     "^Preview host: 8081-[\\w-]+\\.blinkvm\\.dev$"
   ],
   "how": [
-    "`Sandbox.create(\"expo\")` starts Metro on port 8081. The two runs took about 12–13 seconds including startup. A team's first start can take a minute, so the script retries HTTP 503 responses.",
+    "`Sandbox.create(\"expo\")` starts Metro on port 8081. We measured 11–15 seconds for the full script, including startup, in automated runs. A team's first start can take a minute, so the script retries HTTP 503 responses.",
     "`files.write` replaces the sample tabs with an Expo Router `Slot` and writes the home screen in `src/app/index.tsx`.",
     "`ports.previewUrl` (Python `ports.preview_url`) signs the link. The script gives Metro up to 90 seconds to serve HTML with the new heading and the Expo Router bundle.",
     "In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host."
@@ -49,10 +49,10 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 14.1,
-      "typescript": 11.4
+      "python": 11.9,
+      "typescript": 12.1
     },
-    "costUsdAtMost": 0.000048,
+    "costUsdAtMost": 0.00004,
     "sandboxes": 1,
     "date": "2026-12-18"
   }

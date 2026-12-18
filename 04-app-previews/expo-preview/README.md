@@ -8,7 +8,7 @@ Edit an Expo Router screen and open a water tracker built with React Native at a
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 15 s | under $0.001 | TypeScript, Python | a BlinkVM key |
+| about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -192,14 +192,14 @@ export default function Home() {
 ## What you'll see
 
 ```text
-Sandbox h-d23eb912a0d2-01f2713f05b6fafa is ready
+Sandbox h-5a6e12405df8-065f6210174a82c4 is ready
 Expo served: Water tracker
-Preview host: 8081-h-d23eb912a0d2-01f2713f05b6fafa.blinkvm.dev
+Preview host: 8081-h-5a6e12405df8-065f6210174a82c4.blinkvm.dev
 ```
 
 ## How it works
 
-- `Sandbox.create("expo")` starts Metro on port 8081. The two runs took about 12–13 seconds including startup. A team's first start can take a minute, so the script retries HTTP 503 responses.
+- `Sandbox.create("expo")` starts Metro on port 8081. We measured 11–15 seconds for the full script, including startup, in automated runs. A team's first start can take a minute, so the script retries HTTP 503 responses.
 - `files.write` replaces the sample tabs with an Expo Router `Slot` and writes the home screen in `src/app/index.tsx`.
 - `ports.previewUrl` (Python `ports.preview_url`) signs the link. The script gives Metro up to 90 seconds to serve HTML with the new heading and the Expo Router bundle.
 - In a terminal the script prints the signed URL and keeps the sandbox running for 60 seconds. Anyone with the full link can open it until cleanup. Redirected output includes only the host.

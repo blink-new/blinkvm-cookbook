@@ -8,7 +8,7 @@ Ask Claude for a React tip calculator, render it in Chromium and send the headin
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 10 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
+| about 9 s | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
 ## Run it
 
@@ -210,11 +210,11 @@ with sync_playwright() as p:
 ## What you'll see
 
 ```text
-Sandbox h-f1f4f3d671c1-6f7b9cc43743d490 is ready
-Browser sandbox h-ccedbe231a4c-af872176fcfee3c1 is ready
+Sandbox h-0f262e917937-c0322b1cdf431450 is ready
+Browser sandbox h-d23eb912a0d2-5f655f8eb8ccce9f is ready
 Browser read: Tip calculator
 Claude: The Tip calculator rendered with the requested heading.
-Preview host: 5173-h-f1f4f3d671c1-6f7b9cc43743d490.blinkvm.dev
+Preview host: 5173-h-0f262e917937-c0322b1cdf431450.blinkvm.dev
 ```
 
 In CI, Claude is replaced by a fixed reply (`mock` in [recipe.json](recipe.json)) that asks for the same tool call every time, so the test needs no model key. Everything that happens in the sandbox runs for real. With your own key, Claude writes the code, so its words and code will differ.

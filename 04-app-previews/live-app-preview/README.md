@@ -197,9 +197,9 @@ export default function App() {
 ## What you'll see
 
 ```text
-Sandbox h-b4d442872c61-813057b40af6bfe5 is ready
+Sandbox h-5a6e12405df8-825e669030dde1ac is ready
 Vite served: Coastal dusk
-Preview host: 5173-h-b4d442872c61-813057b40af6bfe5.blinkvm.dev
+Preview host: 5173-h-5a6e12405df8-825e669030dde1ac.blinkvm.dev
 ```
 
 ## How it works
