@@ -1,0 +1,10 @@
+{
+  "name": "blinkvm-cookbook-mcp-server-python",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@blinkdotnew/blinkvm-mcp": "1.0.6"
+  }
+}

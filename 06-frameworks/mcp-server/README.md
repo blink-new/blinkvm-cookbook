@@ -1,6 +1,6 @@
 # Let Claude Desktop, Cursor or any MCP client run code in sandboxes
 
-Connect a TypeScript MCP client to the BlinkVM server over stdio, list the tools and run Python in a fresh sandbox.
+Connect a Python or TypeScript MCP client to BlinkVM over stdio, list the tools and run Python in a fresh sandbox.
 
 **Done when:** the tool list includes `run`, the command prints `12 unique routes` and the server reports the sandbox ID followed by `deleted`.
 
@@ -8,7 +8,7 @@ Connect a TypeScript MCP client to the BlinkVM server over stdio, list the tools
 
 | Runs in | Sandbox cost per run | Languages | You need |
 | --- | --- | --- | --- |
-| about 2 s | under $0.001 | TypeScript | a BlinkVM key |
+| about 3 s | under $0.001 | TypeScript, Python | a BlinkVM key |
 
 ## Run it
 
@@ -25,9 +25,10 @@ Connect a TypeScript MCP client to the BlinkVM server over stdio, list the tools
    cd blinkvm-cookbook/06-frameworks/mcp-server
    ```
 
-3. Run it:
+3. Run any variant:
 
    - **TypeScript** (Node 22.18 or later): `cd typescript && npm install && node index.ts`
+   - **Python** (uv and Node 22.18 or later): `cd python && npm install && uv run main.py`. No uv? `pip install mcp==2.3.0 && python main.py`
 
 ## The code
 
@@ -74,6 +75,53 @@ print(len(list(permutations(cities, 2))), "unique routes")'`,
 }
 ```
 
+<details>
+<summary><b>Python</b>: <code>python/main.py</code></summary>
+
+```python
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["mcp==2.3.0"]
+# ///
+import asyncio
+import os
+import re
+from pathlib import Path
+
+from mcp import Client, StdioServerParameters
+from mcp.types import TextContent
+
+
+async def main():
+    server = StdioServerParameters(
+        command=str(Path(__file__).parent / "node_modules/.bin/blinkvm-mcp"),
+        env=os.environ.copy(),
+    )
+    async with Client(server) as client:
+        names = [tool.name for tool in (await client.list_tools()).tools]
+        print("Available tools:")
+        for i in range(0, len(names), 5):
+            print(", ".join(names[i : i + 5]))
+        if "run" not in names:
+            raise RuntimeError("The run tool needs create, exec and lifecycle permissions.")
+
+        command = """python3 -c 'from itertools import permutations
+cities = ["NYC", "SFO", "LAX", "SEA"]
+print(len(list(permutations(cities, 2))), "unique routes")'"""
+        result = await client.call_tool("run", {"command": command, "timeoutSeconds": 30})
+        output = "\n".join(part.text for part in result.content if isinstance(part, TextContent))
+        print(re.sub(r" · (\S+ deleted)$", r"\n\1", output))
+        if result.is_error or not output.startswith("exit code 0\n"):
+            raise RuntimeError("Sandbox command failed")
+
+
+asyncio.run(main())
+```
+
+Also used: [`python/package.json`](python/package.json).
+
+</details>
+
 ## What you'll see
 
 ```text
@@ -88,15 +136,15 @@ exit code 0
 
 --- stderr
 
---- exit 0 · 0.7s (start 0.3s, run 0.1s) · default · $0
-h-8640472b76d0-0b62a72b52a3b4a7 deleted
+--- exit 0 · 0.6s (start 0.3s, run 0.1s) · default · $0
+h-ccedbe231a4c-da74d3c8ce9ac807 deleted
 ```
 
 ## How it works
 
-- `StdioClientTransport` launches the local `blinkvm-mcp` executable installed by `npm install`. `listTools()` shows the tools available to your key.
-- `callTool()` asks `run` to execute one command. The server creates the sandbox, runs Python with a 30-second limit and deletes the sandbox. `client.close()` shuts down the server.
-- For Claude Desktop (`claude_desktop_config.json`) or Cursor (`~/.cursor/mcp.json`), replace the path and key in this local config. Keep the key out of version control.
+- `npm install` installs the same pinned BlinkVM server in either directory. Python starts it with `Client` and `StdioServerParameters`. TypeScript uses `StdioClientTransport`.
+- `list_tools()` or `listTools()` shows the tools available to your key. Use `call_tool()` or `callTool()` to ask `run` to count routes between four cities. The server limits the command to 30 seconds and deletes the sandbox afterward.
+- For Claude Desktop (`claude_desktop_config.json`) or Cursor (`~/.cursor/mcp.json`), use the absolute path to the executable in your chosen directory and set your key. This config uses the TypeScript directory. Keep the key out of version control.
 
   ```json
   {

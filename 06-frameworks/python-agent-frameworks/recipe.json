@@ -36,7 +36,7 @@
   ],
   "next": [
     {
-      "title": "Give a LangChain agent a Python sandbox",
+      "title": "Give a LangChain or LangGraph agent a Python sandbox",
       "href": "../langchain/"
     },
     {
@@ -47,22 +47,22 @@
   "languages": {
     "crewai": {
       "dir": "crewai",
-      "label": "CrewAI",
+      "label": "Python · CrewAI",
       "run": "uv run --quiet main.py"
     },
     "agno": {
       "dir": "agno",
-      "label": "Agno",
+      "label": "Python · Agno",
       "run": "uv run --quiet main.py"
     },
     "pydantic-ai": {
       "dir": "pydantic-ai",
-      "label": "Pydantic AI",
+      "label": "Python · Pydantic AI",
       "run": "uv run --quiet main.py"
     },
     "smolagents": {
       "dir": "smolagents",
-      "label": "smolagents",
+      "label": "Python · smolagents",
       "run": "uv run --quiet main.py",
       "mock": [
         {
@@ -82,10 +82,10 @@
   },
   "measured": {
     "runSeconds": {
-      "agno": 2.2,
+      "agno": 1.8,
       "crewai": 4.2,
-      "pydantic-ai": 2.8,
-      "smolagents": 2.2
+      "pydantic-ai": 2.4,
+      "smolagents": 1.9
     },
     "costUsdAtMost": 0.000038,
     "sandboxes": 1,
