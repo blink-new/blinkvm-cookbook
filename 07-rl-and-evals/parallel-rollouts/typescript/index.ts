@@ -68,6 +68,7 @@ const kill = async (sbx: Sandbox) => {
 try {
   // Warm once: install the grader's tools and the tests, then save it all as a snapshot.
   const warm = await Sandbox.create({ timeoutMs: 5 * 60_000 });
+  const warmT0 = performance.now(); // sandbox time runs from the create's answer, as for every rollout
   try {
     await warm.commands.run("python3 -m venv ~/venv && ~/venv/bin/pip install -q pytest==9.2.0 && mkdir -p ~/task", { timeoutMs: 120_000 });
     await warm.files.write("/home/user/task/test_solution.py", TESTS);
@@ -75,7 +76,7 @@ try {
     console.log(`Warm sandbox ${warm.sandboxId} saved as a snapshot in ${((performance.now() - started) / 1000).toFixed(1)} s`);
   } finally {
     await kill(warm);
-    sandboxSeconds += (performance.now() - started) / 1000;
+    sandboxSeconds += (performance.now() - warmT0) / 1000;
   }
 
   const rollout = async (i: number) => {

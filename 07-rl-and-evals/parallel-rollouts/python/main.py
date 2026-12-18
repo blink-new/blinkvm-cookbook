@@ -120,6 +120,7 @@ async def main():
     try:
         # Warm once: install the grader's tools and the tests, then save it all as a snapshot.
         warm = await AsyncSandbox.create(timeout=300)
+        warm_t0 = time.perf_counter()  # sandbox time runs from the create's answer, as for every rollout
         try:
             await warm.commands.run("python3 -m venv ~/venv && ~/venv/bin/pip install -q pytest==9.2.0 && mkdir -p ~/task", timeout=120)
             await warm.files.write("/home/user/task/test_solution.py", TESTS)
@@ -127,7 +128,7 @@ async def main():
             print(f"Warm sandbox {warm.sandbox_id} saved as a snapshot in {time.perf_counter() - started:.1f} s")
         finally:
             await kill(warm)
-            sandbox_seconds += time.perf_counter() - started
+            sandbox_seconds += time.perf_counter() - warm_t0
         begin = time.perf_counter()
         # Workers never raise, so gather waits for every one of them before the snapshot is deleted.
         await asyncio.gather(*(worker() for _ in range(CONCURRENCY)))
