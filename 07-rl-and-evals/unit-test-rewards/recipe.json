@@ -19,10 +19,10 @@
     "^Rewards: \\[1\\.0, 0\\.5, 0\\.0, 1\\.0, 0\\.0\\]$"
   ],
   "how": [
-    "`unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`) as keyword arguments and expects one float per completion. It is `async`, which TRL supports, so the completions are graded at once.",
+    "`unit_test_reward(completions, tests, **kwargs)` has TRL's reward-function signature: TRL passes the completions plus each dataset column (here `tests`, one `{\"function\": name, \"cases\": [[args, expected], ...]}` per sample) and expects one float per completion. It is `async`, which TRL supports, so the completions are graded at once. It raises a `ValueError` if completions and test sets don't line up.",
     "Each completion gets a fresh sandbox with `allow_internet_access=False`. Its code, taken from the fenced Python block, goes to `/home/user/work`; the grader goes to `/opt/grade` with `files.write(..., user=\"root\")`, a folder the completion cannot read or write.",
     "The grader calls the function once per test input, each call in its own 5-second process as `user`. Only the return value counts: it comes back on a private pipe and lands in `/opt/grade/result.json`, which the host reads. Printed output is ignored, so debug prints cost nothing and a printed fake score earns nothing.",
-    "The expected outputs never leave the host, which compares them to the returned values. To train with it: `GRPOTrainer(model=..., reward_funcs=unit_test_reward, train_dataset=...)`, with a dataset that has `prompt` and `tests` columns."
+    "The expected outputs never leave the host, which compares them to the returned values. Importing the file starts nothing (the demo runs only under `__main__`), so to train with it: `from main import unit_test_reward`, then `GRPOTrainer(model=..., reward_funcs=unit_test_reward, train_dataset=...)` with `prompt` and `tests` columns."
   ],
   "next": [
     {
@@ -45,9 +45,9 @@
   },
   "measured": {
     "runSeconds": {
-      "python": 21.8
+      "python": 21.3
     },
-    "costUsdAtMost": 0.001707,
+    "costUsdAtMost": 0.001692,
     "sandboxes": 5,
     "date": "2026-12-18"
   }

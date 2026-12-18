@@ -6,9 +6,9 @@
   <rect width="100%" height="100%" rx="16" fill="#0e1116"/>
   <circle cx="28" cy="28" r="7" fill="#ff5f57"/><circle cx="52" cy="28" r="7" fill="#febc2e"/><circle cx="76" cy="28" r="7" fill="#28c840"/>
   <text x="320" y="33" text-anchor="middle" class="title">parallel-rollouts</text>
-  <text x="32" y="141" xml:space="preserve">Warm sandbox h-6d76fd5e24ee… saved as a…</text>
-  <text x="32" y="175" xml:space="preserve">Rollouts: 24 finished, 0 failed, in 10.…</text>
+  <text x="32" y="141" xml:space="preserve">Warm sandbox h-685c32e59929… saved as a…</text>
+  <text x="32" y="175" xml:space="preserve">Rollouts: 24 finished, 0 failed, in 11.…</text>
   <text x="32" y="209" xml:space="preserve">Mean reward: 0.4375 (6 scored 1.0, 6 sc…</text>
-  <text x="32" y="243" xml:space="preserve">Start from snapshot p50: 1351 ms, p95: …</text>
-  <text x="32" y="277" class="hl" xml:space="preserve">Sandbox cost: $0.0013 for 84 sandbox-se…</text>
+  <text x="32" y="243" xml:space="preserve">Start from snapshot p50: 1442 ms, p95: …</text>
+  <text x="32" y="277" class="hl" xml:space="preserve">Sandbox cost: $0.0014 for 86 sandbox-se…</text>
 </svg>

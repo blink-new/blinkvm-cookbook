@@ -95,3 +95,8 @@ const counts = ["1.0", "0.5", "0.25", "0.0"].map((r) => `${rewards.filter((x) =>
 console.log(`Mean reward: ${mean.toFixed(4)} (${counts.join(", ")})`);
 console.log(`Start from snapshot p50: ${pct(50).toFixed(0)} ms, p95: ${pct(95).toFixed(0)} ms`);
 console.log(cost);
+if (failed.length) {
+  const unstarted = ROLLOUTS - rewards.length - failed.length;
+  console.error(`${failed.length} rollout(s) failed and ${unstarted} never started; everything is cleaned up.`);
+  process.exit(1);
+}

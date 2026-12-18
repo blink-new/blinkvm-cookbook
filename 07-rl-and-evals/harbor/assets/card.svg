@@ -8,7 +8,7 @@
   <text x="320" y="33" text-anchor="middle" class="title">harbor</text>
   <text x="32" y="141" xml:space="preserve">Running Terminal-Bench 2.0 task fix-git…</text>
   <text x="32" y="175" xml:space="preserve">Deleted template harbor-fix-git-c953bdd…</text>
-  <text x="32" y="209" xml:space="preserve">Task fix-git ran in BlinkVM sandbox h-b…</text>
-  <text x="32" y="243" xml:space="preserve">Setup 58.7 s, solution 0.6 s, tests 7.6…</text>
+  <text x="32" y="209" xml:space="preserve">Task fix-git ran in BlinkVM sandbox h-c…</text>
+  <text x="32" y="243" xml:space="preserve">Setup 62.3 s, solution 0.6 s, tests 5.3…</text>
   <text x="32" y="277" xml:space="preserve">Oracle solution reward: 1.0</text>
 </svg>

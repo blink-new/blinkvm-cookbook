@@ -36,7 +36,7 @@ json.dump(results, open("/opt/grade/result.json", "w"))
 """
 
 
-async def grade(i, text, cases):
+async def grade(i, text, function, cases):
     match = re.search(r"```(?:python)?\n(.*?)```", text, re.S)
     # A fresh sandbox per completion with no internet: one completion can't touch another's files or score.
     async with await AsyncSandbox.create(timeout=120, allow_internet_access=False) as sbx:
@@ -44,7 +44,7 @@ async def grade(i, text, cases):
         await sbx.files.write("/opt/grade/grade.py", GRADER, user="root")
         await sbx.files.write("/opt/grade/inputs.json", json.dumps([args for args, _ in cases]), user="root")
         await sbx.commands.run("chmod 700 /opt/grade", user="root")
-        await sbx.commands.run(f"python3 /opt/grade/grade.py {FUNCTION}", user="root", timeout=60)
+        await sbx.commands.run(f"python3 /opt/grade/grade.py {function}", user="root", timeout=60)
         results = json.loads(await sbx.files.read("/opt/grade/result.json", user="root"))
     passed = sum(r["status"] == "ok" and r["value"] == want for r, (_, want) in zip(results, cases))
     statuses = sorted({r["status"] for r in results} - {"ok"})
@@ -54,19 +54,27 @@ async def grade(i, text, cases):
 
 
 async def unit_test_reward(completions, tests, **kwargs):
-    """A TRL reward function: the share of unit tests each completion's code passes, from 0.0 to 1.0."""
+    """A TRL reward function: the share of unit tests each completion's code passes, from 0.0 to 1.0.
+
+    `tests` is a dataset column: for each completion, {"function": name, "cases": [[args, expected], ...]}.
+    """
+    if len(completions) != len(tests):
+        raise ValueError(f"got {len(completions)} completions but {len(tests)} test sets; they must line up one to one")
+    for i, t in enumerate(tests, 1):
+        if not (isinstance(t, dict) and str(t.get("function", "")).isidentifier() and t.get("cases")
+                and all(isinstance(c, (list, tuple)) and len(c) == 2 and isinstance(c[0], list) for c in t["cases"])):
+            raise ValueError(f'test set {i} must be {{"function": name, "cases": [[args, expected], ...]}}, got {t!r}')
     texts = [c[0]["content"] if isinstance(c, list) else c for c in completions]
-    scores = await asyncio.gather(*(grade(i, t, cases) for i, (t, cases) in enumerate(zip(texts, tests), 1)),
-                                  return_exceptions=True)
+    jobs = (grade(i, text, t["function"], t["cases"]) for i, (text, t) in enumerate(zip(texts, tests), 1))
+    scores = await asyncio.gather(*jobs, return_exceptions=True)
     for i, s in enumerate(scores, 1):
         if isinstance(s, BaseException):
             print(f"Completion {i}: could not be graded ({s}), reward 0.0")  # one failure never sinks the batch
     return [0.0 if isinstance(s, BaseException) else s for s in scores]
 
 
-# Each test is (arguments, expected return value). The expected values stay here, on the host.
-FUNCTION = "fizzbuzz"
-TESTS = [([3], "Fizz"), ([10], "Buzz"), ([7], "7"), ([30], "FizzBuzz")]
+# A demo test set: (arguments, expected return value) pairs. The expected values stay here, on the host.
+TESTS = {"function": "fizzbuzz", "cases": [[[3], "Fizz"], [[10], "Buzz"], [[7], "7"], [[30], "FizzBuzz"]]}
 correct = """```python
 def fizzbuzz(n):
     if n % 15 == 0:
@@ -107,7 +115,9 @@ def fizzbuzz(n):
     return None
 ```"""
 
-# What GRPOTrainer passes: one completion per sample, plus each dataset column (here `tests`) as a keyword argument.
-completions = [correct, partial, never_ends, debug_prints, hack]
-rewards = asyncio.run(unit_test_reward(prompts=["Write fizzbuzz(n)."] * 5, completions=completions, tests=[TESTS] * 5))
-print(f"Rewards: {rewards}")
+# Importing this file (`from main import unit_test_reward`) starts nothing; running it grades five demo completions,
+# called the way GRPOTrainer calls a reward: the completions plus each dataset column (here `tests`) as keywords.
+if __name__ == "__main__":
+    completions = [correct, partial, never_ends, debug_prints, hack]
+    rewards = asyncio.run(unit_test_reward(prompts=["Write fizzbuzz(n)."] * 5, completions=completions, tests=[TESTS] * 5))
+    print(f"Rewards: {rewards}")

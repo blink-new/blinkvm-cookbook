@@ -26,7 +26,7 @@
     "One sandbox installs pytest in a virtualenv and gets the tests, then `create_snapshot()` (TypeScript: `createSnapshot()`) saves its files and memory. That setup runs once, and the warm sandbox is deleted.",
     "Each rollout calls `AsyncSandbox.create` (TypeScript: `Sandbox.create`) with `snapshot` set, writes its candidate with `files.write`, runs pytest with `commands.run`, and kills the sandbox. The reward is the share of the 4 tests that pass. The snapshot is deleted at the end.",
     "`ROLLOUTS` and `CONCURRENCY` set the run size: 24 rollouts, 8 at a time, unless you set them. For 1,000 rollouts, 100 at a time: `ROLLOUTS=1000 CONCURRENCY=100 uv run main.py` (your team's sandbox limit must allow 100 running at once).",
-    "After any failure no new rollout starts; the running ones finish and delete their sandboxes before the snapshot is deleted, and the failure is printed. Cost counts each sandbox from its create call to its kill, at the 2 vCPU, 2 GiB list price. The Python version also saves `rollouts.png`."
+    "After any failure no new rollout starts; the running ones finish and delete their sandboxes before the snapshot is deleted, and the run exits non-zero with the failure count. Cost counts each sandbox from its create call to its kill, at the 2 vCPU, 2 GiB list price. The Python version also saves `rollouts.png`."
   ],
   "next": [
     {
@@ -55,10 +55,10 @@
   "imageAlt": "Step chart of rollouts finished over time: 24 rollouts, 8 sandboxes at a time, all finished in about 10 seconds",
   "measured": {
     "runSeconds": {
-      "python": 18.9,
-      "typescript": 19.6
+      "python": 21.1,
+      "typescript": 17.4
     },
-    "costUsdAtMost": 0.003439,
+    "costUsdAtMost": 0.003431,
     "sandboxes": 25,
     "date": "2026-12-18"
   }
