@@ -96,7 +96,7 @@ Run rollouts in parallel sandboxes, score them with unit tests, and run benchmar
 
 ### [Persistence](08-persistence/)
 
-Pause a sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.
+Pause a microVM sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.
 
 - [Pause a sandbox and resume it later with memory intact](08-persistence/pause-resume/): Keep a Python counter in memory through a manual pause and a timeout, then reconnect to the same process each time. <sub>TypeScript, Python</sub>
 - [Snapshot a sandbox and fork it into independent copies](08-persistence/snapshot-and-fork/): Save a file in a snapshot, try two different edits in live forks and recover the original file after the source changes. <sub>TypeScript, Python</sub>

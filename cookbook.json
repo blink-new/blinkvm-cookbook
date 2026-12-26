@@ -2718,7 +2718,7 @@
       "id": "08-persistence",
       "slug": "persistence",
       "title": "Persistence",
-      "intro": "Pause a sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.",
+      "intro": "Pause a microVM sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.",
       "recipes": [
         {
           "slug": "pause-resume",
@@ -2753,7 +2753,7 @@
           "output": "Sandbox h-8640472b76d0-e6a14f858a691ee6 is ready\nBefore pause (PID 659): counter = 40\nAfter reconnect (PID 659): counter = 41\nAfter timeout: paused\nAfter second reconnect (PID 659): counter = 42",
           "how": [
             "`runCode` (Python `run_code`) starts a Python kernel. Each call reads its process ID and updates a variable in memory.",
-            "`pause()` saves memory and disk. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.",
+            "`pause()` saves this microVM sandbox's memory and disk. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.",
             "`Sandbox.connect(id)` resumes the sandbox. A second pause happens automatically because `lifecycle` sets `onTimeout` (Python `on_timeout`) to `pause` and we shorten the remaining lifetime to 30 seconds.",
             "`getInfo()` (Python `get_info()`) checks for `paused` without waking the sandbox. Reconnecting lets the kernel increment the counter again."
           ],
