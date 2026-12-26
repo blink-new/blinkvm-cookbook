@@ -1,4 +1,4 @@
-# Pause a sandbox and resume it later with memory intact
+# Pause a sandbox and resume it later
 
 Keep a Python counter in memory through a manual pause and a timeout, then reconnect to the same process each time.
 
@@ -44,7 +44,7 @@ Keep a Python counter in memory through a manual pause and a timeout, then recon
    Or paste this prompt into your coding agent:
 
    ```text
-   Run the BlinkVM cookbook recipe "Pause a sandbox and resume it later with memory intact" and show me the result.
+   Run the BlinkVM cookbook recipe "Pause a sandbox and resume it later" and show me the result.
    1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.
    2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/typescript
    3. npm install && node index.ts
@@ -128,7 +128,7 @@ After second reconnect (PID 659): counter = 42
 ## How it works
 
 - `runCode` (Python `run_code`) starts a Python kernel. Each call reads its process ID and updates a variable in memory.
-- `pause()` saves memory and disk. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.
+- `pause()` saves the sandbox. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.
 - `Sandbox.connect(id)` resumes the sandbox. A second pause happens automatically because `lifecycle` sets `onTimeout` (Python `on_timeout`) to `pause` and we shorten the remaining lifetime to 30 seconds.
 
 <details><summary>More details</summary>

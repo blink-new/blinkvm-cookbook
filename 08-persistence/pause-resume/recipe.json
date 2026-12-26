@@ -1,5 +1,5 @@
 {
-  "title": "Pause a sandbox and resume it later with memory intact",
+  "title": "Pause a sandbox and resume it later",
   "summary": "Keep a Python counter in memory through a manual pause and a timeout, then reconnect to the same process each time.",
   "done": "the same Python process prints `40`, `41` and `42` across two pauses.",
   "order": 1,
@@ -18,7 +18,7 @@
   ],
   "how": [
     "`runCode` (Python `run_code`) starts a Python kernel. Each call reads its process ID and updates a variable in memory.",
-    "`pause()` saves memory and disk. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.",
+    "`pause()` saves the sandbox. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.",
     "`Sandbox.connect(id)` resumes the sandbox. A second pause happens automatically because `lifecycle` sets `onTimeout` (Python `on_timeout`) to `pause` and we shorten the remaining lifetime to 30 seconds.",
     "`getInfo()` (Python `get_info()`) checks for `paused` without waking the sandbox. Reconnecting lets the kernel increment the counter again."
   ],

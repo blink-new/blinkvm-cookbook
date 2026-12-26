@@ -140,6 +140,6 @@ Volume vol-51dd2a59ef44 deleted
 ## Next steps
 
 - [Snapshot a sandbox and fork it into independent copies](../snapshot-and-fork/)
-- [Pause a sandbox with memory intact](../pause-resume/)
+- [Pause a sandbox and resume it later](../pause-resume/)
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

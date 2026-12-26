@@ -323,7 +323,7 @@
               "href": "../run-local-project/"
             },
             {
-              "title": "Pause a sandbox and resume it later with memory intact",
+              "title": "Pause a sandbox and resume it later",
               "href": "../../08-persistence/pause-resume/"
             }
           ],
@@ -2718,12 +2718,12 @@
       "id": "08-persistence",
       "slug": "persistence",
       "title": "Persistence",
-      "intro": "Pause a sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.",
+      "intro": "Pause a sandbox and resume it later, fork it into copies, and keep files on volumes.",
       "recipes": [
         {
           "slug": "pause-resume",
           "path": "08-persistence/pause-resume",
-          "title": "Pause a sandbox and resume it later with memory intact",
+          "title": "Pause a sandbox and resume it later",
           "summary": "Keep a Python counter in memory through a manual pause and a timeout, then reconnect to the same process each time.",
           "done": "the same Python process prints `40`, `41` and `42` across two pauses.",
           "tags": [
@@ -2753,7 +2753,7 @@
           "output": "Sandbox h-8640472b76d0-e6a14f858a691ee6 is ready\nBefore pause (PID 659): counter = 40\nAfter reconnect (PID 659): counter = 41\nAfter timeout: paused\nAfter second reconnect (PID 659): counter = 42",
           "how": [
             "`runCode` (Python `run_code`) starts a Python kernel. Each call reads its process ID and updates a variable in memory.",
-            "`pause()` saves memory and disk. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.",
+            "`pause()` saves the sandbox. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.",
             "`Sandbox.connect(id)` resumes the sandbox. A second pause happens automatically because `lifecycle` sets `onTimeout` (Python `on_timeout`) to `pause` and we shorten the remaining lifetime to 30 seconds.",
             "`getInfo()` (Python `get_info()`) checks for `paused` without waking the sandbox. Reconnecting lets the kernel increment the counter again."
           ],
@@ -2767,8 +2767,8 @@
               "href": "https://blinkvm.dev/docs/sandboxes/pause-resume/"
             }
           ],
-          "prompt": "Run the BlinkVM cookbook recipe \"Pause a sandbox and resume it later with memory intact\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/typescript\n3. npm install && node index.ts\n4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.\nThen explain how typescript/index.ts works and how I would use it in my project.",
-          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/08-persistence/pause-resume\n   ```\n\n3. Run the TypeScript variant (Node 22.18 or later, runs in about 35 s):\n\n   ```sh\n   cd typescript && npm install && node index.ts\n   ```\n\n   Other variants, from the same folder:\n\n   - **Python** (uv, runs in about 30 s): `cd python && uv run main.py`\n\n   <details><summary>More ways to run it</summary>\n\n   No uv? The same with pip:\n\n   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`\n\n   Or paste this prompt into your coding agent:\n\n   ```text\n   Run the BlinkVM cookbook recipe \"Pause a sandbox and resume it later with memory intact\" and show me the result.\n   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/typescript\n   3. npm install && node index.ts\n   4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.\n   Then explain how typescript/index.ts works and how I would use it in my project.\n   ```\n\n   </details>",
+          "prompt": "Run the BlinkVM cookbook recipe \"Pause a sandbox and resume it later\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/typescript\n3. npm install && node index.ts\n4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+          "runMarkdown": "1. Set your BlinkVM key. [Get one](https://app.blinkvm.dev/app/keys) in the console, or let your coding agent sign up with [agents.txt](https://blinkvm.dev/agents.txt).\n\n   ```sh\n   export BLINK_SANDBOX_API_KEY=odr_sk_...\n   ```\n\n2. Get the code:\n\n   ```sh\n   git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git\n   cd blinkvm-cookbook/08-persistence/pause-resume\n   ```\n\n3. Run the TypeScript variant (Node 22.18 or later, runs in about 35 s):\n\n   ```sh\n   cd typescript && npm install && node index.ts\n   ```\n\n   Other variants, from the same folder:\n\n   - **Python** (uv, runs in about 30 s): `cd python && uv run main.py`\n\n   <details><summary>More ways to run it</summary>\n\n   No uv? The same with pip:\n\n   - **Python**: `cd python && pip install blinkvm==1.0.6 && python main.py`\n\n   Or paste this prompt into your coding agent:\n\n   ```text\n   Run the BlinkVM cookbook recipe \"Pause a sandbox and resume it later\" and show me the result.\n   1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n   2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/typescript\n   3. npm install && node index.ts\n   4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.\n   Then explain how typescript/index.ts works and how I would use it in my project.\n   ```\n\n   </details>",
           "kind": "program",
           "github": "https://github.com/blink-new/blinkvm-cookbook/tree/main/08-persistence/pause-resume",
           "languages": [
@@ -2779,7 +2779,7 @@
               "model": null,
               "dir": "typescript",
               "run": "npm install && node index.ts",
-              "prompt": "Run the BlinkVM cookbook recipe \"Pause a sandbox and resume it later with memory intact\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/typescript\n3. npm install && node index.ts\n4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.\nThen explain how typescript/index.ts works and how I would use it in my project.",
+              "prompt": "Run the BlinkVM cookbook recipe \"Pause a sandbox and resume it later\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/typescript\n3. npm install && node index.ts\n4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.\nThen explain how typescript/index.ts works and how I would use it in my project.",
               "output": "Sandbox h-8640472b76d0-e6a14f858a691ee6 is ready\nBefore pause (PID 659): counter = 40\nAfter reconnect (PID 659): counter = 41\nAfter timeout: paused\nAfter second reconnect (PID 659): counter = 42",
               "files": [
                 {
@@ -2795,7 +2795,7 @@
               "model": null,
               "dir": "python",
               "run": "uv run main.py",
-              "prompt": "Run the BlinkVM cookbook recipe \"Pause a sandbox and resume it later with memory intact\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/python\n3. uv run main.py\n4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.\nThen explain how python/main.py works and how I would use it in my project.",
+              "prompt": "Run the BlinkVM cookbook recipe \"Pause a sandbox and resume it later\" and show me the result.\n1. If BLINK_SANDBOX_API_KEY is not set, get a BlinkVM key by following https://blinkvm.dev/agents.txt.\n2. git clone --depth 1 https://github.com/blink-new/blinkvm-cookbook.git && cd blinkvm-cookbook/08-persistence/pause-resume/python\n3. uv run main.py\n4. Done when: the same Python process prints `40`, `41` and `42` across two pauses.\nThen explain how python/main.py works and how I would use it in my project.",
               "output": "Sandbox h-fe73c71d4011-fcbac46ede4d7ddb is ready\nBefore pause (PID 659): counter = 40\nAfter reconnect (PID 659): counter = 41\nAfter timeout: paused\nAfter second reconnect (PID 659): counter = 42",
               "files": [
                 {
@@ -2848,7 +2848,7 @@
               "href": "../volumes/"
             },
             {
-              "title": "Pause a sandbox and resume it later with memory intact",
+              "title": "Pause a sandbox and resume it later",
               "href": "../pause-resume/"
             }
           ],
@@ -2933,7 +2933,7 @@
               "href": "../snapshot-and-fork/"
             },
             {
-              "title": "Pause a sandbox with memory intact",
+              "title": "Pause a sandbox and resume it later",
               "href": "../pause-resume/"
             }
           ],

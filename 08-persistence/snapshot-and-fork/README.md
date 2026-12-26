@@ -146,6 +146,6 @@ Restored snapshot reads draft
 ## Next steps
 
 - [Keep files across sandboxes with a volume](../volumes/)
-- [Pause a sandbox and resume it later with memory intact](../pause-resume/)
+- [Pause a sandbox and resume it later](../pause-resume/)
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

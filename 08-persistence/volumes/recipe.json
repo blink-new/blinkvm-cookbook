@@ -25,7 +25,7 @@
       "href": "../snapshot-and-fork/"
     },
     {
-      "title": "Pause a sandbox with memory intact",
+      "title": "Pause a sandbox and resume it later",
       "href": "../pause-resume/"
     }
   ],
