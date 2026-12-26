@@ -10,7 +10,7 @@ Turn 14 days of bike rental counts into a live bar chart, then open the signed l
 | --- | --- | --- | --- |
 | about 10 s | under $0.001 | Python, TypeScript | a BlinkVM key |
 
-Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0010.
+Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the preview running for you to try for 60 s, which adds 60 s and about $0.0013.
 
 ## Run it
 

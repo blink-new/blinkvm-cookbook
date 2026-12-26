@@ -133,7 +133,7 @@ function timeRange(r) {
 }
 const timeLabel = (r) => `${timeRange(r)}${seconds(r) != null && modelsOf(r).length ? " plus the model's own time" : ""}`;
 /** What a sandbox of the recipe's shape costs an hour (default 2 vCPUs and 2 GiB). */
-const hourly = (r) => ((r.sandboxShape?.vcpus ?? 2) * 0.000006 + (r.sandboxShape?.memoryGiB ?? 2) * 0.000002) * 3600;
+const hourly = (r) => ((r.sandboxShape?.vcpus ?? 2) * 0.000006 + (r.sandboxShape?.memoryGiB ?? 2) * 0.000005) * 3600;
 const exportsOf = (r, lang) => [...(r.exports ?? []), ...(lang ? (r.languages[lang].exports ?? []) : [])];
 const dirOf = (r, lang) => r.languages[lang].dir ?? lang;
 
