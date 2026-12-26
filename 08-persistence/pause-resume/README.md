@@ -128,7 +128,7 @@ After second reconnect (PID 659): counter = 42
 ## How it works
 
 - `runCode` (Python `run_code`) starts a Python kernel. Each call reads its process ID and updates a variable in memory.
-- `pause()` saves memory and disk. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.
+- `pause()` saves this microVM sandbox's memory and disk. If storage is still catching up, retry `pause_not_stored` on the same handle every two seconds for up to two minutes.
 - `Sandbox.connect(id)` resumes the sandbox. A second pause happens automatically because `lifecycle` sets `onTimeout` (Python `on_timeout`) to `pause` and we shorten the remaining lifetime to 30 seconds.
 
 <details><summary>More details</summary>

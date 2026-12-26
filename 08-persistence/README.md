@@ -1,6 +1,6 @@
 # Persistence
 
-Pause a sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.
+Pause a microVM sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.
 
 | Recipe | What you get | Languages | Runs in |
 | --- | --- | --- | --- |

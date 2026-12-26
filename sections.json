@@ -44,7 +44,7 @@
   {
     "id": "08-persistence",
     "title": "Persistence",
-    "intro": "Pause a sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.",
+    "intro": "Pause a microVM sandbox with its memory and resume it later, fork it into copies, and keep files on volumes.",
     "accent": "#0ea5e9"
   },
   {
