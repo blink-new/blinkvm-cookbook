@@ -125,6 +125,6 @@ Shell exited with code 0
 ## Next steps
 
 - [Run a local project's tests and stream the output](../run-local-project/)
-- [Pause a sandbox and resume it later with memory intact](../../08-persistence/pause-resume/)
+- [Pause a sandbox and resume it later](../../08-persistence/pause-resume/)
 
 <sub>CI runs this recipe against production BlinkVM on pull requests from this repository and on every push to main ([how we test](../../README.md#how-every-recipe-is-tested)). Last measured 2026-12-18.</sub>

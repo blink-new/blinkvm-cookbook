@@ -29,7 +29,7 @@
       "href": "../run-local-project/"
     },
     {
-      "title": "Pause a sandbox and resume it later with memory intact",
+      "title": "Pause a sandbox and resume it later",
       "href": "../../08-persistence/pause-resume/"
     }
   ],
