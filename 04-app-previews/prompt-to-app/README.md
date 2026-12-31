@@ -10,7 +10,7 @@ Ask Claude to build a React tip calculator, check the bill split in Chromium and
 | --- | --- | --- | --- |
 | about 8–10 s plus the model's own time | under $0.001 | TypeScript, Python | a BlinkVM key, an Anthropic key (optional, see below) |
 
-Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the signed preview link live for 60 s, which adds 60 s and about $0.0010.
+Time and cost are measured in CI, where nothing waits. In a terminal, the recipe keeps the signed preview link live for 60 s, which adds 60 s and about $0.0013.
 
 ## Run it
 

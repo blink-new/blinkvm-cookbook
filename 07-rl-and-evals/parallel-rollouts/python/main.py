@@ -15,7 +15,7 @@ from blinkvm import AsyncSandbox, CommandExitException, RateLimitException
 
 ROLLOUTS = int(os.environ.get("ROLLOUTS", "24"))
 CONCURRENCY = int(os.environ.get("CONCURRENCY", "8"))
-USD_PER_SECOND = 2 * 0.000006 + 2 * 0.000002  # list price of the default 2 vCPU, 2 GiB sandbox
+USD_PER_SECOND = 2 * 0.000006 + 2 * 0.000005  # list price of the default 2 vCPU, 2 GiB sandbox
 
 TESTS = """from solution import median
 def test_odd(): assert median([3, 1, 2]) == 2

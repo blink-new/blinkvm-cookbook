@@ -32,9 +32,9 @@ import { startMockModel } from "./mock-llm.mjs";
 const ROOT = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
 const API = (process.env.BLINK_SANDBOX_URL ?? "https://api.blinkvm.dev").replace(/\/+$/, "").replace(/\/v1$/, "");
 const DOMAIN = process.env.BLINKVM_DOMAIN ?? new URL(API).hostname.replace(/^api\./, "");
-// List price (https://blinkvm.dev/pricing/): $0.000006 per vCPU-second plus $0.000002 per GiB-second, so the default
-// 2 vCPU, 2 GiB sandbox is $0.0576 an hour. A recipe on a bigger template states its shape in recipe.json.
-const usdPerSecond = (shape = {}) => (shape.vcpus ?? 2) * 0.000006 + (shape.memoryGiB ?? 2) * 0.000002;
+// List price (https://blinkvm.dev/pricing/): $0.000006 per vCPU-second plus $0.000005 per GiB-second, so the default
+// 2 vCPU, 2 GiB sandbox is $0.0792 an hour. A recipe on a bigger template states its shape in recipe.json.
+const usdPerSecond = (shape = {}) => (shape.vcpus ?? 2) * 0.000006 + (shape.memoryGiB ?? 2) * 0.000005;
 // Sandbox ids: native ones, and the compatible API's short ids when a line names them as a sandbox.
 const ID_IN_OUTPUT = /\b(h-[0-9a-f]{12}-[0-9a-f]{16}|sbx_[0-9a-z]{8,})\b|(?<=\b[Ss]andbox:? )([0-9a-z]{20,24})\b/g;
 

@@ -2,7 +2,7 @@ import { CommandExitError, RateLimitError, Sandbox } from "@blinkdotnew/blinkvm"
 
 const ROLLOUTS = Number(process.env.ROLLOUTS ?? 24);
 const CONCURRENCY = Number(process.env.CONCURRENCY ?? 8);
-const USD_PER_SECOND = 2 * 0.000006 + 2 * 0.000002; // list price of the default 2 vCPU, 2 GiB sandbox
+const USD_PER_SECOND = 2 * 0.000006 + 2 * 0.000005; // list price of the default 2 vCPU, 2 GiB sandbox
 
 const TESTS = `from solution import median
 def test_odd(): assert median([3, 1, 2]) == 2
